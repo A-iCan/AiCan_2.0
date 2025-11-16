@@ -9,6 +9,11 @@ import json
 from pathlib import Path
 from datetime import datetime, timedelta
 from collections import defaultdict
+import sys
+sys.path.insert(0, '.')
+
+from aican.monetization.cost_logger import get_cost_logger
+from datetime import datetime, timedelta
 
 def main():
     log_path = Path("DevAge/metrics/costs.jsonl")
@@ -95,6 +100,10 @@ def main():
         for agent, stats in sorted(by_agent.items(), key=lambda x: x[1]["cost"], reverse=True):
             print(f"  {agent}: ${stats['cost']:.4f} ({stats['calls']} calls)")
         print()
+
+    # Last 24 hours
+    since = datetime.now() - timedelta(hours=24)
+    recent = logger.get_usage_summary(since=since)
 
     print("⏰ LAST 24 HOURS")
     print(f"  Spend: ${recent_cost:.4f}")
