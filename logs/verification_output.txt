@@ -1,0 +1,42 @@
+Starting agent deployment verification...
+This guardrail prevents false 'all agents working' claims.
+
+======================================================================
+AGENT DEPLOYMENT VERIFICATION REPORT
+======================================================================
+
+SUMMARY: 2/8 agents WORKING
+  - 2 WORKING (functional without external setup)
+  - 1 NEEDS_SETUP (needs credentials/config)
+  - 5 BROKEN (has implementation bugs)
+
+✅ WORKING AGENTS:
+  ✅ TAAAgent: Lead → Opportunity successful
+  ✅ TuOrchestrator: Delegated to ['ProductAgent']
+
+⚠️  NEEDS SETUP (not broken, needs credentials):
+  ⚠️  ProductAgent: Needs API key: GOOGLE_AI_API_KEY environment variable not set. Configure in .env file or environment.
+
+❌ BROKEN (has implementation bugs):
+  ❌ FacebookAgent (/api/social/facebook)
+     Implementation bug: SocialPost.__init__() got an unexpected keyword argument 'content'
+  ❌ InstagramAgent (/api/social/instagram)
+     Implementation bug: SocialPost.__init__() got an unexpected keyword argument 'content'
+  ❌ GmailAgent (/api/email/process)
+     Error: No module named 'numpy'
+  ❌ NotionAgent (/api/notion/sync)
+     Error: No module named 'langsmith'
+  ❌ SalesAgent (/api/agents/sales)
+     Error: No module named 'langsmith'
+
+======================================================================
+ACCURATE CLAIM TO MAKE:
+======================================================================
+"2/8 agents WORKING. 1 need credentials. 5 have bugs."
+
+⚠️  DO NOT CLAIM 'all agents functional' until bugs are fixed!
+======================================================================
+
+📄 Report saved to: logs/agent_verification_report.txt
+
+⚠️  ONLY 2/8 WORKING - Do NOT claim 'all functional'

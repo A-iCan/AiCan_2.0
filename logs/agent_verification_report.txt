@@ -4,12 +4,15 @@ AGENT DEPLOYMENT VERIFICATION REPORT
 
 SUMMARY: 2/8 agents WORKING
   - 2 WORKING (functional without external setup)
-  - 0 NEEDS_SETUP (needs credentials/config)
-  - 6 BROKEN (has implementation bugs)
+  - 1 NEEDS_SETUP (needs credentials/config)
+  - 5 BROKEN (has implementation bugs)
 
 ✅ WORKING AGENTS:
   ✅ TAAAgent: Lead → Opportunity successful
   ✅ TuOrchestrator: Delegated to ['ProductAgent']
+
+⚠️  NEEDS SETUP (not broken, needs credentials):
+  ⚠️  ProductAgent: Needs API key: GOOGLE_AI_API_KEY environment variable not set. Configure in .env file or environment.
 
 ❌ BROKEN (has implementation bugs):
   ❌ FacebookAgent (/api/social/facebook)
@@ -17,20 +20,18 @@ SUMMARY: 2/8 agents WORKING
   ❌ InstagramAgent (/api/social/instagram)
      Implementation bug: SocialPost.__init__() got an unexpected keyword argument 'content'
   ❌ GmailAgent (/api/email/process)
-     Implementation bug: GmailProductAgent.__init__() missing 1 required positional argument: 'config'
+     Error: No module named 'numpy'
   ❌ NotionAgent (/api/notion/sync)
-     Error: 'dict' object has no attribute 'context' and no __dict__ for setting new attributes
-  ❌ ProductAgent (/api/agents/product)
-     Error: GOOGLE_AI_API_KEY environment variable or api_key required
+     Error: No module named 'langsmith'
   ❌ SalesAgent (/api/agents/sales)
-     Error: Can't instantiate abstract class SalesAgent without an implementation for abstract method 'execute'
+     Error: No module named 'langsmith'
 
 ======================================================================
 ACCURATE CLAIM TO MAKE:
 ======================================================================
-"2/8 agents WORKING. 0 need credentials. 6 have bugs."
+"2/8 agents WORKING. 1 need credentials. 5 have bugs."
 
 ⚠️  DO NOT CLAIM 'all agents functional' until bugs are fixed!
 ======================================================================
 
-Timestamp: 2025-11-16T05:54:01.019878
+Timestamp: 2025-11-16T14:15:36.761252
