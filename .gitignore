@@ -47,6 +47,7 @@ reports/
 !pyproject.toml
 !package.json
 !config/offer_slots.json
+!schema/*.json
 
 # IDE
 .idea/
@@ -73,6 +74,7 @@ terraform.tfvars  # Contains sensitive GCP project IDs and credentials
 # ADSM Dev Science logs
 dev_science_logs.jsonl
 *.jsonl
+!metrics/*.jsonl
 
 # Docker
 docker-compose.override.yml
