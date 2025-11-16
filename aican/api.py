@@ -1064,27 +1064,26 @@ async def sales_score_lead(request: SalesLeadRequest):
         from aican.state.models import AiCanAgentState
 
         agent = SalesAgent()
-        agent.initialize()
-
-        # Score the lead
-        score = agent.score_lead(
-            lead_record=request.lead_record,
-            context=request.context
-        )
+        await agent.initialize()
 
         # Execute sales workflow
         state = AiCanAgentState()
         state.context = {
             "lead_record": request.lead_record,
-            "lead_score": score.__dict__ if hasattr(score, '__dict__') else score,
             **request.context
         }
 
-        execution_result = agent.execute(state)
+        # Execute agent (returns Dict with lead_score, segment, etc.)
+        execution_result = await agent.execute(state)
 
         return SalesLeadResponse(
             status="success",
-            lead_score=score.__dict__ if hasattr(score, '__dict__') else score,
+            lead_score={
+                "total_score": execution_result.get("lead_score", 0),
+                "segment": execution_result.get("segment", "unknown"),
+                "recommended_action": execution_result.get("recommended_action", "review"),
+                "confidence": execution_result.get("confidence", 0.0)
+            },
             execution_result=execution_result
         )
     except Exception as e:
