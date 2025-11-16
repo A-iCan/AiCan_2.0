@@ -5,6 +5,11 @@ This module provides all test fixtures, utilities, and configuration needed
 for comprehensive testing of the AiCan 2.0 orchestration system.
 """
 
+# P0 Path Fix: Ensures tests can import modules from the project root (aican/)
+import sys
+import os
+sys.path.insert(0, os.path.abspath("."))
+
 import asyncio
 import pytest
 import logging
