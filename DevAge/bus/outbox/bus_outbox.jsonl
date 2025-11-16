@@ -499,3 +499,28 @@
     "framework": "AiCan-Dev-Scientific-Method-v1"
   }
 }
+{
+  "schema": "v3",
+  "kind": "DIRECTIVE",
+  "event_type": "cg.directive.activate_experiment",
+  "intent": "cg.experiment.activate",
+  "source": "CU:devage",
+  "role": "CG",
+  "from": "CU",
+  "to": "CG",
+  "correlation_id": "cg-experiment-e1-activate-0001",
+  "causation_id": null,
+  "idempotency_key": "cu-cg-e1-activate-1763328645",
+  "priority": 5,
+  "ts": "2025-11-16T21:30:45Z",
+  "body": "Implement experiment E1-research-blueprint-v1. For any substantial CG directive involving research, monetization, or architecture, respond using the Research Blueprint template (Problem & constraints; External landscape; Options; Experiments; Risks & open questions). Begin tracking P2_time_to_insight, G1_actionability, and G3_malformed_messages as defined in the experiments register.",
+  "pointers": [
+    "/home/user/AiCan_2.0/DevAge/notes/aican-dev-experiments.md",
+    "https://github.com/A-iCan/AiCan_2.0/issues/525"
+  ],
+  "meta": {
+    "experiment_id": "E1-research-blueprint-v1",
+    "status": "proposed",
+    "owner": "CG"
+  }
+}

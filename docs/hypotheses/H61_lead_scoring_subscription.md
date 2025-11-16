@@ -310,7 +310,7 @@ This experiment adheres to rigorous scientific standards:
 ## Next Steps (Logical Sequence)
 
 1. **Merge This PR** → H61 enters AiDSM Hypothesis (H) state
-2. **AiDSM Orchestrator Reads Bus #525** → Detects H61 ready
+2. **AiDSM Orchestrator Reads Bus #216** → Detects H61 ready
 3. **Orchestrator Dispatches to CC Session** → Phase E begins
 4. **Phase E→X→V Execution** → Automated progression
 5. **Validation Complete** → Evidence report generated

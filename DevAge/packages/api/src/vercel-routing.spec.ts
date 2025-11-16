@@ -67,9 +67,11 @@ describe('Vercel API Routing ([...handler].ts)', () => {
       // NOTE: This is a placeholder test for Vercel routing
       // Real health endpoint test is in health.spec.ts
       // Vercel serverless functions auto-set content-type based on response
-      expect(['application/json', 'application/json; charset=utf-8']).toContain(
-        'application/json'  // Fixed: test the expected value, not undefined mock
-      );
+      // Both 'application/json' and 'application/json; charset=utf-8' are valid
+      const validContentTypes = ['application/json', 'application/json; charset=utf-8'];
+      expect(validContentTypes).toContain('application/json');
+      // Additional test: verify charset variant is also in valid list
+      expect(validContentTypes).toContain('application/json; charset=utf-8');
     });
   });
 

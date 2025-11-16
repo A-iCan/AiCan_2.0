@@ -430,7 +430,7 @@ python3 -c "from aican.monetization.cost_logger import PRICING; import json; pri
 ✅ **Production Infrastructure:**
 - Bus v3 (1,087 lines, CloudEvents compliant)
 - /api/cg-relay (430 lines, HMAC auth, idempotency)
-- Team Bus Agent (658 lines, GitHub Issue #525 integration)
+- Team Bus Agent (658 lines, GitHub Issue #216 integration)
 - Email Agent (1,552 lines, comprehensive features)
 - Cost Logger (500+ lines, Stripe-ready)
 - LAUNCH_NOW (181 lines, automated + manual modes)

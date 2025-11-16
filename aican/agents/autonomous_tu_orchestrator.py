@@ -297,7 +297,7 @@ class AutonomousTuOrchestrator:
     Autonomous Tu Master Orchestrator with Self-Healing
 
     Implements:
-    1. Autonomous task polling from Team Bus (Issue #525)
+    1. Autonomous task polling from Team Bus (Issue #216)
     2. Self-healing with exponential backoff and circuit breaker
     3. Dynamic agent spawning
     4. Real-time performance metrics

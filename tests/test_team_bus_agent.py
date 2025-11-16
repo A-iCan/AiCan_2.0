@@ -318,7 +318,7 @@ class TestGitHubIssueClient:
             ]),
         )
 
-        client = GitHubIssueClient("A-iCan/AiCan_2.0", 525)
+        client = GitHubIssue #216)
         comments = client.get_comments_since(last_comment_id=100)
 
         # Should only return comments with id > 100
@@ -338,7 +338,7 @@ class TestGitHubIssueClient:
             }),
         )
 
-        client = GitHubIssueClient("A-iCan/AiCan_2.0", 525)
+        client = GitHubIssue #216)
         url = client.post_comment("STATUS: All systems operational")
 
         assert url == "https://github.com/A-iCan/AiCan_2.0/issues/525#issuecomment-103"

@@ -120,6 +120,7 @@ class CGOrchestrator:
 
         # Issue #216 URL (bus coordination hub)
         self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/216"
+        self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/525"
 
     async def process_bus_directives(self, limit: int = 10):
         """

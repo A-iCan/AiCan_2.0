@@ -49,7 +49,7 @@
   "phase": "0",
   "work_unit": null,
   "status": "online",
-  "summary": "Worker online, scanning repo & Issue #525 for monetization/automation context.",
+  "summary": "Worker online, scanning repo & Issue #216 for monetization/automation context.",
   "files_touched": [],
   "notes": [
     "Repo structure scanned: DevAge/, docs/, monetization/, playbooks/ identified.",
@@ -157,7 +157,7 @@
   "phase": "3",
   "work_unit": "W9",
   "status": "done",
-  "summary": "W9 (Bus Templates) complete. 5 copy-paste templates for team coordination on Issue #525.",
+  "summary": "W9 (Bus Templates) complete. 5 copy-paste templates for team coordination on Issue #216.",
   "files_touched": [
     "docs/bus/W9_bus_templates.md"
   ],

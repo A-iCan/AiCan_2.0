@@ -43,6 +43,8 @@ CHECKS: Dict[str, List[List[str]]] = {
         ["python3", "-c",
          "from aican.monetization.offer_slots import OfferSlotEngine; "
          "engine = OfferSlotEngine(); "
+         "assert hasattr(engine, 'get_offer'); "
+         "print('✓ OfferSlotEngine instantiated with config')"],
          "assert engine is not None; "
          "print('✓ OfferSlotEngine instantiates')"],
     ],
@@ -68,9 +70,25 @@ CHECKS: Dict[str, List[List[str]]] = {
         ["python3", "-c",
          "import json; "
          "from aican.monetization.offer_slots import OfferSlotEngine; "
-         "config = json.load(open('config/offer_slots.json')); "
-         "assert len(config.get('offer_slots', [])) > 0, 'No slots configured'; "
+         "from pathlib import Path; "
+         "cfg_path = Path('config/offer_slots.json'); "
+         "assert cfg_path.exists(), 'config/offer_slots.json not found'; "
+         "config = json.load(open(cfg_path)); "
+         "slots = config.get('offer_slots') or config.get('offers'); "
+         "assert slots and len(slots) > 0, 'No slots configured'; "
+         "slot = slots[0]; "
+         "slot_id = slot['id']; "
+         "event = slot['trigger']['event']; "
          "engine = OfferSlotEngine(); "
+         "ctx = {'status':'success','user':{'id':'test_user','plan':'free','automation_runs_count':10}}; "
+         "offer = engine.get_offer(slot_id=slot_id, event=event, context=ctx); "
+         "assert offer is not None, 'No offer returned for first slot using required event/context'; "
+         "print(f\"✓ OfferSlotEngine functional: slot={slot_id}, event={event}\")"],
+    ],
+    # Cloud Build guardrail: ensure no unescaped $ORCH_URL in cloudbuild.yaml
+    "cloudbuild_guardrail": [
+        ["bash", "-c",
+         "scripts/validate_cloudbuild.sh || (echo '✗ cloudbuild guardrail failed' >&2; exit 1)"],
          "slot_id = config['offer_slots'][0]['id']; "
          "offer = engine.get_offer(slot_id=slot_id, event='automation_run_completed', "
          "context={'status': 'success', 'user': {'id': 'test_user', 'plan': 'free', 'automation_runs_count': 10}}); "

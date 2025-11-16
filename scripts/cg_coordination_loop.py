@@ -81,7 +81,7 @@ class CGCoordinationLoop:
     - Process ANALYZE directives
     - Process RESPOND directives
     - Process SYNC_STATUS directives
-    - Post aggregated status to GitHub Issue #525
+    - Post aggregated status to GitHub Issue #216
     """
 
     def __init__(

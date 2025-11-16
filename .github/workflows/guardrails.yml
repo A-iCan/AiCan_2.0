@@ -1,0 +1,54 @@
+name: Guardrails - CloudBuild & Scientific Checks
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "cloudbuild.yaml"
+      - "scripts/**"
+      - "aican/**"
+      - "tests/**"
+      - ".github/workflows/guardrails.yml"
+  push:
+    branches: [ "main" ]
+    paths:
+      - "cloudbuild.yaml"
+      - "scripts/**"
+      - "aican/**"
+      - "tests/**"
+      - ".github/workflows/guardrails.yml"
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+
+      - name: Cloud Build guardrail
+        run: |
+          bash scripts/validate_cloudbuild.sh
+
+      - name: Scientific guardrail - verify_claim checks
+        run: |
+          set -e
+          python3 scripts/verify_claim.py offer_slots_instantiates -q
+          python3 scripts/verify_claim.py offer_slots_functional -q
+
+      - name: Zero-regression - pytest collect
+        run: |
+          python3 -m pytest tests/ --collect-only
+
+
