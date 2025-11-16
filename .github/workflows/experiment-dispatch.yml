@@ -1,0 +1,254 @@
+name: Scientific Experiment Dispatch
+
+# Event-driven experiment execution
+# Pattern: GitHub Actions dispatch (not polling)
+# Integration: Bus protocol v3 + Scientific Coordinator
+
+on:
+  repository_dispatch:
+    types:
+      - experiment-dispatch
+      - hypothesis-test
+
+  workflow_dispatch:
+    inputs:
+      experiment_id:
+        description: 'Experiment ID (e.g., H1-E-20250116T120000Z)'
+        required: true
+        type: string
+      hypothesis_id:
+        description: 'Hypothesis ID (e.g., H1)'
+        required: true
+        type: string
+      action:
+        description: 'Action to perform'
+        required: true
+        type: choice
+        options:
+          - propose
+          - run
+          - evaluate
+      branch_name:
+        description: 'Feature branch (auto-generated if not provided)'
+        required: false
+        type: string
+
+jobs:
+  experiment-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.client_payload.branch || inputs.branch_name || github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install scipy numpy statsmodels anthropic
+
+      - name: Extract experiment parameters
+        id: params
+        run: |
+          # From repository_dispatch
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            echo "experiment_id=${{ github.event.client_payload.experiment_id }}" >> $GITHUB_OUTPUT
+            echo "hypothesis_id=${{ github.event.client_payload.hypothesis_id }}" >> $GITHUB_OUTPUT
+            echo "action=${{ github.event.client_payload.action }}" >> $GITHUB_OUTPUT
+            echo "branch=${{ github.event.client_payload.branch }}" >> $GITHUB_OUTPUT
+          # From workflow_dispatch
+          else
+            echo "experiment_id=${{ inputs.experiment_id }}" >> $GITHUB_OUTPUT
+            echo "hypothesis_id=${{ inputs.hypothesis_id }}" >> $GITHUB_OUTPUT
+            echo "action=${{ inputs.action }}" >> $GITHUB_OUTPUT
+            echo "branch=${{ inputs.branch_name }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Validate experiment configuration
+        run: |
+          python3 -c "
+          from pathlib import Path
+          from aican.science.experiment_registry import create_registry
+
+          registry = create_registry()
+          exp_id = '${{ steps.params.outputs.experiment_id }}'
+
+          experiment = registry.get(exp_id)
+          if not experiment:
+              print(f'❌ Experiment {exp_id} not found in registry')
+              exit(1)
+
+          print(f'✅ Experiment found: {experiment.title}')
+          print(f'   Hypothesis: {experiment.hypothesis_id}')
+          print(f'   Status: {experiment.status.value}')
+          print(f'   Required n: {experiment.statistical_design.n_required}')
+          "
+
+      - name: Run experiment (action=run)
+        if: steps.params.outputs.action == 'run'
+        run: |
+          python3 -c "
+          import asyncio
+          from aican.agents.scientific_coordinator import create_coordinator
+
+          async def main():
+              coordinator = create_coordinator()
+
+              success, message = await coordinator.run_experiment(
+                  experiment_id='${{ steps.params.outputs.experiment_id }}',
+                  implementation_directive='Implement experiment on feature branch',
+                  target_agents=['CU', 'CC']
+              )
+
+              if not success:
+                  print(f'❌ Failed: {message}')
+                  exit(1)
+
+              print(f'✅ {message}')
+
+          asyncio.run(main())
+          "
+
+      - name: Collect measurements (for evaluation)
+        id: measurements
+        if: steps.params.outputs.action == 'evaluate'
+        run: |
+          # Run tests and collect performance measurements
+          # This is a template - customize based on your metrics
+
+          echo "Running baseline measurements..."
+          python3 -m pytest tests/ -v --tb=short -k "not slow" --json-report --json-report-file=baseline.json || true
+
+          # Extract metrics (example: test duration, pass rate)
+          python3 -c "
+          import json
+          from pathlib import Path
+
+          if Path('baseline.json').exists():
+              with open('baseline.json') as f:
+                  data = json.load(f)
+
+              total = data.get('summary', {}).get('total', 0)
+              passed = data.get('summary', {}).get('passed', 0)
+              duration = data.get('duration', 0)
+
+              print(f'Tests: {passed}/{total} passed')
+              print(f'Duration: {duration:.2f}s')
+
+              # Save metrics for next step
+              metrics = {
+                  'pass_rate': passed/total if total > 0 else 0,
+                  'duration': duration,
+                  'total_tests': total
+              }
+
+              with open('metrics.json', 'w') as f:
+                  json.dump(metrics, f)
+          else:
+              print('No test results found')
+          "
+
+      - name: Post status to bus
+        if: always()
+        run: |
+          python3 -c "
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          bus_path = Path('DevAge/bus/message_bus.jsonl')
+
+          status_msg = {
+              'correlation_id': 'gh-workflow-${{ github.run_id }}',
+              'from': 'github_actions',
+              'to': ['scientific_coordinator', 'CU', 'CC'],
+              'type': 'TELEMETRY',
+              'action': 'EXPERIMENT_WORKFLOW_STATUS',
+              'ts': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
+              'body': {
+                  'experiment_id': '${{ steps.params.outputs.experiment_id }}',
+                  'workflow_action': '${{ steps.params.outputs.action }}',
+                  'workflow_status': '${{ job.status }}',
+                  'run_id': '${{ github.run_id }}',
+                  'run_url': '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+              }
+          }
+
+          with open(bus_path, 'a') as f:
+              f.write(json.dumps(status_msg) + '\\n')
+
+          print(f'✅ Posted workflow status to bus')
+          "
+
+      - name: Comment on trigger issue (if applicable)
+        if: github.event.client_payload.issue_number
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const experimentId = '${{ steps.params.outputs.experiment_id }}';
+            const action = '${{ steps.params.outputs.action }}';
+            const status = '${{ job.status }}';
+
+            const comment = `## 🔬 Experiment Workflow: ${action}
+
+            **Experiment ID:** ${experimentId}
+            **Action:** ${action}
+            **Status:** ${status}
+            **Workflow Run:** [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+
+            ${status === 'success' ? '✅' : '❌'} Workflow ${status === 'success' ? 'completed successfully' : 'failed'}
+            `;
+
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: ${{ github.event.client_payload.issue_number }},
+              body: comment
+            });
+
+  capacity-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install scipy numpy anthropic
+
+      - name: Check Jules capacity
+        run: |
+          python3 -c "
+          from aican.agents.scientific_coordinator import create_coordinator
+
+          coordinator = create_coordinator()
+          report = coordinator.get_capacity_report()
+
+          print(f'📊 Jules Capacity Report')
+          print(f'   Date: {report[\"date\"]}')
+          print(f'   Used: {report[\"used\"]}/{report[\"daily_limit\"]} ({report[\"percent_used\"]:.1f}%)')
+          print(f'   Available: {report[\"available\"]}')
+          print(f'   Status: {report[\"status\"]}')
+
+          if report['status'] == 'critical':
+              print('⚠️  WARNING: Jules capacity >90% - throttle experiments')
+          elif report['status'] == 'warning':
+              print('⚠️  Caution: Jules capacity >80%')
+          else:
+              print('✅ Jules capacity OK')
+          "
