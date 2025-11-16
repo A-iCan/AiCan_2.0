@@ -32,6 +32,7 @@ async def analyze_test_file():
     print(f"📁 File: {test_file}")
     print(f"📏 Original file size: {len(original_code)} characters")
     line_count = len(original_code.splitlines())
+    line_count = len(original_code.split('\n'))
     print(f"📊 Original line count: {line_count} lines")
     
     # Calculate metrics
@@ -54,8 +55,9 @@ async def analyze_test_file():
         print(f"   {i}. {issue['issue']}")
     
     # Count functions without docstrings
-    functions_without_docs = len([line for line in original_code.split('\n') 
-                                if line.strip().startswith('def ') and 
+    code_lines = original_code.split('\n')
+    functions_without_docs = len([line for line in code_lines
+                                if line.strip().startswith('def ') and
                                 '"""' not in original_code[original_code.find(line):original_code.find(line)+200]])
     
     print(f"\n📝 DOCUMENTATION ISSUES:")
@@ -128,6 +130,9 @@ async def analyze_improvements():
     original_lines = len(original_code.splitlines())
     improved_lines = len(improved_code.splitlines())
     print(f"   Original: {len(original_code)} characters, {original_lines} lines")
+    orig_lines = len(original_code.split('\n'))
+    improved_lines = len(improved_code.split('\n'))
+    print(f"   Original: {len(original_code)} characters, {orig_lines} lines")
     print(f"   Improved: {len(improved_code)} characters, {improved_lines} lines")
     print(f"   Difference: {len(improved_code) - len(original_code):+d} characters")
     
