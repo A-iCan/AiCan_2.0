@@ -336,6 +336,24 @@ class SalesAgent(BaseSpecializedAgent):
         return min(data_points / 6.0, 1.0)
 
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
+        """Execute sales agent functionality (required by BaseSpecializedAgent)."""
+        # Extract lead data from state
+        lead_record = state.context.get("lead_record", {}) if hasattr(state, 'context') else {}
+
+        # Score lead
+        score_result = self.score_lead(lead_record, context=state.context if hasattr(state, 'context') else {})
+
+        # Return execution result
+        return {
+            "success": True,
+            "lead_score": score_result.total_score,
+            "lead_segment": score_result.segment.value,
+            "recommended_action": score_result.recommended_action,
+            "fit_score": score_result.fit_score,
+            "engagement_score": score_result.engagement_score,
+            "confidence": score_result.confidence,
+            "reasoning": score_result.reasoning,
+        }
         """
         Execute Sales Agent workflow (required by BaseSpecializedAgent).
 
