@@ -106,7 +106,7 @@ on_success:
     - Cost: ${token_cost_usd}/review (limit: $0.05)
     - Regression: {regression_rate:.1%} (limit: 1%)
 
-    Closes Issue #525
+    Closes Issue #216
 
   labels_to_add:
     - "adsm-promoted"
@@ -163,7 +163,7 @@ on_failure:
     2. Implement targeted fixes
     3. Collect additional samples (if sample size insufficient)
     4. Re-run evaluation
-    5. Post updated metrics to Issue #525
+    5. Post updated metrics to Issue #216
 
 # Notification Strategy
 notifications:

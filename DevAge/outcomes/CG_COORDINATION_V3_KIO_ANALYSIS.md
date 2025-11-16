@@ -368,7 +368,7 @@ Where NNP = (Industry_Alignment × Functionality × F²S² Compliance) / 3
 - [ ] Implement idempotency check (read `.idempotency_cache.json`)
 - [ ] Fire repository_dispatch to GitHub API
 - [ ] Add rate limiting (100 req/min per IP)
-- [ ] Write integration test (real GitHub Issue #525)
+- [ ] Write integration test (real GitHub Issue #216)
 - [ ] Deploy to Vercel staging
 
 ---
@@ -433,7 +433,7 @@ Where NNP = (Industry_Alignment × Functionality × F²S² Compliance) / 3
 
 ### 10.2 Integration Tests (Real Data)
 - [ ] `test_cg_relay_to_dispatch.py` - POST to /api/cg-relay → verify repository_dispatch fired
-- [ ] `test_coordination_loop_e2e.py` - Full loop: CG message → workflow → STATUS posted to Issue #525
+- [ ] `test_coordination_loop_e2e.py` - Full loop: CG message → workflow → STATUS posted to Issue #216
 - [ ] `test_retry_with_failure.py` - Induce failure → verify exponential backoff → success
 - [ ] `test_dlq_systematic_failure.py` - Induce systematic failure → verify DLQ capture
 
@@ -454,7 +454,7 @@ Where NNP = (Industry_Alignment × Functionality × F²S² Compliance) / 3
 
 ### 11.1 Functional Requirements
 - ✅ /api/cg-relay accepts valid v3 messages and fires repository_dispatch
-- ✅ coordination-dispatch.yml processes events and posts STATUS to Issue #525
+- ✅ coordination-dispatch.yml processes events and posts STATUS to Issue #216
 - ✅ Idempotency prevents duplicate processing (0 duplicates in 10k event test)
 - ✅ Retry logic recovers from transient failures (3/3 induced failures recovered)
 
@@ -580,7 +580,7 @@ Where NNP = (Industry_Alignment × Functionality × F²S² Compliance) / 3
 ### Immediate (Next 24 Hours)
 1. ✅ Complete Phase 0: Guardrails & Validation
 2. ✅ Implement Phase 1: Create /api/cg-relay.ts
-3. ✅ Write E2E test with real GitHub Issue #525
+3. ✅ Write E2E test with real GitHub Issue #216
 4. ✅ Deploy to Vercel staging and verify
 
 ### This Week

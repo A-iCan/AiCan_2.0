@@ -19,7 +19,7 @@ This directory contains the **Bus v3 Coordination Loop** implementation for mult
 │                         Bus v3 Coordination Flow                     │
 └─────────────────────────────────────────────────────────────────────┘
 
-1. GitHub Issue #525 (Commands & Coordination)
+1. GitHub Issue #216 (Commands & Coordination)
    │
    ├──> gh api → convert_issue_to_bus.py → message_bus.jsonl
    │
@@ -44,7 +44,7 @@ This directory contains the **Bus v3 Coordination Loop** implementation for mult
    │    ├─> post_status_to_issue.py (post STATUS to issue)
    │    └─> Commit to DevAge/bridge/inbox/ + bus/outbox/
    │
-5. Results Posted Back to Issue #525
+5. Results Posted Back to Issue #216
 ```
 
 ## File Structure
@@ -114,10 +114,10 @@ chmod +x .github/scripts/*.py
 
 ## Usage
 
-### Step 1: Fetch Messages from GitHub Issue #525
+### Step 1: Fetch Messages from GitHub Issue #216
 
 ```bash
-# Fetch all comments from issue #525
+# Fetch all comments from issue #216
 gh api repos/A-iCan/AiCan_2.0/issues/525/comments --paginate > /tmp/issue_525_raw.json
 
 # Convert to bus JSONL
@@ -167,10 +167,10 @@ The `coordination-dispatch.yml` workflow:
 1. Validates payload against `bus_v3.schema.json`
 2. Executes DIRECTIVEs via `coordination_dispatch.py`
 3. Materializes to `DevAge/bridge/inbox/{correlation_id}.json`
-4. Posts STATUS back to issue #525
+4. Posts STATUS back to issue #216
 5. Commits results to repository
 
-### Step 5: View Results on Issue #525
+### Step 5: View Results on Issue #216
 
 - Navigate to https://github.com/A-iCan/AiCan_2.0/issues/525
 - See STATUS messages posted as comments with fenced JSON blocks
@@ -369,7 +369,7 @@ python tools/flush_bus_outbox_to_relay.py --dry-run
 ## Support
 
 For issues or questions:
-- **GitHub Issues:** https://github.com/A-iCan/AiCan_2.0/issues/525
+- **GitHub Issue #216
 - **Documentation:** This file + `/docs/BUS_SCHEMA_V3_GUIDE.md`
 - **Tests:** `/tests/test_bus_schema_v3.py`
 

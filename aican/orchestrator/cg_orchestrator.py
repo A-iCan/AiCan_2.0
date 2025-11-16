@@ -15,7 +15,7 @@ Key Responsibilities:
 6. Trigger coordination-dispatch workflows
 
 Architecture:
-- Reads bus messages from Issue #525
+- Reads bus messages from Issue #216
 - Maintains idempotency for duplicate prevention
 - Coordinates via repository_dispatch to coordination-dispatch.yml
 - Enforces Dev Scientific Method (H0M + KIO + F²S²)
@@ -118,7 +118,7 @@ class CGOrchestrator:
         # Processed directives tracking (idempotency)
         self.processed_keys: Set[str] = set()
 
-        # Issue #525 URL (bus coordination hub)
+        # Issue #216 URL (bus coordination hub)
         self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/525"
 
     async def process_bus_directives(self, limit: int = 10):
