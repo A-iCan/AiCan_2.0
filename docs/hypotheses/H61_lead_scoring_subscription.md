@@ -288,7 +288,7 @@ After validation, apply KIO (Keep/Integrate/Omit):
 - **Experiment Spec:** `DevAge/experiments/h61-lead-scoring-subscription.yaml`
 - **Current State:** Hypothesis (H) → Ready for Experiment (E)
 - **Next Step:** Merge this PR → AiDSM orchestrator dispatches Phase E
-- **Bus Thread:** Issue #525 (Team Bus)
+- **Bus Thread:** Issue #216 (Team Bus)
 - **Correlation ID:** gg-20251115-h61-001
 
 ---
@@ -326,7 +326,7 @@ This experiment adheres to rigorous scientific standards:
 - **Precondition Guards:** `docs/PRECONDITION_GUARDS.md`
 - **Platform Model:** `docs/PLATFORM_MODEL.md`
 - **Related Hypotheses:** H60 (Sales Pricing), H59 (Product Agent), H58 (Code Review)
-- **Bus Thread:** Issue #525 (Team Bus for coordination)
+- **Bus Thread:** Issue #216 (Team Bus for coordination)
 
 ---
 

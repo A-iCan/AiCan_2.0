@@ -1,0 +1,301 @@
+# AiCan Dev Scientific Method - Experiment Configuration
+# Version: 1.0
+# Framework: H0M (Hypothesis-Outcome-Measurement) + KIO (Keep/Integrate/Omit)
+# Principle: "AI-speed iteration with 0 regression guarantees"
+
+version: 1
+
+# Where to store experiment runs (relative to repo root)
+output_dir: .aican/runs
+
+# ============================================================================
+# GLOBAL GUARDRAILS (0 Regression Gate)
+# ============================================================================
+# These must ALWAYS pass before any experiment is approved
+# Following AWS/Google SRE practices: safety first, optimization second
+
+global_guardrails:
+  # Python unit tests
+  - id: python-unit-tests
+    type: command
+    command: "python3 -m pytest tests/ -v --tb=short --no-cov -x"
+    hard_fail: true
+    description: "Core Python unit tests must pass"
+
+  # Python reality checks (anti-hallucination)
+  - id: reality-harness
+    type: command
+    command: "python3 scripts/verify_claim.py reality_harness"
+    hard_fail: true
+    description: "Reality harness validation"
+
+  # TypeScript BXS Engine tests (when build is fixed)
+  - id: bxs-engine-tests
+    type: command
+    command: "cd DevAge/packages/engine && npm test"
+    hard_fail: false  # Soft fail until build is fixed
+    description: "BXS engine test suite (134/135 passing)"
+
+  # TypeScript BXS API tests (when build is fixed)
+  - id: bxs-api-tests
+    type: command
+    command: "cd DevAge/packages/api && npm test"
+    hard_fail: false  # Soft fail until build is fixed
+    description: "BXS API test suite (90/92 passing)"
+
+  # BXS Python agent smoke test
+  - id: bxs-agent-smoke
+    type: command
+    command: "python3 scripts/verify_claim.py bxs_agent_smoke"
+    hard_fail: false  # Soft fail until BXS API is running + imports fixed
+    description: "BXS Python agent integration smoke test"
+
+  # Git: no uncommitted changes (clean working tree)
+  - id: git-clean
+    type: command
+    command: "git diff --exit-code && git diff --cached --exit-code"
+    hard_fail: false  # Soft fail to allow WIP experiments
+    description: "No uncommitted changes in working tree"
+
+# ============================================================================
+# METRICS COMPARISON POLICIES
+# ============================================================================
+# How to compare baseline vs candidate for each metric
+# Following Meta/Google A/B testing patterns
+
+metrics_policy:
+  # Latency metrics (lower is better)
+  latency_p50_ms:
+    direction: lower_is_better
+    max_regression_pct: 5  # Allow <=5% slower at P50
+    description: "Median latency"
+
+  latency_p95_ms:
+    direction: lower_is_better
+    max_regression_pct: 10  # Allow <=10% slower at P95
+    description: "95th percentile latency"
+
+  latency_p99_ms:
+    direction: lower_is_better
+    max_regression_pct: 15  # Allow <=15% slower at P99
+    description: "99th percentile latency"
+
+  # Quality metrics (higher is better)
+  accuracy:
+    direction: higher_is_better
+    min_improvement_pct: 0  # Must not decrease
+    description: "Prediction accuracy"
+
+  quality_score:
+    direction: higher_is_better
+    min_improvement_pct: 0  # Must not decrease
+    description: "Overall quality score"
+
+  # Error metrics (lower is better)
+  error_rate:
+    direction: lower_is_better
+    max_regression_pct: 0  # Must not increase
+    description: "Error rate (0.0 to 1.0)"
+
+  failure_rate:
+    direction: lower_is_better
+    max_regression_pct: 0  # Must not increase
+    description: "Failure rate (0.0 to 1.0)"
+
+  # Cost metrics (lower is better)
+  cost_per_request_usd:
+    direction: lower_is_better
+    max_regression_pct: 20  # Allow <=20% cost increase
+    description: "Cost per API request (USD)"
+
+  # Cache metrics (higher is better)
+  cache_hit_rate:
+    direction: higher_is_better
+    min_improvement_pct: -10  # Allow <=10% decrease
+    description: "Cache hit rate (0.0 to 1.0)"
+
+  # Test pass rate (must be 100%)
+  test_pass_rate:
+    direction: higher_is_better
+    min_improvement_pct: 0
+    description: "Percentage of tests passing"
+
+# ============================================================================
+# EXPERIMENTS
+# ============================================================================
+# Individual experiments following the Dev Scientific Method:
+# 1. Hypothesis
+# 2. Experiment Spec (baseline vs candidate)
+# 3. Rapid Offline Evaluation
+# 4. Guardrail Gating
+# 5. Decision & Promotion
+
+experiments:
+  # -------------------------------------------------------------------------
+  # BXS-1: Beam Search Width Optimization
+  # -------------------------------------------------------------------------
+  - id: bxs-beam-width-optimization
+    owner: "CC"
+    area: "bxs_engine"
+    hypothesis: |
+      "Increasing beam search width from K=80 to K=120 will improve
+      arrangement optimality by >=2% while maintaining latency <200ms P95"
+
+    description: |
+      Test whether wider beam search improves BXS hand evaluation quality
+      without violating latency SLOs. Baseline uses K=80 (current default),
+      candidate uses K=120 (experimental).
+
+    baseline:
+      label: "beam_k_80"
+      run_command: "python3 scripts/bxs_eval_baseline.py --beam-k 80"
+      metrics_file: ".aican/baseline/bxs_beam_k80_metrics.json"
+
+    candidate:
+      label: "beam_k_120"
+      run_command: "python3 scripts/bxs_eval_candidate.py --beam-k 120"
+      metrics_file: ".aican/candidates/bxs_beam_k120_metrics.json"
+
+    metrics:
+      - accuracy
+      - latency_p50_ms
+      - latency_p95_ms
+      - latency_p99_ms
+
+    guardrails:
+      - "bxs-engine-tests"
+      - "bxs-api-tests"
+
+    notes: |
+      BLOCKED: Requires TypeScript build to be fixed first.
+      See DevAge/BXS_REALITY_CHECK_2025-11-16.md for details.
+
+  # -------------------------------------------------------------------------
+  # BXS-2: Cache Performance Validation
+  # -------------------------------------------------------------------------
+  - id: bxs-cache-performance
+    owner: "CC"
+    area: "bxs_api"
+    hypothesis: |
+      "Score memoization cache improves P95 latency by >=30% with
+      hit rate >=70% on realistic workloads"
+
+    description: |
+      Validate cache performance claims with empirical data.
+      Baseline runs with cache disabled, candidate with cache enabled.
+
+    baseline:
+      label: "cache_disabled"
+      run_command: "python3 scripts/bxs_eval_cache.py --cache-enabled false"
+      metrics_file: ".aican/baseline/bxs_cache_disabled_metrics.json"
+
+    candidate:
+      label: "cache_enabled"
+      run_command: "python3 scripts/bxs_eval_cache.py --cache-enabled true"
+      metrics_file: ".aican/candidates/bxs_cache_enabled_metrics.json"
+
+    metrics:
+      - latency_p50_ms
+      - latency_p95_ms
+      - cache_hit_rate
+
+    guardrails:
+      - "bxs-engine-tests"
+      - "bxs-api-tests"
+
+    notes: |
+      BLOCKED: Requires TypeScript build to be fixed first.
+      Expected cache hit rate: >=0.70 (70%)
+      Expected latency improvement: >=30%
+
+  # -------------------------------------------------------------------------
+  # PYTHON-1: Agent Import Dependency Fix
+  # -------------------------------------------------------------------------
+  - id: python-agent-dependency-fix
+    owner: "CC"
+    area: "python_infrastructure"
+    hypothesis: |
+      "Making aican.agents.bxs a standalone package OR installing anthropic
+      will enable BXSAgent imports without breaking existing infrastructure"
+
+    description: |
+      Test whether Python dependency changes break existing agent infrastructure.
+      Baseline is current state (import fails), candidate is with fix applied.
+
+    baseline:
+      label: "current_imports"
+      run_command: "python3 scripts/test_python_imports.py --mode baseline"
+      metrics_file: ".aican/baseline/python_imports_metrics.json"
+
+    candidate:
+      label: "fixed_imports"
+      run_command: "python3 scripts/test_python_imports.py --mode candidate"
+      metrics_file: ".aican/candidates/python_imports_metrics.json"
+
+    metrics:
+      - test_pass_rate
+      - error_rate
+
+    guardrails:
+      - "python-unit-tests"
+      - "reality-harness"
+      - "bxs-agent-smoke"
+
+    notes: |
+      Current blocker: anthropic not installed in dependency chain.
+      Options: (1) pip install anthropic, (2) standalone package, (3) lazy imports
+
+  # -------------------------------------------------------------------------
+  # TEMPLATE: Example for future experiments
+  # -------------------------------------------------------------------------
+  - id: template-experiment
+    owner: "TU"
+    area: "example"
+    hypothesis: "Clear, testable hypothesis statement"
+    description: "Detailed description of what this experiment tests"
+    enabled: false  # Disabled by default
+
+    baseline:
+      label: "baseline_label"
+      run_command: "echo 'Replace with actual command'"
+      metrics_file: ".aican/baseline/template_metrics.json"
+
+    candidate:
+      label: "candidate_label"
+      run_command: "echo 'Replace with actual command'"
+      metrics_file: ".aican/candidates/template_metrics.json"
+
+    metrics:
+      - accuracy
+      - latency_p95_ms
+
+    guardrails:
+      - "python-unit-tests"
+
+    notes: |
+      Template for copy-paste when creating new experiments.
+      Update all fields before enabling.
+
+# ============================================================================
+# METADATA
+# ============================================================================
+# Framework metadata for tracking and versioning
+
+framework:
+  name: "AiCan Dev Scientific Method"
+  version: "1.0.0"
+  principles:
+    - "AI-speed iteration"
+    - "0 regression guarantees"
+    - "Evidence-based decision making"
+    - "Guardrails first, optimization second"
+
+  references:
+    - "CLAUDE.md - Anti-Hallucination Protocol"
+    - "DevAge/BXS_REALITY_CHECK_2025-11-16.md"
+    - "Google SRE Book - Monitoring and Alerting"
+    - "Meta Pluribus - Experimentation Framework"
+    - "AWS Well-Architected - Operational Excellence"
+
+  created: "2025-11-16"
+  updated: "2025-11-16"

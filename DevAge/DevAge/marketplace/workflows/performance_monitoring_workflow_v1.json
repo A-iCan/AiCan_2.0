@@ -1,0 +1,74 @@
+{
+  "id": "performance_monitoring_workflow_v1",
+  "name": "Performance Monitoring Workflow",
+  "description": "Continuous statistical monitoring of agent performance with real-time Notion dashboards and automated anomaly detection.",
+  "version": "1.0.0",
+  "author": "AiCan Team",
+  "created_at": "2025-11-16T14:14:03.131413",
+  "agent_composition": [
+    "taa_statistical_v1",
+    "notion_integration_v1",
+    "tu_orchestrator_v2"
+  ],
+  "orchestration_mode": "parallel",
+  "workflow_steps": [
+    {
+      "step": 1,
+      "agent": "taa_statistical_v1",
+      "action": "continuous_monitoring",
+      "description": "Monitor performance metrics with anomaly detection",
+      "input": {
+        "metrics_stream": "agent_metrics",
+        "detection_method": "MAD",
+        "threshold": 3.5
+      },
+      "output": "performance_analysis",
+      "mode": "continuous"
+    },
+    {
+      "step": 2,
+      "agent": "notion_integration_v1",
+      "action": "real_time_dashboard",
+      "description": "Update Notion dashboard in real-time",
+      "input": {
+        "analysis": "performance_analysis",
+        "update_frequency": "60s"
+      },
+      "output": "dashboard_url",
+      "mode": "continuous"
+    },
+    {
+      "step": 3,
+      "agent": "tu_orchestrator_v2",
+      "action": "escalate_on_anomaly",
+      "description": "Escalate to user when anomalies detected",
+      "input": {
+        "anomalies": "detected_anomalies",
+        "severity_threshold": "P1"
+      },
+      "output": "escalation_status",
+      "mode": "conditional"
+    }
+  ],
+  "expected_outcomes": {
+    "monitoring_active": true,
+    "dashboard_updated": "< 60s latency",
+    "anomaly_detection_rate": "> 95%",
+    "false_positive_rate": "< 5%"
+  },
+  "use_cases": [
+    "Production monitoring",
+    "SLA compliance tracking",
+    "Cost anomaly detection",
+    "Performance regression detection"
+  ],
+  "pricing": {
+    "estimated_cost_per_hour": 0.3,
+    "breakdown": {
+      "taa_statistical": 0.15,
+      "notion_integration": 0.1,
+      "tu_orchestrator": 0.05
+    }
+  },
+  "composition": "<coroutine object AgentCompositionEngine.compose_workflow at 0x7eea613c2200>"
+}

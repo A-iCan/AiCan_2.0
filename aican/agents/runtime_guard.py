@@ -216,16 +216,20 @@ def check_core_agents() -> List[AgentRuntimeStatus]:
         until we have proper process management or health endpoints.
     """
     # Define core P0 agents with their expected process patterns
-    # Note: Most AiCan agents are on-demand, not persistent processes
-    # So we're documenting expected patterns even if not currently running
+    # Updated per GG Lead Strategist Directive - Focus on monetization pipeline
+    # HINTS correspond to the long-running daemon scripts for core agents
     hints = [
         # P0 agents - critical for sales/monetization pipeline
+        ("MasterTAAAgent", "master_taa_agent.py", True),
+        ("GmailProductAgent", "gmail_product_agent_daemon.py", True),
+        ("OfferSlotEngineAPI", "offer_api_server.py", True),
+
+        # Legacy P0 agents - still monitored
         ("product_agent_h59", "product_agent_h59", True),
-        ("gmail_product_agent", "gmail_product_agent", True),
         ("notion_integration_agent", "notion_integration_agent", True),
-        ("n8n_automation_agent", "n8n_automation_agent", False),
 
         # P1 agents - important but not blockers
+        ("n8n_automation_agent", "n8n_automation_agent", False),
         ("email_agent", "email_agent", False),
         ("master_orchestrator", "master_orchestrator", False),
     ]

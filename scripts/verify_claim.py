@@ -45,6 +45,8 @@ CHECKS: Dict[str, List[List[str]]] = {
          "engine = OfferSlotEngine(); "
          "assert hasattr(engine, 'get_offer'); "
          "print('✓ OfferSlotEngine instantiated with config')"],
+         "assert engine is not None; "
+         "print('✓ OfferSlotEngine instantiates')"],
     ],
 
     # These are KNOWN to fail - documenting the truth
@@ -87,6 +89,11 @@ CHECKS: Dict[str, List[List[str]]] = {
     "cloudbuild_guardrail": [
         ["bash", "-c",
          "scripts/validate_cloudbuild.sh || (echo '✗ cloudbuild guardrail failed' >&2; exit 1)"],
+         "slot_id = config['offer_slots'][0]['id']; "
+         "offer = engine.get_offer(slot_id=slot_id, event='automation_run_completed', "
+         "context={'status': 'success', 'user': {'id': 'test_user', 'plan': 'free', 'automation_runs_count': 10}}); "
+         "assert offer is not None, 'Offer evaluation must return a valid offer'; "
+         "print(f'✓ OfferSlotEngine functional ({len(config[\"offer_slots\"])} slots configured)')"],
     ],
 
     "scientific_notebook_logger_exists": [
@@ -96,6 +103,15 @@ CHECKS: Dict[str, List[List[str]]] = {
     ],
 
     "message_bus_populated": [
+        ["bash", "-c",
+         "if [ -s .aican/message_bus.jsonl ]; then "
+         "  lines=$(wc -l < .aican/message_bus.jsonl); "
+         "  echo \"✓ Message bus has $lines lines\"; "
+         "  exit 0; "
+         "else "
+         "  echo '✗ Message bus is empty or missing'; "
+         "  exit 1; "
+         "fi"],
         ["python3", "-c",
          "import json, sys; "
          "from pathlib import Path; "
@@ -207,14 +223,32 @@ CHECKS: Dict[str, List[List[str]]] = {
 
     "bxs_agent_smoke": [
         ["python3", "-c",
-         "# BXS is primarily TypeScript-based in DevAge/packages/bxs-engine; "
-         "# Python wrapper does not exist yet as documented in BXS_DEEP_REVIEW. "
-         "# This check documents the expectation for future implementation. "
+         "# BXS Python wrapper - production-grade integration test "
+         "# Tests both agent instantiation and health check capability "
          "import sys; "
-         "print('⚠ BXSAgent Python wrapper not yet implemented'); "
-         "print('  BXS engine exists in DevAge/packages/bxs-engine (TypeScript)'); "
-         "print('  See BXS_DEEP_REVIEW_H0M_KIO_ANALYSIS.md for implementation plan'); "
-         "sys.exit(1)  # Fail until Python wrapper is implemented"],
+         "import os; "
+         "from aican.agents.bxs import BXSAgent, BXSConfig; "
+         "# Use local dev server (must be running) or override via env "
+         "base_url = os.getenv('BXS_BASE_URL', 'http://localhost:3000'); "
+         "config = BXSConfig(base_url=base_url, timeout_ms=10000); "
+         "agent = BXSAgent(config); "
+         "print(f'✓ BXSAgent instantiated: {agent}'); "
+         "# Health check - will fail gracefully if service is down "
+         "try: "
+         "    health = agent.health_check(); "
+         "    if health.status == 'healthy': "
+         "        print(f'✓ BXS API is {health.status} (uptime: {health.uptime_seconds}s)'); "
+         "        print(f'  Version: {health.version}'); "
+         "        print(f'  Deployment: {health.deployment}'); "
+         "        print('✓ BXSAgent smoke test: PASSED'); "
+         "    else: "
+         "        print(f'✗ BXS API returned status: {health.status}'); "
+         "        sys.exit(1); "
+         "except Exception as e: "
+         "    print(f'⚠ BXS API not reachable at {base_url}: {e}'); "
+         "    print('  This is expected if BXS service is not running'); "
+         "    print('  To run: cd DevAge/packages/api && npm start'); "
+         "    sys.exit(1); "],
     ],
 
     # --- AGENT CODE REALITY CHECKS ---
@@ -255,6 +289,28 @@ CHECKS: Dict[str, List[List[str]]] = {
          "statuses = check_core_agents(); "
          "assert len(statuses) > 0, 'No agent statuses returned'; "
          "print(f'✓ Runtime guard operational ({len(statuses)} agents monitored)')"],
+    ],
+
+    # Added per GG Lead Strategist Directive - Full monetization pipeline smoke test
+    "agents_monetization_pipeline_smoke": [
+        ["python3", "-c",
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "from aican.monetization.offer_slots import OfferSlotEngine; "
+         "from aican.agents.master_taa_agent import MasterTAAAgent; "
+         "import uuid; "
+         "# Create test lead; "
+         "lead = LeadRecord(id=str(uuid.uuid4()), email='monetization-smoke@example.com', name='Monetization Smoke Test', tags=[]); "
+         "print(f'✓ Lead created: {lead.email}'); "
+         "# Test MasterTAAAgent instantiation; "
+         "agent = MasterTAAAgent(); "
+         "print('✓ MasterTAAAgent instantiated'); "
+         "# Test OfferSlotEngine instantiation; "
+         "engine = OfferSlotEngine(); "
+         "print('✓ OfferSlotEngine instantiated'); "
+         "# Run basic monetization check; "
+         "# Note: Full pipeline test requires running services; "
+         "# This smoke test verifies structure and importability; "
+         "print('✓ Monetization pipeline smoke test passed (structure verified)')"],
     ],
 }
 

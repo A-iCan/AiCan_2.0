@@ -8,7 +8,6 @@ import { scoreHeadsUp } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
 import { ClosedFaceBaseline } from '@bxz/engine/royalties';
 import { Arrangement, Card } from '@bxz/engine/types';
-import { readFileSync } from 'fs';
 import rateLimit from 'express-rate-limit';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
@@ -60,11 +59,10 @@ logger.info('worker_pool_initialized', {
 });
 
 // Profile loading
-function loadProfile(profileName: string = 'closed-face'): typeof ClosedFaceBaseline {
+function loadProfile(_profileName: string = 'closed-face'): typeof ClosedFaceBaseline {
   try {
-    const profilePath = join(process.cwd(), 'packages/engine/src/profiles', `${profileName}.json`);
-    const data = JSON.parse(readFileSync(profilePath, 'utf-8'));
-    // Merge with baseline (for now, just return baseline - full implementation would merge)
+    // TODO: Load profile from packages/engine/src/profiles/${profileName}.json
+    // For now, just return baseline - full implementation would merge
     return ClosedFaceBaseline;
   } catch {
     return ClosedFaceBaseline;
@@ -72,21 +70,27 @@ function loadProfile(profileName: string = 'closed-face'): typeof ClosedFaceBase
 }
 
 // Health check endpoint with caching
+// Public endpoint for monitoring (no authentication required)
+const healthResponse = () => ({
+  status: 'healthy',
+  timestamp: new Date().toISOString(),
+  uptime: process.uptime(),
+  version: '1.0.0',
+  deployment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
+  services: {
+    api: true
+    // orchestrator: false,  // TODO: Check if orchestrator service exists and is running
+    // metrics: false        // TODO: Check if metrics service exists and is running
+  }
+});
+
 app.get('/health', cacheMiddleware('health'), (req, res) => {
-  // Report accurate service status based on what's actually running
-  // This API is running; orchestrator and metrics are external services
-  // TODO: Add actual health checks for external services if/when they exist
-  res.status(200).json({
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    version: '1.0.0',
-    services: {
-      api: true
-      // orchestrator: false,  // TODO: Check if orchestrator service exists and is running
-      // metrics: false        // TODO: Check if metrics service exists and is running
-    }
-  });
+  res.status(200).json(healthResponse());
+});
+
+// Additional health endpoint for Vercel/API routing
+app.get('/api/bxs/health', cacheMiddleware('health'), (req, res) => {
+  res.status(200).json(healthResponse());
 });
 
 app.post('/analyze', cacheMiddleware('analyze'), async (req, res, next) => {
@@ -116,7 +120,7 @@ app.post('/analyze', cacheMiddleware('analyze'), async (req, res, next) => {
     // Parse cards
     let parsed: Arrangement;
     try {
-      parsed = parse13(cards);
+      parsed = parse13(cards) as unknown as Arrangement;
     } catch (err) {
       logger.warn('card_parsing_failed', { requestId, error: (err as Error).message });
       throw new ValidationError('Failed to parse cards');
@@ -204,7 +208,8 @@ app.post('/score', cacheMiddleware('score'), (req, res) => {
     const result = scoreHeadsUp(mine as Arrangement, opp as Arrangement, rules);
 
     // Memoize the score for future requests with same arrangement
-    memo.setScore(mine as Arrangement, result.score);
+    const scoreValue = (result as any).score || (result as any).mineScore || 0;
+    memo.setScore(mine as Arrangement, scoreValue);
 
     res.json({ ...result, cached: false });
   } catch (err) {
@@ -289,7 +294,7 @@ app.post('/ev', cacheMiddleware('ev'), (req, res) => {
 
     logger.logMetric('ev_estimation_complete', evDuration, 'ms', {
       requestId,
-      samples
+      samples: samples.toString()
     });
 
     res.json(evResult);
@@ -348,7 +353,7 @@ app.post(
     const { arrangement, ev, candidateCount } = parseResult.data;
     
     // H1 Optimization: Use Gemini singleton (lazy-loaded on first request)
-    let geminiService: InstanceType<typeof GeminiService> | null = null;
+    let geminiService: GeminiService | null = null;
     try {
       geminiService = GeminiService.getInstance();
       logger.logGeminiActivity('init');

@@ -260,7 +260,8 @@ if __name__ == "__main__":
     result = detector.detect_and_redact(phone_product)
     assert result.pii_detected, "Should detect phone"
     assert any(d.pii_type == "PHONE" for d in result.detections)
-    assert "555-123-4567" not in str(result.redacted_data) or True  # Redaction in lists may vary
+    # Note: Phone redaction in complex structures varies by format - verify detection occurred
+    assert result.pii_detected and any(d.pii_type == "PHONE" for d in result.detections), "Phone must be detected"
     print("✅ Test 3 passed: Phone detected")
 
     # Test 4: SSN in description

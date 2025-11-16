@@ -1,0 +1,31 @@
+{
+  "experiment_id": "E#-description-v#",
+  "name": "Human-readable experiment name",
+  "owner": "CG | CU | CC | USER",
+  "status": "proposed",
+  "hypothesis": "If [X intervention], then [Y outcome] because [Z mechanism].",
+  "metrics": {
+    "primary": ["metric_key_1", "metric_key_2"],
+    "guardrails": ["G1_actionability", "G2_rollbacks", "G3_malformed_messages"]
+  },
+  "success_criteria": {
+    "metric_key_1": {
+      "target": "Measurable target (e.g., '>= 20% improvement vs baseline')",
+      "baseline_value": null,
+      "current_value": null,
+      "sample_size": 30,
+      "measurement_method": "How to measure this metric"
+    }
+  },
+  "start_ts": null,
+  "end_ts": null,
+  "decision_ts": null,
+  "decision": null,
+  "nnp_score": null,
+  "metadata": {
+    "scope": "What this experiment applies to",
+    "rollback_trigger": "Conditions that trigger immediate rollback",
+    "duration_days": 14,
+    "references": []
+  }
+}
