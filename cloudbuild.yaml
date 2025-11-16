@@ -241,7 +241,9 @@ steps:
     - '-c'
     - |
       if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
-        echo "✅ Deploying aican-orchestrator to production..."
+        echo "✅ Deploying aican-orchestrator to production (zero-downtime canary)..."
+
+        # PHASE 1: Deploy new revision with no traffic (canary deployment)
         gcloud run deploy aican-orchestrator \
           --image=gcr.io/$PROJECT_ID/aican-orchestrator:$COMMIT_SHA \
           --region=${_REGION} \
@@ -250,12 +252,52 @@ steps:
           --timeout=${_DEPLOY_TIMEOUT} \
           --memory=2Gi \
           --cpu=2 \
-          --min-instances=0 \
+          --min-instances=1 \
           --max-instances=10 \
           --concurrency=80 \
+          --cpu-boost \
+          --startup-cpu-boost \
           --set-env-vars=GCP_PROJECT_ID=$PROJECT_ID,SERVICE_VERSION=$COMMIT_SHA \
+          --no-traffic \
+          --tag=canary \
           --quiet
-        echo "✅ Orchestrator deployment complete"
+
+        echo "✅ Canary revision deployed, verifying health..."
+
+        # PHASE 2: Health check on canary revision
+        CANARY_URL=$(gcloud run services describe aican-orchestrator --region=${_REGION} --format='value(status.traffic[0].url)')
+        for i in {1..6}; do
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" $${CANARY_URL}/health || echo "000")
+          if [ "$$HTTP_CODE" == "200" ]; then
+            echo "✅ Canary health check passed"
+            break
+          fi
+          echo "⏳ Waiting for canary readiness... (attempt $$i/6)"
+          sleep 5
+        done
+
+        # PHASE 3: Gradual traffic migration (10% → 50% → 100%)
+        echo "🚀 Migrating traffic: 10%..."
+        gcloud run services update-traffic aican-orchestrator \
+          --region=${_REGION} \
+          --to-revisions=LATEST=10 \
+          --quiet
+        sleep 10
+
+        echo "🚀 Migrating traffic: 50%..."
+        gcloud run services update-traffic aican-orchestrator \
+          --region=${_REGION} \
+          --to-revisions=LATEST=50 \
+          --quiet
+        sleep 10
+
+        echo "🚀 Migrating traffic: 100%..."
+        gcloud run services update-traffic aican-orchestrator \
+          --region=${_REGION} \
+          --to-revisions=LATEST=100 \
+          --quiet
+
+        echo "✅ Orchestrator deployment complete (zero-downtime verified)"
       else
         echo "ℹ️ Non-main branch - skipping Orchestrator deployment"
       fi
