@@ -250,15 +250,15 @@ steps:
 
         # Test Orchestrator health endpoint
         ORCH_URL=$(gcloud run services describe aican-orchestrator --region ${_REGION} --format 'value(status.url)')
-        echo "Testing orchestrator: $ORCH_URL/health"
+        echo "Testing orchestrator: $$ORCH_URL/health"
 
         for i in {1..12}; do
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" $ORCH_URL/health || echo "000")
-          if [ "$HTTP_CODE" == "200" ]; then
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" $$ORCH_URL/health || echo "000")
+          if [ "$$HTTP_CODE" == "200" ]; then
             echo "✅ Orchestrator health check passed"
             break
           fi
-          echo "⏳ Waiting for orchestrator... (attempt $i/12)"
+          echo "⏳ Waiting for orchestrator... (attempt $$i/12)"
           sleep 5
         done
 
