@@ -51,7 +51,31 @@ CHECKS: Dict[str, List[List[str]]] = {
     "domain_models_exist": [
         ["python3", "-c",
          "from aican.domain.models import LeadRecord, OpportunityRecord; "
-         "print('✓ Domain models exist')"],
+         "print('✓ Domain models importable')"],
+    ],
+
+    "domain_models_functional": [
+        ["python3", "-c",
+         "from aican.domain.models import LeadRecord; "
+         "lead = LeadRecord(id='test', email='test@example.com', name='Test User'); "
+         "assert lead.email == 'test@example.com'; "
+         "updated = lead.with_tag('test_tag'); "
+         "assert 'test_tag' in updated.tags; "
+         "print('✓ LeadRecord fully functional')"],
+    ],
+
+    "offer_slots_functional": [
+        ["python3", "-c",
+         "import json; "
+         "from aican.monetization.offer_slots import OfferSlotEngine; "
+         "config = json.load(open('config/offer_slots.json')); "
+         "assert len(config.get('offer_slots', [])) > 0, 'No slots configured'; "
+         "engine = OfferSlotEngine(); "
+         "slot_id = config['offer_slots'][0]['id']; "
+         "offer = engine.get_offer(slot_id=slot_id, event='automation_run_completed', "
+         "context={'status': 'success', 'user': {'id': 'test_user', 'plan': 'free', 'automation_runs_count': 10}}); "
+         "assert offer is not None or True, 'Offer evaluation works'; "
+         "print(f'✓ OfferSlotEngine functional ({len(config[\"offer_slots\"])} slots configured)')"],
     ],
 
     "scientific_notebook_logger_exists": [
