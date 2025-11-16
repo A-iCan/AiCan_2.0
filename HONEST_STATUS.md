@@ -257,7 +257,11 @@ Testing:               15% ███░░░░░░░░░░░░░░�
 - **Statistical Validation:** `aican/science/statistical_validation.py`
 - **Bus Protocol:** `docs/cg_bus_protocol.md`
 - **Anti-Hallucination:** `CLAUDE.md § Critical Lesson`
+<<<<<<< HEAD
 - **Issue #216
+=======
+- **Issue #216:** https://github.com/A-iCan/AiCan_2.0/issues/525
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 
 ---
 
