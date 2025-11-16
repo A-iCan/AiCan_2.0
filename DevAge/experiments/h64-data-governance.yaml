@@ -1,0 +1,376 @@
+# H64 Data Governance Experiment Specification
+#
+# Implements pre-execution data validation guardrail for revenue agents (H59/H60)
+# Following industry best practices from Salesforce, Google, AWS, and Meta
+
+hypothesis_id: H64-DATA-GOVERNANCE
+version: "1.0.0"
+status: INTEGRATION_PENDING
+owner: CC (Claude Code)
+business_sponsor: GG (Lead Strategist)
+priority: P0  # Blocks H59/H60 revenue agents
+created: "2025-11-16"
+experiment_type: INFRASTRUCTURE_QUALITY
+
+---
+## Hypothesis Statement
+
+hypothesis:
+  statement: |
+    If we deploy a Data Governance Agent (H64) that validates product registry data
+    before H59/H60 execution, then we will reduce downstream errors by ≥95% while
+    maintaining latency overhead ≤100ms P95 and false positive rate ≤1%.
+
+  rationale: |
+    Current state: H59 ProductAgent operates on unvalidated data (data/product_spec.yaml missing).
+    Risk: GIGO (Garbage In, Garbage Out) causes revenue errors in pricing/proposals.
+    Solution: Pre-execution validation blocks bad data before monetization workflows.
+
+  industry_precedent:
+    - Salesforce Einstein Trust Layer (zero retention, PII redaction)
+    - Google Vertex AI Guardrails (input/output validation)
+    - AWS Bedrock (PII detection, content filtering)
+    - Meta FBLearner (schema validation, data lineage)
+
+---
+## Metrics
+
+metrics:
+  primary:
+    name: invalid_data_detection_rate
+    baseline: 0.00  # No validation currently
+    target: 0.99  # 99% detection rate
+    measurement: |
+      Test with 100 invalid products. Count: detected / total.
+      Statistical test: proportion z-test, p < 0.05
+
+  secondary:
+    - name: downstream_error_reduction
+      baseline: 1.00  # 100% error propagation without validation
+      target: 0.05  # ≤5% errors (95% reduction)
+      measurement: |
+        Measure H59/H60 error rate with vs without H64.
+        Statistical test: two-sample t-test, p < 0.05
+
+    - name: compliance_tagging_rate
+      baseline: 0.00  # No tagging currently
+      target: 1.00  # 100% coverage
+      measurement: Count PII/GDPR/HIPAA tags for applicable products
+
+  guardrails:
+    - name: latency_p95_ms
+      threshold_max: 100
+      measurement: P95 latency across ≥1000 validations
+
+    - name: false_positive_rate
+      threshold_max: 0.01  # ≤1%
+      measurement: Valid products rejected / total valid products
+
+    - name: h59_backward_compatibility
+      threshold_min: 1.00  # 100% compatible
+      measurement: H59 tests pass with H64 enabled
+
+---
+## Experiment Design
+
+experiment:
+  phases:
+    - phase: E1_SANDBOX
+      description: Validate H64 in isolation with mock data
+      duration: 1 week
+      sample_size: 100 products (50 valid, 50 invalid)
+      success_criteria:
+        - Detection rate ≥ 99%
+        - False positive rate ≤ 1%
+        - P95 latency ≤ 100ms
+        - Zero PII leakage in logs
+
+    - phase: E2_INTEGRATION
+      description: Integrate H64 with H59 ProductAgent
+      duration: 1 week
+      sample_size: 30 real product workflows
+      success_criteria:
+        - H59 backward compatibility = 100%
+        - Downstream errors ≤ 5%
+        - No latency regression >10%
+
+    - phase: E3_PRODUCTION
+      description: Deploy to production with monitoring
+      duration: 2 weeks
+      sample_size: All product data
+      success_criteria:
+        - Zero false positives in production
+        - Compliance audit passing (Legal + Security review)
+        - SOC 2 readiness confirmed
+
+  control_group: H59/H60 without H64 validation (current state)
+  treatment_group: H59/H60 with H64 validation
+
+  randomization: N/A (infrastructure change, not A/B test)
+
+---
+## Validation Criteria
+
+validation:
+  statistical_tests:
+    - test: proportion_z_test
+      hypothesis: p_detected ≥ 0.99
+      significance: p < 0.05
+      sample_size: n ≥ 100 invalid products
+
+    - test: proportion_z_test
+      hypothesis: p_false_positive ≤ 0.01
+      significance: p < 0.05
+      sample_size: n ≥ 100 valid products
+
+  operational_requirements:
+    - latency_p95_ms ≤ 100
+    - zero_pii_leakage: true
+    - h59_compatibility: 100%
+    - audit_log_completeness: 100%
+
+  business_requirements:
+    - legal_approval: required
+    - security_penetration_test: required
+    - soc2_audit_scheduled: true
+    - vp_engineering_approval: required
+
+---
+## Implementation
+
+implementation:
+  components:
+    - name: SchemaValidator
+      path: aican/agents/data_governance_agent_h64/tools/schema_validator.py
+      tests: tests/test_data_governance_h64.py::TestSchemaValidator
+      coverage_target: 80%
+
+    - name: PIIDetector
+      path: aican/agents/data_governance_agent_h64/tools/pii_detector.py
+      tests: tests/test_data_governance_h64.py::TestPIIDetector
+      coverage_target: 80%
+
+    - name: ComplianceTagger
+      path: aican/agents/data_governance_agent_h64/tools/compliance_tagger.py
+      tests: tests/test_data_governance_h64.py::TestComplianceTagger
+      coverage_target: 80%
+
+    - name: DataGovernanceAgentH64
+      path: aican/agents/data_governance_agent_h64.py
+      tests: tests/test_data_governance_h64.py
+      coverage_target: 85%
+
+  data_sources:
+    - name: canonical_product_registry
+      path: data/product_spec.yaml
+      description: Source-of-truth product data for H59/H60
+      validation_agent: H64-DATA-GOVERNANCE
+
+  integration_points:
+    - agent: H59_ProductAgent
+      integration_type: pre_execution_validation
+      blocking: true  # H64 failure blocks H59 execution
+
+    - agent: H60_SalesAgent
+      integration_type: pre_execution_validation
+      blocking: true  # H64 failure blocks H60 execution
+
+---
+## Risks and Mitigation
+
+risks:
+  - risk: False positives block valid revenue workflows
+    probability: LOW
+    impact: HIGH
+    mitigation: |
+      - Extensive golden dataset validation (n=100)
+      - False positive rate guardrail ≤1%
+      - Feature flag for emergency disable
+      - Fallback to warnings instead of blocking (E1/E2 phases)
+
+  - risk: Latency overhead degrades H59/H60 performance
+    probability: LOW
+    impact: MEDIUM
+    mitigation: |
+      - In-memory validation (no external APIs)
+      - P95 latency guardrail ≤100ms
+      - Performance tests with n=1000 validations
+      - Caching for repeated validations (future enhancement)
+
+  - risk: PII leakage in audit logs
+    probability: LOW
+    impact: CRITICAL
+    mitigation: |
+      - Zero-retention policy (Salesforce pattern)
+      - Redaction before logging
+      - Security penetration testing
+      - Compliance audit by Legal team
+
+  - risk: Schema drift breaks existing products
+    probability: MEDIUM
+    impact: MEDIUM
+    mitigation: |
+      - Version schema (current: 1.0.0)
+      - Backward compatibility tests
+      - Gradual rollout (E1 → E2 → E3)
+      - Deprecation warnings for old formats
+
+---
+## Success Criteria (KIO Decision)
+
+kio_thresholds:
+  KEEP:  # Deploy to production, strengthen
+    - invalid_data_detection_rate ≥ 0.99
+    - false_positive_rate ≤ 0.01
+    - latency_p95_ms ≤ 100
+    - downstream_error_reduction ≥ 0.95
+    - business_approval: true
+
+  INTEGRATE:  # Iterate in E2, adapt
+    - invalid_data_detection_rate 0.90-0.98
+    - false_positive_rate 0.01-0.05
+    - latency_p95_ms 100-200
+    - downstream_error_reduction 0.75-0.94
+
+  OMIT:  # Archive, do not deploy
+    - invalid_data_detection_rate < 0.90
+    - false_positive_rate > 0.05
+    - latency_p95_ms > 200
+    - downstream_error_reduction < 0.75
+    - business_approval: false
+
+---
+## Rollout Plan
+
+rollout:
+  - stage: E1_SANDBOX
+    environment: dev
+    traffic: 0%  # Isolated testing
+    duration: 1 week
+    rollback_criteria:
+      - Any test failure in tests/test_data_governance_h64.py
+      - Detection rate < 95%
+
+  - stage: E2_INTEGRATION
+    environment: staging
+    traffic: 100%  # All staging traffic
+    duration: 1 week
+    rollback_criteria:
+      - H59 test failures
+      - False positive rate > 5%
+      - Latency P95 > 200ms
+
+  - stage: E3_CANARY
+    environment: production
+    traffic: 10%  # Canary rollout
+    duration: 3 days
+    rollback_criteria:
+      - Any false positive in production
+      - Customer complaints
+
+  - stage: E4_FULL_PRODUCTION
+    environment: production
+    traffic: 100%
+    duration: ongoing
+    monitoring:
+      - CloudWatch metrics for latency
+      - Error rate dashboards
+      - PII detection alerts
+
+---
+## Documentation
+
+documentation:
+  - type: hypothesis
+    path: docs/hypotheses/H64_data_governance.md
+    status: complete
+
+  - type: implementation
+    path: aican/agents/data_governance_agent_h64/README.md
+    status: pending
+
+  - type: tests
+    path: tests/test_data_governance_h64.py
+    status: complete
+
+  - type: runbook
+    path: docs/runbooks/h64_incident_response.md
+    status: pending
+
+---
+## References
+
+references:
+  industry_patterns:
+    - Salesforce Einstein Trust Layer (2024-2025)
+    - Google Vertex AI Guardrails (2025)
+    - AWS Bedrock PII Detection (2024-2025)
+    - Meta FBLearner Schema Validation (2024)
+
+  internal_frameworks:
+    - AiDSM (docs/AICAN_DEV_SCIENTIFIC_METHOD.md)
+    - SOP v25.1 (§ 0.9 IFF Protocol)
+    - Anti-Hallucination Protocol (CLAUDE.md 2025-08-09)
+    - KASD Framework (KNOW, ASSESS, STRATEGIZE, DELEGATE)
+
+  related_hypotheses:
+    - H59: Product Agent (data consumer)
+    - H60: Sales & Pricing Agent (data consumer)
+    - H63: ADSM Statistical Evaluation (validation framework)
+    - H62: Autonomy Blueprint (deployment infrastructure)
+
+---
+## Experiment Timeline
+
+timeline:
+  - date: "2025-11-16"
+    event: H64 hypothesis defined
+    status: COMPLETE
+
+  - date: "2025-11-16"
+    event: Implementation complete (agent + tools + tests)
+    status: COMPLETE
+
+  - date: "2025-11-16"
+    event: Integration tests (n=40, exceeds n≥30)
+    status: COMPLETE
+
+  - date: "2025-11-17 to 2025-11-23"
+    event: E1 Sandbox testing
+    status: PENDING
+
+  - date: "2025-11-24 to 2025-11-30"
+    event: E2 Integration with H59
+    status: PENDING
+
+  - date: "2025-12-01"
+    event: Legal + Security compliance review
+    status: PENDING
+
+  - date: "2025-12-08"
+    event: E3 Production deployment decision
+    status: PENDING
+
+---
+## Notes
+
+notes: |
+  H64 is a critical infrastructure guardrail that blocks GIGO before revenue workflows.
+  This is NOT an optional feature - it's a P0 quality gate for H59/H60 monetization.
+
+  Key architectural decisions:
+  - Zero external dependencies (in-memory validation for speed)
+  - Zero PII retention (Salesforce Trust Layer pattern)
+  - Blocking execution on failure (fail-safe, not fail-open)
+  - Compliance-first design (GDPR/HIPAA/CCPA from day 1)
+
+  Success metrics are intentionally strict:
+  - 99% detection (not 95%) because revenue errors are costly
+  - 1% false positive (not 5%) because blocking valid workflows hurts sales
+  - 100ms latency (not 500ms) because H59/H60 are user-facing
+
+contact:
+  technical_lead: CC (Claude Code)
+  business_sponsor: GG (Lead Strategist)
+  compliance_review: Legal + Security Teams
+  escalation: GG → VP Engineering → CFO (for production approval)
