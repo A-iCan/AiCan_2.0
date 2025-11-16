@@ -1,0 +1,67 @@
+# AiCan Master TAA Agent - Production systemd Service
+# Location: /etc/systemd/system/aican-master-taa-agent.service
+# Enable: sudo systemctl enable aican-master-taa-agent.service
+# Start: sudo systemctl start aican-master-taa-agent.service
+# Status: sudo systemctl status aican-master-taa-agent.service
+# Logs: journalctl -u aican-master-taa-agent.service -f
+
+[Unit]
+Description=AiCan Master TAA Agent - Autonomous Lead Processing Daemon
+Documentation=https://github.com/A-iCan/AiCan_2.0/blob/main/docs/TAA_PRODUCTION_DEPLOYMENT.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Execution configuration
+Type=simple
+User=aican
+Group=aican
+WorkingDirectory=/opt/aican
+
+# Core execution command
+ExecStart=/usr/bin/python3 /opt/aican/aican/agents/master_taa_daemon.py --daemon
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Logging configuration (systemd journal)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=aican-taa-agent
+
+# Restart policy (SRE best practices - indefinite restarts)
+Restart=always
+RestartSec=10s
+StartLimitIntervalSec=0
+StartLimitBurst=5
+
+# Resource limits (prevent runaway processes)
+MemoryMax=2G
+MemoryHigh=1.5G
+CPUQuota=100%
+TasksMax=256
+LimitNOFILE=65536
+
+# Security hardening (systemd-analyze security target: < 5.0)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/aican/logs /opt/aican/.aican
+CapabilityBoundingSet=
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+MemoryDenyWriteExecute=true
+PrivateNetwork=false
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+LockPersonality=true
+RemoveIPC=true
+
+# Environment variables
+Environment="PYTHONUNBUFFERED=1"
+Environment="LOG_LEVEL=INFO"
+Environment="PYTHONPATH=/opt/aican"
+
+[Install]
+WantedBy=multi-user.target
