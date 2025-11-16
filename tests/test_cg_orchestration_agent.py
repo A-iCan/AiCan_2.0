@@ -9,7 +9,7 @@ Validates:
 """
 
 import uuid
-from aican.agents.orchestrator.cg_coordination_agent import (
+from aican.orchestration.cg_coordination_agent import (
     CGCoordinationAgent,
     bus_message_from_dict,
 )
