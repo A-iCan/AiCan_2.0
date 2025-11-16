@@ -1,0 +1,94 @@
+name: H63 Weekly Cost Guardrail
+
+# Schedule: Every Monday at 09:00 UTC (weekly cost assessment)
+on:
+  schedule:
+    - cron: '0 9 * * 1'  # Every Monday at 09:00 UTC
+
+  # Allow manual triggering for testing
+  workflow_dispatch:
+    inputs:
+      budget_limit:
+        description: 'Weekly budget limit (USD)'
+        required: false
+        default: '40.0'
+      team_bus_issue:
+        description: 'Team Bus GitHub Issue number'
+        required: false
+        default: '216'
+
+jobs:
+  weekly-cost-assessment:
+    name: Run H63 Cost Assessment
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write  # Required for Team Bus posting
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt || echo "No requirements.txt found, installing core deps"
+          pip install google-cloud-bigquery google-cloud-pubsub pydantic anthropic
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Run H63 Cost Guardrail Workflow
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m aican.workflows.mlops.h63_cost_guardrail_workflow \
+            --budget ${{ github.event.inputs.budget_limit || '40.0' }} \
+            --team-bus-issue ${{ github.event.inputs.team_bus_issue || '216' }}
+
+      - name: Upload workflow results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h63-cost-report-${{ github.run_number }}
+          path: |
+            *.log
+            **/h63*.json
+          retention-days: 90
+
+      - name: Notify on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue_number = ${{ github.event.inputs.team_bus_issue || '216' }};
+            const message = `
+            **ALERT: H63 Cost Guardrail Workflow Failed**
+
+            **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            **Timestamp:** ${new Date().toISOString()}
+            **Priority:** P0 (Critical Guardrail Failure)
+
+            **Action Required:**
+            - Review workflow logs for error details
+            - Verify GCP authentication and BigQuery access
+            - Manual cost review may be needed
+
+            **Correlation ID:** \`h63-failure-${{ github.run_id }}\`
+            `;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              body: message
+            });
