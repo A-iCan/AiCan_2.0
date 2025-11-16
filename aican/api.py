@@ -1064,29 +1064,31 @@ async def sales_score_lead(request: SalesLeadRequest):
         from aican.state.models import AiCanAgentState
 
         agent = SalesAgent()
-        agent.initialize()
+        await agent.initialize()
 
-        # Score the lead
-        score = agent.score_lead(
-            lead_record=request.lead_record,
-            context=request.context
-        )
-
-        # Execute sales workflow
+        # Prepare state with lead data
         state = AiCanAgentState()
         state.context = {
             "lead_record": request.lead_record,
-            "lead_score": score.__dict__ if hasattr(score, '__dict__') else score,
             **request.context
         }
 
-        execution_result = agent.execute(state)
+        # Execute sales workflow (includes scoring)
+        execution_result = await agent.execute(state)
+
+        if not execution_result.get("success"):
+            raise HTTPException(
+                status_code=400,
+                detail=execution_result.get("error", "Sales agent execution failed")
+            )
 
         return SalesLeadResponse(
             status="success",
-            lead_score=score.__dict__ if hasattr(score, '__dict__') else score,
+            lead_score=execution_result.get("lead_score", {}),
             execution_result=execution_result
         )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"❌ [Sales] Failed to process lead: {e}")
         raise HTTPException(status_code=500, detail=str(e))

@@ -335,6 +335,55 @@ class SalesAgent(BaseSpecializedAgent):
         )
         return min(data_points / 6.0, 1.0)
 
+    async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
+        """
+        Execute sales agent workflow (required by BaseSpecializedAgent).
+
+        Args:
+            state: Current agent state with lead data in context
+
+        Returns:
+            Dict containing execution result, score, and metadata
+        """
+        try:
+            # Extract lead data from state
+            lead_record = state.context.get("lead_record", {})
+
+            if not lead_record:
+                return {
+                    "success": False,
+                    "error": "No lead_record found in state.context",
+                    "lead_score": None,
+                }
+
+            # Score the lead
+            score_result = self.score_lead(lead_record, context=state.context)
+
+            # Update state with results
+            updated_state = await self._aprocess_impl(state)
+
+            # Return execution result
+            return {
+                "success": True,
+                "lead_score": {
+                    "total_score": score_result.total_score,
+                    "segment": score_result.segment.value,
+                    "fit_score": score_result.fit_score,
+                    "engagement_score": score_result.engagement_score,
+                    "confidence": score_result.confidence,
+                    "recommended_action": score_result.recommended_action,
+                    "reasoning": score_result.reasoning,
+                },
+                "state": updated_state,
+            }
+        except Exception as e:
+            self.logger.error(f"Sales agent execution failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "lead_score": None,
+            }
+
     async def _aprocess_impl(self, state: AiCanAgentState) -> AiCanAgentState:
         """Process state asynchronously (required by BaseSpecializedAgent)."""
         # Extract lead data from state
