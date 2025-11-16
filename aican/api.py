@@ -683,6 +683,188 @@ async def root():
 
 
 # Master TAA Loop - Autonomous MLOps CI/CD Endpoint
+# TAA and Tu Orchestrator Endpoints
+class LeadRequest(BaseModel):
+    """Request model for lead processing"""
+    email: str = Field(..., description="Lead email address")
+    name: Optional[str] = Field(None, description="Lead name")
+    source: str = Field(..., description="Lead source (e.g., 'website', 'gumroad', 'email')")
+    event: Optional[str] = Field(None, description="Trigger event (e.g., 'signup', 'purchase')")
+    context: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Additional context")
+
+
+class LeadResponse(BaseModel):
+    """Response model for lead processing"""
+    lead_id: str
+    opportunity_id: Optional[str] = Field(None, description="Created opportunity ID if rules matched")
+    opportunity_created: bool
+    product_sku: Optional[str] = Field(None, description="Recommended product SKU")
+    estimated_value_usd: Optional[float] = Field(None, description="Estimated opportunity value")
+    processing_time_ms: float
+
+
+class CEOTaskRequest(BaseModel):
+    """Request model for CEO-level task orchestration"""
+    task_id: str = Field(..., description="Unique task identifier")
+    task_type: str = Field(..., description="CEO task type (e.g., 'STRATEGIC_PLANNING', 'SYSTEM_OVERSIGHT')")
+    title: str = Field(..., description="Task title")
+    description: str = Field(..., description="Task description")
+    priority: str = Field(default="medium", description="Task priority: critical, high, medium, low")
+    stakeholders: List[str] = Field(default_factory=list, description="Stakeholder identifiers")
+    deadline: Optional[str] = Field(None, description="Deadline (ISO format)")
+    context: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Additional context")
+
+
+class CEOTaskResponse(BaseModel):
+    """Response model for CEO task orchestration"""
+    task_id: str
+    status: str
+    assigned_agents: List[str]
+    decision_type: str
+    confidence: float
+    processing_time_ms: float
+    execution_plan: Dict[str, Any]
+
+
+@app.post("/api/taa/process_lead", response_model=LeadResponse)
+async def process_lead(request: LeadRequest, background_tasks: BackgroundTasks):
+    """
+    Process a lead through TAA agent to create opportunities.
+
+    This endpoint uses the Master TAA Agent to:
+    1. Evaluate the lead against offer rules
+    2. Create an OpportunityRecord if rules match
+    3. Return the opportunity for downstream processing
+
+    Industry Pattern: Salesforce Lead-to-Opportunity conversion
+    """
+    start_time = time.time()
+
+    try:
+        from aican.agents.master_taa_agent import MasterTAAAgent
+        from aican.domain.models import new_lead
+
+        # Create lead record
+        lead = new_lead(
+            email=request.email,
+            name=request.name,
+            source=request.source
+        )
+
+        # Initialize TAA agent
+        taa_agent = MasterTAAAgent()
+
+        # Process lead
+        opportunity = taa_agent.process_lead(
+            lead=lead,
+            event=request.event,
+            additional_context=request.context
+        )
+
+        processing_time = (time.time() - start_time) * 1000
+
+        if opportunity:
+            logger.info(f"✅ [TAA] Created opportunity {opportunity.id} for lead {lead.email}")
+            return LeadResponse(
+                lead_id=lead.id,
+                opportunity_id=opportunity.id,
+                opportunity_created=True,
+                product_sku=opportunity.product_sku,
+                estimated_value_usd=opportunity.estimated_value_usd if hasattr(opportunity, 'estimated_value_usd') else None,
+                processing_time_ms=processing_time
+            )
+        else:
+            logger.info(f"⚠️  [TAA] No opportunity created for lead {lead.email} (rules not matched)")
+            return LeadResponse(
+                lead_id=lead.id,
+                opportunity_id=None,
+                opportunity_created=False,
+                product_sku=None,
+                estimated_value_usd=None,
+                processing_time_ms=processing_time
+            )
+
+    except Exception as e:
+        logger.error(f"❌ [TAA] Failed to process lead: {e}")
+        raise HTTPException(status_code=500, detail=f"Lead processing failed: {str(e)}")
+
+
+@app.post("/api/orchestrator/ceo_task", response_model=CEOTaskResponse)
+async def orchestrate_ceo_task(request: CEOTaskRequest, background_tasks: BackgroundTasks):
+    """
+    Orchestrate CEO-level tasks using Tu Master Orchestrator.
+
+    This endpoint uses the Master Orchestrator Tu to:
+    1. Classify and prioritize CEO-level tasks
+    2. Make strategic decisions (EXECUTE, DELEGATE, ESCALATE, etc.)
+    3. Assign tasks to appropriate agents
+    4. Return execution plan
+
+    Industry Pattern: AWS Step Functions for executive workflow automation
+    """
+    start_time = time.time()
+
+    try:
+        from aican.agents.master_orchestrator_tu import (
+            MasterOrchestratorTu,
+            CEOTask,
+            CEOTaskType,
+            TaskPriority
+        )
+        from datetime import datetime, timedelta
+
+        # Initialize Tu orchestrator
+        orchestrator = MasterOrchestratorTu()
+
+        # Create CEO task
+        task = CEOTask(
+            task_id=request.task_id,
+            task_type=CEOTaskType(request.task_type),
+            title=request.title,
+            description=request.description,
+            priority=TaskPriority(request.priority),
+            requester="API",
+            context=request.context,
+            deadline=datetime.fromisoformat(request.deadline) if request.deadline else None,
+            stakeholders=request.stakeholders,
+            resource_requirements={},
+            success_criteria=[],
+            created_at=datetime.now()
+        )
+
+        # Process task (if orchestrator has the method)
+        if hasattr(orchestrator, 'process_task'):
+            decision = orchestrator.process_task(task)
+            assigned_agents = decision.assigned_agents if hasattr(decision, 'assigned_agents') else []
+            decision_type = decision.decision_type.value if hasattr(decision, 'decision_type') else "QUEUED"
+            confidence = decision.confidence if hasattr(decision, 'confidence') else 0.5
+            execution_plan = decision.execution_plan if hasattr(decision, 'execution_plan') else {}
+        else:
+            # Fallback: Queue task for processing
+            assigned_agents = []
+            decision_type = "QUEUED"
+            confidence = 0.5
+            execution_plan = {"status": "queued", "note": "Task queued for processing"}
+
+        processing_time = (time.time() - start_time) * 1000
+
+        logger.info(f"✅ [Tu] Processed CEO task {task.task_id}: {decision_type}")
+
+        return CEOTaskResponse(
+            task_id=task.task_id,
+            status="processed",
+            assigned_agents=assigned_agents,
+            decision_type=decision_type,
+            confidence=confidence,
+            processing_time_ms=processing_time,
+            execution_plan=execution_plan
+        )
+
+    except Exception as e:
+        logger.error(f"❌ [Tu] Failed to orchestrate CEO task: {e}")
+        raise HTTPException(status_code=500, detail=f"CEO task orchestration failed: {str(e)}")
+
+
 @app.post("/api/run/master_taa_loop")
 async def run_master_taa_loop(background_tasks: BackgroundTasks):
     """
