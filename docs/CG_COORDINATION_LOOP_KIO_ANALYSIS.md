@@ -2,7 +2,7 @@
 
 **Date:** 2025-11-14
 **Analyst:** CC (Claude Code)
-**Scope:** Issue #525 - CG Coordination Pattern Loop Implementation
+**Scope:** Issue #216 - CG Coordination Pattern Loop Implementation
 **Framework:** KASD + H0M + KIO + F²S²
 
 ---

@@ -7,12 +7,12 @@ This is the smoke test referenced in GG's orchestration directive.
 
 Test Steps:
 1. Create a STATUS message for test-cg-001
-2. Post to GitHub Issue #525 (Team Bus)
+2. Post to GitHub Issue #216 (Team Bus)
 3. Validate message structure
 4. Confirm successful posting
 
 Expected Outcome:
-- STATUS message posted to Issue #525
+- STATUS message posted to Issue #216
 - Message contains valid v3 schema
 - Correlation ID: test-cg-001
 - Actor: CG (ChatGPT)

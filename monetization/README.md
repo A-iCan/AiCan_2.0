@@ -49,7 +49,7 @@ Monetization-agent:
 - Generates personalized Monetization Brief for this customer archetype
 
 ### 4. Post STATUS & Execute
-Agent posts STATUS to GitHub Issue #525 with:
+Agent posts STATUS to GitHub Issue #216 with:
 - Monetization Brief (which SKU, why, expected outcomes)
 - Email sequence draft (5-email campaign)
 - Landing page section draft
@@ -165,7 +165,7 @@ Configuration file for the monetization agent itself (not pricing configs, but a
 
 ### With Revenue Aggregator
 - Tracks MRR by tier, by cohort, by experiment
-- Reports daily STATUS to Issue #525
+- Reports daily STATUS to Issue #216
 
 ### With Email Service (Future)
 - Monetization-agent drafts email sequences
@@ -245,19 +245,19 @@ Details: { message: "Brief generation in progress", eta_minutes: 5 }
 
 ### Send: STATUS (After brief generated)
 From: monetization-agent
-To: growth-agent, orchestrator-agent, issue #525
+To: growth-agent, orchestrator-agent, issue #216
 Kind: STATUS
 Details: { monetization_brief: {...}, email_sequence_drafted: true, next_action: "awaiting approval to send emails" }
 
 ### Send: STATUS (Daily during experiment)
 From: monetization-agent
-To: growth-agent, revenue-aggregator, issue #525
+To: growth-agent, revenue-aggregator, issue #216
 Kind: STATUS
 Details: { emails_sent_today: 20, opens: 8, clicks: 2, signups: 0, daily_mrr: 0 }
 
 ### Send: STATUS (At experiment conclusion)
 From: monetization-agent
-To: growth-agent, orchestrator-agent, issue #525
+To: growth-agent, orchestrator-agent, issue #216
 Kind: STATUS
 Details: { final_results: {...}, nnp_score: 0.68, recommendation: "INTEGRATE" }
 

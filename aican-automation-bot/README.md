@@ -7,7 +7,7 @@ Autonomous GitHub automation service that monitors issues, generates code with C
 - 🤖 **Auto-Create PR**: Automatically creates PRs from Jules-labeled issues
 - 🔀 **Auto-Merge**: Automatically merges PRs when CI checks pass
 - 🧠 **Claude AI Integration**: Uses Claude Sonnet 4 for code generation
-- 📊 **Team Bus Integration**: Posts updates to Issue #525
+- 📊 **Team Bus Integration**: Posts updates to Issue #216
 - 🔐 **Secure**: Uses GCP Secret Manager for credentials
 - ⚡ **Scalable**: Deployed on Google Cloud Run
 
@@ -22,7 +22,7 @@ Claude AI (Code Generation)
     ↓
 GitHub API (Create Branch → Commit → Create PR → Auto-Merge)
     ↓
-Team Bus (Issue #525 - Status Updates)
+Team Bus (Issue #216 - Status Updates)
 ```
 
 ## Deployment
@@ -177,7 +177,7 @@ curl https://jules-bot-[HASH].run.app/status
 5. **Commit**: Code committed to branch
 6. **PR Creation**: Pull request created automatically
 7. **Auto-Merge**: PR merged when CI checks pass
-8. **Team Bus Update**: Status posted to Issue #525
+8. **Team Bus Update**: Status posted to Issue #216
 
 ## Troubleshooting
 
@@ -241,5 +241,5 @@ curl https://jules-bot-[HASH].run.app/status
 
 For issues or questions:
 - Create issue with `jules-bot` label
-- Post to Team Bus (Issue #525)
+- Post to Team Bus (Issue #216)
 - Check Cloud Run logs

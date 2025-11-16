@@ -13,8 +13,8 @@
 **CRITICAL FINDING:** The user-provided Team Bus proposal contained **~70% redundant recommendations** that ignore existing production-grade infrastructure already in the AiCan_2.0 codebase.
 
 **ACTUAL GAPS IDENTIFIED:**
-1. ❌ Team Bus Polling Agent (GitHub Issue #525 → Bus integration)
-2. ❌ STATUS/DIRECTIVE posting back to Issue #525
+1. ❌ Team Bus Polling Agent (GitHub Issue #216 → Bus integration)
+2. ❌ STATUS/DIRECTIVE posting back to Issue #216
 3. ❌ Orchestrator-bus integration layer
 4. ❌ BigQuery logging for agent runs
 5. ❌ Tool-level access control (Nov 2025 security best practice)
@@ -81,7 +81,7 @@ LAST_COMMENT_ID_FILE = "/tmp/last_team_bus_comment_id.txt"
 
 ### 1.2 What the Proposal Got RIGHT
 
-#### ✅ KEEP: Issue #525 as Team Bus Control Plane
+#### ✅ KEEP: Issue #216 as Team Bus Control Plane
 
 **Rationale:**
 - Human-readable coordination point
@@ -94,7 +94,7 @@ LAST_COMMENT_ID_FILE = "/tmp/last_team_bus_comment_id.txt"
 - Google EventArc integrates with Cloud Logging
 - Salesforce Platform Events visible in UI
 
-**Decision:** **KEEP** Issue #525 as Team Bus, **INTEGRATE** polling + STATUS posting
+**Decision:** **KEEP** Issue #216 as Team Bus, **INTEGRATE** polling + STATUS posting
 
 #### ✅ INTEGRATE: STATUS/DIRECTIVE Feedback Loop
 
@@ -206,7 +206,7 @@ LAST_COMMENT_ID_FILE = "/tmp/last_team_bus_comment_id.txt"
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     GitHub Issue #525                        │
+│                     GitHub Issue #216                        │
 │                   (Human Control Plane)                      │
 │                                                              │
 │  BUS: MLOPS_WEEKLY_REVIEW {"time_window": "last_7_days"}   │
@@ -252,9 +252,9 @@ LAST_COMMENT_ID_FILE = "/tmp/last_team_bus_comment_id.txt"
 **AiCan Implementation Status:**
 - ✅ JSONL bus with idempotency
 - ✅ Orchestrator with parallel execution
-- ❌ **GAP:** Polling agent for Issue #525
+- ❌ **GAP:** Polling agent for Issue #216
 - ❌ **GAP:** BigQuery logging
-- ❌ **GAP:** STATUS posting to Issue #525
+- ❌ **GAP:** STATUS posting to Issue #216
 
 **Decision:** **INTEGRATE** this architecture, leveraging existing components
 
@@ -281,11 +281,11 @@ LAST_COMMENT_ID_FILE = "/tmp/last_team_bus_comment_id.txt"
 
 **What to Build:**
 - Enhance `tools/convert_issue_to_bus.py` → `aican/agents/team_bus_agent.py`
-- Poll GitHub Issue #525 for new comments
+- Poll GitHub Issue #216 for new comments
 - Parse `BUS:` fenced commands
 - Post to bus_client using existing schema
 - Track last_comment_id in Firestore (not /tmp!)
-- Post STATUS/DIRECTIVE back to Issue #525
+- Post STATUS/DIRECTIVE back to Issue #216
 
 **Dependencies:**
 - GitHub REST API (via `gh` CLI or requests)
@@ -396,7 +396,7 @@ class SalesAgent:
   - Repeated high-cost operations (>$0.10) within 1 hour
   - Unusual tool usage patterns
   - Budget threshold breaches (>80% of daily limit)
-- Escalates to Issue #525 as P0 alert
+- Escalates to Issue #216 as P0 alert
 
 ---
 
@@ -435,7 +435,7 @@ class SalesAgent:
 4. **Tests** (2 hours)
    - Unit tests for Team Bus Agent
    - Integration tests for bus-orchestrator flow
-   - E2E test: Issue #525 comment → orchestrator → STATUS post
+   - E2E test: Issue #216 comment → orchestrator → STATUS post
 
 **Total Estimate:** 11 hours
 
@@ -451,7 +451,7 @@ class SalesAgent:
 2. **Cross-Session Pattern Detection** (3 hours)
    - Add `PatternDetector` to `financial_guardrails.py`
    - Implement heuristics
-   - Add P0 escalation to Issue #525
+   - Add P0 escalation to Issue #216
 
 3. **Rate Limiting & Request Pooling** (3 hours)
    - Add rate limiter to `bus_client.py`
@@ -483,7 +483,7 @@ class SalesAgent:
 
 ### Hypothesis (H0)
 
-**H0:** Integrating Issue #525 as Team Bus control plane with existing orchestrator and bus infrastructure will:
+**H0:** Integrating Issue #216 as Team Bus control plane with existing orchestrator and bus infrastructure will:
 1. Reduce coordination overhead by ≥40%
 2. Improve task completion rate by ≥25%
 3. Maintain cost per task ≤$0.15 (H61 guardrail)
@@ -557,7 +557,7 @@ class SalesAgent:
 - [ ] Deploy Team Bus Polling Agent (Cloud Run job)
 - [ ] Deploy Orchestrator-Bus Integration (Cloud Run service)
 - [ ] Configure Cloud Scheduler (5 min interval)
-- [ ] Verify first poll of Issue #525 succeeds
+- [ ] Verify first poll of Issue #216 succeeds
 - [ ] Verify STATUS/DIRECTIVE posting works
 - [ ] Monitor logs for errors
 
@@ -568,7 +568,7 @@ class SalesAgent:
 - [ ] Verify cost guardrails enforced (no tasks >$0.15)
 - [ ] Monitor P95 latency (target ≤5s)
 - [ ] Review escalation log (should be empty for normal tasks)
-- [ ] Post summary STATUS to Issue #525
+- [ ] Post summary STATUS to Issue #216
 
 ---
 
@@ -576,7 +576,7 @@ class SalesAgent:
 
 ### Risk 1: GitHub API Rate Limits
 
-**Risk:** Polling Issue #525 every 5 min could hit rate limits
+**Risk:** Polling Issue #216 every 5 min could hit rate limits
 **Mitigation:**
 - Use conditional requests (If-Modified-Since header)
 - Cache comment IDs in Firestore
@@ -596,7 +596,7 @@ class SalesAgent:
 **Risk:** Agents consume >$0.15/task
 **Mitigation:**
 - Financial guardrails already enforce hard limit
-- Add P0 escalation to Issue #525 on rejection
+- Add P0 escalation to Issue #216 on rejection
 - Implement model routing (Haiku for simple tasks)
 - Monitor daily spending in BigQuery dashboard
 
@@ -646,7 +646,7 @@ class SalesAgent:
 - Audit trail in BigQuery
 
 **Observability:**
-- Full traceability: Issue #525 → Bus → Orchestrator → BigQuery
+- Full traceability: Issue #216 → Bus → Orchestrator → BigQuery
 - Real-time monitoring via Prometheus
 - Historical analysis via BigQuery
 
