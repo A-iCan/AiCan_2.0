@@ -940,18 +940,36 @@ class EmailProcessResponse(BaseModel):
 async def process_emails(request: EmailProcessRequest):
     """Process inbox emails with Gmail Product Agent"""
     try:
-        from aican.agents.gmail_product_agent import GmailProductAgent
+        from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
 
-        agent = GmailProductAgent()
+        # Initialize agent configuration (same pattern as /api/gmail/draft endpoint)
+        config = AgentConfig(
+            user_email=os.getenv("GMAIL_USER_EMAIL", "theanhbach@gmail.com"),
+            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
+            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json"),
+            style_learning_enabled=True,
+            auto_reply_threshold=0.85,
+            style_match_threshold=0.75,
+            primary_model=os.getenv("CLAUDE_PRIMARY_MODEL", "claude-3-5-sonnet-20241022"),
+            fast_model=os.getenv("CLAUDE_FAST_MODEL", "claude-3-haiku-20240307")
+        )
 
-        if not agent.initialize():
+        # Create agent instance with config
+        agent = GmailProductAgent(config)
+
+        # Initialize agent (async operation)
+        initialized = await agent.initialize()
+        if not initialized:
             raise HTTPException(status_code=500, detail="Failed to initialize Gmail agent")
 
-        email_states = agent.process_inbox(max_emails=request.max_emails)
+        # Process inbox (async operation)
+        email_states = await agent.process_inbox(max_emails=request.max_emails)
 
+        # Execute actions (async operation)
         actions_count = 0
         for email_state in email_states:
-            if agent.execute_actions(email_state):
+            success = await agent.execute_actions(email_state)
+            if success:
                 actions_count += 1
 
         stats = agent.get_statistics()
