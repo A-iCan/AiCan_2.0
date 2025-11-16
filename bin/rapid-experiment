@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""
+Rapid Experiment CLI Wrapper
+
+Quick access to the AiCan Scientific Method rapid experimentation framework.
+
+Examples:
+    # Run a simple experiment
+    rapid-experiment \
+        --hypothesis-id H66 \
+        --description "Improve email template performance" \
+        --change-paths aican/email_maintenance_features.py
+
+    # Run with auto-merge
+    rapid-experiment \
+        --hypothesis-id H67 \
+        --description "Optimize API latency" \
+        --change-paths aican/api.py \
+        --auto-merge
+
+    # Run with custom sample size
+    rapid-experiment \
+        --hypothesis-id H68 \
+        --description "Reduce costs" \
+        --change-paths aican/monetization/pricing.py \
+        --samples 50
+"""
+
+import sys
+from pathlib import Path
+
+# Add parent directory to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from aican.science.rapid_experiment_runner import main
+
+if __name__ == '__main__':
+    main()
