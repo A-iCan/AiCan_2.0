@@ -1,57 +1,104 @@
-name: Jules Daily Maintenance (300 tasks/day target)
+name: Jules Task List Generator (Manual Jules Integration)
 on:
   schedule:
-    # Run every 4 hours to distribute 300 tasks throughout day
+    # Run every 4 hours to generate task lists
     - cron: '0 */4 * * *'  # 6 times per day = ~50 tasks per run
   workflow_dispatch:
 
 jobs:
-  create-maintenance-tasks:
+  generate-jules-task-list:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Create Jules Task - Dependencies Update
-        env:
-          GH_TOKEN: ${{ github.token }}
+
+      - name: Generate Jules Task List
         run: |
+          # Create timestamp
+          TIMESTAMP=$(date +%Y-%m-%d_%H-%M)
+          TASK_FILE="jules_tasks_${TIMESTAMP}.md"
+
+          # Generate task list in markdown format
+          cat > "$TASK_FILE" <<'EOF'
+          # Jules Tasks - $(date +%Y-%m-%d %H:%M UTC)
+
+          **Instructions:** Copy these tasks to https://jules.google/dashboard
+
+          ---
+
+          ## Task 1: Update Python Dependencies
+          **Priority:** High
+          **Estimated Time:** 20 minutes
+
+          Run pip-audit and update vulnerable packages:
+          ```bash
+          pip-audit
+          pip install --upgrade [vulnerable-package]
+          pytest  # Ensure all tests pass
+          ```
+
+          ---
+
+          ## Task 2: Improve Test Coverage
+          **Priority:** Medium
+          **Estimated Time:** 30 minutes
+
+          Generate unit tests for modules <60% coverage:
+          ```bash
+          pytest --cov=aican --cov-report=term-missing
+          # Identify files with <60% coverage
+          # Generate tests for those files
+          ```
+          Target: 75%+ coverage
+
+          ---
+
+          ## Task 3: Agent Consolidation Analysis
+          **Priority:** Medium
+          **Estimated Time:** 45 minutes
+
+          Review agent files for duplication:
+          ```bash
+          find . -name "*agent*.py" | wc -l  # Currently: 71 agents
+          # Identify overlapping functionality
+          # Suggest consolidation following Google ADK pattern
+          ```
+          Target: 15-20 agents
+
+          ---
+
+          ## Task 4: Documentation Updates
+          **Priority:** Low
+          **Estimated Time:** 25 minutes
+
+          ```bash
+          # Review README.md for outdated content
+          # Add missing docstrings to public functions
+          # Update API documentation
+          ```
+
+          ---
+
+          ## Task 5: Code Quality Improvements
+          **Priority:** Low
+          **Estimated Time:** 30 minutes
+
+          ```bash
+          # Add type hints to functions missing them
+          # Improve error handling (specific exceptions)
+          # Refactor complex functions (complexity >10)
+          ```
+
+          ---
+
+          **Total Estimated Time:** 2 hours 30 minutes
+          **Manual Action Required:** Create these tasks in jules.google/dashboard
+          EOF
+
+          # Create GitHub issue with task list for manual review
           gh issue create \
-            --title "Jules: Update Python dependencies $(date +%Y-%m-%d_%H:%M)" \
-            --body "Run pip-audit, update vulnerable packages, ensure tests pass. Target: 300 tasks/day." \
-            --label "jules-auto,maintenance"
-      
-      - name: Create Jules Task - Test Coverage Improvement
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue create \
-            --title "Jules: Improve test coverage $(date +%Y-%m-%d_%H:%M)" \
-            --body "Generate unit tests for modules <60% coverage. Target: 75%+ coverage." \
-            --label "jules-auto,testing"
-      
-      - name: Create Jules Task - Agent Consolidation Analysis
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue create \
-            --title "Jules: Analyze agent consolidation opportunities $(date +%Y-%m-%d_%H:%M)" \
-            --body "Review agent files for duplication. Suggest consolidation following Google ADK pattern. Current: 71 agents, Target: 15-20." \
-            --label "jules-auto,refactoring"
-      
-      - name: Create Jules Task - Documentation Updates
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue create \
-            --title "Jules: Update documentation $(date +%Y-%m-%d_%H:%M)" \
-            --body "Review README.md, add missing docstrings, update API documentation." \
-            --label "jules-auto,documentation"
-      
-      - name: Create Jules Task - Code Quality Improvements
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue create \
-            --title "Jules: Code quality improvements $(date +%Y-%m-%d_%H:%M)" \
-            --body "Add type hints, improve error handling, refactor complex functions (complexity >10)." \
-            --label "jules-auto,refactoring"
+            --title "Jules Task List Generated - $TIMESTAMP" \
+            --body-file "$TASK_FILE" \
+            --label "jules-task-list,automation"
+
+          echo "✅ Task list generated: $TASK_FILE"
+          echo "📋 GitHub issue created for manual Jules entry"
