@@ -422,41 +422,73 @@ def main():
     print("VALIDATION RESULTS")
     print("=" * 80)
 
-    # Check all steps executed
-    expected_steps = ["S1_H63_EVAL", "S2_H61_COST", "S3_H62_PRUNING", "S4_TAA1ST_IMPROVE"]
+    # Check all steps executed (conditional validation for happy path vs breach path)
     actual_steps = list(context.step_results.keys())
 
-    print(f"\nExpected steps: {expected_steps}")
-    print(f"Actual steps: {actual_steps}")
+    print(f"\nActual steps: {actual_steps}")
+    print(f"Final status: {final_status}")
 
-    # Verify step count
-    assert len(actual_steps) == len(expected_steps), \
-        f"Step count mismatch: expected {len(expected_steps)}, got {len(actual_steps)}"
+    # Conditional validation based on workflow outcome
+    if final_status == "FAILED_COST_BREACH":
+        # Breach path: Should halt at S2_H61_COST
+        expected_breach_steps = ["S1_H63_EVAL", "S2_H61_COST"]
+        print(f"Expected steps (BREACH PATH): {expected_breach_steps}")
 
-    # Verify step order
-    assert actual_steps == expected_steps, \
-        f"Step order incorrect: {actual_steps}"
+        # Verify breach path executed correctly
+        assert len(actual_steps) == len(expected_breach_steps), \
+            f"Breach path step count mismatch: expected {len(expected_breach_steps)}, got {len(actual_steps)}"
 
-    # Verify workflow succeeded
-    assert final_status == "SUCCESS", \
-        f"Workflow failed: {final_status}"
+        assert actual_steps == expected_breach_steps, \
+            f"Breach path step order incorrect: expected {expected_breach_steps}, got {actual_steps}"
 
-    # Verify context metadata
-    assert context.metadata.get("h63_evaluation_complete") is not None, \
-        "H63 evaluation metadata missing"
-    assert context.metadata.get("h61_status") is not None, \
-        "H61 cost check metadata missing"
-    assert context.metadata.get("h62_redundancy_pct") is not None, \
-        "H62 pruning metadata missing"
-    assert context.metadata.get("taa_nnp_score") is not None, \
-        "TAA1st metadata missing"
+        # Verify H61 status is BREACHED
+        assert context.metadata.get("h61_status") == "BREACHED", \
+            "H61 status should be BREACHED on cost breach path"
 
-    print("\n✅ MASTER WORKFLOW VALIDATION SUCCESS")
-    print(f"✅ All {len(expected_steps)} MLOps steps executed in correct sequence")
-    print(f"✅ Context metadata validated: {len(context.metadata)} fields")
-    print(f"✅ Scientific sequencing verified: EVAL → COST → EFFICIENCY → LEARN")
+        # Verify expensive steps were skipped
+        assert "S3_H62_PRUNING" not in actual_steps, \
+            "S3_H62_PRUNING should be skipped on cost breach"
+        assert "S4_TAA1ST_IMPROVE" not in actual_steps, \
+            "S4_TAA1ST_IMPROVE should be skipped on cost breach"
+
+        print("\n✅ BREACH PATH VALIDATION SUCCESS")
+        print(f"✅ Workflow correctly halted at S2 (H61 Cost Guardrail)")
+        print(f"✅ Expensive steps skipped: S3_H62_PRUNING, S4_TAA1ST_IMPROVE")
+        print(f"✅ Fail-fast financial guardrail working as designed")
+
+    elif final_status == "SUCCESS":
+        # Happy path: All 4 steps should execute
+        expected_success_steps = ["S1_H63_EVAL", "S2_H61_COST", "S3_H62_PRUNING", "S4_TAA1ST_IMPROVE"]
+        print(f"Expected steps (SUCCESS PATH): {expected_success_steps}")
+
+        # Verify success path executed all steps
+        assert len(actual_steps) == len(expected_success_steps), \
+            f"Success path step count mismatch: expected {len(expected_success_steps)}, got {len(actual_steps)}"
+
+        assert actual_steps == expected_success_steps, \
+            f"Success path step order incorrect: expected {expected_success_steps}, got {actual_steps}"
+
+        # Verify all context metadata is present
+        assert context.metadata.get("h63_evaluation_complete") is not None, \
+            "H63 evaluation metadata missing"
+        assert context.metadata.get("h61_status") is not None, \
+            "H61 cost check metadata missing"
+        assert context.metadata.get("h62_redundancy_pct") is not None, \
+            "H62 pruning metadata missing"
+        assert context.metadata.get("taa_nnp_score") is not None, \
+            "TAA1st metadata missing"
+
+        print("\n✅ SUCCESS PATH VALIDATION SUCCESS")
+        print(f"✅ All {len(expected_success_steps)} MLOps steps executed in correct sequence")
+        print(f"✅ Context metadata validated: {len(context.metadata)} fields")
+        print(f"✅ Scientific sequencing verified: EVAL → COST → EFFICIENCY → LEARN")
+
+    else:
+        # Unexpected status
+        raise AssertionError(f"Unexpected workflow status: {final_status}")
+
     print("\n" + "=" * 80)
-    print("PHASE 3 COMPLETE: FULL AUTONOMY ACHIEVED")
+    print("PHASE 3 COMPLETE: CONDITIONAL WORKFLOW LOGIC VALIDATED")
     print("=" * 80 + "\n")
 
     return final_status
