@@ -167,3 +167,78 @@ jobs:
           else
             echo "No changes to commit"
           fi
+
+      - name: Create PR with auto-merge (if on feature branch)
+        if: steps.validate.outputs.valid == 'true' && steps.execute.outputs.success == 'true' && github.ref_name != 'main'
+        id: create_pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create PR from current branch to main
+          BRANCH_NAME="${{ github.ref_name }}"
+          PR_TITLE="[CG Coordination] ${{ env.CORRELATION_ID }}"
+          PR_BODY=$(cat <<'EOF'
+          ## CG Coordination Dispatch - Automated PR
+
+          **Correlation ID:** ${{ env.CORRELATION_ID }}
+          **Idempotency Key:** ${{ env.IDEMPOTENCY_KEY }}
+          **Priority:** ${{ env.PRIORITY }}
+
+          ### Summary
+          This PR was automatically created by the CG coordination dispatch workflow.
+
+          ### Changes
+          - Bus messages processed and validated
+          - STATUS messages posted to coordination bus
+          - Idempotency tracking updated
+
+          ### Validation
+          - ✅ Payload validation passed
+          - ✅ Coordination dispatch executed successfully
+          - ✅ Tests passed (if applicable)
+
+          ### References
+          - Workflow Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          - Schema: v3 (Bus v3 Coordination Protocol)
+          - SOP: v25.1
+
+          ### Auto-Merge
+          This PR is configured for auto-merge when all required checks pass.
+          EOF
+          )
+
+          # Check if PR already exists for this branch
+          EXISTING_PR=$(gh pr list --head "$BRANCH_NAME" --json number --jq '.[0].number' || echo "")
+
+          if [ -n "$EXISTING_PR" ]; then
+            echo "pr_number=$EXISTING_PR" >> $GITHUB_OUTPUT
+            echo "✅ PR #$EXISTING_PR already exists for branch $BRANCH_NAME"
+          else
+            # Create new PR
+            PR_NUMBER=$(gh pr create \
+              --title "$PR_TITLE" \
+              --body "$PR_BODY" \
+              --base main \
+              --head "$BRANCH_NAME" \
+              --label "automation" \
+              --label "cg-coordination" \
+              | grep -oP 'pull/\K\d+')
+
+            echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+            echo "✅ Created PR #$PR_NUMBER"
+          fi
+
+      - name: Enable auto-merge on green checks
+        if: steps.create_pr.outputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUMBER="${{ steps.create_pr.outputs.pr_number }}"
+
+          # Enable auto-merge (will merge when all checks pass)
+          gh pr merge "$PR_NUMBER" \
+            --auto \
+            --squash \
+            --delete-branch
+
+          echo "✅ Auto-merge enabled for PR #$PR_NUMBER (will merge when checks pass)"

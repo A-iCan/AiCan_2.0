@@ -1,0 +1,48 @@
+# Cloud Build configuration for Team Bus Agent
+# Deploy to Cloud Run as scheduled job (every 5 min)
+
+steps:
+  # Build container
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/team-bus-agent:$SHORT_SHA', '-f', 'deploy/team_bus/Dockerfile', '.']
+
+  # Push to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/team-bus-agent:$SHORT_SHA']
+
+  # Deploy Cloud Run job
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'jobs'
+      - 'deploy'
+      - 'team-bus-agent'
+      - '--image=gcr.io/$PROJECT_ID/team-bus-agent:$SHORT_SHA'
+      - '--region=us-central1'
+      - '--set-env-vars=GITHUB_REPO=A-iCan/AiCan_2.0,TEAM_BUS_ISSUE_NUMBER=525'
+      - '--set-secrets=GITHUB_TOKEN=GITHUB_TOKEN:latest'
+      - '--max-retries=3'
+      - '--task-timeout=10m'
+
+  # Create Cloud Scheduler job (5 min interval)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'scheduler'
+      - 'jobs'
+      - 'create'
+      - 'http'
+      - 'team-bus-agent-schedule'
+      - '--location=us-central1'
+      - '--schedule=*/5 * * * *'
+      - '--uri=https://us-central1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/$PROJECT_ID/jobs/team-bus-agent:run'
+      - '--http-method=POST'
+      - '--oauth-service-account-email=$_SERVICE_ACCOUNT_EMAIL'
+    allowFailure: true  # Allow if already exists
+
+images:
+  - 'gcr.io/$PROJECT_ID/team-bus-agent:$SHORT_SHA'
+
+substitutions:
+  _SERVICE_ACCOUNT_EMAIL: 'team-bus-agent@${PROJECT_ID}.iam.gserviceaccount.com'
