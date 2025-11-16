@@ -198,3 +198,4 @@ bxs_standalone/
 
 # Git worktrees
 .worktrees/
+costs.jsonl
