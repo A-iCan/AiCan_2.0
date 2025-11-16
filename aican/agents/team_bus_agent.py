@@ -1,5 +1,5 @@
 """
-Team Bus Polling Agent - Production-Grade GitHub Issue #525 Integration
+Team Bus Polling Agent - Production-Grade GitHub Issue #216 Integration
 
 Implements 2025 best practices for event-driven agent coordination:
 - Anthropic orchestrator-worker pattern (90.2% performance improvement)
@@ -190,7 +190,7 @@ class GitHubIssueClient:
 
     def post_comment(self, body: str) -> Optional[str]:
         """
-        Post STATUS/DIRECTIVE comment to Issue #525
+        Post STATUS/DIRECTIVE comment to Issue #216
 
         Returns comment URL on success, None on failure
         """
@@ -317,10 +317,10 @@ class TeamBusPollingAgent:
     Team Bus Polling Agent - Production Implementation
 
     Responsibilities:
-    1. Poll GitHub Issue #525 for BUS: commands
+    1. Poll GitHub Issue #216 for BUS: commands
     2. Post commands to existing bus (bus_schema_v3)
     3. Track state in Firestore (via TeamBusStateManager)
-    4. Post STATUS/DIRECTIVE back to Issue #525
+    4. Post STATUS/DIRECTIVE back to Issue #216
 
     Architecture:
     - Uses existing BusClientV3 (KEEP - don't rebuild!)
@@ -514,7 +514,7 @@ class TeamBusPollingAgent:
         state: TeamBusState,
     ) -> str:
         """
-        Build STATUS/DIRECTIVE markdown summary for Issue #525
+        Build STATUS/DIRECTIVE markdown summary for Issue #216
 
         Format follows enterprise MLOps reporting standards
         """

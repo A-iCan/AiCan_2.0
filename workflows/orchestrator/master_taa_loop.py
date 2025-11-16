@@ -368,7 +368,7 @@ class MasterTAAWorkflow(Workflow):
         context.metadata["swarm_target_pr"] = pr_id
         context.metadata["swarm_delegation_time"] = datetime.now().isoformat()
 
-        # In production, this would post to GitHub Issue #525 or coordination database
+        # In production, this would post to GitHub Issue #216 or coordination database
         # For Phase 4, we simulate the delegation
         print(f"[SWARM] ✅ Delegation message queued for team bus")
 
