@@ -1,0 +1,38 @@
+name: agent-guardrails
+
+on:
+  pull_request:
+    paths:
+      - "DevAge/aican/agents/**"
+      - "DevAge/aican/domain/**"
+      - "DevAge/aican/monetization/**"
+      - "DevAge/tools/verify_agents.py"
+      - ".github/workflows/agent-guardrails.yml"
+  workflow_dispatch:
+
+jobs:
+  verify-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest and deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pydantic
+
+      - name: Verify code existence (domain + monetization imports)
+        run: |
+          python DevAge/tools/verify_agents.py agents_code_exist
+
+      - name: Sales pipeline smoke (domain-only construction)
+        run: |
+          python DevAge/tools/verify_agents.py agents_sales_pipeline_smoke
+
+

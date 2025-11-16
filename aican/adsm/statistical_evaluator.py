@@ -8,12 +8,23 @@ Implements ADSM V (Evaluation) state logic with rigorous statistical validation.
 
 import json
 import uuid
+import numpy as np
 from typing import Dict, List, Tuple, Any
 from datetime import datetime
 from dataclasses import dataclass, asdict
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+class NumpyEncoder(json.JSONEncoder):
+    """Custom JSON encoder that handles numpy types."""
+    def default(self, obj):
+        if isinstance(obj, (np.bool_, np.integer, np.floating)):
+            return obj.item()
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()
+        return super().default(obj)
 
 
 @dataclass
@@ -254,11 +265,11 @@ class StatisticalEvaluator:
         """Export artifact as JSON."""
         if not self.artifact:
             raise ValueError("No artifact generated. Call generate_artifact() first.")
-        
+
         artifact_dict = asdict(self.artifact)
         artifact_dict['primary_metric'] = asdict(self.artifact.primary_metric)
         artifact_dict['guardrails'] = {
             k: asdict(v) for k, v in self.artifact.guardrails.items()
         }
-        
-        return json.dumps(artifact_dict, indent=2)
+
+        return json.dumps(artifact_dict, indent=2, cls=NumpyEncoder)
