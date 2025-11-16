@@ -108,6 +108,42 @@ CHECKS: Dict[str, List[List[str]]] = {
     "pytest_available": [
         ["python3", "-m", "pytest", "--version"],
     ],
+
+    # ============================================================================
+    # P0 AGENT GUARDRAILS - These checks are CRITICAL for production readiness
+    # Failing agents_* checks indicates structural issues that MUST be fixed
+    # ============================================================================
+
+    "agents_code_exist": [
+        ["python3", "-c",
+         "from aican.agents.notion_integration_agent import NotionIntegrationAgent; "
+         "from aican.agents.n8n_automation_agent import N8nAutomationAgent; "
+         "from aican.agents.product_agent_h59 import ProductAgentH59; "
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "print('✓ P0 KEEP agents importable: Notion, N8n, ProductH59, Domain models')"],
+    ],
+
+    "agents_sales_pipeline_smoke": [
+        ["python3", "-c",
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "from aican.agents.notion_integration_agent import NotionIntegrationAgent; "
+         "# Test Lead creation\n"
+         "lead = LeadRecord(id='smoke_test', email='test@example.com', name='Test Lead', source='smoke_test'); "
+         "assert lead.email == 'test@example.com', 'Lead creation failed'; "
+         "assert lead.id == 'smoke_test', 'Lead ID mismatch'; "
+         "# Test Lead mutation (with_tag)\n"
+         "tagged_lead = lead.with_tag('smoke_test_tag'); "
+         "assert 'smoke_test_tag' in tagged_lead.tags, 'Lead tagging failed'; "
+         "# Test Opportunity creation and linkage\n"
+         "opp = OpportunityRecord(id='opp_smoke_001', lead_id=lead.id, product_sku='test_product', stage='qualified', estimated_value_usd=1000.0); "
+         "assert opp.lead_id == lead.id, 'Opportunity linkage failed'; "
+         "assert opp.stage == 'qualified', 'Opportunity stage mismatch'; "
+         "# Test Agent instantiation (no API key required for class creation)\n"
+         "agent = NotionIntegrationAgent(agent_id='smoke_test'); "
+         "assert agent is not None, 'Agent instantiation failed'; "
+         "assert agent.agent_id == 'smoke_test', 'Agent ID mismatch'; "
+         "print('✓ Sales pipeline smoke test: Lead → Opportunity → Agent (domain models + P0 KEEP agents functional)')"],
+    ],
 }
 
 
@@ -228,6 +264,15 @@ def main():
         for line in output.split("\n"):
             if "VERDICT:" in line:
                 print(line)
+
+    # P0 GUARDRAIL: agents_* checks are CRITICAL - failing these is a blocker
+    if args.check_name.startswith("agents_") and not success:
+        print("\n" + "!" * 80, file=sys.stderr)
+        print("P0 FAILURE: Agent guardrail check failed!", file=sys.stderr)
+        print(f"Check '{args.check_name}' must pass before deployment.", file=sys.stderr)
+        print("This indicates structural issues with core agents that MUST be fixed.", file=sys.stderr)
+        print("!" * 80 + "\n", file=sys.stderr)
+        sys.exit(1)
 
     sys.exit(0 if success else 1)
 
