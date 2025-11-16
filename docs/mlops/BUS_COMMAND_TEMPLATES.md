@@ -7,13 +7,13 @@
 
 ## Overview
 
-The Team Bus Agent (GitHub Issue #525) provides a **human control plane** for triggering autonomous agent workflows. This document defines the structured `BUS:` command templates that enforce scientific rigor, traceability, and cost governance.
+The Team Bus Agent (GitHub Issue #216) provides a **human control plane** for triggering autonomous agent workflows. This document defines the structured `BUS:` command templates that enforce scientific rigor, traceability, and cost governance.
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                   GitHub Issue #525                         │
+│                   GitHub Issue #216                         │
 │                  (Human Control Plane)                      │
 └────────────────────────┬────────────────────────────────────┘
                          │
@@ -270,7 +270,7 @@ Each BUS command generates a unique `task_id` based on the comment ID. Reposting
 ```sql
 SELECT task_id, task_type, status, cost_usd
 FROM `gen-lang-client-0749691400.aican_mlops.agent_runs`
-WHERE trigger_source = 'TEAM_BUS_ISSUE_525'
+WHERE trigger_source = 'TEAM_BUS_ISSUE_216'
 ORDER BY started_at_ms DESC
 LIMIT 10
 ```
@@ -318,7 +318,7 @@ https://console.cloud.google.com/traces/list?project=gen-lang-client-0749691400
 If a task fails:
 1. Check BigQuery for `error_message`
 2. Review Cloud Trace URL for detailed span analysis
-3. Check Team Bus Agent status comment on Issue #525
+3. Check Team Bus Agent status comment on Issue #216
 4. If H61 breach, review cost estimate and adjust payload
 
 ### 5. **Priority Levels**

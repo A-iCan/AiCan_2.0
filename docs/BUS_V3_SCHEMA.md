@@ -286,8 +286,8 @@ For agents executing directives (e.g., CG, CC):
 ```python
 # Pseudocode coordination loop
 async def coordination_loop():
-    # 1. Read bus (GitHub Issue #525)
-    bus_messages = await read_issue_comments(issue_number=525)
+    # 1. Read bus (GitHub Issue #216)
+    bus_messages = await read_issue_comments(issue_number=216)
 
     # 2. Filter unprocessed DIRECTIVEs
     directives = [
@@ -357,7 +357,7 @@ async def coordination_loop():
   "summary": "Integrate Phase 1-2 architecture (PR #2053) into main after precondition checks",
   "pointers": [
     "https://github.com/A-iCan/AiCan_2.0/pull/2053",
-    "https://github.com/A-iCan/AiCan_2.0/issues/525"
+    "https://github.com/A-iCan/AiCan_2.0/issues/216"
   ],
   "details": {
     "description": "Merge PR #2053 (refactor/integrate-phase1-2-architecture) to main after verifying CI passes.",
@@ -432,7 +432,7 @@ gh pr merge $pr_number --auto --merge
 
 ### ✅ GOES IN v3 Bus (Pointers)
 - `"https://github.com/A-iCan/AiCan_2.0/pull/2053"`
-- `"https://github.com/A-iCan/AiCan_2.0/issues/525"`
+- `"https://github.com/A-iCan/AiCan_2.0/issues/216"`
 - `"https://github.com/A-iCan/AiCan_2.0/blob/main/docs/DEVELOPMENT.md"`
 - Actor role/ID, priority, timestamp
 
@@ -466,7 +466,7 @@ To use Bus v3:
 - **Agent Capabilities**: `docs/AGENT_CAPABILITIES.md` (TBD)
 - **Coordination Loop Implementation**: `src/coordination/loop.ts` (TBD)
 - **v3 Schema Validator**: `src/coordination/schema.ts` (TBD)
-- **Bus #525**: `https://github.com/A-iCan/AiCan_2.0/issues/525`
+- **Bus #216**: `https://github.com/A-iCan/AiCan_2.0/issues/216`
 - **SOP v25.2**: `/Users/nguythe/.claude/CLAUDE.md`
 
 ---

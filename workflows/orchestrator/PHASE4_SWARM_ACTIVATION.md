@@ -202,7 +202,7 @@ When the Master Orchestrator TAA loop creates an autonomous improvement PR:
 
 **Next Cycle:** Master Orchestrator will run TAA analysis on schedule
 **Expected Behavior:** If NNP ≥ 0.70, autonomous PR + swarm delegation will activate
-**Swarm Coordination:** This bus (#525) will receive delegation messages
+**Swarm Coordination:** This bus (#216) will receive delegation messages
 ```
 
 ---

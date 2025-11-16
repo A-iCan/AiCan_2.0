@@ -8,7 +8,7 @@ Architecture:
 - Cloud Run service (continuous operation)
 - Jules API client (Google Cloud VM execution)
 - Financial guardrails ($0.15/task, 40% margin floor)
-- Team Bus integration (Issue #525 SSOT)
+- Team Bus integration (Issue #216 SSOT)
 - AiDSM phase tracking (H→E→X→V→S→P→R)
 
 Authority: GG (Lead Strategist)
@@ -62,7 +62,7 @@ app = FastAPI(title="Google Jules Orchestrator", version="1.0.0")
 # Configuration
 PROJECT_ID = os.getenv("GCP_PROJECT_ID", "gen-lang-client-0749691400")
 REPO_NAME = "A-iCan/AiCan_2.0"
-TEAM_BUS_ISSUE = 525
+TEAM_BUS_ISSUE = 216
 JULES_API_BASE = "https://jules.googleapis.com/v1alpha"
 JULES_LABELS = ["jules", "aican-agent", "H59", "H60", "H61", "H62"]
 
@@ -359,7 +359,7 @@ Execute this task and report results.""",
         }
 
     def post_to_team_bus(self, message: str, metadata: Optional[Dict] = None):
-        """Post update to Team Bus (Issue #525)"""
+        """Post update to Team Bus (Issue #216)"""
         try:
             issue = self.repo.get_issue(TEAM_BUS_ISSUE)
             timestamp = datetime.utcnow().isoformat() + "Z"
