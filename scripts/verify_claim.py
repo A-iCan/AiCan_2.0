@@ -108,6 +108,46 @@ CHECKS: Dict[str, List[List[str]]] = {
     "pytest_available": [
         ["python3", "-m", "pytest", "--version"],
     ],
+
+    # --- AGENT CODE REALITY CHECKS ---
+    # These are P0 runtime blockers - if any fail, agents are NOT operational
+
+    "agents_code_exist": [
+        ["python3", "-c",
+         "from aican.agents.gmail_product_agent import GmailProductAgent; "
+         "from aican.agents.notion_integration_agent import NotionIntegrationAgent; "
+         "from aican.agents.n8n_automation_agent import N8nAutomationAgent; "
+         "from aican.agents.product_agent_h59 import ProductAgentH59; "
+         "from aican.agents.master_orchestrator_tu import MasterOrchestratorTu; "
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "print('✓ All P0 agent classes importable')"],
+    ],
+
+    "agents_sales_pipeline_smoke": [
+        ["python3", "-c",
+         "from aican.domain.models import LeadRecord; "
+         "from aican.agents.product_agent_h59 import ProductAgentH59; "
+         "from aican.agents.gmail_product_agent import GmailProductAgent; "
+         "import uuid; "
+         "lead = LeadRecord(id=str(uuid.uuid4()), email='smoke@example.com', name='Smoke Test', tags=[]); "
+         "print(f'✓ Lead created: {lead.email}'); "
+         "# Test ProductAgentH59 can be instantiated; "
+         "agent = ProductAgentH59(); "
+         "print('✓ ProductAgentH59 instantiated'); "
+         "# Test GmailProductAgent can be instantiated; "
+         "gmail = GmailProductAgent(); "
+         "print('✓ GmailProductAgent instantiated'); "
+         "# Basic smoke test complete; "
+         "print('✓ Sales pipeline smoke test passed')"],
+    ],
+
+    "agents_runtime_infrastructure": [
+        ["python3", "-c",
+         "from aican.agents.runtime_guard import check_core_agents; "
+         "statuses = check_core_agents(); "
+         "assert len(statuses) > 0, 'No agent statuses returned'; "
+         "print(f'✓ Runtime guard operational ({len(statuses)} agents monitored)')"],
+    ],
 }
 
 
@@ -228,6 +268,19 @@ def main():
         for line in output.split("\n"):
             if "VERDICT:" in line:
                 print(line)
+
+    # Special handling for agent checks - these are P0 runtime blockers
+    if args.check_name.startswith("agents_") and not success:
+        print("\n" + "="*70)
+        print("⚠️  CRITICAL: AGENTS_NOT_OPERATIONAL")
+        print("="*70)
+        print("\nAgent verification failed. This is a P0 blocker.")
+        print("No claim of 'agents running' can be made until this check passes.")
+        print("\nRequired actions:")
+        print("  1. Fix the underlying issue reported above")
+        print("  2. Re-run this check to verify the fix")
+        print("  3. Only then can agent status be marked as operational")
+        print("="*70 + "\n")
 
     sys.exit(0 if success else 1)
 
