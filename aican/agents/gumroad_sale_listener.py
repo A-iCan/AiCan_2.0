@@ -12,13 +12,13 @@ import time
 from pathlib import Path
 from typing import Dict, List
 
-# Paths
-BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_sales.json")
+# Paths - relative to project root
+PROJECT_ROOT = Path(__file__).parent.parent.parent
+BUS_PATH = PROJECT_ROOT / "DevAge" / "bus" / "message_bus.jsonl"
+STATE_FILE = PROJECT_ROOT / "aican" / "agents" / "processed_sales.json"
 
 # Import outbox writer for posting triggers
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from agents.io.outbox_writer import post_bus_message
+from aican.agents.io.outbox_writer import post_bus_message
 
 AGENT_ID = "gumroad_sale_listener"
 POLL_INTERVAL = 60  # seconds

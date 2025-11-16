@@ -15,7 +15,8 @@ import sys
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))
 
-from agents.deployment_agent import DeploymentAgent, DeploymentConfig, DeploymentResult
+# Fix import path to use aican.agents instead of agents
+from aican.agents.deployment_agent import DeploymentAgent, DeploymentConfig, DeploymentResult
 
 class TestDeploymentAgent:
     """Test suite for DeploymentAgent"""

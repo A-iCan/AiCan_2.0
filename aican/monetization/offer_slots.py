@@ -19,7 +19,7 @@ import json
 import hashlib
 import random
 from typing import Dict, Optional, List, Any
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -197,7 +197,16 @@ class OfferSlotEngine:
             else:
                 return False
 
-            cutoff = datetime.now() - timedelta(hours=target)
+            # Ensure timezone-aware comparison
+            now = datetime.now(timezone.utc)
+            cutoff = now - timedelta(hours=target)
+
+            # Convert value_dt to UTC if it has timezone info, otherwise assume UTC
+            if value_dt.tzinfo is None:
+                value_dt = value_dt.replace(tzinfo=timezone.utc)
+            else:
+                value_dt = value_dt.astimezone(timezone.utc)
+
             return value_dt >= cutoff
         else:
             raise ValueError(f"Unknown operator: {operator}")

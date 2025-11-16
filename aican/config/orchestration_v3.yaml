@@ -1,0 +1,107 @@
+# AiCan Orchestration Config (version v3)
+# Single source of truth for agent + workflow wiring.
+# Pointers only (no secrets): use env vars / Secret Manager for credentials.
+
+version: "v3"
+
+meta:
+  owner: "cg_research_monetization_lead"
+  description: "Central configuration for orchestrated AI agent workflows across DevApp, Platform, and DevAge."
+  last_updated_by: "cg"
+  schema_version: 3
+
+systems:
+  notion:
+    pointer: "notion://databases/aican"          # Replace with real DB URL/ID
+    usage:
+      - "state_persistence"
+      - "campaign_registry"
+      - "lead_tracking"
+  n8n:
+    pointer: "https://n8n.your-domain.example"   # Replace with your actual n8n base URL
+    workflows:
+      facebook_post: "/webhook/fb-post"
+      instagram_post: "/webhook/ig-post"
+      slack_notify: "/webhook/slack-notify"
+  langgraph:
+    pointer: "langgraph://flows"                 # conceptual pointer; fill as you build flows
+    flows:
+      devapp_support: "devapp_support_flow"
+      platform_onboarding: "platform_onboarding_flow"
+      devage_experiment: "devage_experiment_flow"
+  bus:
+    type: "github_issue"
+    pointer: "github://A-iCan/AiCan_2.0/issues/525"
+    schema: "v3"
+
+agents:
+  # Core orchestrator
+  orchestrator:
+    id: "cg_coordination_agent"
+    module: "aican.agents.orchestrator.cg_coordination_agent"
+    class: "CGCoordinationAgent"
+
+  # Business domain groupings
+  devapp:
+    sales_agent:
+      module: "aican.agents.sales_agent"
+      class: "SalesAgent"
+    product_agent:
+      module: "aican.agents.product_agent"
+      class: "ProductAgent"
+    email_agent:
+      module: "aican.agents.gmail_product_agent"
+      class: "GmailProductAgent"
+    social_agents:
+      facebook:
+        module: "aican.agents.social.facebook_agent"
+        class: "FacebookAgent"
+      instagram:
+        module: "aican.agents.social.instagram_agent"
+        class: "InstagramAgent"
+
+  platform:
+    sales_agent:
+      module: "aican.agents.sales_agent"
+      class: "SalesAgent"
+    product_agent:
+      module: "aican.agents.product_agent"
+      class: "ProductAgent"
+    email_agent:
+      module: "aican.agents.email_agent"
+      class: "EmailAgent"
+
+  devage:
+    experiment_agent:
+      module: "aican.agents.devage_experiment_agent"
+      class: "DevAgeExperimentAgent"
+    notebook_client:
+      module: "aican.agents.taa.notebook_client"
+      class: "ScientificNotebookClient"
+
+workflows:
+  # Monetization-focused workflows that the coordinator should support.
+
+  devapp_social_campaign:
+    id: "WF_DEVAPP_SOCIAL_CAMPAIGN"
+    description: "Take validated DevApp offers and push them to email + Facebook + Instagram."
+    entry_task_type: "SOCIAL_CAMPAIGN_LAUNCH"
+    channels:
+      - "email"
+      - "facebook"
+      - "instagram"
+
+  devapp_lead_nurture:
+    id: "WF_DEVAPP_LEAD_NURTURE"
+    description: "Automated lead follow-up via email for DevApp prospects."
+    entry_task_type: "LEAD_NURTURE_EMAIL"
+
+  platform_onboarding:
+    id: "WF_PLATFORM_ONBOARDING"
+    description: "Onboard new platform users with tailored email + optional Slack/DM notifications via n8n."
+    entry_task_type: "PLATFORM_USER_ONBOARDING"
+
+  devage_experiment_loop:
+    id: "WF_DEVAGE_EXPERIMENT_LOOP"
+    description: "Run DevAge AI-agent experiments and log results to Scientific Notebook."
+    entry_task_type: "DEVAGE_EXPERIMENT_RUN"
