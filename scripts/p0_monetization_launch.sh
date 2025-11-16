@@ -21,7 +21,7 @@ echo ""
 
 # Verify cost logger works (TESTED - WORKING)
 echo -e "${YELLOW}[1/5] Verifying Cost Logger...${NC}"
-if python3 -c "from aican.monetization.cost_logger import get_cost_logger; logger = get_cost_logger(); print('✅ Cost logger operational')" 2>&1 | grep -q "operational"; then
+if python3 aican/monetization/cost_logger.py >/dev/null 2>&1 && [ -f "DevAge/metrics/costs.jsonl" ]; then
     echo -e "${GREEN}✅ Cost Logger: OPERATIONAL${NC}"
 else
     echo -e "${RED}❌ Cost Logger: FAILED${NC}"
