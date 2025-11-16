@@ -1,0 +1,38 @@
+name: test-collect
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  collect-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+
+      - name: Pytest collect-only (do not fail job)
+        run: |
+          set +e
+          python -m pytest --collect-only -q > collect_only.log 2>&1
+          echo "=== Pytest collect-only completed; see artifact collect_only.log ==="
+          exit 0
+
+      - name: Upload collect-only artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-collect-only
+          path: collect_only.log
+
+
