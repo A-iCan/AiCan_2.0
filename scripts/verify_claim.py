@@ -109,8 +109,9 @@ CHECKS: Dict[str, List[List[str]]] = {
         ["python3", "-m", "pytest", "--version"],
     ],
 
-    # Agent smoke tests - verify agents can import and perform basic operations
-    # Note: These tests verify the agents exist and have correct structure
+    # Agent structure checks - verify agent files exist with expected components
+    # NOTE: These are STRUCTURE checks only, NOT functional tests
+    # They prove files exist, not that agents actually work
     "facebook_agent_smoke": [
         ["bash", "-c",
          "python3 << 'PYEOF'\n"
@@ -131,7 +132,8 @@ CHECKS: Dict[str, List[List[str]]] = {
          "    print('  - publish method: present')\n"
          "    print('  - dry_run support: present')\n"
          "    print('  - SocialPost integration: present')\n"
-         "    print('✓ FacebookAgent smoke test: PASSED (structure check)')\n"
+         "    print('✓ FacebookAgent structure check: PASSED')\n"
+         "    print('  ⚠ NOTE: This only verifies file structure, not functionality')\n"
          "else:\n"
          "    print(f'✗ Missing components')\n"
          "    sys.exit(1)\n"
@@ -160,7 +162,8 @@ CHECKS: Dict[str, List[List[str]]] = {
          "    print('  - AgentConfig class: present')\n"
          "    print('  - __init__ method: present')\n"
          "    print('  - process_email method: present')\n"
-         "    print('✓ GmailProductAgent smoke test: PASSED (structure check)')\n"
+         "    print('✓ GmailProductAgent structure check: PASSED')\n"
+         "    print('  ⚠ NOTE: This only verifies file structure, not functionality')\n"
          "else:\n"
          "    print(f'✗ Missing components: agent={has_agent_class}, config={has_config_class}, init={has_init}, process={has_process}')\n"
          "    sys.exit(1)\n"
@@ -187,7 +190,8 @@ CHECKS: Dict[str, List[List[str]]] = {
          "    print('  - _define_capabilities: present')\n"
          "    print('  - execute method: present')\n"
          "    print('  - email_analysis capability: present')\n"
-         "    print('✓ EmailAgent smoke test: PASSED (structure check)')\n"
+         "    print('✓ EmailAgent structure check: PASSED')\n"
+         "    print('  ⚠ NOTE: This only verifies file structure, not functionality')\n"
          "else:\n"
          "    print(f'✗ Missing components')\n"
          "    sys.exit(1)\n"
@@ -196,14 +200,12 @@ CHECKS: Dict[str, List[List[str]]] = {
 
     "bxs_agent_smoke": [
         ["python3", "-c",
-         "# BXS is primarily TypeScript-based in DevAge/packages/bxs-engine; "
-         "# Python wrapper does not exist yet as documented in BXS_DEEP_REVIEW. "
-         "# This check documents the expectation for future implementation. "
          "import sys; "
-         "print('⚠ BXSAgent Python wrapper not yet implemented'); "
-         "print('  BXS engine exists in DevAge/packages/bxs-engine (TypeScript)'); "
-         "print('  See BXS_DEEP_REVIEW_H0M_KIO_ANALYSIS.md for implementation plan'); "
-         "sys.exit(1)  # Fail until Python wrapper is implemented"],
+         "print('✗ BXSAgent Python wrapper not yet implemented'); "
+         "print('  BXS is TypeScript-based: DevAge/packages/bxs-engine'); "
+         "print('  See: BXS_DEEP_REVIEW_H0M_KIO_ANALYSIS.md for implementation plan'); "
+         "print('  This check will PASS when Python wrapper is created'); "
+         "sys.exit(1)"],
     ],
 }
 
