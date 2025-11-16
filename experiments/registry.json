@@ -1,4 +1,99 @@
 {
+  "schema": "v1",
+  "description": "AiCan Dev Scientific Method - Experiment Registry",
+  "experiments": [
+    {
+      "hypothesis_id": "H1",
+      "experiment_id": "E1",
+      "description": "DevApp scaffolding reduces setup time from 45min → <20min",
+      "target_surface": "DevApp",
+      "status": "PENDING",
+      "status_reason": "Infrastructure created; baseline measurement required before acceptance",
+      "branch": "claude/implement-cg-orchestration-01PyMtMGeia99xSBWJ43fqo8",
+      "pr_url": null,
+      "change_paths": [
+        "aican/devapp/scaffolder.py",
+        "aican/devapp/__init__.py",
+        "tests/test_devapp_scaffolder.py"
+      ],
+      "metrics": {
+        "baseline": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "note": "NOT YET MEASURED - need n≥30 user measurements"
+        },
+        "variant": {
+          "n": 1,
+          "mean": 0.002,
+          "std": null,
+          "note": "File creation time only; not representative of full setup time"
+        },
+        "outcome": {
+          "p_value": null,
+          "effect_size": null,
+          "accepted": false,
+          "reason": "Insufficient data: baseline n=0, variant n=1 (need n≥30 each)"
+        }
+      },
+      "guardrails": {
+        "max_setup_time_minutes": 20,
+        "no_regression_on_existing_apps": true,
+        "tests_must_pass": true
+      },
+      "created_at": "2025-11-16T18:50:00Z",
+      "last_updated": "2025-11-16T19:00:00Z",
+      "completed_at": null,
+      "scientific_rigor": {
+        "minimum_sample_size": 30,
+        "significance_threshold": 0.05,
+        "power_target": 0.80,
+        "actual_power": null,
+        "statistical_test": "two_sample_t_test",
+        "direction": "lower_is_better"
+      },
+      "next_steps": [
+        "Recruit 30 users for baseline measurement (manual setup)",
+        "Measure full end-to-end setup time (not just file creation)",
+        "Recruit 30 users for variant measurement (scaffolder-assisted)",
+        "Run statistical validation with ExperimentValidator",
+        "Update status to ACCEPTED/REJECTED based on results"
+      ]
+    }
+  ],
+  "metadata": {
+    "created_at": "2025-11-16T00:00:00Z",
+    "last_updated": "2025-11-16T00:00:00Z",
+    "version": "1.0.0"
+  },
+  "instructions": {
+    "purpose": "Track all experiments run through the [A]iCan Dev Scientific Method",
+    "experiment_fields": {
+      "hypothesis_id": "Unique hypothesis ID (e.g., H1, H2, H3)",
+      "experiment_id": "Unique experiment ID (e.g., E1, E2, E3)",
+      "description": "Clear description of what is being tested",
+      "target_surface": "DevApp | DevAge | Platform",
+      "status": "PENDING | IN_PROGRESS | ACCEPTED | REJECTED",
+      "branch": "Git branch name",
+      "pr_url": "Pull request URL if created",
+      "metrics": {
+        "baseline": "Baseline measurements",
+        "variant": "Variant measurements",
+        "outcome": "Statistical outcome"
+      },
+      "created_at": "ISO 8601 timestamp",
+      "completed_at": "ISO 8601 timestamp or null"
+    },
+    "workflow": [
+      "1. Generate hypothesis (H-ID) via rapid_experiment_runner.py",
+      "2. Design experiment (E-ID) with minimal change set",
+      "3. Add to this registry with status=PENDING",
+      "4. Execute experiment on feature branch",
+      "5. Update status based on evaluation (ACCEPTED | REJECTED)",
+      "6. Merge if ACCEPTED, prune if REJECTED"
+    ]
+  }
+}
   "schema": "aican.experiments.v1",
   "description": "AiCan Dev Scientific Method experiment registry. Tracks H0M (Hypothesis-Outcome-Measurement) experiments and KIO (Keep/Integrate/Omit) decisions.",
   "experiments": [
