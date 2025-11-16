@@ -182,6 +182,7 @@ test_results/
 health_reports/
 memory/
 data/
+!**/data/README.md
 assets/
 content/
 infographics/
