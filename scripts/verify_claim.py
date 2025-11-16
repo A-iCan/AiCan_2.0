@@ -208,42 +208,31 @@ CHECKS: Dict[str, List[List[str]]] = {
 
     # --- AGENT CODE REALITY CHECKS ---
     # These are P0 runtime blockers - if any fail, agents are NOT operational
+    # Note: These checks now delegate to scripts/agent_checks.py to avoid
+    # heavy dependency issues (pydantic) when importing from aican.agents
 
     "agents_code_exist": [
         ["python3", "-c",
-         "from aican.agents.gmail_product_agent import GmailProductAgent; "
-         "from aican.agents.notion_integration_agent import NotionIntegrationAgent; "
-         "from aican.agents.n8n_automation_agent import N8nAutomationAgent; "
-         "from aican.agents.product_agent_h59 import ProductAgentH59; "
-         "from aican.agents.master_orchestrator_tu import MasterOrchestratorTu; "
-         "from aican.domain.models import LeadRecord, OpportunityRecord; "
-         "print('✓ All P0 agent classes importable')"],
+         "from scripts.agent_checks import agents_code_exist_check; "
+         "success, msg = agents_code_exist_check(); "
+         "print(msg); "
+         "import sys; sys.exit(0 if success else 1)"],
     ],
 
     "agents_sales_pipeline_smoke": [
         ["python3", "-c",
-         "from aican.domain.models import LeadRecord; "
-         "from aican.agents.product_agent_h59 import ProductAgentH59; "
-         "from aican.agents.gmail_product_agent import GmailProductAgent; "
-         "import uuid; "
-         "lead = LeadRecord(id=str(uuid.uuid4()), email='smoke@example.com', name='Smoke Test', tags=[]); "
-         "print(f'✓ Lead created: {lead.email}'); "
-         "# Test ProductAgentH59 can be instantiated; "
-         "agent = ProductAgentH59(); "
-         "print('✓ ProductAgentH59 instantiated'); "
-         "# Test GmailProductAgent can be instantiated; "
-         "gmail = GmailProductAgent(); "
-         "print('✓ GmailProductAgent instantiated'); "
-         "# Basic smoke test complete; "
-         "print('✓ Sales pipeline smoke test passed')"],
+         "from scripts.agent_checks import agents_sales_pipeline_smoke_check; "
+         "success, msg = agents_sales_pipeline_smoke_check(); "
+         "print(msg); "
+         "import sys; sys.exit(0 if success else 1)"],
     ],
 
     "agents_runtime_infrastructure": [
         ["python3", "-c",
-         "from aican.agents.runtime_guard import check_core_agents; "
-         "statuses = check_core_agents(); "
-         "assert len(statuses) > 0, 'No agent statuses returned'; "
-         "print(f'✓ Runtime guard operational ({len(statuses)} agents monitored)')"],
+         "from scripts.agent_checks import runtime_guard_smoke_check; "
+         "success, msg = runtime_guard_smoke_check(); "
+         "print(msg); "
+         "import sys; sys.exit(0 if success else 1)"],
     ],
 }
 
