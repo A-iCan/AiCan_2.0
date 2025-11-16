@@ -1,0 +1,190 @@
+name: ADSM Automerge & Promotion Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled, ready_for_review]
+    branches:
+      - main
+    paths:
+      - 'DevAge/**'
+      - 'api/src/**'
+      - '.github/workflows/adsm-*.yml'
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  # PHASE 1: Check if PR meets automerge criteria
+  check-automerge-readiness:
+    name: "Check Automerge Readiness"
+    runs-on: ubuntu-latest
+    outputs:
+      should_automerge: ${{ steps.evaluate.outputs.should_automerge }}
+      reason: ${{ steps.evaluate.outputs.reason }}
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Evaluate automerge criteria"
+        id: evaluate
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const labels = pr.labels.map(l => l.name);
+
+            console.log(`PR #${pr.number}: ${pr.title}`);
+            console.log(`Labels: ${labels.join(', ')}`);
+            console.log(`State: ${pr.state}, Mergeable: ${pr.mergeable}, Draft: ${pr.draft}`);
+
+            let shouldAutomerge = false;
+            let reason = '';
+
+            // RULE 1: ADSM Hypothesis (H) Phase - Auto-merge if:
+            if (labels.includes('ADSM-H-COMPLETE')) {
+              if (pr.draft) {
+                reason = 'BLOCKED: PR is draft';
+              } else if (pr.mergeable === false) {
+                reason = 'BLOCKED: Merge conflicts exist';
+              } else if (!pr.review_requested && pr.requested_reviewers?.length === 0) {
+                reason = 'BLOCKED: No reviewers requested';
+              } else {
+                shouldAutomerge = true;
+                reason = 'AUTOMERGE: Hypothesis (H) phase complete - auto-promoting';
+              }
+            }
+
+            // RULE 2: ADSM Execution (X) Phase - Auto-merge if:
+            else if (labels.includes('ADSM-X-READY')) {
+              if (pr.draft) {
+                reason = 'BLOCKED: PR is draft';
+              } else if (pr.mergeable === false) {
+                reason = 'BLOCKED: Merge conflicts exist';
+              } else if (pr.commits < 1) {
+                reason = 'BLOCKED: No commits';
+              } else {
+                shouldAutomerge = true;
+                reason = 'AUTOMERGE: Execution (X) phase ready - auto-promoting';
+              }
+            }
+
+            // RULE 3: Validation (V) Phase - Requires explicit approval + label
+            else if (labels.includes('ADSM-V-VALIDATED')) {
+              if (pr.draft) {
+                reason = 'BLOCKED: PR is draft';
+              } else if (pr.mergeable === false) {
+                reason = 'BLOCKED: Merge conflicts exist';
+              } else if (!pr.approved) {
+                reason = 'BLOCKED: Requires approval + ADSM-V-VALIDATED label';
+              } else {
+                shouldAutomerge = true;
+                reason = 'AUTOMERGE: Validation (V) complete - statistically validated';
+              }
+            }
+
+            // RULE 4: Development PRs (no ADSM label) - Manual merge only
+            else {
+              reason = 'SKIPPED: Add ADSM label (ADSM-H-COMPLETE, ADSM-X-READY, ADSM-V-VALIDATED) to enable automerge';
+            }
+
+            console.log(`Decision: ${shouldAutomerge ? 'YES' : 'NO'} - ${reason}`);
+
+            core.setOutput('should_automerge', shouldAutomerge ? 'true' : 'false');
+            core.setOutput('reason', reason);
+
+  # PHASE 2: Execute automerge if criteria met
+  enable-automerge:
+    name: "Enable Automerge"
+    runs-on: ubuntu-latest
+    needs: check-automerge-readiness
+    if: needs.check-automerge-readiness.outputs.should_automerge == 'true'
+    steps:
+      - name: "Enable Auto-Merge (Squash)"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+
+            try {
+              const { data: prData } = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+              });
+
+              console.log(`PR mergeable: ${prData.mergeable}`);
+              console.log(`PR mergeable_state: ${prData.mergeable_state}`);
+
+              // Only enable if truly mergeable
+              if (prData.mergeable && prData.mergeable_state === 'clean') {
+                await github.rest.pulls.enableAutoMerge({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: pr.number,
+                  merge_method: 'squash'
+                });
+
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  body: `✅ **Automerge Enabled**\n\n🤖 This PR meets ADSM promotion criteria and will be automatically merged when ready.\n\n**Reason:** ${process.env.REASON || 'ADSM phase criteria met'}`
+                });
+
+                console.log(`✅ Auto-merge enabled for PR #${pr.number}`);
+              } else {
+                console.log(`⏳ PR not ready: mergeable=${prData.mergeable}, state=${prData.mergeable_state}`);
+
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  body: `⏳ **Automerge Pending**\n\nPR is labeled for automerge but cannot merge yet:\n- Mergeable: ${prData.mergeable}\n- State: ${prData.mergeable_state}\n\nWaiting for all checks to pass...`
+                });
+              }
+            } catch (error) {
+              console.error(`Error enabling auto-merge: ${error.message}`);
+
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body: `❌ **Automerge Failed**\n\nError enabling automerge: ${error.message}\n\nPlease merge manually or contact the team.`
+              });
+            }
+        env:
+          REASON: ${{ needs.check-automerge-readiness.outputs.reason }}
+
+  # PHASE 3: Audit & Monitoring - Log all automerge decisions
+  audit-automerge-decision:
+    name: "Audit Automerge Decision"
+    runs-on: ubuntu-latest
+    needs: check-automerge-readiness
+    if: always()
+    steps:
+      - name: "Log automerge decision to audit trail"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const decision = '${{ needs.check-automerge-readiness.outputs.should_automerge }}' === 'true';
+            const reason = '${{ needs.check-automerge-readiness.outputs.reason }}';
+
+            const auditEntry = {
+              timestamp: new Date().toISOString(),
+              pr_number: pr.number,
+              pr_title: pr.title,
+              pr_author: pr.user.login,
+              decision: decision ? 'AUTOMERGE_ENABLED' : 'MANUAL_MERGE_REQUIRED',
+              reason: reason,
+              labels: pr.labels.map(l => l.name),
+              mergeable: pr.mergeable,
+              draft: pr.draft,
+              commits: pr.commits
+            };
+
+            console.log('=== ADSM Automerge Audit ===');
+            console.log(JSON.stringify(auditEntry, null, 2));
+
+            // In production, this would write to a central audit log
+            // For now, just log to GitHub Actions

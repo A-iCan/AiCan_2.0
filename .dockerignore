@@ -1,55 +1,86 @@
-# Development directories
+# AiCan 2.0 Docker Build Context Optimization
+# Target: Reduce from 1.7 GiB (94,938 files) to <100 MB
+
+# Development directories (MASSIVE - primary blocker)
 DevAge/
 .venv/
 venv/
 env/
 node_modules/
-__pycache__/
 
-# Git
+# Git history and metadata
 .git/
 .github/
+.gitignore
+.gitattributes
 
-# IDE
+# IDE and editor files
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 .DS_Store
 
-# Logs
-logs/
-*.log
-
-# Tests
-tests/
-test_*.py
-*_test.py
-*.test.js
-*.spec.js
-
-# Documentation
-docs/
-*.md
-!README.md
-
-# Archives
-archive/
-*.tar.gz
-*.zip
-*.tgz
-
-# Build artifacts
-dist/
-build/
-*.egg-info/
-
-# Cache
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# Temporary files
+# Logs and temporary files
+logs/
+*.log
 tmp/
 temp/
 *.tmp
+
+# Test files
+tests/
+test_*.py
+*_test.py
+.coverage
+htmlcov/
+.tox/
+
+# Documentation (not needed for runtime)
+docs/
+*.md
+!README.md
+
+# Archives and backups
+archive/
+*.tar.gz
+*.zip
+*.bak
+*.old
+
+# CI/CD files (not needed in container)
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+azure-pipelines.yml
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files (secrets should use Secret Manager)
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Claude Code specific
+.claude/

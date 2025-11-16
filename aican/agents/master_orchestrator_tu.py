@@ -425,30 +425,53 @@ class MasterOrchestratorTu:
     def _initialize_agent_registry(self) -> Dict[str, Dict[str, Any]]:
         """Initialize registry of available agents"""
         return {
-            "WorkflowConfigurationAgent": {
-                "capabilities": ["workflow_design", "automation", "configuration"],
+            "TAAAgent": {
+                "capabilities": ["monetization", "pricing", "revenue", "upsell", "strategic_analysis", "planning"],
                 "status": "active",
                 "load": 0.3,
+                "api_endpoint": "/api/taa/process_lead"
             },
-            "CodeGenerationAgent": {
-                "capabilities": ["code_generation", "refactoring", "analysis"],
-                "status": "active",
-                "load": 0.5,
-            },
-            "MonitoringAgent": {
-                "capabilities": ["health_checks", "metrics", "alerting"],
-                "status": "active",
-                "load": 0.2,
-            },
-            "DataAnalysisAgent": {
-                "capabilities": ["data_processing", "analytics", "reporting"],
+            "ProductAgent": {
+                "capabilities": ["product", "feature", "development", "innovation", "research", "roadmap", "code_generation"],
                 "status": "active",
                 "load": 0.4,
+                "api_endpoint": "/api/agents/product"
             },
-            "CommunicationAgent": {
-                "capabilities": ["stakeholder_communication", "reporting", "notifications"],
+            "SalesAgent": {
+                "capabilities": ["sales", "lead", "opportunity", "pipeline", "conversion", "communication"],
                 "status": "active",
-                "load": 0.1,
+                "load": 0.3,
+                "api_endpoint": "/api/agents/sales"
+            },
+            "FacebookAgent": {
+                "capabilities": ["social_media", "facebook", "engagement", "marketing", "communication"],
+                "status": "active",
+                "load": 0.2,
+                "api_endpoint": "/api/social/facebook"
+            },
+            "InstagramAgent": {
+                "capabilities": ["social_media", "instagram", "engagement", "marketing", "communication"],
+                "status": "active",
+                "load": 0.2,
+                "api_endpoint": "/api/social/instagram"
+            },
+            "GmailAgent": {
+                "capabilities": ["email", "communication", "customer_support", "reporting", "notifications"],
+                "status": "active",
+                "load": 0.3,
+                "api_endpoint": "/api/email/process"
+            },
+            "NotionAgent": {
+                "capabilities": ["documentation", "knowledge_management", "reporting", "data_processing"],
+                "status": "active",
+                "load": 0.2,
+                "api_endpoint": "/api/notion/sync"
+            },
+            "ClaudeSDKAgent": {
+                "capabilities": ["ai_assistance", "code_generation", "analysis", "general_support", "assessment"],
+                "status": "active",
+                "load": 0.5,
+                "api_endpoint": "/api/ai/claude"
             },
         }
 

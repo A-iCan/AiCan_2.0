@@ -5,9 +5,9 @@ Follows Apple Podcasts artwork requirements.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from typing import Tuple, Optional, Dict, Any
+from typing import Any, Dict, Optional, Tuple
+
 
 def _have_pillow() -> bool:
     try:
@@ -43,21 +43,21 @@ def create_podcast_cover_art(
     p = Path(outdir)
     p.mkdir(parents=True, exist_ok=True)
     output_path = str(p / filename)
-    
+
     if not _have_pillow():
         # Create a minimal placeholder file
         placeholder_content = b"PNG placeholder - install Pillow for actual cover art generation"
         Path(output_path).write_bytes(placeholder_content)
         return output_path, len(placeholder_content)
-    
+
     try:
         from PIL import Image, ImageDraw, ImageFont
-        
+
         # Create 3000x3000 image (Apple Podcasts requirement)
         size = (3000, 3000)
         image = Image.new("RGB", size, background_color)
         draw = ImageDraw.Draw(image)
-        
+
         # Try to use system fonts, fallback to default
         try:
             # Large font for title
@@ -72,23 +72,23 @@ def create_podcast_cover_art(
                 # Use default font
                 title_font = ImageFont.load_default()
                 subtitle_font = ImageFont.load_default()
-        
+
         # Calculate text positions (centered)
         title_bbox = draw.textbbox((0, 0), title, font=title_font)
         title_width = title_bbox[2] - title_bbox[0]
         title_height = title_bbox[3] - title_bbox[1]
         title_x = (size[0] - title_width) // 2
         title_y = (size[1] - title_height) // 2 - 200
-        
+
         subtitle_bbox = draw.textbbox((0, 0), subtitle, font=subtitle_font)
         subtitle_width = subtitle_bbox[2] - subtitle_bbox[0]
         subtitle_x = (size[0] - subtitle_width) // 2
         subtitle_y = title_y + title_height + 100
-        
+
         # Draw background elements
         # Add some visual interest with geometric shapes
         center_x, center_y = size[0] // 2, size[1] // 2
-        
+
         # Large circle behind text
         circle_radius = 800
         circle_bbox = [
@@ -98,7 +98,7 @@ def create_podcast_cover_art(
             center_y + circle_radius
         ]
         draw.ellipse(circle_bbox, fill=accent_color, outline=None)
-        
+
         # Smaller accent circles
         for i, (x_offset, y_offset, radius) in enumerate([
             (-400, -600, 150),
@@ -126,24 +126,24 @@ def create_podcast_cover_art(
                     center_x + x_offset + radius,
                     center_y + y_offset + radius
                 ], fill=accent_color)
-        
+
         # Draw text with shadow effect
         shadow_offset = 5
         # Shadow
-        draw.text((title_x + shadow_offset, title_y + shadow_offset), title, 
+        draw.text((title_x + shadow_offset, title_y + shadow_offset), title,
                  fill="#000000", font=title_font)
-        draw.text((subtitle_x + shadow_offset, subtitle_y + shadow_offset), subtitle, 
+        draw.text((subtitle_x + shadow_offset, subtitle_y + shadow_offset), subtitle,
                  fill="#000000", font=subtitle_font)
         # Main text
         draw.text((title_x, title_y), title, fill=text_color, font=title_font)
         draw.text((subtitle_x, subtitle_y), subtitle, fill=text_color, font=subtitle_font)
-        
+
         # Save image
         image.save(output_path, "PNG", quality=95)
-        
+
         size = Path(output_path).stat().st_size
         return output_path, int(size)
-        
+
     except Exception as e:
         print(f"Cover art generation failed: {e}")
         # Create a minimal placeholder
@@ -176,15 +176,15 @@ def create_episode_thumbnail(
     p = Path(outdir)
     p.mkdir(parents=True, exist_ok=True)
     output_path = str(p / filename)
-    
+
     if not _have_pillow():
         placeholder_content = b"PNG placeholder - install Pillow for thumbnail generation"
         Path(output_path).write_bytes(placeholder_content)
         return output_path, len(placeholder_content)
-    
+
     try:
         from PIL import Image, ImageDraw, ImageFont
-        
+
         # Create or load base image
         if base_cover_path and Path(base_cover_path).exists():
             image = Image.open(base_cover_path)
@@ -193,7 +193,7 @@ def create_episode_thumbnail(
             # Create a simple episode thumbnail
             image = Image.new("RGB", size, "#1a365d")
             draw = ImageDraw.Draw(image)
-            
+
             # Add a gradient-like effect
             center_x, center_y = size[0] // 2, size[1] // 2
             for i in range(5):
@@ -204,18 +204,18 @@ def create_episode_thumbnail(
                     center_x - radius, center_y - radius,
                     center_x + radius, center_y + radius
                 ], outline=color, width=3)
-        
+
         # Add episode-specific overlay
         overlay = Image.new("RGBA", size, (0, 0, 0, 0))
         overlay_draw = ImageDraw.Draw(overlay)
-        
+
         # Semi-transparent overlay at bottom for text
         overlay_height = size[1] // 3
         overlay_draw.rectangle([
             0, size[1] - overlay_height,
             size[0], size[1]
         ], fill=(0, 0, 0, 180))
-        
+
         # Load font
         try:
             title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 80)
@@ -223,20 +223,20 @@ def create_episode_thumbnail(
         except:
             title_font = ImageFont.load_default()
             number_font = ImageFont.load_default()
-        
+
         # Add episode number if provided
         text_y = size[1] - overlay_height + 20
         if episode_number:
             ep_text = f"Episode {episode_number}"
             overlay_draw.text((20, text_y), ep_text, fill="white", font=number_font)
             text_y += 80
-        
+
         # Add episode title (wrap if too long)
         max_width = size[0] - 40
         words = episode_title.split()
         lines = []
         current_line = []
-        
+
         for word in words:
             current_line.append(word)
             test_line = " ".join(current_line)
@@ -245,24 +245,24 @@ def create_episode_thumbnail(
                 current_line.pop()
                 lines.append(" ".join(current_line))
                 current_line = [word]
-        
+
         if current_line:
             lines.append(" ".join(current_line))
-        
+
         # Draw title lines
         for line in lines[:3]:  # Max 3 lines
             overlay_draw.text((20, text_y), line, fill="white", font=title_font)
             text_y += 90
-        
+
         # Composite the overlay
         image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
-        
+
         # Save image
         image.save(output_path, "PNG", quality=95)
-        
+
         file_size = Path(output_path).stat().st_size
         return output_path, int(file_size)
-        
+
     except Exception as e:
         print(f"Episode thumbnail generation failed: {e}")
         placeholder_content = f"PNG placeholder - thumbnail generation failed: {e}".encode()
@@ -287,7 +287,7 @@ def get_artwork_specs() -> Dict[str, Any]:
             "requirements": [
                 "Square format (1:1 aspect ratio)",
                 "Minimum 1400x1400 pixels",
-                "Maximum 3000x3000 pixels", 
+                "Maximum 3000x3000 pixels",
                 "72 DPI or higher",
                 "PNG or JPEG format",
                 "RGB color space",

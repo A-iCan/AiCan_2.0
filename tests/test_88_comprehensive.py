@@ -122,6 +122,8 @@ class TestAgentSystems:
             async def initialize(self): return True
             async def process(self, task): return {}
             async def shutdown(self): return True
+            async def execute(self, task, context=None): return {"status": "success"}
+            def validate_input(self, task): return []
         agent = TestAgent('test', {})
         result = await agent.initialize()
         assert result is True
