@@ -244,7 +244,8 @@ def test_h63_h60_evaluation_low_performance(isolated_db_connection):
               AND metric_name = 'h60_gross_margin'
         """)
         margin_value = cursor.fetchone()[0]
-        assert margin_value == 35.0, f"Margin should be 35.0, got {margin_value}"
+        # Verify it matches the test data (20.0 for low performance test)
+        assert margin_value == 20.0, f"Margin should be 20.0 (test data), got {margin_value}"
 
         conn.close()
 

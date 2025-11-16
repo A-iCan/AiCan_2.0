@@ -240,8 +240,13 @@ def test_h62_guardrail_compliant_real_codebase():
     print(f"   CI savings: {stats['estimated_ci_cost_reduction']}")
 
     # Anti-Hallucination: Assert we're testing REAL data, not mock
-    assert files_scanned == 625, \
-        f"Expected 625 files (verified real scan), got {files_scanned} (mock data?)"
+    # Dynamic range to allow codebase growth while catching mock data
+    assert 600 <= files_scanned <= 750, \
+        f"Expected 600-750 files (real codebase range), got {files_scanned} (mock data?)"
+
+    # Verify it's close to expected (665 as of 2025-11-16)
+    assert abs(files_scanned - 665) < 50, \
+        f"Codebase changed significantly: expected ~665 files, got {files_scanned}"
 
 
 # ============================================================================
