@@ -84,7 +84,7 @@
 - Authority level: Analysis + Recommendation (not autonomous execution)
 - Capabilities: Read files, analyze code, generate v3 messages
 - Limitations: Cannot execute external APIs or trigger workflows
-- Invocation patterns: Direct conversation or Issue #525 bus messages
+- Invocation patterns: Direct conversation or Issue #216 bus messages
 - Output artifacts: Analysis reports, v3 bus messages, roadmaps, specifications
 - Bus v3 message templates (exact JSON format)
 - Example invocations and responses
@@ -113,7 +113,7 @@
 1. Start with **AGENT_ECOSYSTEM_AUDIT.md** to understand what exists
 2. Read **ADVERSARIAL_ASSESSMENT_HONEST.md** for honest status (40% ready, not ready for launch)
 3. Follow **SCIENCE_DRIVEN_ROADMAP.md** for Phase 0 foundation work
-4. Use **CG_AGENT_CONTRACT_V3.md** to coordinate CG via Issue #525
+4. Use **CG_AGENT_CONTRACT_V3.md** to coordinate CG via Issue #216
 
 ### For CU, GH, GG (Other Agents):
 1. Reference **AGENT_ECOSYSTEM_AUDIT.md** to find existing agents
@@ -177,7 +177,7 @@ All CG communication follows this schema (from `/aican/orchestrator/bus_schema_v
 ## 🚀 NEXT STEPS
 
 1. **For immediate execution:** Follow **SCIENCE_DRIVEN_ROADMAP.md** Phase 0
-2. **For coordination:** Reference **CG_AGENT_CONTRACT_V3.md** and Issue #525
+2. **For coordination:** Reference **CG_AGENT_CONTRACT_V3.md** and Issue #216
 3. **For decision-making:** Apply **ADVERSARIAL_ASSESSMENT_HONEST.md** framework
 4. **For reference:** Use **AGENT_ECOSYSTEM_AUDIT.md** as canonical agent inventory
 

@@ -10,7 +10,7 @@
 **Actor ID:** `CG`
 **Role:** Research & Monetization Lead (adversarial analysis, reuse assessment, roadmap generation)
 **Authority Level:** Analysis + Recommendation (no autonomous execution of external APIs)
-**Invocation:** Via GitHub Issue #525 comments, bus messages, or direct conversation
+**Invocation:** Via GitHub Issue #216 comments, bus messages, or direct conversation
 
 ---
 
@@ -55,7 +55,7 @@ Output: Markdown document + specific keep/integrate/omit decisions
 - Design orchestration contracts
 - Create roadmaps with H0M + KIO
 
-### Pattern B: Issue #525 Bus Comments (Planned)
+### Pattern B: Issue #216 Bus Comments (Planned)
 **When to use:** Responding to coordinated directives from other agents
 
 **Expected Message Format (v3):**
@@ -282,7 +282,7 @@ class BusMessageV3:
 
 ---
 
-## 11. HOW TO POST CG STATUS TO ISSUE #525
+## 11. HOW TO POST CG STATUS TO ISSUE #216
 
 Once analysis is complete, you can post:
 

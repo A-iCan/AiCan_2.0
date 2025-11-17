@@ -4,7 +4,7 @@ GitHub Issue Bus Integration
 
 Implements AWS EventBridge + GitHub API pattern for bus coordination.
 
-Reads/writes bus messages from GitHub Issue #525 comments using:
+Reads/writes bus messages from GitHub Issue #216 comments using:
 - Fenced code blocks: ```bus ... ```
 - gh CLI for authentication and API access
 - Idempotency for at-least-once delivery
@@ -15,13 +15,13 @@ Usage:
 
     bus = GitHubBusClient(
         repo="A-iCan/AiCan_2.0",
-        issue_number=525
+        issue_number=216
     )
 
-    # Read messages from Issue #525
+    # Read messages from Issue #216
     messages = await bus.read_messages()
 
-    # Post message to Issue #525
+    # Post message to Issue #216
     await bus.post_message(bus_message_v3)
 
 Best Practices Applied:
@@ -60,7 +60,7 @@ class GitHubBusClient:
     def __init__(
         self,
         repo: str = "A-iCan/AiCan_2.0",
-        issue_number: int = 525,
+        issue_number: int = 216,
         max_retries: int = 4,
         base_delay: float = 2.0
     ):
@@ -338,13 +338,13 @@ class GitHubBusClient:
 async def test_github_bus():
     """Test GitHub bus integration."""
     print("=" * 80)
-    print("Testing GitHub Issue #525 Bus Integration")
+    print("Testing GitHub Issue #216 Bus Integration")
     print("=" * 80)
 
     bus = GitHubBusClient()
 
     # Test 1: Read messages
-    print("\n1. Reading messages from Issue #525...")
+    print("\n1. Reading messages from Issue #216...")
     try:
         messages = await bus.read_messages()
         print(f"   ✅ Read {len(messages)} messages")

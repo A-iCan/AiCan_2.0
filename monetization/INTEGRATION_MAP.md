@@ -30,7 +30,7 @@
 │  ├──────────────────────────────────────────────────────────────┤       │
 │  │ - Hypothesis → Plan → Experiment → Measure → Select          │       │
 │  │ - Bus v3 messages (DIRECTIVE, ACK, STATUS)                   │       │
-│  │ - GitHub Issue #525 as audit trail                           │       │
+│  │ - GitHub Issue #216 as audit trail                           │       │
 │  │ - NNP scoring (KEEP/INTEGRATE/OMIT)                          │       │
 │  └──────────────────────────────────────────────────────────────┘       │
 │           ↓ Implements                                                   │
@@ -42,7 +42,7 @@
 │  │ - Parses Bus v3 DIRECTIVE from Growth Agent                  │       │
 │  │ - Generates Monetization Brief (SKU, pricing, positioning)   │       │
 │  │ - Drafts Email Sequence (5-email campaign)                   │       │
-│  │ - Posts STATUS messages to GitHub Issue #525                 │       │
+│  │ - Posts STATUS messages to GitHub Issue #216                 │       │
 │  └──────────────────────────────────────────────────────────────┘       │
 │           ↓ Integrates with                                              │
 │  SERVICE LAYER (Phase 3-4 - PLANNED)                                    │
@@ -95,7 +95,7 @@ monetization-agent.yaml ←────────────────┤
    ↓                                      │
 Bus v3 STATUS message                    │
    │                                     │
-   ├─ Posted to Issue #525              │
+   ├─ Posted to Issue #216              │
    ├─ References OFFERS.md              │ ← OFFERS.md provides positioning
    │  (email templates, copy)            │  and sales messaging
    │                                     │
@@ -221,7 +221,7 @@ brief = {
     'landing_page': offers['TIER_2']['landing_page_section']
 }
 
-# Post to GitHub Issue #525
+# Post to GitHub Issue #216
 post_status_to_github(brief)
 ```
 
@@ -292,7 +292,7 @@ Email Service Integration
 
 GitHub Issues (Audit Trail)
 ├─ Every experiment has unique correlation_id
-├─ All STATUS messages posted to Issue #525
+├─ All STATUS messages posted to Issue #216
 ├─ Historical data for trend analysis
 └─ Full decision audit (hypothesis → result → decision)
 ```
@@ -394,7 +394,7 @@ Example: 12% / 15% = 0.80 (80% of target)
 }
 ```
 
-### Step 3: Post to Issue #525
+### Step 3: Post to Issue #216
 
 GitHub automatically triggers monetization-agent to process
 

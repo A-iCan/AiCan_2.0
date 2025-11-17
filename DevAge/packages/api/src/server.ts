@@ -499,6 +499,62 @@ app.get('/cache-stats', (req, res) => {
   });
 });
 
+// Prometheus-compatible metrics endpoint (SRE observability)
+// Following AWS GameLift + Google SRE best practices
+app.get('/metrics', (req, res) => {
+  const stats = {
+    health: caches.health.getStats(),
+    analyze: caches.analyze.getStats(),
+    score: caches.score.getStats(),
+    ev: caches.ev.getStats(),
+    explain: caches.explain.getStats()
+  };
+
+  // Calculate aggregated metrics
+  const totalRequests = Object.values(stats).reduce((sum, s) => sum + (s.hits + s.misses), 0);
+  const totalHits = Object.values(stats).reduce((sum, s) => sum + s.hits, 0);
+  const cacheHitRate = totalRequests > 0 ? totalHits / totalRequests : 0;
+
+  // Prometheus text format
+  const lines = [
+    '# HELP bxs_requests_total Total number of BXS API requests',
+    '# TYPE bxs_requests_total counter',
+    `bxs_requests_total{endpoint="health"} ${stats.health.hits + stats.health.misses}`,
+    `bxs_requests_total{endpoint="analyze"} ${stats.analyze.hits + stats.analyze.misses}`,
+    `bxs_requests_total{endpoint="score"} ${stats.score.hits + stats.score.misses}`,
+    `bxs_requests_total{endpoint="ev"} ${stats.ev.hits + stats.ev.misses}`,
+    `bxs_requests_total{endpoint="explain"} ${stats.explain.hits + stats.explain.misses}`,
+    '',
+    '# HELP bxs_cache_hit_rate Cache hit rate (0.0 to 1.0)',
+    '# TYPE bxs_cache_hit_rate gauge',
+    `bxs_cache_hit_rate ${cacheHitRate.toFixed(4)}`,
+    '',
+    '# HELP bxs_cache_hits_total Total cache hits per endpoint',
+    '# TYPE bxs_cache_hits_total counter',
+    `bxs_cache_hits_total{endpoint="health"} ${stats.health.hits}`,
+    `bxs_cache_hits_total{endpoint="analyze"} ${stats.analyze.hits}`,
+    `bxs_cache_hits_total{endpoint="score"} ${stats.score.hits}`,
+    `bxs_cache_hits_total{endpoint="ev"} ${stats.ev.hits}`,
+    `bxs_cache_hits_total{endpoint="explain"} ${stats.explain.hits}`,
+    '',
+    '# HELP bxs_cache_misses_total Total cache misses per endpoint',
+    '# TYPE bxs_cache_misses_total counter',
+    `bxs_cache_misses_total{endpoint="health"} ${stats.health.misses}`,
+    `bxs_cache_misses_total{endpoint="analyze"} ${stats.analyze.misses}`,
+    `bxs_cache_misses_total{endpoint="score"} ${stats.score.misses}`,
+    `bxs_cache_misses_total{endpoint="ev"} ${stats.ev.misses}`,
+    `bxs_cache_misses_total{endpoint="explain"} ${stats.explain.misses}`,
+    '',
+    '# HELP bxs_uptime_seconds Process uptime in seconds',
+    '# TYPE bxs_uptime_seconds gauge',
+    `bxs_uptime_seconds ${process.uptime().toFixed(2)}`,
+    ''
+  ];
+
+  res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  res.send(lines.join('\n'));
+});
+
 // Global error handling middleware (must be last)
 app.use(errorHandlerMiddleware);
 

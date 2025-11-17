@@ -102,7 +102,7 @@ Each agent gets:
 
 While you decide, I can:
 
-1. Post the bus v3 alignment message to Issue #525
+1. Post the bus v3 alignment message to Issue #216
 2. Create detailed agent capability specs (as reference)
 3. Draft concrete pricing / offer models
 4. Set up the folder structure + README templates

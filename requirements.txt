@@ -17,8 +17,11 @@ langsmith>=0.4.0
 anthropic>=0.25.0
 cryptography>=41.0
 google-cloud-secret-manager>=2.20
-cryptography>=41.0.0
 cffi>=1.16.0
+
+# Scientific computing dependencies (for H0M statistical validation)
+numpy>=1.24.0
+scipy>=1.11.0
 
 # Development dependencies
 pytest>=8.2
@@ -49,8 +52,4 @@ python-dateutil>=2.8.2
 fastapi>=0.115.0
 uvicorn>=0.32.0
 
-# P0 Fix: Missing Agent Dependencies
-pydantic>=2.0
-cryptography
-anthropic
-langsmith
+

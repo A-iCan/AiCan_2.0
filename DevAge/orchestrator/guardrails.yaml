@@ -215,7 +215,7 @@ monitoring:
   retention_days: 90
 
 bus_coordination:
-  # Team Bus Issue #525 is SSOT
+  # Team Bus Issue #216 is SSOT
   ssot_issue: 525
   ssot_repository: "A-iCan/AiCan_2.0"
 
@@ -227,7 +227,7 @@ bus_coordination:
     - "assigned-session"
 
   status_update_frequency: "hourly"
-  status_posting_channel: "Issue #525 comments"
+  status_posting_channel: "Issue #216 comments"
 
 authorization:
   authority: "GG (Lead Strategist)"
