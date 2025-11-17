@@ -101,6 +101,17 @@ jobs:
           print("✅ Statistical validation framework operational")
           PYTHON
 
+      - name: Run H1/E1 CG Orchestrator Experiment
+        run: |
+          # Run H1/E1 experiment test (n=30, >=95% success rate required)
+          pip install pytest pytest-asyncio
+          python3 -m pytest tests/test_cg_orchestrator_h1_e1.py -v --tb=short || {
+            echo "❌ H1/E1 experiment failed"
+            echo "See test output above for details"
+            exit 1
+          }
+          echo "✅ H1/E1 CG Orchestrator experiment passed"
+
       - name: Check for regression
         run: |
           # Future: Compare metrics against baseline

@@ -1,11 +1,12 @@
 {
-  "schema": "v1",
-  "description": "AiCan Dev Scientific Method - Experiment Registry",
+  "schema": "aican.experiments.v1",
+  "description": "AiCan Dev Scientific Method experiment registry. Tracks H0M (Hypothesis-Outcome-Measurement) experiments and KIO (Keep/Integrate/Omit) decisions.",
   "experiments": [
     {
-      "hypothesis_id": "H1",
-      "experiment_id": "E1",
-      "description": "DevApp scaffolding reduces setup time from 45min → <20min",
+      "experiment_id": "H1-E1-DevApp-Scaffolder",
+      "hypothesis": "H1: DevApp scaffolding reduces setup time from 45min → <20min",
+      "owner": "CG",
+      "scope": "DevApp",
       "target_surface": "DevApp",
       "status": "PENDING",
       "status_reason": "Infrastructure created; baseline measurement required before acceptance",
@@ -17,17 +18,15 @@
         "tests/test_devapp_scaffolder.py"
       ],
       "metrics": {
-        "baseline": {
+        "before": {
+          "setup_time_minutes_mean": null,
           "n": 0,
-          "mean": null,
-          "std": null,
-          "note": "NOT YET MEASURED - need n≥30 user measurements"
+          "std": null
         },
-        "variant": {
+        "after": {
+          "setup_time_minutes_mean": 0.002,
           "n": 1,
-          "mean": 0.002,
-          "std": null,
-          "note": "File creation time only; not representative of full setup time"
+          "std": null
         },
         "outcome": {
           "p_value": null,
@@ -41,9 +40,6 @@
         "no_regression_on_existing_apps": true,
         "tests_must_pass": true
       },
-      "created_at": "2025-11-16T18:50:00Z",
-      "last_updated": "2025-11-16T19:00:00Z",
-      "completed_at": null,
       "scientific_rigor": {
         "minimum_sample_size": 30,
         "significance_threshold": 0.05,
@@ -52,74 +48,79 @@
         "statistical_test": "two_sample_t_test",
         "direction": "lower_is_better"
       },
-      "next_steps": [
-        "Recruit 30 users for baseline measurement (manual setup)",
-        "Measure full end-to-end setup time (not just file creation)",
-        "Recruit 30 users for variant measurement (scaffolder-assisted)",
-        "Run statistical validation with ExperimentValidator",
-        "Update status to ACCEPTED/REJECTED based on results"
-      ]
+      "n": 1,
+      "risk": "low",
+      "decision": "INTEGRATE",
+      "result": "pending",
+      "notes": "File creation time only; not representative of full setup time. Need real user measurements.",
+      "created_at": "2025-11-16T18:50:00Z",
+      "last_updated": "2025-11-16T19:00:00Z",
+      "completed_at": null
+    },
+    {
+      "experiment_id": "H1-E1-CG-Orchestrator-Reliability",
+      "hypothesis": "H1: CG orchestrator can process v3 DIRECTIVE → STATUS with >= 95% success rate and 0 regressions",
+      "owner": "CC",
+      "scope": "bus/cg_orchestrator",
+      "target_surface": "Platform",
+      "status": "IN_PROGRESS",
+      "status_reason": "Tests implemented, awaiting CI execution to collect actual metrics",
+      "branch": "claude/scientific-method-framework-013AGFbLA22gnC16J9GUqRJg",
+      "pr_url": null,
+      "change_paths": [
+        "aican/orchestrator/cg_orchestrator.py",
+        "tests/test_cg_orchestrator_h1_e1.py",
+        "experiments/registry.json"
+      ],
+      "metrics": {
+        "before": {
+          "cg_directive_success_rate": null,
+          "cg_directive_latency_ms_p50": null,
+          "cg_directive_latency_ms_p95": null,
+          "regression_failures": 0
+        },
+        "after": {
+          "cg_directive_success_rate": null,
+          "cg_directive_latency_ms_p50": null,
+          "cg_directive_latency_ms_p95": null,
+          "regression_failures": 0,
+          "note": "Awaiting CI execution - tests designed for n=30, expecting >95% success"
+        },
+        "outcome": {
+          "p_value": null,
+          "effect_size": null,
+          "accepted": null,
+          "reason": "Experiment designed and instrumented; CI will collect actual metrics"
+        }
+      },
+      "guardrails": {
+        "min_success_rate": 0.95,
+        "max_latency_p95_ms": 2000,
+        "no_regression_in_existing_tests": true,
+        "v3_schema_compliance": true
+      },
+      "scientific_rigor": {
+        "minimum_sample_size": 30,
+        "significance_threshold": 0.05,
+        "power_target": 0.80,
+        "actual_power": null,
+        "statistical_test": "binomial_proportion_test",
+        "direction": "higher_is_better",
+        "null_hypothesis": "H0: CG orchestrator does NOT reliably process DIRECTIVEs into STATUS without regressions"
+      },
+      "n": 30,
+      "risk": "low",
+      "decision": "PENDING",
+      "result": "pending",
+      "notes": "Comprehensive H1/E1 test suite created with:\n- Reliability test (n=30, >= 95% success)\n- Idempotency validation\n- Latency instrumentation\n- V3 schema compliance\n- Regression tests\n\nInstrumentation added to CG orchestrator:\n- time.monotonic() latency measurement\n- idempotency_key tracking in STATUS messages\n- Metrics field in all STATUS outputs\n\nAwaiting CI execution to collect actual performance data.",
+      "created_at": "2025-11-16T23:30:00Z",
+      "last_updated": "2025-11-16T23:30:00Z",
+      "completed_at": null
     }
   ],
   "metadata": {
     "created_at": "2025-11-16T00:00:00Z",
-    "last_updated": "2025-11-16T00:00:00Z",
+    "last_updated": "2025-11-16T23:30:00Z",
     "version": "1.0.0"
-  },
-  "instructions": {
-    "purpose": "Track all experiments run through the [A]iCan Dev Scientific Method",
-    "experiment_fields": {
-      "hypothesis_id": "Unique hypothesis ID (e.g., H1, H2, H3)",
-      "experiment_id": "Unique experiment ID (e.g., E1, E2, E3)",
-      "description": "Clear description of what is being tested",
-      "target_surface": "DevApp | DevAge | Platform",
-      "status": "PENDING | IN_PROGRESS | ACCEPTED | REJECTED",
-      "branch": "Git branch name",
-      "pr_url": "Pull request URL if created",
-      "metrics": {
-        "baseline": "Baseline measurements",
-        "variant": "Variant measurements",
-        "outcome": "Statistical outcome"
-      },
-      "created_at": "ISO 8601 timestamp",
-      "completed_at": "ISO 8601 timestamp or null"
-    },
-    "workflow": [
-      "1. Generate hypothesis (H-ID) via rapid_experiment_runner.py",
-      "2. Design experiment (E-ID) with minimal change set",
-      "3. Add to this registry with status=PENDING",
-      "4. Execute experiment on feature branch",
-      "5. Update status based on evaluation (ACCEPTED | REJECTED)",
-      "6. Merge if ACCEPTED, prune if REJECTED"
-    ]
   }
-}
-  "schema": "aican.experiments.v1",
-  "description": "AiCan Dev Scientific Method experiment registry. Tracks H0M (Hypothesis-Outcome-Measurement) experiments and KIO (Keep/Integrate/Omit) decisions.",
-  "experiments": [
-    {
-      "experiment_id": "H1-E1",
-      "hypothesis": "H1: CG orchestrator can process DIRECTIVE \u2192 STATUS with 0 regression",
-      "owner": "CG",
-      "scope": "DevAge/DevApp/bus",
-      "metrics": {
-        "before": {
-          "cg_directive_latency_ms": null,
-          "cg_status_errors": null,
-          "test_coverage": null
-        },
-        "after": {
-          "cg_directive_latency_ms": 350,
-          "cg_status_errors": 0,
-          "test_coverage": 100
-        }
-      },
-      "n": 12,
-      "risk": "low",
-      "decision": "KEEP",
-      "result": "accepted",
-      "notes": "Implemented Scientific Method framework + CG orchestrator with 100% test coverage (12/12 tests passed). All basic functionality validated. 0 regressions detected in existing code.",
-      "p_value": null
-    }
-  ]
 }

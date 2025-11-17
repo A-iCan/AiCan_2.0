@@ -43,6 +43,7 @@ import asyncio
 import json
 import subprocess
 import hashlib
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Any
@@ -186,27 +187,42 @@ class CGOrchestrator:
         - DESIGN_EXPERIMENT: Create new experiment from hypothesis
         - GENERATE_HYPOTHESES: Auto-generate hypotheses from pending work
         """
+        # Start latency measurement (H1/E1 metric)
+        start_time = time.monotonic()
+
         logger.info(
             "cg_processing_directive",
             correlation_id=message.correlation_id,
             event=message.event,
-            notes=message.notes
+            notes=message.notes,
+            idempotency_key=message.idempotency_key
         )
 
         # Extract directive type from event field
         directive_type = message.metadata.get('directive_kind', 'UNKNOWN')
 
-        if directive_type == 'RUN_EXPERIMENT':
-            await self._run_experiment_directive(message)
-        elif directive_type == 'DESIGN_EXPERIMENT':
-            await self._design_experiment_directive(message)
-        elif directive_type == 'GENERATE_HYPOTHESES':
-            await self._generate_hypotheses_directive(message)
-        else:
-            logger.warning(
-                "cg_unknown_directive_type",
+        try:
+            if directive_type == 'RUN_EXPERIMENT':
+                await self._run_experiment_directive(message)
+            elif directive_type == 'DESIGN_EXPERIMENT':
+                await self._design_experiment_directive(message)
+            elif directive_type == 'GENERATE_HYPOTHESES':
+                await self._generate_hypotheses_directive(message)
+            else:
+                logger.warning(
+                    "cg_unknown_directive_type",
+                    directive_type=directive_type,
+                    correlation_id=message.correlation_id
+                )
+        finally:
+            # Calculate latency
+            latency_ms = (time.monotonic() - start_time) * 1000
+            logger.info(
+                "cg_directive_processed",
+                correlation_id=message.correlation_id,
                 directive_type=directive_type,
-                correlation_id=message.correlation_id
+                latency_ms=latency_ms,
+                idempotency_key=message.idempotency_key
             )
 
     async def _run_experiment_directive(self, message: BusMessageV3):
@@ -248,7 +264,8 @@ class CGOrchestrator:
             pointers={
                 "issue": self.bus_issue_url,
                 "branch": f"https://github.com/A-iCan/AiCan_2.0/tree/{branch}"
-            }
+            },
+            idempotency_key=message.idempotency_key
         )
 
     async def _design_experiment_directive(self, message: BusMessageV3):
@@ -299,7 +316,8 @@ class CGOrchestrator:
                 "issue": self.bus_issue_url,
                 "hypothesis_doc": f"docs/hypotheses/{hypothesis_id}_*.md",
                 "registry": "experiments/registry.json"
-            }
+            },
+            idempotency_key=message.idempotency_key
         )
 
     async def _generate_hypotheses_directive(self, message: BusMessageV3):
@@ -312,7 +330,8 @@ class CGOrchestrator:
             correlation_id=message.correlation_id,
             priority=message.priority,
             summary="Hypothesis generation requested - feature not yet implemented",
-            pointers={"issue": self.bus_issue_url}
+            pointers={"issue": self.bus_issue_url},
+            idempotency_key=message.idempotency_key
         )
 
     async def _trigger_coordination_dispatch(
@@ -472,15 +491,25 @@ class CGOrchestrator:
         correlation_id: str,
         priority: str,
         summary: str,
-        pointers: Optional[Dict[str, str]] = None
+        pointers: Optional[Dict[str, str]] = None,
+        metrics: Optional[Dict[str, Any]] = None,
+        idempotency_key: Optional[str] = None
     ):
-        """Post STATUS message to bus."""
+        """Post STATUS message to bus with optional metrics and idempotency tracking."""
+        # Build metadata
+        metadata = {}
+        if metrics:
+            metadata["metrics"] = metrics
+        if idempotency_key:
+            metadata["idempotency_key"] = idempotency_key
+
         await self.bus_client.post_status_v3(
             correlation_id=correlation_id,
             priority=Priority(priority) if isinstance(priority, str) else priority,
             status="update",
             pointers=pointers or {},
-            notes=summary
+            notes=summary,
+            metadata=metadata if metadata else None
         )
 
     async def _post_error(
