@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aican.dev/schema/e1_observation.json",
+  "title": "E1 Experiment Observation Entry",
+  "description": "Schema for logging observations from the E1 (CG Research Blueprint) experiment",
+  "type": "object",
+  "required": [
+    "ts",
+    "experiment_id",
+    "correlation_id"
+  ],
+  "properties": {
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when observation was recorded"
+    },
+    "experiment_id": {
+      "type": "string",
+      "const": "E1-research-blueprint-v1",
+      "description": "Experiment identifier"
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Correlation ID from bus message linking DIRECTIVE to STATUS"
+    },
+    "directive_ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of initial DIRECTIVE message"
+    },
+    "status_ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of STATUS message with research output"
+    },
+    "P2_time_to_insight_hours": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Primary metric: Time from DIRECTIVE to usable plan/decision (hours)"
+    },
+    "G1_actionability_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Guardrail metric: Actionability rating (1=not actionable, 5=highly actionable)"
+    },
+    "G1_rater": {
+      "type": "string",
+      "description": "Identifier of person who rated actionability (for inter-rater reliability)"
+    },
+    "G2_wtf_event": {
+      "type": "boolean",
+      "description": "Guardrail metric: True if response required rollback or was flagged wrong/useless"
+    },
+    "G2_reason": {
+      "type": "string",
+      "description": "Reason code if G2_wtf_event is true (e.g., 'hallucination', 'wrong_context', 'incomplete')"
+    },
+    "G3_malformed_messages": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Guardrail metric: Number of malformed messages in this interaction"
+    },
+    "blueprint_used": {
+      "type": "boolean",
+      "description": "True if CG used the Research Blueprint template for this response"
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["baseline", "experimental"],
+      "description": "Experiment phase: 'baseline' (no blueprint) or 'experimental' (with blueprint)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Freeform notes about this observation"
+    },
+    "pointers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Pointers to relevant artifacts (research outputs, diffs, etc.)"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata (model used, cost, tokens, etc.)",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "cost_usd": {
+          "type": "number"
+        },
+        "tokens": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

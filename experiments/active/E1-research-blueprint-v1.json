@@ -2,26 +2,68 @@
   "experiment_id": "E1-research-blueprint-v1",
   "name": "CG Research Blueprint Template",
   "owner": "CG",
-  "status": "running",
+  "status": "baseline_collection",
   "hypothesis": "Standardized blueprints improve actionability (G1) and reduce time-to-insight (P2) for research directives.",
   "metrics": {
     "primary": ["P2_time_to_insight"],
-    "guardrails": ["G1_actionability", "G3_malformed_messages"]
+    "guardrails": ["G1_actionability", "G2_wtf_events", "G3_malformed_messages"]
   },
   "success_criteria": {
     "P2_time_to_insight": {
       "target": ">= 20% improvement vs baseline",
       "baseline_value": null,
       "current_value": null,
-      "sample_size": 10,
-      "measurement_method": "Measure hours from DIRECTIVE with intent='cg.research.*' to STATUS with actionable recommendations. Baseline = average of first 3 research tasks."
+      "sample_size": 30,
+      "baseline_sample_size": 3,
+      "measurement_method": "Measure hours from DIRECTIVE with intent='cg.research.*' to STATUS with actionable recommendations. Baseline = median of first 3 research tasks WITHOUT blueprint.",
+      "statistical_test": "Mann-Whitney U test (non-parametric)",
+      "significance_threshold": "p < 0.05",
+      "effect_size_target": "Cohen's d >= 0.5 (medium effect)"
     },
     "G1_actionability": {
       "target": ">= 85% rated actionable (score ≥4/5)",
       "baseline_value": null,
       "current_value": null,
       "sample_size": 30,
-      "measurement_method": "User rates each CG research output on 1-5 scale after reviewing. 4-5 = actionable, 1-3 = not actionable."
+      "baseline_sample_size": 3,
+      "measurement_method": "Two independent raters score each CG research output on 1-5 scale. 4-5 = actionable, 1-3 = not actionable. Use consensus rating.",
+      "inter_rater_reliability": "Fleiss' Kappa >= 0.6 required",
+      "statistical_test": "Chi-square test (proportion of actionable responses)",
+      "significance_threshold": "p < 0.05"
+    },
+    "G2_wtf_events": {
+      "target": "<= baseline + 10%",
+      "baseline_value": null,
+      "current_value": null,
+      "sample_size": 30,
+      "baseline_sample_size": 3,
+      "measurement_method": "Boolean flag set to true if response required rollback, was flagged wrong/useless, or caused confusion.",
+      "threshold": "If G2 rate increases by >10% vs baseline, trigger review"
+    },
+    "G3_malformed_messages": {
+      "target": "0 malformed messages per week",
+      "baseline_value": null,
+      "current_value": null,
+      "sample_size": 30,
+      "baseline_sample_size": 3,
+      "measurement_method": "Run tools/validate_bus_v3_1.py on bus JSONL. Count validation failures.",
+      "threshold": "If G3 > 0, investigate immediately"
+    }
+  },
+  "phases": {
+    "baseline": {
+      "description": "Collect n=3 observations WITHOUT blueprint template to establish baseline",
+      "sample_size": 3,
+      "blueprint_enabled": false,
+      "status": "pending",
+      "completed_observations": 0
+    },
+    "experimental": {
+      "description": "Collect n=30 observations WITH blueprint template",
+      "sample_size": 30,
+      "blueprint_enabled": true,
+      "status": "pending",
+      "completed_observations": 0
     }
   },
   "start_ts": "2025-11-16T00:00:00Z",
@@ -32,11 +74,16 @@
   "metadata": {
     "scope": "All CG directives with intent='cg.research.*' OR substantial directives (>100 words body)",
     "skip_for": "Trivial tactical questions (<50 words body)",
-    "rollback_trigger": "G1_actionability < 70% OR G3_malformed_messages > 0",
+    "rollback_trigger": "G1_actionability < 70% OR G2_wtf_events > baseline+10% OR G3_malformed_messages > 0",
     "duration_days": 14,
     "template_location": "/patterns/cg-research-blueprint-template.md",
+    "observations_log": "/metrics/cg_e1_observations.jsonl",
+    "observation_schema": "/metrics/e1_observation_schema.json",
+    "validator_tool": "/tools/validate_bus_v3_1.py",
     "references": [
-      "/home/user/AiCan_2.0/docs/architecture/cg-architecture-decisions-v3.md"
+      "/home/user/AiCan_2.0/docs/architecture/cg-architecture-decisions-v3.md",
+      "/home/user/AiCan_2.0/docs/ADVERSARIAL_ANALYSIS_SCIENTIFIC_METHOD.md",
+      "/home/user/AiCan_2.0/DevAge/notes/aican-dev-experiments.md"
     ]
   }
 }
