@@ -118,9 +118,12 @@ class CGOrchestrator:
         # Processed directives tracking (idempotency)
         self.processed_keys: Set[str] = set()
 
-        # Issue #216 URL (bus coordination hub)
-        self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/216"
-        self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/525"
+        # Bus coordination hub (GitHub Issue for bus v3)
+        # Single source of truth for both number and URL
+        self.bus_issue_number = 525
+        self.bus_issue_url = (
+            f"https://github.com/A-iCan/AiCan_2.0/issues/{self.bus_issue_number}"
+        )
 
     async def process_bus_directives(self, limit: int = 10):
         """
@@ -328,16 +331,16 @@ class CGOrchestrator:
         pointers: Dict[str, str]
     ):
         """
-        Trigger coordination-dispatch.yml workflow via repository_dispatch.
+        Trigger coordination-dispatch.yml workflow via repository_dispatch (Issue 525).
 
         Uses gh CLI to send repository_dispatch event.
         """
-        payload = {
+        payload: Dict[str, Any] = {
             "source": source,
             "correlation_id": correlation_id,
             "idempotency_key": idempotency_key,
-            "issue": 216,
-            "pointers": [self.bus_issue_url] + list(pointers.values()),
+            "issue": self.bus_issue_number,
+            "pointers": [self.bus_issue_url, *list(pointers.values())],
             "directive_kind": directive_kind,
             "hypothesis_id": hypothesis_id,
             "experiment_id": experiment_id,
