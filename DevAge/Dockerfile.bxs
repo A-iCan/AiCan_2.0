@@ -1,0 +1,67 @@
+# BXS API Production Dockerfile
+# Scientific validation: Evidence-based deployment with health checks
+# Architecture: Multi-stage build for minimal production image
+
+# Stage 1: Build
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/engine/package.json packages/engine/
+COPY packages/api/package.json packages/api/
+
+# Install pnpm and dependencies
+RUN npm install -g pnpm@latest
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY packages/engine packages/engine
+COPY packages/api packages/api
+
+# Build TypeScript packages
+RUN pnpm --filter @bxz/engine build
+RUN pnpm --filter @bxz/api build
+
+# Stage 2: Production
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy built artifacts and dependencies
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/pnpm-lock.yaml ./
+COPY --from=builder /app/pnpm-workspace.yaml ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages/engine/dist packages/engine/dist
+COPY --from=builder /app/packages/engine/package.json packages/engine/
+COPY --from=builder /app/packages/api/dist packages/api/dist
+COPY --from=builder /app/packages/api/package.json packages/api/
+COPY --from=builder /app/packages/api/src packages/api/src
+
+# Set production environment
+ENV NODE_ENV=production
+ENV PORT=8080
+
+# Expose port
+EXPOSE 8080
+
+# Health check (SRE best practice)
+# Validates /health endpoint returns 200 every 30s
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:8080/health', (r) => { \
+    if (r.statusCode === 200) { \
+      process.exit(0); \
+    } else { \
+      console.error('Health check failed: HTTP', r.statusCode); \
+      process.exit(1); \
+    } \
+  }).on('error', (e) => { \
+    console.error('Health check error:', e.message); \
+    process.exit(1); \
+  })"
+
+# Run server
+CMD ["node", "packages/api/dist/server.js"]
