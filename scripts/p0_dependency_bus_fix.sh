@@ -52,35 +52,34 @@ else
 fi
 
 # ============================================================================
-# PART 2: P0 Bus Refactor (#216 -> #216)
+# PART 2: P0 Bus Refactor (#525 -> #216)
 # ============================================================================
 echo ""
-echo "[2/4] P0 Bus Refactor: Fixing Issue #216 -> #216 references..."
+echo "[2/4] P0 Bus Refactor: Fixing Issue #525 -> #216 references..."
 
-# Find all files with #216 references (excluding .git, node_modules, venv)
-FILES_WITH_216=$(grep -r "216" --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" --include="*.sh" \
+# Find all files with #525 references (excluding .git, node_modules, venv)
+FILES_WITH_525=$(grep -r "525" --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" --include="*.sh" \
     --exclude-dir=".git" --exclude-dir="node_modules" --exclude-dir="venv" --exclude-dir=".venv" \
     -l . 2>/dev/null | head -n 100 || true)
 
-if [ -z "$FILES_WITH_216" ]; then
-    echo "  ✅ No #216 references found (already fixed)"
+if [ -z "$FILES_WITH_525" ]; then
+    echo "  ✅ No #525 references found (already fixed)"
 else
     COUNT=0
-    echo "$FILES_WITH_216" | while read -r file; do
+    echo "$FILES_WITH_525" | while read -r file; do
         # Skip backup files and logs
         if [[ "$file" == *.bak ]] || [[ "$file" == *.log ]] || [[ "$file" == *.jsonl ]]; then
             continue
         fi
         
-        # Fix various patterns
+        # Fix various patterns (525 -> 216)
         sed -i.bak \
-            -e 's|issues/216|issues/216|g' \
-            -e 's|Issue #216|Issue #216|g' \
-            -e 's|issue_number": 216|issue_number": 216|g' \
-            -e 's|"issue_number": 216|"issue_number": 216|g' \
-            -e 's|/issues/216|/issues/216|g' \
-            -e 's|#216|#216|g' \
-            -e 's|216|216|g' \
+            -e 's|issues/525|issues/216|g' \
+            -e 's|Issue.*525|Issue #216|g' \
+            -e 's|issue_number.*525|issue_number": 216|g' \
+            -e 's|"issue_number": 525|"issue_number": 216|g' \
+            -e 's|/issues/525|/issues/216|g' \
+            -e 's|#525|#216|g' \
             "$file" 2>/dev/null || true
         
         rm -f "${file}.bak" 2>/dev/null || true
@@ -91,7 +90,7 @@ else
         fi
     done
     
-    TOTAL=$(echo "$FILES_WITH_216" | wc -l | tr -d ' ')
+    TOTAL=$(echo "$FILES_WITH_525" | wc -l | tr -d ' ')
     echo "  ✅ Fixed $TOTAL files"
 fi
 
@@ -101,15 +100,16 @@ fi
 echo ""
 echo "[3/4] Verification..."
 
-# Check for remaining #216 references (should be 0)
-REMAINING=$(grep -r "216" --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" \
+# Check for remaining #525 references (should be 0, excluding documentation)
+REMAINING=$(grep -r "525" --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" \
     --exclude-dir=".git" --exclude-dir="node_modules" --exclude-dir="venv" \
+    --exclude="*PERSISTENCE_HARDENING_SUMMARY.md" \
     -c . 2>/dev/null | grep -v ":0$" | wc -l | tr -d ' ' || echo "0")
 
 if [ "$REMAINING" -gt 0 ]; then
-    echo "  ⚠️  Warning: $REMAINING files still contain '216' (may be false positives)"
+    echo "  ⚠️  Warning: $REMAINING files still contain '525' (may be false positives or documentation)"
 else
-    echo "  ✅ No remaining #216 references"
+    echo "  ✅ No remaining #525 references in code"
 fi
 
 # Verify cryptography can be imported (if available)
@@ -132,12 +132,12 @@ echo "   - cryptography>=42.0.0 added to requirements.txt"
 echo "   - All critical dependencies verified"
 echo ""
 echo "✅ P0 Bus Refactor: COMPLETE"
-echo "   - All Issue #216 references changed to #216"
+echo "   - All Issue #525 references changed to #216"
 echo "   - Coordination split-brain resolved"
 echo ""
 echo "📋 Next Steps:"
 echo "   1. Review changes: git diff"
-echo "   2. Commit: git commit -m 'fix(P0/CRITICAL): Dependency Hardening & Bus Refactor (#216 -> #216)'"
+echo "   2. Commit: git commit -m 'fix(P0/CRITICAL): Dependency Hardening & Bus Refactor (#525 -> #216)'"
 echo "   3. Push and create PR"
 echo "   4. CU-1 (Pipeline Commander): Merge immediately"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
