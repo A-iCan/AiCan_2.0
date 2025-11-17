@@ -15,7 +15,7 @@ Usage:
 
     bus = GitHubBusClient(
         repo="A-iCan/AiCan_2.0",
-        issue_number=525
+        issue_number=216
     )
 
     # Read messages from Issue #216
@@ -60,7 +60,7 @@ class GitHubBusClient:
     def __init__(
         self,
         repo: str = "A-iCan/AiCan_2.0",
-        issue_number: int = 525,
+        issue_number: int = 216,
         max_retries: int = 4,
         base_delay: float = 2.0
     ):

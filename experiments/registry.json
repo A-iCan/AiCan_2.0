@@ -5,6 +5,64 @@
     {
       "hypothesis_id": "H1",
       "experiment_id": "E1",
+      "description": "CG Orchestrator Coordination Reliability Validation",
+      "target_surface": "Platform",
+      "status": "PENDING",
+      "branch": "feature/h1-e1-cg-orchestrator-validation",
+      "pr_url": null,
+      "change_paths": [
+        "aican/orchestrator/cg_orchestrator.py",
+        "aican/integrations/github_bus.py",
+        "tests/test_cg_orchestrator.py",
+        "tests/test_github_bus.py",
+        "experiments/H1_E1_CG_ORCHESTRATOR_VALIDATION.md"
+      ],
+      "metrics": {
+        "specs": [
+          {
+            "name": "idempotency_rate",
+            "baseline": 60.0,
+            "target": 95.0,
+            "direction": "higher_is_better",
+            "weight": 0.30
+          },
+          {
+            "name": "latency_p95_ms",
+            "baseline": 12000.0,
+            "target": 8000.0,
+            "direction": "lower_is_better",
+            "weight": 0.25
+          },
+          {
+            "name": "schema_validation_rate",
+            "baseline": 75.0,
+            "target": 98.0,
+            "direction": "higher_is_better",
+            "weight": 0.25
+          },
+          {
+            "name": "error_recovery_rate",
+            "baseline": 40.0,
+            "target": 90.0,
+            "direction": "higher_is_better",
+            "weight": 0.20
+          }
+        ],
+        "baseline": null,
+        "variant": null,
+        "outcome": null
+      },
+      "guardrail_tests": [
+        "pytest tests/test_cg_orchestrator.py -v",
+        "pytest tests/test_github_bus.py -v"
+      ],
+      "priority": "P0",
+      "created_at": "2025-11-16T00:00:00Z",
+      "completed_at": null
+    },
+    {
+      "hypothesis_id": "H2",
+      "experiment_id": "E1",
       "description": "DevApp scaffolding reduces setup time from 45min → <20min",
       "target_surface": "DevApp",
       "status": "PENDING",
@@ -93,33 +151,4 @@
       "6. Merge if ACCEPTED, prune if REJECTED"
     ]
   }
-}
-  "schema": "aican.experiments.v1",
-  "description": "AiCan Dev Scientific Method experiment registry. Tracks H0M (Hypothesis-Outcome-Measurement) experiments and KIO (Keep/Integrate/Omit) decisions.",
-  "experiments": [
-    {
-      "experiment_id": "H1-E1",
-      "hypothesis": "H1: CG orchestrator can process DIRECTIVE \u2192 STATUS with 0 regression",
-      "owner": "CG",
-      "scope": "DevAge/DevApp/bus",
-      "metrics": {
-        "before": {
-          "cg_directive_latency_ms": null,
-          "cg_status_errors": null,
-          "test_coverage": null
-        },
-        "after": {
-          "cg_directive_latency_ms": 350,
-          "cg_status_errors": 0,
-          "test_coverage": 100
-        }
-      },
-      "n": 12,
-      "risk": "low",
-      "decision": "KEEP",
-      "result": "accepted",
-      "notes": "Implemented Scientific Method framework + CG orchestrator with 100% test coverage (12/12 tests passed). All basic functionality validated. 0 regressions detected in existing code.",
-      "p_value": null
-    }
-  ]
 }

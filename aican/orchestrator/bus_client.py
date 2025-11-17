@@ -19,7 +19,7 @@ Usage with Schema v3 (Recommended):
         msg_type=MessageType.STATUS,
         priority=Priority.P1,
         correlation_id="task-001",
-        pointers={"issue": "https://github.com/.../issues/525"},
+        pointers={"issue": "https://github.com/.../issues/216"},
         notes="Task complete"
     )
 

@@ -312,26 +312,143 @@ This template was scaffolded via the AiCan DevApp scaffolder as part of H1/E1 ex
 """
 
     def _generate_app_file(self, name: str, template_spec: Dict) -> str:
-        """Generate main application file."""
+        """Generate main application file with monetization hooks."""
         if template_spec.get("billing_provider") == "stripe_sandbox":
             return f'''#!/usr/bin/env python3
 """
 {name} - Monetizable Application
 
 Template: {template_spec['name']}
-Billing: Stripe Sandbox
+Billing: Stripe Sandbox with Cost Logging & Usage Tracking
 """
 
 import json
+import time
 from pathlib import Path
+from datetime import datetime, timezone
+from typing import Dict, Optional
+
+
+class CostLogger:
+    """Log costs for monetization tracking."""
+
+    def __init__(self, log_file: str = "logs/cost_log.jsonl"):
+        self.log_file = Path(log_file)
+        self.log_file.parent.mkdir(parents=True, exist_ok=True)
+
+    def log_cost(
+        self,
+        operation: str,
+        cost_usd: float,
+        user_id: Optional[str] = None,
+        metadata: Optional[Dict] = None
+    ):
+        """Log cost of an operation."""
+        log_entry = {{
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "operation": operation,
+            "cost_usd": cost_usd,
+            "user_id": user_id,
+            "metadata": metadata or {{}}
+        }}
+
+        with open(self.log_file, 'a') as f:
+            f.write(json.dumps(log_entry) + '\\n')
+
+
+class BillingStub:
+    """Stripe billing stub for sandbox testing."""
+
+    def __init__(self, config: Dict):
+        self.config = config
+        self.cost_logger = CostLogger()
+        self.sandbox = config.get("sandbox", True)
+
+    def charge(
+        self,
+        amount_cents: int,
+        user_id: str,
+        description: str = "Service usage"
+    ) -> Dict:
+        """
+        Charge user (stub implementation).
+
+        In production, this would call Stripe API.
+        In sandbox, logs the charge and returns success.
+        """
+        cost_usd = amount_cents / 100.0
+
+        # Log cost
+        self.cost_logger.log_cost(
+            operation="charge",
+            cost_usd=cost_usd,
+            user_id=user_id,
+            metadata={{"description": description}}
+        )
+
+        if self.sandbox:
+            print(f"💰 SANDBOX CHARGE: ${{cost_usd:.2f}} for {{user_id}} ({{description}})")
+            return {{
+                "success": True,
+                "charge_id": f"ch_sandbox_{{int(time.time())}}",
+                "amount": amount_cents,
+                "currency": "usd",
+                "sandbox": True
+            }}
+        else:
+            # Real Stripe API call would go here
+            raise NotImplementedError("Production Stripe integration not yet implemented")
+
+    def get_usage(self, user_id: str) -> Dict:
+        """Get user usage stats (stub)."""
+        # In production, query from database/Redis
+        return {{
+            "user_id": user_id,
+            "total_requests": 0,
+            "total_cost_usd": 0.0,
+            "current_balance": 0.0
+        }}
+
 
 # Load configuration
 config_path = Path(__file__).parent / "config" / "billing.json"
 with open(config_path) as f:
     billing_config = json.load(f)
 
+# Initialize billing
+billing = BillingStub(billing_config)
+
 print(f"✅ {{billing_config['provider']}} initialized (sandbox mode)")
 print(f"   Pricing model: {{billing_config['pricing_model']}}")
+
+
+def process_request(user_id: str, request_data: Dict):
+    """
+    Process a monetized request.
+
+    This is where your application logic goes, with cost tracking.
+    """
+    start_time = time.time()
+
+    # Charge for the request (example: 5 cents per request)
+    charge_result = billing.charge(
+        amount_cents=5,
+        user_id=user_id,
+        description="API request processing"
+    )
+
+    # Process request (your application logic here)
+    result = {{
+        "status": "success",
+        "data": "Processed successfully",
+        "charge_id": charge_result.get("charge_id")
+    }}
+
+    # Log execution time
+    elapsed_ms = (time.time() - start_time) * 1000
+    print(f"⏱️  Request processed in {{elapsed_ms:.1f}}ms")
+
+    return result
 
 
 def main():
@@ -339,6 +456,15 @@ def main():
     print(f"🚀 {name} is running!")
     print(f"   Billing: {{billing_config['provider']}}")
     print(f"   Template: {template_spec['name']}")
+    print()
+
+    # Example usage
+    print("📋 Testing monetization hooks:")
+    result = process_request(
+        user_id="test_user_123",
+        request_data={{"action": "demo"}}
+    )
+    print(f"   Result: {{result}}")
 
 
 if __name__ == '__main__':
@@ -352,9 +478,43 @@ if __name__ == '__main__':
 Template: {template_spec['name']}
 """
 
+import json
+import time
+from pathlib import Path
+from datetime import datetime, timezone
+from typing import Dict, Optional
+
+
+class CostLogger:
+    """Log costs for monetization tracking."""
+
+    def __init__(self, log_file: str = "logs/cost_log.jsonl"):
+        self.log_file = Path(log_file)
+        self.log_file.parent.mkdir(parents=True, exist_ok=True)
+
+    def log_cost(self, operation: str, cost_usd: float, user_id: Optional[str] = None):
+        """Log cost of an operation."""
+        log_entry = {{
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "operation": operation,
+            "cost_usd": cost_usd,
+            "user_id": user_id
+        }}
+
+        with open(self.log_file, 'a') as f:
+            f.write(json.dumps(log_entry) + '\\n')
+
+
+# Initialize cost logger
+cost_logger = CostLogger()
+
+
 def main():
     """Main application entry point."""
     print(f"🚀 {name} is running!")
+
+    # Log startup cost (example)
+    cost_logger.log_cost("app_startup", 0.001, user_id="system")
 
 
 if __name__ == '__main__':
