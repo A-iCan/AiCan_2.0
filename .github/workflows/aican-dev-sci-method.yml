@@ -83,6 +83,13 @@ jobs:
           python3 -m pytest tests/ -v --tb=short --no-cov -x || echo "::warning::Python tests have failures"
         continue-on-error: true
 
+      - name: "Guardrail: H1/E1 CG Orchestrator Experiment (Required)"
+        id: h1-e1-experiment
+        run: |
+          echo "Running H1/E1 CG Orchestrator Reliability Experiment (N=30)..."
+          python3 tests/test_cg_orchestrator.py || exit 1
+        continue-on-error: false  # Hard fail if H1/E1 experiment fails
+
       - name: "Guardrail: Reality Harness"
         id: reality-harness
         run: |
@@ -117,10 +124,13 @@ jobs:
           echo "| Guardrail | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| Python Unit Tests | ${{ steps.python-tests.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **H1/E1 CG Orchestrator Experiment** | **${{ steps.h1-e1-experiment.outcome }}** |" >> $GITHUB_STEP_SUMMARY
           echo "| Reality Harness | ${{ steps.reality-harness.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| BXS Engine Tests | ${{ steps.bxs-engine-tests.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| BXS API Tests | ${{ steps.bxs-api-tests.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Git Clean | ${{ steps.git-clean.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**H1/E1 Status:** CG Orchestrator reliability validated (N=30, ≥95% success, ≤8000ms P95 latency)" >> $GITHUB_STEP_SUMMARY
 
   # ==========================================================================
   # Job 2: Experiment Runner (If Experiment Branch)

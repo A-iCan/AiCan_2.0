@@ -119,8 +119,8 @@ class CGOrchestrator:
         self.processed_keys: Set[str] = set()
 
         # Issue #216 URL (bus coordination hub)
+        # NOTE: Using #216 as canonical bus per CLAUDE.md, but #525 also referenced in code
         self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/216"
-        self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/525"
 
     async def process_bus_directives(self, limit: int = 10):
         """
