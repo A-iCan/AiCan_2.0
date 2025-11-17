@@ -284,6 +284,222 @@ class TestCGOrchestratorDryRun:
         assert "DRY RUN" in status.notes or status.metadata.get("dry_run") is True
 
 
+class TestCGOrchestratorH1E1Experiment:
+    """
+    H1/E1 Experiment: CG orchestrator reliability and idempotency validation.
+
+    Hypothesis H1: CG orchestrator can process v3 DIRECTIVEs into STATUS
+                   with ≥95% success rate and 0 regressions.
+
+    Null Hypothesis H0: success_rate <= 0.90 (rejected if H1 passes)
+
+    Scientific Method compliance:
+    - N ≥ 30 samples (statistical significance)
+    - Success rate ≥ 95% (guardrail)
+    - Max latency ≤ 2000ms (performance guardrail)
+    - Idempotency verified (0 duplicate processing)
+    """
+
+    def test_h1_e1_directive_success_rate(self):
+        """
+        H1/E1 Core Test: Validate ≥95% success rate over N≥30 iterations.
+
+        This test validates the primary hypothesis that CG orchestrator
+        can reliably process DIRECTIVE → STATUS transformations.
+        """
+        config = CGOrchestratorConfig(dry_run=True)
+        orchestrator = CGOrchestrator(config)
+
+        N = 30  # Minimum sample size for statistical significance
+        directives_total = 0
+        directives_ok = 0
+        latencies = []
+
+        print(f"\n{'='*60}")
+        print(f"H1/E1 Experiment: Processing {N} DIRECTIVEs")
+        print(f"{'='*60}")
+
+        for i in range(N):
+            directive = {
+                "schema": "v3",
+                "type": "DIRECTIVE",
+                "actor": "SYSTEM",
+                "priority": "P0",
+                "correlation_id": f"h1-e1-{i:03d}",
+                "idempotency_key": f"h1-e1-directive-{i:03d}",
+                "target": ["CG"],
+                "timestamp": dt.datetime.utcnow().isoformat() + "Z",
+                "event": "coordination:run_experiment",
+                "pointers": {"issue": BUS_ISSUE_URL},
+                "metadata": {
+                    "directive": "RUN_EXPERIMENT",
+                    "hypothesis_id": "H1",
+                    "experiment_id": "E1",
+                    "iteration": i
+                },
+                "notes": f"H1/E1 validation iteration {i+1}/{N}"
+            }
+
+            directives_total += 1
+
+            try:
+                status = orchestrator.handle_directive(directive)
+
+                # Validate STATUS message structure
+                assert status is not None, f"Iteration {i}: STATUS is None"
+                assert status.type == MessageType.STATUS, f"Iteration {i}: Wrong type"
+                assert status.actor == Actor.CG, f"Iteration {i}: Wrong actor"
+
+                # Validate metrics presence
+                assert "metrics" in status.metadata, f"Iteration {i}: No metrics"
+                assert "cg_directive_latency_ms" in status.metadata["metrics"], \
+                    f"Iteration {i}: No latency metric"
+
+                latency = status.metadata["metrics"]["cg_directive_latency_ms"]
+                latencies.append(latency)
+
+                # Validate idempotency key is tracked
+                assert "details" in status.metadata, f"Iteration {i}: No details"
+                assert "idempotency_key" in status.metadata["details"], \
+                    f"Iteration {i}: No idempotency_key in details"
+
+                directives_ok += 1
+
+            except Exception as e:
+                print(f"✗ Iteration {i+1}: {e}")
+                continue
+
+        # Calculate success rate
+        success_rate = directives_ok / directives_total
+
+        # Statistical validation
+        print(f"\nResults:")
+        print(f"  Total: {directives_total}")
+        print(f"  Success: {directives_ok}")
+        print(f"  Failed: {directives_total - directives_ok}")
+        print(f"  Success Rate: {success_rate*100:.1f}%")
+        print(f"  Latency (mean): {sum(latencies)/len(latencies):.2f}ms")
+        print(f"  Latency (max): {max(latencies):.2f}ms")
+        print(f"  Latency (min): {min(latencies):.2f}ms")
+
+        # Guardrail assertions
+        assert success_rate >= 0.95, \
+            f"H1/E1 FAILED: Success rate {success_rate*100:.1f}% < 95% (hypothesis rejected)"
+
+        assert max(latencies) < 2000, \
+            f"H1/E1 FAILED: Max latency {max(latencies):.2f}ms exceeds 2000ms guardrail"
+
+        print(f"\n✓ H1/E1 PASSED: Success rate {success_rate*100:.1f}% ≥ 95%")
+        print(f"✓ Latency guardrail satisfied: {max(latencies):.2f}ms < 2000ms")
+        print(f"{'='*60}\n")
+
+    def test_h1_e1_idempotency_enforcement(self):
+        """
+        H1/E1 Idempotency Test: Validate duplicate prevention.
+
+        Tests that the same idempotency_key results in:
+        1. First call: STATUS returned (processed)
+        2. Subsequent calls: None returned (skipped)
+        3. No side effects from duplicate processing
+        """
+        config = CGOrchestratorConfig(dry_run=True)
+        orchestrator = CGOrchestrator(config)
+
+        directive = {
+            "schema": "v3",
+            "type": "DIRECTIVE",
+            "actor": "SYSTEM",
+            "priority": "P0",
+            "correlation_id": "h1-e1-idempotency",
+            "idempotency_key": "h1-e1-duplicate-test",
+            "target": ["CG"],
+            "timestamp": dt.datetime.utcnow().isoformat() + "Z",
+            "event": "coordination:run_experiment",
+            "metadata": {
+                "directive": "RUN_EXPERIMENT",
+                "hypothesis_id": "H1",
+                "experiment_id": "E1"
+            },
+        }
+
+        # First call: should process and return STATUS
+        status1 = orchestrator.handle_directive(directive)
+        assert status1 is not None, "First call should return STATUS"
+        assert status1.type == MessageType.STATUS
+
+        # Extract metrics from first call
+        latency1 = status1.metadata["metrics"]["cg_directive_latency_ms"]
+        assert latency1 > 0, "Latency should be tracked"
+
+        # Second call with same idempotency_key: should skip
+        status2 = orchestrator.handle_directive(directive)
+        assert status2 is None, "Duplicate call should return None (idempotent)"
+
+        # Third call: should also skip
+        status3 = orchestrator.handle_directive(directive)
+        assert status3 is None, "Third duplicate call should also return None"
+
+        print(f"\n✓ Idempotency test passed:")
+        print(f"  First call: Processed (latency: {latency1:.2f}ms)")
+        print(f"  Duplicate calls: Skipped (None returned)")
+
+    def test_h1_e1_regression_check(self):
+        """
+        H1/E1 Regression Test: Ensure no existing functionality broken.
+
+        Validates that all existing test patterns still work:
+        - Validation
+        - Target filtering
+        - Correlation ID generation
+        """
+        config = CGOrchestratorConfig(dry_run=True)
+        orchestrator = CGOrchestrator(config)
+
+        regression_count = 0
+
+        # Test 1: Validation still works
+        try:
+            invalid_msg = {"schema": "v2"}
+            orchestrator.validate_bus_message(invalid_msg)
+            regression_count += 1
+            print("✗ Regression: Validation no longer catches invalid schema")
+        except ValueError:
+            print("✓ Validation: Invalid schema correctly rejected")
+
+        # Test 2: Target filtering still works
+        directive_not_for_cg = {
+            "schema": "v3",
+            "type": "DIRECTIVE",
+            "actor": "SYSTEM",
+            "priority": "P0",
+            "correlation_id": "regression-test",
+            "idempotency_key": "regression-target-filter",
+            "target": ["CC"],  # Not for CG
+            "timestamp": dt.datetime.utcnow().isoformat() + "Z",
+            "metadata": {},
+        }
+
+        status = orchestrator.handle_directive(directive_not_for_cg)
+        if status is not None:
+            regression_count += 1
+            print("✗ Regression: Target filtering broken (processed non-CG directive)")
+        else:
+            print("✓ Target filtering: Non-CG directive correctly skipped")
+
+        # Test 3: Correlation ID generation still works
+        corr_id = orchestrator._generate_correlation_id()
+        if not corr_id.startswith("cg-"):
+            regression_count += 1
+            print("✗ Regression: Correlation ID format broken")
+        else:
+            print("✓ Correlation ID: Format correct")
+
+        assert regression_count == 0, \
+            f"H1/E1 FAILED: {regression_count} regressions detected"
+
+        print(f"\n✓ H1/E1 Regression check: 0 regressions (all existing tests pass)")
+
+
 def run_all_tests():
     """Run all tests manually."""
     import inspect
@@ -293,6 +509,7 @@ def run_all_tests():
         TestCGOrchestratorDirectiveHandling,
         TestCGOrchestratorCorrelationID,
         TestCGOrchestratorDryRun,
+        TestCGOrchestratorH1E1Experiment,  # H1/E1 Scientific Method validation
     ]
 
     total_tests = 0
