@@ -35,7 +35,8 @@ class TenantConfig(BaseModel):
     auto_reply_enabled: bool = False
     security_scanning_enabled: bool = True
 
-    def __init__(self, **data):
+    def __init__(self, **data) -> None:
+        """Initialize tenant config with auto-generated isolation paths."""
         super().__init__(**data)
         # Auto-generate isolation paths if not provided
         if not self.vector_store_path:
@@ -49,8 +50,8 @@ class TenantConfig(BaseModel):
         if not self.token_path:
             self.token_path = f"config/tenants/{self.tenant_id}/gmail_token.json"
 
-    def ensure_directories(self):
-        """Create tenant directories if they don't exist"""
+    def ensure_directories(self) -> None:
+        """Create tenant directories if they don't exist."""
         for path in [self.vector_store_path, self.usage_log_path]:
             Path(path).mkdir(parents=True, exist_ok=True)
         for path in [self.credentials_path, self.token_path]:
