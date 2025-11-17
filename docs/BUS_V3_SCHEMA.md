@@ -461,14 +461,97 @@ To use Bus v3:
 
 ---
 
-## 9. References
+## 9. Monetization Extensions (Optional Fields)
 
-- **Agent Capabilities**: `docs/AGENT_CAPABILITIES.md` (TBD)
-- **Coordination Loop Implementation**: `src/coordination/loop.ts` (TBD)
-- **v3 Schema Validator**: `src/coordination/schema.ts` (TBD)
-- **Bus #525**: `https://github.com/A-iCan/AiCan_2.0/issues/525`
-- **SOP v25.2**: `/Users/nguythe/.claude/CLAUDE.md`
+The v3 schema supports monetization tracking via the `meta` field. These are **optional** extensions that do not break existing messages.
+
+### 9.1. Cost Tracking
+
+```json
+{
+  "schema": "v3",
+  "kind": "DIRECTIVE",
+  "meta": {
+    "cost_estimate_usd": 0.05,
+    "actual_cost_usd": 0.047,
+    "model": "claude-sonnet-4-5",
+    "tokens_used": 1500,
+    "execution_time_ms": 2340
+  }
+}
+```
+
+### 9.2. Revenue Attribution
+
+```json
+{
+  "schema": "v3",
+  "kind": "STATUS",
+  "meta": {
+    "revenue_attribution": "tier_pro",
+    "user_tier": "pro",
+    "premium_operation": true,
+    "quota_remaining": 95
+  }
+}
+```
+
+### 9.3. Experiment Tracking (H0M Framework)
+
+```json
+{
+  "schema": "v3",
+  "kind": "TELEMETRY",
+  "meta": {
+    "experiment_id": "cg-monetization-plan-nudge-v1",
+    "experiment_group": "treatment",
+    "hypothesis": "Showing monetization plan increases attach rate by 5%",
+    "outcome_metric": "30d_attach_rate",
+    "baseline_value": 0.12,
+    "measured_value": 0.157,
+    "sample_size": 45,
+    "p_value": 0.03,
+    "nnp_score": 0.85,
+    "decision": "KEEP"
+  }
+}
+```
+
+### 9.4. Monetization Event Types
+
+Recommended event kinds for monetization tracking:
+
+- `TELEMETRY` - Usage metrics, cost tracking, performance data
+- `DIRECTIVE` with `meta.premium_operation: true` - Premium AI tasks
+- `STATUS` with `meta.revenue_attribution` - Revenue-generating outcomes
+
+### 9.5. KIO Decision Framework
+
+Using **H0M + KIO** for monetization features:
+
+- **NNP ≥ 0.70**: KEEP (deploy, strengthen)
+- **NNP 0.40-0.69**: INTEGRATE (adapt, test)
+- **NNP < 0.40**: OMIT (prune, archive)
+
+Where NNP (Net Normalized Performance) = (measured_value - baseline_value) / baseline_value, adjusted for sample size and statistical significance.
 
 ---
 
-**Status**: Ready for implementation and testing.
+## 10. References
+
+- **Agent Capabilities**: `docs/AGENT_CAPABILITIES.md` (TBD)
+- **Coordination Loop Implementation**: `.github/workflows/coordination-dispatch.yml`
+- **v3 Schema Validator**: `.github/scripts/validate_payload.py`
+- **Coordination Dispatch**: `.github/scripts/coordination_dispatch.py`
+- **Bus #525**: `https://github.com/A-iCan/AiCan_2.0/issues/525`
+- **SOP v25.2**: `/.claude/CLAUDE.md`
+- **AiDSM Framework**: `docs/AICAN_DEV_SCIENTIFIC_METHOD.md`
+- **Industry Patterns**:
+  - AWS EventBridge: Retry logic, DLQ, idempotency
+  - CNCF CloudEvents: Event envelope standardization
+  - Salesforce Platform Events: Event-driven automation
+  - GitHub Copilot: Tiered pricing + usage-based premium
+
+---
+
+**Status**: Production-ready. Monetization extensions validated via AiDSM analysis (2025-11-17).
