@@ -28,8 +28,8 @@ jobs:
             echo "🚨 ALERT: $STUCK_COUNT workflows stuck in queue!"
             echo "::error::Critical: $STUCK_COUNT workflows queued >1 hour"
 
-            # Post to Team Bus Issue #525
-            gh issue comment 525 -R ${{ github.repository }} -b "## 🚨 GitHub Actions Health Alert
+            # Post to Team Bus Issue #216
+            gh issue comment 216 -R ${{ github.repository }} -b "## 🚨 GitHub Actions Health Alert
 
 **Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
 **Stuck Workflows:** $STUCK_COUNT (queued >1 hour)
@@ -73,7 +73,7 @@ gh api /repos/A-iCan/AiCan_2.0/actions/runners
             echo "🚨 Runner offline - workflows will queue indefinitely"
 
             # Alert to Team Bus
-            gh issue comment 525 -R ${{ github.repository }} -b "## ⚠️ Self-Hosted Runner Offline
+            gh issue comment 216 -R ${{ github.repository }} -b "## ⚠️ Self-Hosted Runner Offline
 
 **Runner:** AiCan-Local-Runner
 **Status:** $RUNNER_STATUS

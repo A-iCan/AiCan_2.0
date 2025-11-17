@@ -1,81 +1,55 @@
 'use client';
 
 /**
- * Auth Context Provider for AiCan Studio
+ * Auth Context Provider for AiCan Studio (H1/E1 Integration)
  *
- * Provides authentication state and monetization tier management.
- * This is a scaffold for P1 - actual auth provider (Clerk/Supabase) integration pending.
- *
+ * Provides authentication state and monetization tier management using Clerk.
+ * 
  * Related: Issue #216 (Team Bus), H1/E1 Experiment
  * Priority: P1 (Auth/Billing Scaffold)
  */
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext } from 'react';
+import { useUser, useAuth as useClerkAuth } from '@clerk/nextjs';
 import type { User, AuthContextValue, UserTier } from '../../types/auth';
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
  * Auth Provider Component
- *
- * TODO (P1): Integrate with chosen auth provider (Clerk recommended)
- * TODO (P1): Connect to backend API for user tier verification
- * TODO (P1): Implement actual sign-in/sign-out flows
+ * 
+ * Integrates with Clerk for authentication and maps Clerk user to internal User type.
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user: clerkUser, isLoaded: userLoaded } = useUser();
+  const { signOut: clerkSignOut } = useClerkAuth();
 
-  useEffect(() => {
-    // TODO (P1): Replace with actual auth provider initialization
-    // For now, simulate loading user state from localStorage/session
-    const initAuth = async () => {
-      try {
-        // Stub: Check for existing session
-        const storedUser = localStorage.getItem('aican_user');
-        if (storedUser) {
-          setUser(JSON.parse(storedUser));
-        }
-      } catch (error) {
-        console.error('Auth initialization failed:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    initAuth();
-  }, []);
+  // Map Clerk user to internal User type
+  const user: User | null = clerkUser ? {
+    id: clerkUser.id,
+    email: clerkUser.primaryEmailAddress?.emailAddress || '',
+    name: clerkUser.fullName || undefined,
+    tier: (clerkUser.publicMetadata?.tier as UserTier) || 'free',
+    eventQuota: (clerkUser.publicMetadata?.eventQuota as number) || 10,
+    eventsUsed: (clerkUser.publicMetadata?.eventsUsed as number) || 0,
+    subscriptionStatus: (clerkUser.publicMetadata?.subscriptionStatus as 'active' | 'trialing' | 'past_due' | 'canceled') || undefined,
+    trialEndsAt: clerkUser.publicMetadata?.trialEndsAt ? new Date(clerkUser.publicMetadata.trialEndsAt as string) : undefined,
+  } : null;
 
   const signIn = async () => {
-    // TODO (P1): Implement actual sign-in flow
-    // Options: Clerk.signIn(), Supabase.auth.signIn(), etc.
-    console.log('Sign in triggered - auth provider integration pending');
-
-    // Stub: Create mock user for development
-    const mockUser: User = {
-      id: 'dev-user-' + Date.now(),
-      email: 'dev@aican.studio',
-      name: 'Development User',
-      tier: 'free',
-      eventQuota: 10,
-      eventsUsed: 0,
-      subscriptionStatus: 'trialing',
-    };
-
-    setUser(mockUser);
-    localStorage.setItem('aican_user', JSON.stringify(mockUser));
+    // Clerk handles sign-in via their UI components
+    // Redirect to sign-in page or use Clerk's SignIn component
+    window.location.href = '/sign-in';
   };
 
   const signOut = async () => {
-    // TODO (P1): Implement actual sign-out flow
-    setUser(null);
-    localStorage.removeItem('aican_user');
+    await clerkSignOut();
   };
 
   const hasAccess = (feature: string): boolean => {
     if (!user) return false;
 
-    // TODO (P1): Implement feature gating based on tier
+    // Feature gating based on tier
     // Reference: monetization/PRICING_TIERS.yaml for feature mappings
     const tierFeatures: Record<UserTier, string[]> = {
       free: ['basic_story_generation'],
@@ -93,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value: AuthContextValue = {
     user,
-    isLoading,
+    isLoading: !userLoaded,
     signIn,
     signOut,
     hasAccess,

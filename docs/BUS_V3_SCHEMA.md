@@ -287,7 +287,11 @@ For agents executing directives (e.g., CG, CC):
 # Pseudocode coordination loop
 async def coordination_loop():
     # 1. Read bus (GitHub Issue #216)
+<<<<<<< HEAD
     bus_messages = await read_issue_comments(issue_number=216)
+=======
+    bus_messages = await read_issue_comments(issue_number=525)
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 
     # 2. Filter unprocessed DIRECTIVEs
     directives = [
@@ -466,7 +470,11 @@ To use Bus v3:
 - **Agent Capabilities**: `docs/AGENT_CAPABILITIES.md` (TBD)
 - **Coordination Loop Implementation**: `src/coordination/loop.ts` (TBD)
 - **v3 Schema Validator**: `src/coordination/schema.ts` (TBD)
+<<<<<<< HEAD
 - **Bus #216**: `https://github.com/A-iCan/AiCan_2.0/issues/216`
+=======
+- **Bus #216**: `https://github.com/A-iCan/AiCan_2.0/issues/525`
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 - **SOP v25.2**: `/Users/nguythe/.claude/CLAUDE.md`
 
 ---

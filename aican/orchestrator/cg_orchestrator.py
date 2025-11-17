@@ -119,7 +119,6 @@ class CGOrchestrator:
         self.processed_keys: Set[str] = set()
 
         # Issue #216 URL (bus coordination hub)
-        self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/216"
         self.bus_issue_url = "https://github.com/A-iCan/AiCan_2.0/issues/525"
 
     async def process_bus_directives(self, limit: int = 10):
@@ -336,7 +335,7 @@ class CGOrchestrator:
             "source": source,
             "correlation_id": correlation_id,
             "idempotency_key": idempotency_key,
-            "issue": 216,
+            "issue": 525,
             "pointers": [self.bus_issue_url] + list(pointers.values()),
             "directive_kind": directive_kind,
             "hypothesis_id": hypothesis_id,
