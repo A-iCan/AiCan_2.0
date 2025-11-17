@@ -11,5 +11,6 @@ Reference: docs/AICAN_DEV_SCIENTIFIC_METHOD.md
 """
 
 from aican.brains.presence_brain import PresenceBrain
+from aican.brains.sales_brain import SalesBrain
 
-__all__ = ["PresenceBrain"]
+__all__ = ["PresenceBrain", "SalesBrain"]
