@@ -384,7 +384,7 @@ All H62 operations must achieve:
 - **Big Tech Research:** Google Cloud Run, AWS ECS Fargate, Azure AI Landing Zone, Salesforce Agentforce (Nov 2025)
 - **AiCan Framework:** SOP v25.1, KASD, H0M+KIO, F²S², Anti-Hallucination Protocol
 - **Prior Art:** H60 (sales pricing agent), H61 (lead scoring agent)
-- **Coordination:** Team Bus #525, GitHub Issues
+- **Coordination:** Team Bus #216, GitHub Issues
 
 ---
 

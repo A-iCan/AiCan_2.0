@@ -797,7 +797,7 @@ async def run_coordination_loop(
 async def post_status_to_issue(
     status: CoordinationStatus, github: GitHubClient, dry_run: bool = False
 ) -> None:
-    """Post coordination status to Issue #525."""
+    """Post coordination status to Issue #216."""
     # Build status object
     status_obj = {
         "schema": "coordination_status_v1",
@@ -851,7 +851,7 @@ async def post_status_to_issue(
     if dry_run:
         logger.info("dry_run_post_comment", issue=ISSUE_NUMBER)
         print("\n" + "=" * 80)
-        print("DRY RUN: Would post to Issue #525:")
+        print("DRY RUN: Would post to Issue #216:")
         print("=" * 80)
         print(body)
         print("=" * 80 + "\n")

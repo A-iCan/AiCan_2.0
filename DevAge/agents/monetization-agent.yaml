@@ -49,7 +49,7 @@ execution_loop:
     6. Draft Landing Page Section (CTA + social proof)
 
   phase_3_experiment: |
-    1. Post Monetization Brief to GitHub Issue #525 or customer tracking issue
+    1. Post Monetization Brief to GitHub Issue #216 or customer tracking issue
     2. Send Email Sequence (via external service integration or manual execution)
     3. Measure: Conversion rate, signup velocity, MRR impact
     4. Duration: 30 days per hypothesis
@@ -151,7 +151,7 @@ integrations:
   revenue_aggregator:
     receives_from: "DevApp billing"
     calculates: "Daily MRR vs targets"
-    reports_to: "Issue #525 daily STATUS"
+    reports_to: "Issue #216 daily STATUS"
 
   # With Email Service (Future)
   email_service:
@@ -266,7 +266,7 @@ example_usage: |
   # 2. Monetization Agent receives and validates
   # 3. Agent reads PRICING_TIERS.yaml
   # 4. Agent generates Monetization Brief
-  # 5. Agent posts STATUS with brief to GitHub Issue #525
+  # 5. Agent posts STATUS with brief to GitHub Issue #216
   # 6. Growth Agent reviews and approves
   # 7. Agent sends emails (or manual execution pending integration)
   # 8. Agent tracks conversions daily

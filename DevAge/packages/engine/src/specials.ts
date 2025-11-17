@@ -1,4 +1,4 @@
-import { Card } from './types';
+import { Card, Rank } from './types';
 
 export function isSixPairs(cs: Card[]): boolean {
   const m = new Map<number, number>(); cs.forEach(c=>m.set(c.r,(m.get(c.r)??0)+1));
@@ -117,7 +117,7 @@ export function isThreeFlushes(cs: Card[]): boolean {
 export function isDragon(cs: Card[]): boolean {
   // 13-card straight A..K (any suits). Requires exact partition check; use robust implementation in future.
   const ranks = new Set(cs.map(c=>c.r));
-  const need = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14]);
+  const need = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14] as Rank[]);
   for (const r of need) if (!ranks.has(r)) return false; return true;
 }
 

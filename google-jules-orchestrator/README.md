@@ -13,7 +13,7 @@ jules/H59/H60/H61 labels          Google Jules Orchestrator
      │   (Google Cloud VMs)         ┌───────┴────────┐
      │                              ↓                ↓
      ├─→ H59 Product Agent    Financial         Team Bus
-     ├─→ H60 Sales Agent      Guardrails        (#525)
+     ├─→ H60 Sales Agent      Guardrails        (#216)
      └─→ H61 Lead Scoring     ($0.15/task)
 ```
 
@@ -22,7 +22,7 @@ jules/H59/H60/H61 labels          Google Jules Orchestrator
 ✅ **Google Jules API Integration** - Real Jules (not the old custom bot)
 ✅ **Financial Guardrails** - $0.15/task, 40% margin floor
 ✅ **AiCan Agent Coordination** - H59/H60/H61 integration
-✅ **Team Bus Integration** - Issue #525 as SSOT
+✅ **Team Bus Integration** - Issue #216 as SSOT
 ✅ **AiDSM Phase Tracking** - H→E→X→V→S→P→R lifecycle
 ✅ **Subscription Token Model** - Predictable unit economics
 
@@ -156,7 +156,7 @@ The orchestrator runs every 5 minutes and:
 2. Checks financial guardrails
 3. Creates Jules session via API
 4. Monitors execution
-5. Posts updates to Team Bus (#525)
+5. Posts updates to Team Bus (#216)
 
 ### 3. Manual Trigger (Optional)
 
@@ -193,7 +193,7 @@ curl https://google-jules-orchestrator-[HASH].run.app/health
   "status": "healthy",
   "timestamp": "2025-11-15T23:30:00Z",
   "repo": "A-iCan/AiCan_2.0",
-  "team_bus_issue": 525,
+  "team_bus_issue": 216,
   "jules_api_configured": true,
   "github_connected": true,
   "guardrails_enabled": true,
@@ -224,8 +224,12 @@ gcloud logging read \
 
 ### Team Bus Updates
 
-All orchestrator activity is posted to Issue #525:
+All orchestrator activity is posted to Issue #216:
+<<<<<<< HEAD
+https://github.com/A-iCan/AiCan_2.0/issues/216
+=======
 https://github.com/A-iCan/AiCan_2.0/issues/525
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 
 ## Cloud Workflows Integration (Advanced)
 
@@ -319,7 +323,7 @@ gcloud secrets versions access latest --secret=JULES_API_KEY
 
 If tasks are blocked:
 1. Check subscription token balance
-2. Review Team Bus (#525) for escalation messages
+2. Review Team Bus (#216) for escalation messages
 3. Check `/financial-status` endpoint
 
 **Example block:**
@@ -342,7 +346,7 @@ gh auth status
 
 ```yaml
 GCP_PROJECT_ID: gen-lang-client-0749691400
-TEAM_BUS_ISSUE: 525
+TEAM_BUS_ISSUE: 216
 PORT: 8080
 ```
 
@@ -386,12 +390,12 @@ Use these labels to route tasks:
 1. **Deploy orchestrator** (see Deployment section)
 2. **Create AGENTS.md** in repo root (already done)
 3. **Create test issue** with `jules` label
-4. **Monitor Team Bus** (#525) for updates
+4. **Monitor Team Bus** (#216) for updates
 5. **Review financial status** after first task
 
 ## Support
 
-- **Team Bus:** Issue #525
+- **Team Bus:** Issue #216
 - **Documentation:** See `AGENTS.md` in repo root
 - **Cloud Run Logs:** `gcloud logging tail`
 - **Financial Guardrails:** `DevAge/orchestrator/financial_guardrails.py`

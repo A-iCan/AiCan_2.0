@@ -73,7 +73,7 @@ Each entrypoint is analyzed for:
   python3 DevAge/orchestrator/main.py
   ```
 - **Inputs:**
-  - Reads Team Bus Issue #525 for H-state hypotheses
+  - Reads Team Bus Issue #216 for H-state hypotheses
   - Manages 600+ CC session pool (SessionResource objects)
   - Coordinates ADSM phases (H, E, X, V, S, P, R)
 - **Outputs:**
@@ -81,7 +81,7 @@ Each entrypoint is analyzed for:
   - Phase transitions (H → E → X → V → S → P → R)
   - Bus coordination messages
 - **Dependencies:**
-  - GitHub API (reads Issue #525), subprocess (CC session management)
+  - GitHub API (reads Issue #216), subprocess (CC session management)
 - **Can this be exposed as:**
   - [x] **API** ✅ (Wrap in FastAPI)
   - [x] **Background worker** ✅ (Cron scheduler for session pool management)

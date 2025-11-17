@@ -19,7 +19,7 @@ Usage with Schema v3 (Recommended):
         msg_type=MessageType.STATUS,
         priority=Priority.P1,
         correlation_id="task-001",
-        pointers={"issue": "https://github.com/.../issues/525"},
+        pointers={"issue": "https://github.com/.../issues/216"},
         notes="Task complete"
     )
 
@@ -93,8 +93,6 @@ from aican.orchestrator.bus_schema_v3 import (
     create_coordination_message,
     create_ack_message
 )
-
-logger = structlog.get_logger()
 
 
 class BusClient:
@@ -415,19 +413,24 @@ class BusClientV3:
         Returns:
             Posted BusMessageV3
         """
-        # Create message
-        message = BusMessageV3(
-            type=msg_type,
-            priority=priority,
-            actor=self.actor,
-            correlation_id=correlation_id,
-            idempotency_key=idempotency_key,  # Will auto-generate if None
-            target=target or ["ALL"],
-            event=event,
-            pointers=pointers or {},
-            metadata=metadata or {},
-            notes=notes
-        )
+        # Create message - build kwargs to exclude None idempotency_key so default_factory is used
+        kwargs = {
+            "type": msg_type,
+            "priority": priority,
+            "actor": self.actor,
+            "correlation_id": correlation_id,
+            "target": target or ["ALL"],
+            "event": event,
+            "pointers": pointers or {},
+            "metadata": metadata or {},
+            "notes": notes
+        }
+
+        # Only include idempotency_key if explicitly provided
+        if idempotency_key is not None:
+            kwargs["idempotency_key"] = idempotency_key
+
+        message = BusMessageV3(**kwargs)
 
         # Atomic append to bus
         try:
@@ -462,7 +465,8 @@ class BusClientV3:
         status: str,
         pointers: Optional[Dict[str, str]] = None,
         target: Optional[List[str]] = None,
-        notes: Optional[str] = None
+        notes: Optional[str] = None,
+        idempotency_key: Optional[str] = None
     ) -> BusMessageV3:
         """
         Post a STATUS message (schema v3).
@@ -474,6 +478,7 @@ class BusClientV3:
             pointers: URLs to related resources
             target: List of recipients
             notes: Human-readable notes
+            idempotency_key: Optional idempotency key (auto-generated if not provided)
 
         Returns:
             Posted BusMessageV3
@@ -486,7 +491,8 @@ class BusClientV3:
             pointers=pointers,
             target=target,
             notes=notes,
-            metadata={"sop_version": "v22.2.3"}
+            metadata={"sop_version": "v22.2.3"},
+            idempotency_key=idempotency_key
         )
 
     async def post_coordination_v3(
@@ -496,7 +502,8 @@ class BusClientV3:
         directive: str,
         pointers: Optional[Dict[str, str]] = None,
         target: Optional[List[str]] = None,
-        notes: Optional[str] = None
+        notes: Optional[str] = None,
+        idempotency_key: Optional[str] = None
     ) -> BusMessageV3:
         """
         Post a COORDINATION message (schema v3).
@@ -508,6 +515,7 @@ class BusClientV3:
             pointers: URLs to related resources
             target: List of recipients
             notes: Human-readable notes
+            idempotency_key: Optional idempotency key (auto-generated if not provided)
 
         Returns:
             Posted BusMessageV3
@@ -520,7 +528,8 @@ class BusClientV3:
             pointers=pointers,
             target=target,
             notes=notes,
-            metadata={"sop_version": "v22.2.3", "directive": directive}
+            metadata={"sop_version": "v22.2.3", "directive": directive},
+            idempotency_key=idempotency_key
         )
 
     async def post_ack_v3(
@@ -529,7 +538,8 @@ class BusClientV3:
         priority: Priority,
         pointers: Optional[Dict[str, str]] = None,
         target: Optional[List[str]] = None,
-        notes: Optional[str] = None
+        notes: Optional[str] = None,
+        idempotency_key: Optional[str] = None
     ) -> BusMessageV3:
         """
         Post an ACK message (schema v3).
@@ -540,6 +550,7 @@ class BusClientV3:
             pointers: URLs to related resources
             target: List of recipients
             notes: Human-readable notes
+            idempotency_key: Optional idempotency key (auto-generated if not provided)
 
         Returns:
             Posted BusMessageV3
@@ -552,7 +563,8 @@ class BusClientV3:
             pointers=pointers,
             target=target,
             notes=notes,
-            metadata={"sop_version": "v22.2.3"}
+            metadata={"sop_version": "v22.2.3"},
+            idempotency_key=idempotency_key
         )
 
     async def listen_v3(

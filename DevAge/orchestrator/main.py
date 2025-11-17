@@ -33,7 +33,7 @@ from .financial_guardrails import (
 
 @dataclass
 class HypothesisState:
-    """Represents the state of an H-state Issue from Team Bus #525"""
+    """Represents the state of an H-state Issue from Team Bus #216"""
     issue_number: int
     hypothesis_id: str  # e.g., "H61"
     title: str
@@ -57,7 +57,7 @@ class SessionResource:
 
 class BusCoordinator:
     """
-    Reads Team Bus Issue #525 for H-state Issues
+    Reads Team Bus Issue #216 for H-state Issues
     SSOT (Single Source of Truth) for all work coordination
     """
 
@@ -67,7 +67,7 @@ class BusCoordinator:
 
     def read_bus_hypotheses(self) -> List[HypothesisState]:
         """
-        Read all H-state Issues from Team Bus #525
+        Read all H-state Issues from Team Bus #216
         Parse status from issue labels and body
         """
         print(f"\n📖 BusCoordinator: Reading Team Bus Issue #{self.issue_number}...")
@@ -126,7 +126,7 @@ class BusCoordinator:
 
     def post_status_update(self, status_message: str) -> bool:
         """
-        Post a status update to Team Bus Issue #525
+        Post a status update to Team Bus Issue #216
         """
         print(f"\n📤 BusCoordinator: Posting status to Issue #{self.issue_number}...")
 
@@ -485,7 +485,7 @@ class AdsmOrchestrator:
 
 ### Next Directive
 
-Continue monitoring Team Bus #525 for new H-state Issues.
+Continue monitoring Team Bus #216 for new H-state Issues.
 
 The Orchestrator will:
 1. Read new H-state Issues

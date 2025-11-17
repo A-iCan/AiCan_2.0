@@ -78,7 +78,7 @@ Per SOP v25.1 § 1.0:
 **Files:**
 - `aican/orchestrator/bus_schema_v3.py` - CloudEvents-compliant message schema
 - `aican/orchestrator/bus_client.py` - Production client with idempotency
-- `aican/agents/team_bus_agent.py` - GitHub Issue #525 integration
+- `aican/agents/team_bus_agent.py` - GitHub Issue #216 integration
 
 **Features Validated:**
 - ✅ Idempotency key tracking (AWS EventBridge pattern)
@@ -330,7 +330,7 @@ Per SOP v25.1 § 1.0:
 |-----------|-----------|----------|-----------|
 | **Bus v3** | 0.85 | **KEEP** | Production-grade, CloudEvents compliant, 1,087 lines tested code |
 | **/api/cg-relay** | 0.82 | **KEEP** | Complete TypeScript API with HMAC auth, idempotency, rate limiting |
-| **Team Bus Agent** | 0.83 | **KEEP** | GitHub Issue #525 integration, 658 lines production code |
+| **Team Bus Agent** | 0.83 | **KEEP** | GitHub Issue #216 integration, 658 lines production code |
 | **LAUNCH_NOW** | 0.88 | **KEEP** | Ready-to-execute marketing campaign with automated + manual modes |
 | **Email Agent** | 0.65 | **INTEGRATE** | Well-structured code, needs `pydantic` install + test validation |
 | **H62 Pruning** | 0.38 | **OMIT** | Per validation report: 2.14% redundancy, $0.02/month savings |

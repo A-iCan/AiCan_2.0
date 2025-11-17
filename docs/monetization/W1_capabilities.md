@@ -279,7 +279,7 @@ NNP = (8 × 9 × 9 × 8) / (10^4 × 0.2) = 0.70
 **Entry Point:**
 ```python
 Location: /home/user/AiCan_2.0/framework/aican_scientific_method.py
-Status: Production-ready (Issue #525 deliverable)
+Status: Production-ready (Issue #216 deliverable)
 ```
 
 **Functionality:**
