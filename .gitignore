@@ -86,6 +86,7 @@ node_modules/
 
 # Temporary files and development artifacts
 temp/
+scratch/
 worktree-*/
 .worktrees/
 data/vscode_monitor/
