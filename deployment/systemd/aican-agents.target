@@ -1,0 +1,23 @@
+# AiCan Agent System Target - Unified Agent Management
+# Location: /etc/systemd/system/aican-agents.target
+# Enable all agents: sudo systemctl enable aican-agents.target
+# Start all agents: sudo systemctl start aican-agents.target
+# Stop all agents: sudo systemctl stop aican-agents.target
+# Status: sudo systemctl status aican-agents.target
+
+[Unit]
+Description=AiCan Agent System - All Master Agents
+Documentation=https://github.com/A-iCan/AiCan_2.0/blob/main/docs/SYSTEMD_DEPLOYMENT.md
+After=network-online.target
+Wants=network-online.target
+
+# Core agent dependencies
+Requires=aican-master-taa-agent.service
+Requires=aican-master-tu-orchestrator.service
+
+# Ensure agents start in correct order
+After=aican-master-taa-agent.service
+After=aican-master-tu-orchestrator.service
+
+[Install]
+WantedBy=multi-user.target
