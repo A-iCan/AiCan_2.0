@@ -1,0 +1,155 @@
+# H6-E1: Coverage requirements in CI prevent merges
+# Hypothesis: Block PRs with <60% coverage → increase from 7.7% to 60%
+# Impact: 6.79x increase
+# Timeline: 3.1 days
+# Priority: HIGH
+
+name: Coverage Gate (H6-E1)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+jobs:
+  coverage-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install -e .
+          pip install pytest pytest-cov
+
+      - name: Run tests with coverage
+        run: |
+          pytest --cov=aican --cov-report=term --cov-report=json --cov-fail-under=60
+        continue-on-error: false
+
+      - name: Coverage Report
+        if: always()
+        run: |
+          python3 << 'EOF'
+          import json
+          import sys
+
+          try:
+              with open('coverage.json') as f:
+                  data = json.load(f)
+
+              total_coverage = data['totals']['percent_covered']
+
+              print(f"\n{'='*60}")
+              print(f"COVERAGE REPORT (H6-E1 Experiment)")
+              print(f"{'='*60}")
+              print(f"Total Coverage: {total_coverage:.1f}%")
+              print(f"Target: 60.0%")
+              print(f"Baseline (before H6-E1): 7.7%")
+
+              if total_coverage >= 60.0:
+                  print(f"\n✅ PASS: Coverage {total_coverage:.1f}% >= 60.0%")
+                  print(f"Improvement: {(total_coverage - 7.7) / 7.7 * 100:.0f}% increase from baseline")
+                  sys.exit(0)
+              elif total_coverage >= 40.0:
+                  print(f"\n⚠️  WARNING: Coverage {total_coverage:.1f}% < 60.0%")
+                  print(f"Progress: {(total_coverage - 7.7) / (60.0 - 7.7) * 100:.0f}% toward goal")
+                  print(f"Need to add: {((60.0 - total_coverage) / 100) * data['totals']['num_statements']:.0f} more covered lines")
+                  sys.exit(1)
+              else:
+                  print(f"\n❌ FAIL: Coverage {total_coverage:.1f}% < 40.0%")
+                  print(f"This PR does not improve coverage enough")
+                  sys.exit(1)
+
+          except FileNotFoundError:
+              print("❌ coverage.json not found")
+              sys.exit(1)
+          except Exception as e:
+              print(f"❌ Error: {e}")
+              sys.exit(1)
+          EOF
+
+      - name: Update H6-E1 Metrics
+        if: always()
+        run: |
+          python3 << 'EOF'
+          import json
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          # Record this data point for H6-E1 experiment
+          try:
+              with open('coverage.json') as f:
+                  coverage_data = json.load(f)
+
+              data_point = {
+                  "timestamp": datetime.now(timezone.utc).isoformat(),
+                  "experiment_id": "H6-E1",
+                  "metric": "test_coverage",
+                  "value": coverage_data['totals']['percent_covered'],
+                  "baseline": 7.7,
+                  "target": 60.0,
+                  "n": 1,  # This is data point #1, increment each commit
+              }
+
+              # Append to experiment log
+              log_file = Path("experiments/h6_e1_log.jsonl")
+              log_file.parent.mkdir(parents=True, exist_ok=True)
+
+              with open(log_file, 'a') as f:
+                  f.write(json.dumps(data_point) + '\n')
+
+              print(f"✓ Logged data point for H6-E1")
+
+          except Exception as e:
+              print(f"Warning: Could not log metrics: {e}")
+          EOF
+
+      - name: Comment PR with Coverage
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const coverage = JSON.parse(fs.readFileSync('coverage.json', 'utf8'));
+            const total = coverage.totals.percent_covered;
+            const baseline = 7.7;
+            const target = 60.0;
+
+            const status = total >= target ? '✅ PASS' :
+                          total >= 40 ? '⚠️ WARNING' :
+                          '❌ FAIL';
+
+            const progress = ((total - baseline) / (target - baseline) * 100).toFixed(1);
+
+            const body = `## H6-E1 Coverage Report
+
+${status} Coverage: **${total.toFixed(1)}%**
+
+| Metric | Value |
+|--------|-------|
+| Current | ${total.toFixed(1)}% |
+| Baseline | ${baseline}% |
+| Target | ${target}% |
+| Progress | ${progress}% toward goal |
+
+**Hypothesis:** Coverage requirements in CI prevent merges
+**Impact:** ${(total / baseline).toFixed(2)}x increase from baseline
+
+${total >= target ? '✅ This PR meets the coverage requirement!' :
+  total >= 40 ? '⚠️ This PR improves coverage but does not reach 60% target.' :
+  '❌ This PR does not improve coverage enough. Add more tests.'}
+`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
