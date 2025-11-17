@@ -48,7 +48,7 @@ class AutomationLevel(Enum):
 
 
 class EmailMaintenanceEngine:
-    def __init__(self, config_path: str = None):
+    def __init__(self, config_path: str = None, metrics_collector=None):
         self.base_path = Path("/Users/nguythe/AiCan_2.0")
         self.config_path = (
             config_path or self.base_path / "config" / "email_maintenance_config.json"
@@ -84,6 +84,9 @@ class EmailMaintenanceEngine:
 
         # Audit tracking
         self.audit_log = []
+
+        # AiCan Dev Scientific Method: Metrics collection for experiments
+        self.metrics_collector = metrics_collector
 
     def setup_logging(self):
         """Setup comprehensive logging system"""
@@ -571,6 +574,8 @@ class EmailMaintenanceEngine:
 
     def process_email_maintenance(self, email_data: Dict, account_type: str) -> Dict:
         """Comprehensive email processing with maintenance actions"""
+        start_time = time.time()  # AiCan Dev Scientific Method: Track processing time
+
         subject = email_data.get("subject", "")
         sender = email_data.get("sender", "")
         body = email_data.get("body", "")
@@ -634,6 +639,33 @@ class EmailMaintenanceEngine:
                 "suspicious": is_suspicious,
             },
         )
+
+        # AiCan Dev Scientific Method: Collect metrics for experiments
+        if self.metrics_collector:
+            try:
+                # Import here to avoid circular dependency
+                from experiments.exp_inbox_brain_h1_integration import EmailProcessingMetrics
+
+                latency_ms = (time.time() - start_time) * 1000
+                metrics = EmailProcessingMetrics(
+                    email_id=message_id,
+                    processed_at=datetime.now(),
+                    category=category.value,
+                    priority=priority.value,
+                    sentiment="neutral",  # Basic sentiment (can be enhanced)
+                    is_suspicious=is_suspicious,
+                    action_taken=", ".join(actions_taken),
+                    action_was_useful=len(actions_taken) > 0,  # Heuristic: action taken = useful
+                    response_quality_score=0.8 if response_generated else 0.0,
+                    style_match_score=0.0,  # Not applicable for maintenance engine
+                    latency_ms=latency_ms,
+                    had_error=False,
+                    error_type=None,
+                    was_security_incident=is_suspicious and category == EmailCategory.SECURITY,
+                )
+                self.metrics_collector.record_email_processing(metrics)
+            except Exception as e:
+                self.logger.warning(f"Failed to record metrics: {e}")
 
         return {
             "message_id": message_id,
