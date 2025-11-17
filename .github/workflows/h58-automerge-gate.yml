@@ -123,10 +123,10 @@ jobs:
           P_VALUE=${{ steps.parse_result.outputs.p_value }}
           SAMPLES=${{ steps.parse_result.outputs.sample_size }}
 
-          # Post to Issue #525
+          # Post to Issue #216
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-          gh issue comment 525 --body "**[H58 Evaluation]** \`$TIMESTAMP\`
+          gh issue comment 216 --body "**[H58 Evaluation]** \`$TIMESTAMP\`
 
 Status: **$DECISION**
 - Improvement: ${IMPROVEMENT}% (target: ≥5%)
