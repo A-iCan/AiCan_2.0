@@ -8,7 +8,7 @@ from fenced code blocks (```json, ```jsonc).
 
 Usage:
     # Fetch issue comments
-    gh api repos/A-iCan/AiCan_2.0/issues/525/comments --paginate > issue_525_raw.json
+    gh api repos/A-iCan/AiCan_2.0/issues/#216 issue_525_raw.json
 
     # Convert to bus JSONL
     python tools/convert_issue_to_bus.py issue_525_raw.json > message_bus.jsonl

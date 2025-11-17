@@ -13,7 +13,7 @@ The Autonomous Tu Master Orchestrator is a production-grade, self-healing orches
 ## Key Features
 
 ### 1. Autonomous Task Polling
-- Polls GitHub Issue #525 (Team Bus) every 30 seconds
+- Polls GitHub Issue #216 (Team Bus) every 30 seconds
 - Automatically converts BUS commands to CEO-level tasks
 - Integrates with existing bus_schema_v3 infrastructure
 
@@ -123,7 +123,7 @@ Last Updated: 2025-11-16T15:00:00+00:00
 ```
 ┌─────────────────┐
 │  GitHub Issue   │
-│     #525        │  ← Team Bus (Single Source of Truth)
+│     #216        │  ← Team Bus (Single Source of Truth)
 │   (Team Bus)    │
 └────────┬────────┘
          │ Poll every 30s
@@ -173,7 +173,7 @@ python3 -m aican.agents.autonomous_tu_orchestrator
 # 2. In another terminal, monitor dashboard
 python3 aican/agents/tu_monitoring_dashboard.py
 
-# 3. Post test task to Team Bus (Issue #525)
+# 3. Post test task to Team Bus (Issue #216)
 # See: .claude/commands/bus.md for posting format
 ```
 
@@ -295,7 +295,7 @@ gcloud run deploy tu-orchestrator \
 
 Metrics are automatically exported to:
 1. **Local File:** `.aican/tu_metrics.json` (for dashboard)
-2. **Team Bus:** Posted every 30s to Issue #525
+2. **Team Bus:** Posted every 30s to Issue #216
 3. **BigQuery:** (When MLOps integration enabled)
 
 ### Alert Conditions

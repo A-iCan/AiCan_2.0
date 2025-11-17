@@ -138,7 +138,7 @@ gh pr edit 2100 --add-label ADSM-V-VALIDATED
 
 **Logged to:**
 - GitHub Actions logs (visible in workflow run)
-- Audit comment on PR (CC'd to Team Bus #525)
+- Audit comment on PR (CC'd to Team Bus #216)
 - Future: Central audit table
 
 ### Mechanism 3: Merge Conflict Prevention

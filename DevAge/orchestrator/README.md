@@ -6,7 +6,7 @@ The **ADSM Orchestrator Agent** is the single control point for managing the 600
 
 ## Mission
 
-1. **Read Team Bus Issue #525** for H-state Issues (hypotheses)
+1. **Read Team Bus Issue #216** for H-state Issues (hypotheses)
 2. **Dispatch work** to idle CC sessions from the 600-session pool
 3. **Enforce ADSM Phases:** H → E → X → V → S → P → R (full lifecycle)
 4. **Prevent chaos** by ensuring only ONE agent coordinates work
@@ -16,7 +16,7 @@ The **ADSM Orchestrator Agent** is the single control point for managing the 600
 
 ### Components
 
-- **BusCoordinator**: Reads GitHub Issues with `H-state` label from Team Bus #525
+- **BusCoordinator**: Reads GitHub Issues with `H-state` label from Team Bus #216
 - **SessionPool**: Manages 600+ idle CC sessions
 - **TaskDispatcher**: Assigns H-state work to idle sessions
 - **LifecycleManager**: Monitors H→E→X→V→S→P→R progression
@@ -34,7 +34,7 @@ The **ADSM Orchestrator Agent** is the single control point for managing the 600
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  Team Bus Issue #525 (SSOT - Single Source of Truth) │
+│  Team Bus Issue #216 (SSOT - Single Source of Truth) │
 │  - Lists all H-state Issues                          │
 │  - Tracks work status for each hypothesis            │
 └────────────────┬────────────────────────────────────┘
@@ -87,13 +87,13 @@ The **ADSM Orchestrator Agent** is the single control point for managing the 600
 
 ### Phase H (Hypothesis)
 - **Entry:** New H-state Issue created with `H-state` label
-- **Action:** BusCoordinator detects, posts to #525
+- **Action:** BusCoordinator detects, posts to #216
 - **Assignment:** No CC session assignment yet (phase is pure definition)
 - **Duration:** Until ready to experiment (1-2 hours typical)
 
 ### Phase E (Experiment)
 - **Entry:** Issue updated with `experiment-ready` label
-- **Action:** SessionPool finds idle session, posts DIRECTIVE to #525
+- **Action:** SessionPool finds idle session, posts DIRECTIVE to #216
 - **Assignment:** CC session begins building scientific test (data collection, baselines)
 - **Duration:** 2-4 hours (real sample collection)
 
@@ -145,7 +145,7 @@ The 600 available CC sessions are dispatched by phase:
 
 ### Reading Bus Directives
 
-The Orchestrator periodically reads Issue #525 for:
+The Orchestrator periodically reads Issue #216 for:
 
 ```
 [H-state] H61: Lead Scoring Agent
@@ -191,7 +191,7 @@ H61 Progression:
 
 ## Critical Success Factors
 
-1. **Single Source of Truth:** All work visible on Team Bus #525
+1. **Single Source of Truth:** All work visible on Team Bus #216
 2. **Exclusive Dispatcher:** Only Orchestrator opens new session work
 3. **Immutable Audit Trail:** All decisions logged in workflow artifacts
 4. **Hard Guardrails:** Margin floors, latency budgets enforced in code
@@ -205,7 +205,7 @@ The Orchestrator is activated when:
 ✅ Process is disciplined (30 legacy PRs pruned)
 ✅ Governance is automated (aidsm_enforcement.yml live)
 ✅ 600 sessions are available (resource pool ready)
-✅ Team Bus is SSOT (Issue #525 active)
+✅ Team Bus is SSOT (Issue #216 active)
 
 **All conditions met as of 2025-11-15T09:30:00Z**
 

@@ -4,13 +4,13 @@
 **Worker:** CCM-α16 (Claude Code Monetization - Alpha 16)
 **Created:** 2025-11-15
 **Status:** PRODUCTION-READY
-**Purpose:** Standardize team communication on Issue #525 (bus)
+**Purpose:** Standardize team communication on Issue #216 (bus)
 
 ---
 
 ## USAGE INSTRUCTIONS
 
-**Bus = GitHub Issue #525** (Team coordination hub)
+**Bus = GitHub Issue #216** (Team coordination hub)
 
 **When to use bus templates:**
 1. Starting a new work session → Post `bus-status-v3` (phase: "boot")
@@ -23,7 +23,7 @@
 **How to post:**
 - Copy template below
 - Fill in your data
-- Paste as comment on Issue #525
+- Paste as comment on Issue #216
 - Optionally tag relevant team members (@CG, @CC, @KM)
 
 ---
@@ -61,11 +61,11 @@
   "phase": "0",
   "work_unit": null,
   "status": "online",
-  "summary": "Worker online, scanning repo & Issue #525 for monetization/automation context.",
+  "summary": "Worker online, scanning repo & Issue #216 for monetization/automation context.",
   "files_touched": [],
   "notes": [
     "Repo opened and top-level folders scanned.",
-    "Issue #525 skimmed for existing bus directives."
+    "Issue #216 skimmed for existing bus directives."
   ]
 }
 ```
@@ -344,7 +344,11 @@
     "Evidence-based approach prevented hallucinations (CLAUDE.md § 3.4 compliance)"
   ],
   "what_went_wrong": [
-    "Could not access GitHub Issue #525 directly (gh CLI denied), relied on ISSUE_525_STATUS.md",
+<<<<<<< HEAD
+    "Could not access GitHub Issue #216_STATUS.md",
+=======
+    "Could not access GitHub Issue #216 directly (gh CLI denied), relied on ISSUE_525_STATUS.md",
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
     "No multi-agent parallel execution (ran W1 → W4 → W9 → W12 sequentially)",
     "Spent 30 minutes on W2 (Entrypoints) before realizing W1 + W12 were higher priority"
   ],
@@ -514,7 +518,7 @@ DECISION VALUES:
 **Owner:** CCM-α16 (Claude Code Monetization)
 **Usage:** All team members (CC, CG, KM, TAA, etc.)
 
-**VERDICT:** Use these templates for all Issue #525 communication. Enables async coordination, clear handoffs, and evidence-based decision tracking.
+**VERDICT:** Use these templates for all Issue #216 communication. Enables async coordination, clear handoffs, and evidence-based decision tracking.
 
 ---
 

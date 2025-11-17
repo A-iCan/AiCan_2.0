@@ -113,14 +113,14 @@ The Lead Scoring Agent is a Gemini Pro-powered system that:
 ```
 Bus Event: DIRECTIVE/ScoringRequest
 Payload: { lead_profiles: [List], batch_id: string }
-Format: JSON via Team Bus #525
+Format: JSON via Team Bus #216
 ```
 
 ### Emits (Results)
 ```
 Bus Event: RESULT/LeadScores
 Payload: { batch_id: string, scores: [List], cost_total_usd: float }
-Format: JSON via Team Bus #525
+Format: JSON via Team Bus #216
 ```
 
 ---
@@ -144,7 +144,7 @@ This agent will be managed by the **ADSM Orchestrator v1** which:
 3. Monitors Phase E→X→V progression
 4. Enforces all guardrails automatically
 5. Escalates if any guardrail violated
-6. Posts status updates to Team Bus #525
+6. Posts status updates to Team Bus #216
 
 ---
 
@@ -216,7 +216,7 @@ This agent will be managed by the **ADSM Orchestrator v1** which:
 - **Experiment Spec:** `DevAge/experiments/h61-lead-scoring-subscription.yaml`
 - **Orchestrator:** `DevAge/orchestrator/main.py` (PR #2078)
 - **Scientific Framework:** `DevAge/validation/h59-h60-scientific-framework.py`
-- **Team Bus:** GitHub Issue #525 (coordination & updates)
+- **Team Bus:** GitHub Issue #216 (coordination & updates)
 
 ---
 

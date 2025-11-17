@@ -363,7 +363,7 @@ run_all_tests() {
     log "1. Review test results above"
     log "2. If deploying to AWS: Run 'terraform apply' in $TERRAFORM_DIR"
     log "3. Measure H62-E1 metrics: deployment time, success rate"
-    log "4. Report results to GitHub Issue #525 (Team Bus)"
+    log "4. Report results to GitHub Issue #216 (Team Bus)"
 }
 
 # ============================================================================

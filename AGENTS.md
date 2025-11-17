@@ -21,7 +21,7 @@
 - Maximum cost per task: $0.15 USD
 - Must respect 40% margin floor
 - All PRs require review before merge
-- Must post updates to Team Bus (Issue #525)
+- Must post updates to Team Bus (Issue #216)
 
 **Workflow:**
 1. Read task from GitHub issue (labels: `jules`, `H59`, `H60`, `H61`, etc.)
@@ -172,7 +172,7 @@ Closes #123
 
 ---
 
-## Team Bus Coordination (Issue #525)
+## Team Bus Coordination (Issue #216)
 
 All agents MUST post updates to Team Bus for transparency.
 

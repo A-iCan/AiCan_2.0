@@ -7,13 +7,13 @@
 
 ## Overview
 
-The Team Bus Agent (GitHub Issue #525) provides a **human control plane** for triggering autonomous agent workflows. This document defines the structured `BUS:` command templates that enforce scientific rigor, traceability, and cost governance.
+The Team Bus Agent (GitHub Issue #216) provides a **human control plane** for triggering autonomous agent workflows. This document defines the structured `BUS:` command templates that enforce scientific rigor, traceability, and cost governance.
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                   GitHub Issue #525                         │
+│                   GitHub Issue #216                         │
 │                  (Human Control Plane)                      │
 └────────────────────────┬────────────────────────────────────┘
                          │
@@ -84,7 +84,7 @@ BUS: MLOPS_WEEKLY_REVIEW {"window": "last_7_days"}
 **Orchestration Flow:**
 1. H61 Cost Agent: Analyze spending for the week
 2. Product Agent: Generate weekly briefing based on H61 report
-3. Post summary to Issue #525
+3. Post summary to Issue #216
 
 **Example:**
 ```
@@ -167,7 +167,7 @@ BUS: INFRA_REFRESH {"service": "aican_orchestrator", "image_tag": "v1.2.3"}
 1. Deployment Agent: Push deployment instruction
 2. Trigger Cloud Deploy or Kubernetes rollout
 3. Monitor deployment status
-4. Post result to Issue #525
+4. Post result to Issue #216
 
 **Example:**
 ```
@@ -197,7 +197,7 @@ BUS: SALES_DAILY_OUTREACH {"limit": 50, "campaign_id": "WINTER_2025_LEADS"}
 1. H60 Sales Agent: Fetch top N leads from CRM
 2. Draft personalized outreach emails
 3. Save drafts to Gmail or CRM
-4. Post summary to Issue #525
+4. Post summary to Issue #216
 
 **Example:**
 ```
@@ -224,7 +224,7 @@ BUS: PRODUCT_BRIEF_ADR {"doc_url": "https://docs.google.com/document/d/..."}
 1. H59 Product Agent: Fetch and parse document
 2. Synthesize key points and decisions
 3. Update Product Registry
-4. Post summary to Issue #525
+4. Post summary to Issue #216
 
 **Example:**
 ```
@@ -252,7 +252,7 @@ BUS: GMAIL_TRIAGE_MANUAL {"label": "customer-escalation", "thread_url": "https:/
 1. Gmail Agent: Fetch thread details
 2. Analyze urgency and sentiment
 3. Draft response
-4. Post draft to Issue #525 for approval
+4. Post draft to Issue #216 for approval
 
 **Example:**
 ```
@@ -270,7 +270,7 @@ Each BUS command generates a unique `task_id` based on the comment ID. Reposting
 ```sql
 SELECT task_id, task_type, status, cost_usd
 FROM `gen-lang-client-0749691400.aican_mlops.agent_runs`
-WHERE trigger_source = 'TEAM_BUS_ISSUE_525'
+WHERE trigger_source = 'TEAM_BUS_ISSUE_216'
 ORDER BY started_at_ms DESC
 LIMIT 10
 ```
@@ -318,7 +318,7 @@ https://console.cloud.google.com/traces/list?project=gen-lang-client-0749691400
 If a task fails:
 1. Check BigQuery for `error_message`
 2. Review Cloud Trace URL for detailed span analysis
-3. Check Team Bus Agent status comment on Issue #525
+3. Check Team Bus Agent status comment on Issue #216
 4. If H61 breach, review cost estimate and adjust payload
 
 ### 5. **Priority Levels**
@@ -360,7 +360,7 @@ BUS: MLOPS_WEEKLY_REVIEW {"window": "last_7_days"}
 **Expected Result:**
 - H61 agent analyzes costs
 - Product agent generates briefing
-- Summary posted to Issue #525
+- Summary posted to Issue #216
 - Total cost: ~$0.50
 
 ---
@@ -392,7 +392,7 @@ BUS: GMAIL_TRIAGE_MANUAL {"label": "customer-escalation", "thread_url": "https:/
 **Expected Result:**
 - Gmail agent fetches thread
 - Draft response generated
-- Posted to Issue #525 for approval
+- Posted to Issue #216 for approval
 - Total cost: ~$0.20
 
 ---

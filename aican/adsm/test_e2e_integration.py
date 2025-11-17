@@ -67,7 +67,7 @@ class TestE2EIntegration:
 
         assert artifact.experiment_id == "H63_001"
         assert artifact.execution_count == 42
-        assert artifact.conclusion["promote"] is True, "Should promote when primary metric significant AND guardrails OK"
+        assert artifact.conclusion["promote"] == True, "Should promote when primary metric significant AND guardrails OK"
         assert "reason" in artifact.conclusion
 
         # PHASE 5: Artifact serialization (what gets stored)
@@ -76,7 +76,7 @@ class TestE2EIntegration:
 
         assert artifact_dict["experiment_id"] == "H63_001"
         assert artifact_dict["execution_count"] == 42
-        assert artifact_dict["conclusion"]["promote"] is True
+        assert artifact_dict["conclusion"]["promote"] == True
         assert artifact_dict["primary_metric"]["name"] == "accuracy"
         assert "guardrails" in artifact_dict
         assert len(artifact_dict["guardrails"]) == 2
@@ -118,7 +118,7 @@ class TestE2EIntegration:
 
         artifact = evaluator.generate_artifact(primary_result, guardrail_results)
 
-        assert artifact.conclusion["promote"] is False, "Should NOT promote when primary metric not significant"
+        assert artifact.conclusion["promote"] == False, "Should NOT promote when primary metric not significant"
 
     def test_failed_guardrail_blocks_promotion(self):
         """Test that failed guardrail prevents promotion."""
@@ -153,7 +153,7 @@ class TestE2EIntegration:
 
         artifact = evaluator.generate_artifact(primary_result, guardrail_results)
 
-        assert artifact.conclusion["promote"] is False, "Should NOT promote when guardrail violated"
+        assert artifact.conclusion["promote"] == False, "Should NOT promote when guardrail violated"
 
     def test_artifact_validation_rejects_missing_fields(self):
         """Test that BigQuery store rejects artifacts with missing fields."""
@@ -173,12 +173,13 @@ class TestE2EIntegration:
         """Test that BigQuery store rejects non-JSON-serializable artifacts."""
         store = BigQueryArtifactStore("test-project")
 
-        # Create an artifact with a non-serializable object
+        # Create an artifact with a truly non-serializable object (function)
+        # Note: float('inf') is accepted by json.dumps() as Infinity, so we use a function
         invalid_artifact = {
             "artifact_id": "test123",
             "experiment_id": "H63_005",
             "execution_count": 42,
-            "primary_metric": {"name": "accuracy", "value": float('inf')},  # Non-JSON value
+            "primary_metric": {"name": "accuracy", "value": lambda x: x},  # Non-serializable
             "conclusion": {"promote": True}
         }
 

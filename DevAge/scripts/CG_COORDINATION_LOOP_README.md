@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Production-grade coordination loop** for CG (ChatGPT/Claude Code) agent that reads the message bus, executes directives, and posts status updates to Issue #525.
+**Production-grade coordination loop** for CG (ChatGPT/Claude Code) agent that reads the message bus, executes directives, and posts status updates to Issue #216.
 
 **Design Philosophy:**
 - ✅ **Evidence-based** - Uses existing BusClient, schema, HMAC patterns
@@ -73,7 +73,7 @@ python3 DevAge/scripts/cg_coordination_loop.py
 4. Execute approved directives (create PR, validate, merge)
 5. Write responses to `DevAge/bus/outbox/bus_outbox.jsonl`
 6. Trigger `coordination-dispatch` workflow via `repository_dispatch`
-7. Post status to Issue #525
+7. Post status to Issue #216
 
 #### 3. Monitor Mode (Continuous)
 
@@ -172,7 +172,7 @@ Gate 4: Has Evidence (artifact_url)?
 }
 ```
 
-### Status Post to Issue #525
+### Status Post to Issue #216
 
 **Format:**
 ```markdown
@@ -443,7 +443,7 @@ ALLOWED_DIRECTIVE_ACTIONS = {"create_and_merge_pr", "new_action"}
 - ✅ Structured logging (JSON)
 - ✅ Dry-run mode
 - ✅ Monitor mode
-- ✅ Status posting to Issue #525
+- ✅ Status posting to Issue #216
 
 **Evidence:**
 - Dry-run test: 6,771 messages loaded, 264 filtered for CG

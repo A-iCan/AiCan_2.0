@@ -1,0 +1,46 @@
+name: Agent Runtime Probe
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch: {}
+
+jobs:
+  agent-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps (pytest optional)
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest || true
+
+      - name: Run probe (no webhook)
+        run: |
+          python tools/agent_runtime_probe.py > agent_runtime_probe_no_webhook.json
+          echo "No webhook probe:"
+          cat agent_runtime_probe_no_webhook.json
+
+      - name: Run probe (with webhook stub)
+        run: |
+          export N8N_SOCIAL_WEBHOOK="https://stubbed.example/webhook/social"
+          python tools/agent_runtime_probe.py > agent_runtime_probe_with_webhook.json
+          echo "With webhook probe:"
+          cat agent_runtime_probe_with_webhook.json
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-runtime-probe
+          path: |
+            agent_runtime_probe_no_webhook.json
+            agent_runtime_probe_with_webhook.json
+
+

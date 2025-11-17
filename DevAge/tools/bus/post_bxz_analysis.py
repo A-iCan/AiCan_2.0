@@ -158,7 +158,7 @@ try:
         timeout=15
     )
     if result.returncode == 0:
-        print("✅ STATUS posted to Team Bus #525")
+        print("✅ STATUS posted to Team Bus #216")
         print(f"   Correlation ID: {correlation_id}")
         print(f"   Outcome: SUCCESS")
         print(f"   P0 Bugs Found: 5")
@@ -184,5 +184,5 @@ try:
 except Exception as e:
     print(f"⚠️  Pub/Sub exception: {e}")
 
-print(f"\n✅ Critical Analysis Complete - Posted to Team Bus #525")
+print(f"\n✅ Critical Analysis Complete - Posted to Team Bus #216")
 

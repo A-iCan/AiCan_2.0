@@ -166,9 +166,11 @@ export function scoreHeadsUp(my: Arrangement, opp: Arrangement, rules: Rules): S
 
   // Cache with LRU eviction (with instrumentation)
   if (handEvaluationCache.size >= MAX_CACHE_SIZE) {
-    const firstKey = handEvaluationCache.keys().next().value;
-    handEvaluationCache.delete(firstKey);
-    cacheMetrics.evictions++;
+    const firstKey = handEvaluationCache.keys().next().value as string | undefined;
+    if (firstKey) {
+      handEvaluationCache.delete(firstKey);
+      cacheMetrics.evictions++;
+    }
   }
   handEvaluationCache.set(cacheKey, result);
 

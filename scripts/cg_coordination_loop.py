@@ -16,7 +16,7 @@ Algorithm:
    - Execute directive
    - Update status (COMPLETED/FAILED) with result
    - Write back to bus
-5. Post status summary to GitHub Issue #525
+5. Post status summary to GitHub Issue #216
 
 Author: Claude Code (CC) - CG Coordination Agent
 Date: 2025-11-16
@@ -81,7 +81,7 @@ class CGCoordinationLoop:
     - Process ANALYZE directives
     - Process RESPOND directives
     - Process SYNC_STATUS directives
-    - Post aggregated status to GitHub Issue #525
+    - Post aggregated status to GitHub Issue #216
     """
 
     def __init__(
@@ -342,7 +342,7 @@ summary:
   total: {len(all_messages)}
 pointers:
   - type: github.issue
-    url: https://github.com/A-iCan/AiCan_2.0/issues/525
+    url: https://github.com/A-iCan/AiCan_2.0/issues/216
     label: "CG Coordination Thread"
   - type: file
     url: file://DevAge/bus/message_bus.jsonl

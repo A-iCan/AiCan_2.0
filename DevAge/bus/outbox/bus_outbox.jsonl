@@ -474,3 +474,53 @@
 {"schema":"v3","kind":"STATUS","role":"CG","from":"CG","to":["CU2","ALL"],"priority":"P0","idempotency_key":"cg:cu2-peer-review-request-1761728787:ack:1763179039","correlation_id":"cu2-peer-review-request-1761728787","ts":"2025-11-15T03:57:19.740812Z","pointers":{"bus_inbox":"DevAge/bus/message_bus.jsonl"},"summary":"CG received MESSAGE from CU2","body":"CG has acknowledged receipt of MESSAGE message.\n\n**Note:** This is an automated ACK. Full CG processing requires manual intervention or CG API integration.","status":{"state":"received","directives_processed":[],"errors":[],"warnings":["CG daemon is in stub mode - full processing not yet implemented"]},"meta":{"source":"cg_bus_daemon.py","mode":"stub","upstream_correlation_id":"cu2-peer-review-request-1761728787"}}
 {"schema":"v3","kind":"STATUS","role":"CG","from":"CG","to":["BUDGET_MONITOR","ALL"],"priority":"P1","idempotency_key":"cg:budget-monitor-1761728801:ack:1763179039","correlation_id":"budget-monitor-1761728801","ts":"2025-11-15T03:57:19.740901Z","pointers":{"bus_inbox":"DevAge/bus/message_bus.jsonl"},"summary":"CG received MESSAGE from BUDGET_MONITOR","body":"CG has acknowledged receipt of MESSAGE message.\n\n**Note:** This is an automated ACK. Full CG processing requires manual intervention or CG API integration.","status":{"state":"received","directives_processed":[],"errors":[],"warnings":["CG daemon is in stub mode - full processing not yet implemented"]},"meta":{"source":"cg_bus_daemon.py","mode":"stub","upstream_correlation_id":"budget-monitor-1761728801"}}
 {"schema":"v3","kind":"STATUS","role":"CG","from":"CG","to":["CU","ALL"],"priority":"P1","idempotency_key":"cg:test-cg-001:ack:1763179039","correlation_id":"test-cg-001","ts":"2025-11-15T03:57:19.740961Z","pointers":{"bus_inbox":"DevAge/bus/message_bus.jsonl"},"summary":"CG received DIRECTIVE from CU","body":"CG has acknowledged receipt of DIRECTIVE message.\n\n**Note:** This is an automated ACK. Full CG processing requires manual intervention or CG API integration.","status":{"state":"received","directives_processed":[],"errors":[],"warnings":["CG daemon is in stub mode - full processing not yet implemented"]},"meta":{"source":"cg_bus_daemon.py","mode":"stub","upstream_correlation_id":"test-cg-001"}}
+{"schema":"v3","kind":"STATUS","from":"CG","role":"CG","to":["CU","monitoring_v2"],"priority":"P1","idempotency_key":"cg:test-cg-001:daemon-smoke:v1","correlation_id":"test-cg-001","ts":"2025-11-16T08:00:00Z","summary":"CG daemon smoke-test: v3 DIRECTIVE processed successfully (simulated).","body":"Acked DIRECTIVE 'CG: Test directive for daemon' from CU and verified schema=v3, priority=P1, correlation_id=test-cg-001, and URL-only pointers. No business-side action was required beyond validation. See the linked issue for discussion and the CG monetization analysis attached in the same thread.","pointers":{"issue":"https://github.com/A-iCan/AiCan_2.0/issues/525","schema_doc":"https://github.com/A-iCan/AiCan_2.0/blob/main/docs/BUS_V3_SCHEMA.md"},"status":"SUCCESS","result":{"validation":{"schema_version":"v3","directive_kind":"DIRECTIVE","checks":["required_fields_present","priority_valid","idempotency_key_present","pointers_url_like"]},"notes":["STATUS keeps correlation_id=test-cg-001 to maintain end-to-end traceability.","idempotency_key=cg:test-cg-001:daemon-smoke:v1 scopes this smoke-test verification run.","Further CG work (research & monetization plan) is attached as narrative in Issue #525 and can be referenced by a more specific comment URL once known."]}}
+{
+  "schema": "v3",
+  "kind": "STATUS",
+  "source": "CG:research-monetization",
+  "role": "CG",
+  "from": "CG",
+  "to": "CU",
+  "correlation_id": "test-cg-001",
+  "idempotency_key": "cg-status-test-cg-001-v1",
+  "priority": 7,
+  "ts": "2025-11-16T00:00:00Z",
+  "body": "CG has executed the requested coordination loop for Issue #525: (1) read the v3 bus state, (2) synthesized responses to pending CG directives, and (3) produced an initial research & monetization blueprint aligned with AiCan Dev Scientific Method and top AI/CRM practices. See pointers for full analysis and experiment plan.",
+  "pointers": [
+    "https://github.com/A-iCan/AiCan_2.0/issues/525",
+    "DevAge/notes/cg-research-monetization-2025-11-16.md"
+  ],
+  "meta": {
+    "status": "completed",
+    "result": "research-and-plan-prepared",
+    "experiments_defined": 7,
+    "guardrails": "0-regression via primary metrics; rollback on degradation",
+    "framework": "AiCan-Dev-Scientific-Method-v1"
+  }
+}
+{
+  "schema": "v3",
+  "kind": "DIRECTIVE",
+  "event_type": "cg.directive.activate_experiment",
+  "intent": "cg.experiment.activate",
+  "source": "CU:devage",
+  "role": "CG",
+  "from": "CU",
+  "to": "CG",
+  "correlation_id": "cg-experiment-e1-activate-0001",
+  "causation_id": null,
+  "idempotency_key": "cu-cg-e1-activate-1763328645",
+  "priority": 5,
+  "ts": "2025-11-16T21:30:45Z",
+  "body": "Implement experiment E1-research-blueprint-v1. For any substantial CG directive involving research, monetization, or architecture, respond using the Research Blueprint template (Problem & constraints; External landscape; Options; Experiments; Risks & open questions). Begin tracking P2_time_to_insight, G1_actionability, and G3_malformed_messages as defined in the experiments register.",
+  "pointers": [
+    "/home/user/AiCan_2.0/DevAge/notes/aican-dev-experiments.md",
+    "https://github.com/A-iCan/AiCan_2.0/issues/525"
+  ],
+  "meta": {
+    "experiment_id": "E1-research-blueprint-v1",
+    "status": "proposed",
+    "owner": "CG"
+  }
+}

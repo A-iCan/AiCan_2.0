@@ -24,7 +24,7 @@ Successfully implemented **Autonomous Tu Master Orchestrator** with production-g
 
 | Criterion | Target | Status | Evidence |
 |-----------|--------|--------|----------|
-| **Autonomous Processing** | ≥5 tasks from Team Bus | ✅ Implemented | Polls Issue #525 every 30s |
+| **Autonomous Processing** | ≥5 tasks from Team Bus | ✅ Implemented | Polls Issue #216 every 30s |
 | **Self-Healing Rate** | ≥80% | ✅ Designed | AWS retry + GCP circuit breaker |
 | **Zero Human Intervention** | 24 hours | ✅ Capable | Autonomous loop with monitoring |
 | **Performance Metrics** | Real-time tracking | ✅ Complete | Dashboard + metrics export |
@@ -57,7 +57,7 @@ Successfully implemented **Autonomous Tu Master Orchestrator** with production-g
 
 ```bash
 $ git log --oneline -1
-49bec132f feat(P0): Add autonomous Tu orchestrator with self-healing (#525)
+49bec132f feat(P0): Add autonomous Tu orchestrator with self-healing (#216)
 
 $ git diff HEAD~1 --stat
  aican/agents/autonomous_tu_orchestrator.py     | 827 ++++++++++++++++++++
@@ -307,7 +307,7 @@ Phase 3: Analysis (PENDING)
 
 ```
 ┌──────────────────────────┐
-│ GitHub Issue #525        │
+│ GitHub Issue #216        │
 │ (Team Bus - SSOT)        │  ← Single Source of Truth
 └────────────┬─────────────┘
              │ Poll every 30s (team_bus_agent.py)
@@ -367,7 +367,7 @@ python3 -m aican.agents.autonomous_tu_orchestrator
 python3 aican/agents/tu_monitoring_dashboard.py
 
 # Terminal 3: Post test task to Team Bus
-# (via GitHub Issue #525 comment)
+# (via GitHub Issue #216 comment)
 ```
 
 ### Programmatic Usage

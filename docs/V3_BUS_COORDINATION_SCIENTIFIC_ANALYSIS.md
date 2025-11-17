@@ -17,7 +17,7 @@
 |-----------|----------|----------------|----------|--------|
 | BusMessageV3 | "Canonical infra" | ✅ **CONFIRMED** | 0% | `/aican/orchestrator/bus_schema_v3.py` |
 | BusClientV3 | "Canonical infra" | ✅ **CONFIRMED** | 0% | `/aican/orchestrator/bus_client.py` |
-| Team Bus Agent | "Implements #525 pattern" | ✅ **CONFIRMED** | 0% | `/aican/agents/team_bus_agent.py` |
+| Team Bus Agent | "Implements #216 pattern" | ✅ **CONFIRMED** | 0% | `/aican/agents/team_bus_agent.py` |
 | H64/H65/H66 Agents | "Scaffolded in aican/agents" | ❌ **FALSE** | -100% | `find` + `grep` verification |
 | GitHub Actions | "Disabled" | ❌ **FALSE** | Active: 43 workflows | `.github/workflows/` |
 | H62 NPP Score | "Not calculated" | **0.39 < 0.40 → OMIT** | N/A | `docs/INFRASTRUCTURE_DEPLOYMENT_ANALYSIS.md` |
@@ -88,7 +88,7 @@ read /home/user/AiCan_2.0/aican/orchestrator/bus_client.py
 
 ### 1.2 Team Bus Agent (✅ VERIFIED)
 
-**CG Claim:** "Team Bus Agent implements GitHub Issue 525 → bus messages pattern"
+**CG Claim:** "Team Bus Agent implements GitHub Issue #216 → bus messages pattern"
 
 **Verification Method:**
 ```bash
@@ -100,7 +100,7 @@ grep -r "Team.*Bus" /home/user/AiCan_2.0/tests/
 
 **Evidence:**
 - `/aican/agents/team_bus_agent.py` (658 lines)
-  - Polls GitHub Issue #525 for BUS: commands
+  - Polls GitHub Issue #216 for BUS: commands
   - Parses commands (inline and fenced blocks)
   - Posts to BusClientV3 using v3 schema
   - State management with persistence (TeamBusStateManager)
@@ -280,7 +280,7 @@ gh workflow list --repo A-iCan/AiCan_2.0  # Permission denied but files confirm
 
 **AiCan Current Implementation:**
 - ✅ Team Bus Agent = Multi-agent coordinator
-- ✅ Issue #525 = Shared coordination channel
+- ✅ Issue #216 = Shared coordination channel
 - ✅ BusMessageV3 = Standard message protocol
 - ✅ H58/H59/H63 = Specialized workers
 
@@ -390,7 +390,7 @@ gh workflow list --repo A-iCan/AiCan_2.0  # Permission denied but files confirm
 
 #### CG's Duplicate Coordination Scripts
 **NPP Score:** **0.15** (completely redundant)
-- Team Bus Agent already implements GitHub Issue #525 polling
+- Team Bus Agent already implements GitHub Issue #216 polling
 - CG's scripts (`cg_coordination_loop.sh`, `cg_emit_status.sh`) duplicate this
 - **Action:** Do not implement CG's scripts, use Team Bus Agent
 
@@ -520,7 +520,7 @@ Already exists at `.github/workflows/coordination-dispatch.yml` - just needs act
 - /api/cg-relay accepts POST requests
 - Messages appear in `DevAge/bus/message_bus.jsonl`
 - Team Bus Agent picks up messages
-- STATUS/DIRECTIVE posted back to Issue #525
+- STATUS/DIRECTIVE posted back to Issue #216
 
 ---
 
@@ -701,7 +701,7 @@ alerts:
 
 **What CG Got Right:**
 1. ✅ BusMessageV3 & BusClientV3 are canonical infrastructure (100% accurate)
-2. ✅ Team Bus Agent implements GitHub Issue #525 integration (100% accurate)
+2. ✅ Team Bus Agent implements GitHub Issue #216 integration (100% accurate)
 3. ✅ Bus v3 follows industry best practices (100% accurate)
 4. ✅ Orchestrator-worker pattern is optimal architecture (100% accurate)
 
@@ -766,7 +766,7 @@ alerts:
 1. ✅ **REVIEW:** This analysis for approval/feedback
 2. ✅ **DECIDE:** Whether to implement H64/H65/H66 (business value assessment)
 3. ✅ **MONITOR:** BigQuery metrics for cost/performance/quality
-4. ✅ **ESCALATE:** P0/P1 issues via GitHub Issue #525
+4. ✅ **ESCALATE:** P0/P1 issues via GitHub Issue #216
 
 ---
 

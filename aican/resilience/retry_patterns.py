@@ -200,6 +200,23 @@ def retry(config: Optional[RetryConfig] = None):
     return decorator
 
 
+def with_retry(max_retries: int = 4, base_delay: float = 2.0, **kwargs):
+    """
+    Decorator for retry with simplified API (backward compatibility)
+    
+    Usage:
+        @with_retry(max_retries=2, base_delay=1.0)
+        async def my_function():
+            ...
+    """
+    config = RetryConfig(
+        max_attempts=max_retries,
+        base_delay=base_delay,
+        **{k: v for k, v in kwargs.items() if k in ['max_delay', 'exponential_base', 'jitter']}
+    )
+    return retry(config=config)
+
+
 # ============================================================================
 # RETRY BUDGET PATTERN (Microsoft best practice)
 # ============================================================================

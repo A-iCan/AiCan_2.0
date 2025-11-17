@@ -28,7 +28,7 @@ ack_message = {
 
 bus_message = f"```bus\n{json.dumps(ack_message, indent=2)}\n```"
 
-print("Posting ACK to Team Bus #525...")
+print("Posting ACK to Team Bus #216...")
 try:
     result = subprocess.run(
         ['gh', 'issue', 'comment', '525', '-R', 'teano-uTTu-9788/AiCan_2.0', '--body', bus_message],
@@ -37,7 +37,7 @@ try:
         timeout=15
     )
     if result.returncode == 0:
-        print("✅ ACK posted to Team Bus #525")
+        print("✅ ACK posted to Team Bus #216")
     else:
         print(f"⚠️  GitHub post failed: {result.stderr[:200]}")
 except Exception as e:
@@ -98,7 +98,7 @@ status_message = {
 
 bus_message_status = f"```bus\n{json.dumps(status_message, indent=2)}\n```"
 
-print("\nPosting STATUS to Team Bus #525...")
+print("\nPosting STATUS to Team Bus #216...")
 try:
     result = subprocess.run(
         ['gh', 'issue', 'comment', '525', '-R', 'teano-uTTu-9788/AiCan_2.0', '--body', bus_message_status],
@@ -107,7 +107,7 @@ try:
         timeout=15
     )
     if result.returncode == 0:
-        print("✅ STATUS posted to Team Bus #525")
+        print("✅ STATUS posted to Team Bus #216")
         print(f"   Correlation ID: {status_message['correlation_id']}")
         print(f"   Stage: {status_message['stage']}")
     else:

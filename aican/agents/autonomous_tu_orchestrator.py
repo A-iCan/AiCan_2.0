@@ -9,7 +9,7 @@ Implements industry best practices from:
 - Anthropic: Orchestrator-worker pattern
 
 Key Features:
-1. Autonomous task polling from Team Bus (Issue #525)
+1. Autonomous task polling from Team Bus (Issue #216)
 2. Self-healing: retry with exponential backoff, circuit breaker
 3. Dynamic agent spawning via DevAge platform
 4. Real-time performance metrics tracking
@@ -297,7 +297,7 @@ class AutonomousTuOrchestrator:
     Autonomous Tu Master Orchestrator with Self-Healing
 
     Implements:
-    1. Autonomous task polling from Team Bus (Issue #525)
+    1. Autonomous task polling from Team Bus (Issue #216)
     2. Self-healing with exponential backoff and circuit breaker
     3. Dynamic agent spawning
     4. Real-time performance metrics
