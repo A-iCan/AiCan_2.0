@@ -225,7 +225,11 @@ gcloud logging read \
 ### Team Bus Updates
 
 All orchestrator activity is posted to Issue #216:
+<<<<<<< HEAD
 https://github.com/A-iCan/AiCan_2.0/issues/216
+=======
+https://github.com/A-iCan/AiCan_2.0/issues/525
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 
 ## Cloud Workflows Integration (Advanced)
 

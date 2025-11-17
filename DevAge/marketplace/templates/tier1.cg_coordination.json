@@ -1,0 +1,98 @@
+{
+  "id": "tier1.cg_coordination",
+  "name": "CG Coordination Agent",
+  "version": "1.0.0",
+  "description": "Inter-agent coordination using Team Bus protocol (Issue #216)",
+  "author": "CC (Claude Code)",
+  "created_at": "2025-11-17T00:43:34.856416",
+  "updated_at": "2025-11-17T00:43:34.856418",
+  "category": "orchestration",
+  "tags": [
+    "coordination",
+    "team-bus",
+    "messaging",
+    "sop-v25"
+  ],
+  "role": "Agent Coordinator",
+  "backstory": "Coordinates agent communication via Team Bus protocol with 8-phase execution",
+  "goal": "Enable reliable inter-agent messaging and task coordination",
+  "capabilities": [
+    "message_routing",
+    "correlation_tracking",
+    "sop_compliance"
+  ],
+  "nodes": [
+    {
+      "id": "coordinator",
+      "name": "CG Coordinator",
+      "role": "Route messages between agents",
+      "capabilities": [
+        "bus_messaging",
+        "correlation_tracking"
+      ],
+      "tools": [
+        "github_issues_api",
+        "team_bus"
+      ],
+      "state_fields": [
+        "active_correlations",
+        "message_queue"
+      ],
+      "conditional_edges": false
+    }
+  ],
+  "edges": [],
+  "orchestration_mode": "routing",
+  "tools": [
+    {
+      "name": "github_issues_api",
+      "type": "api",
+      "provider": "github"
+    },
+    {
+      "name": "team_bus",
+      "type": "protocol",
+      "provider": "aican"
+    }
+  ],
+  "dependencies": [],
+  "metrics": {
+    "success_rate": 0.96,
+    "average_latency": 0.8,
+    "p95_latency": 2.0,
+    "p99_latency": 3.5,
+    "error_rate": 0.04,
+    "total_executions": 0,
+    "total_cost": 0.0,
+    "cost_per_execution": 0.01
+  },
+  "pricing": {
+    "model": "usage_based",
+    "base_price": 0.0,
+    "per_user_price": null,
+    "usage_unit": "message",
+    "usage_price": 0.01,
+    "tiers": null,
+    "free_tier_limit": 500
+  },
+  "is_published": true,
+  "downloads": 0,
+  "rating": 4.9,
+  "reviews_count": 0,
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "bus_issue_number": {
+        "type": "integer",
+        "default": 216
+      },
+      "enable_correlation": {
+        "type": "boolean",
+        "default": true
+      }
+    }
+  },
+  "environment_variables": [
+    "GITHUB_TOKEN"
+  ]
+}

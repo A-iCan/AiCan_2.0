@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 BXS Agent - Python wrapper for Binh Xập Xám game optimization API
@@ -500,3 +501,430 @@ if __name__ == "__main__":
     print(f"✓ Vercel agent configured: {vercel_agent}")
 
     print("\nSmoke test passed!")
+=======
+"""BXS Agent: Python wrapper for Binh Xap Xam (Chinese Poker) optimization engine.
+
+This agent provides AiCan with autonomous access to the BXS TypeScript engine
+via HTTP API, enabling optimal poker hand arrangement analysis.
+
+Features:
+- Card parsing and validation
+- Optimal arrangement enumeration with beam search
+- Expected value (EV) estimation
+- Strategic assessment via LLM integration
+- Comprehensive error handling and retry logic
+
+References:
+- BXS Engine: DevAge/packages/engine
+- BXS API: DevAge/packages/api
+- Deep Review: BXS_DEEP_REVIEW_H0M_KIO_ANALYSIS.md
+"""
+
+import asyncio
+import json
+from dataclasses import dataclass, field
+from typing import List, Dict, Any, Optional
+from enum import Enum
+
+import httpx
+from pydantic import BaseModel, Field, validator
+from tenacity import (
+    retry,
+    stop_after_attempt,
+    wait_exponential,
+    retry_if_exception_type
+)
+
+
+# ============================================================================
+# Configuration Models
+# ============================================================================
+
+@dataclass
+class BXSConfig:
+    """BXS Agent configuration.
+
+    Attributes:
+        api_url: Base URL for BXS API (default: http://localhost:8080)
+        timeout: Request timeout in seconds (default: 30)
+        max_retries: Maximum retry attempts (default: 3)
+        beam_width: Beam search width for arrangement enumeration (default: 80)
+    """
+    api_url: str = "http://localhost:8080"
+    timeout: int = 30
+    max_retries: int = 3
+    beam_width: int = 80
+
+
+# ============================================================================
+# Request/Response Models (Pydantic for validation)
+# ============================================================================
+
+class BeamParams(BaseModel):
+    """Beam search parameters."""
+    backTopK: int = Field(default=80, ge=1, le=500)
+    middleTopK: int = Field(default=80, ge=1, le=500)
+
+
+class BXSAnalysisRequest(BaseModel):
+    """Request model for BXS /analyze endpoint.
+
+    Attributes:
+        cards: 13-card hand (e.g., ['AH', 'KH', 'QH', ...])
+        beam: Optional beam search parameters
+    """
+    cards: List[str] = Field(..., min_items=13, max_items=13)
+    beam: Optional[BeamParams] = None
+
+    @validator('cards')
+    def validate_cards(cls, v):
+        """Validate card format (rank + suit)."""
+        valid_ranks = '23456789TJQKA'
+        valid_suits = 'CDHS'
+
+        for card in v:
+            if len(card) != 2:
+                raise ValueError(f"Invalid card format: {card}. Expected 2 characters (e.g., 'AH')")
+            rank, suit = card[0], card[1]
+            if rank not in valid_ranks:
+                raise ValueError(f"Invalid rank: {rank}. Must be one of {valid_ranks}")
+            if suit not in valid_suits:
+                raise ValueError(f"Invalid suit: {suit}. Must be one of {valid_suits}")
+
+        # Check for duplicates
+        if len(set(v)) != len(v):
+            raise ValueError("Duplicate cards found in hand")
+
+        return v
+
+
+class Arrangement(BaseModel):
+    """Poker hand arrangement (front/middle/back)."""
+    front: List[Dict[str, Any]] = Field(..., min_items=3, max_items=3)
+    middle: List[Dict[str, Any]] = Field(..., min_items=5, max_items=5)
+    back: List[Dict[str, Any]] = Field(..., min_items=5, max_items=5)
+
+
+class BXSAnalysisResponse(BaseModel):
+    """Response model for BXS /analyze endpoint.
+
+    Attributes:
+        arrangements: List of optimal arrangements (sorted by quality)
+        count: Total number of arrangements found
+        beam_used: Beam parameters used for search
+        duration_ms: Processing time in milliseconds
+    """
+    arrangements: List[Arrangement]
+    count: int = Field(ge=0)
+    beam_used: Optional[BeamParams] = None
+    duration_ms: Optional[float] = None
+
+
+class EVEstimate(BaseModel):
+    """Expected value estimation."""
+    mean: float
+    sd: float  # Standard deviation
+    n: int  # Number of samples
+    pScoop: float = Field(ge=0.0, le=1.0)  # Scoop probability
+
+
+class BXSEVResponse(BaseModel):
+    """Response from /ev endpoint."""
+    ev: EVEstimate
+    arrangement: Arrangement
+
+
+# ============================================================================
+# BXS Agent
+# ============================================================================
+
+class BXSAgent:
+    """Python wrapper for BXS (Binh Xap Xam) optimization engine.
+
+    This agent provides HTTP client access to the TypeScript-based BXS API,
+    enabling AiCan to autonomously analyze Chinese Poker hands and find
+    optimal arrangements.
+
+    Usage:
+        >>> config = BXSConfig(api_url="https://bxs-api.vercel.app")
+        >>> agent = BXSAgent(config)
+        >>>
+        >>> # Analyze 13-card hand
+        >>> request = BXSAnalysisRequest(
+        ...     cards=['AH', 'KH', 'QH', 'JH', 'TH', '9H', '8H', '7H', '6H', '5H', '4H', '3H', '2H']
+        ... )
+        >>> response = await agent.analyze(request)
+        >>> print(f"Found {response.count} arrangements")
+
+    Endpoints:
+        - /analyze: Find optimal arrangements with beam search
+        - /score: Score a specific arrangement vs opponent
+        - /ev: Estimate expected value with Monte Carlo sampling
+        - /explain: Get strategic assessment via LLM
+        - /health: Check API status
+    """
+
+    def __init__(self, config: Optional[BXSConfig] = None):
+        """Initialize BXS Agent.
+
+        Args:
+            config: BXS configuration (uses defaults if not provided)
+        """
+        self.config = config or BXSConfig()
+        self.client = httpx.AsyncClient(
+            base_url=self.config.api_url,
+            timeout=self.config.timeout,
+            headers={"Content-Type": "application/json"}
+        )
+
+    async def __aenter__(self):
+        """Async context manager entry."""
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Async context manager exit."""
+        await self.close()
+
+    async def close(self):
+        """Close HTTP client."""
+        await self.client.aclose()
+
+    # ------------------------------------------------------------------------
+    # Core API Methods
+    # ------------------------------------------------------------------------
+
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=2, max=10),
+        retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError))
+    )
+    async def health_check(self) -> Dict[str, Any]:
+        """Check BXS API health status.
+
+        Returns:
+            Health status dict with uptime, version, etc.
+
+        Raises:
+            httpx.HTTPStatusError: If API returns non-200 status
+            httpx.TimeoutException: If request times out
+        """
+        response = await self.client.get("/health")
+        response.raise_for_status()
+        return response.json()
+
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=2, max=10),
+        retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError))
+    )
+    async def analyze(
+        self,
+        request: BXSAnalysisRequest
+    ) -> BXSAnalysisResponse:
+        """Analyze 13-card hand and find optimal arrangements.
+
+        Uses beam search to enumerate legal arrangements and rank them by
+        expected value. Beam width can be tuned via request.beam parameter.
+
+        Args:
+            request: Analysis request with 13-card hand
+
+        Returns:
+            BXSAnalysisResponse with sorted arrangements
+
+        Raises:
+            httpx.HTTPStatusError: If API returns error status
+            ValidationError: If request validation fails
+
+        Example:
+            >>> request = BXSAnalysisRequest(
+            ...     cards=['AH', 'KH', 'QH', 'JH', 'TH', '9H', '8H', '7H', '6H', '5H', '4H', '3H', '2H'],
+            ...     beam=BeamParams(backTopK=100, middleTopK=100)
+            ... )
+            >>> response = await agent.analyze(request)
+            >>> best = response.arrangements[0]
+        """
+        payload = request.dict(exclude_none=True)
+
+        response = await self.client.post("/analyze", json=payload)
+        response.raise_for_status()
+
+        data = response.json()
+        return BXSAnalysisResponse(**data)
+
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=2, max=10),
+        retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError))
+    )
+    async def estimate_ev(
+        self,
+        arrangement: Arrangement,
+        samples: int = 1000,
+        profile: str = "closed-face"
+    ) -> BXSEVResponse:
+        """Estimate expected value (EV) for an arrangement.
+
+        Uses Monte Carlo sampling to simulate opponent hands and compute
+        average score against random opposition.
+
+        Args:
+            arrangement: Hand arrangement to evaluate
+            samples: Number of Monte Carlo samples (default: 1000)
+            profile: Royalty profile (default: "closed-face")
+
+        Returns:
+            BXSEVResponse with EV statistics
+
+        Example:
+            >>> arrangement = best_response.arrangements[0]
+            >>> ev_response = await agent.estimate_ev(arrangement, samples=5000)
+            >>> print(f"EV: {ev_response.ev.mean:.2f} ± {ev_response.ev.sd:.2f}")
+        """
+        payload = {
+            "mine": arrangement.dict(),
+            "samples": samples,
+            "profile": profile
+        }
+
+        response = await self.client.post("/ev", json=payload)
+        response.raise_for_status()
+
+        data = response.json()
+        return BXSEVResponse(
+            ev=EVEstimate(**data),
+            arrangement=arrangement
+        )
+
+    # ------------------------------------------------------------------------
+    # Convenience Methods
+    # ------------------------------------------------------------------------
+
+    async def get_best_arrangement(
+        self,
+        cards: List[str],
+        beam_width: Optional[int] = None
+    ) -> Arrangement:
+        """Get single best arrangement for a 13-card hand.
+
+        Convenience method that combines analyze() with automatic selection
+        of the top-ranked arrangement.
+
+        Args:
+            cards: 13-card hand
+            beam_width: Optional beam search width (uses config default if None)
+
+        Returns:
+            Best arrangement found
+
+        Raises:
+            ValueError: If no legal arrangements found
+        """
+        beam = None
+        if beam_width:
+            beam = BeamParams(backTopK=beam_width, middleTopK=beam_width)
+
+        request = BXSAnalysisRequest(cards=cards, beam=beam)
+        response = await self.analyze(request)
+
+        if not response.arrangements:
+            raise ValueError("No legal arrangements found for hand")
+
+        return response.arrangements[0]
+
+    async def analyze_with_ev(
+        self,
+        cards: List[str],
+        samples: int = 1000,
+        beam_width: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """Full analysis pipeline: find best arrangement + estimate EV.
+
+        Convenience method that chains analyze() and estimate_ev() to provide
+        complete strategic assessment.
+
+        Args:
+            cards: 13-card hand
+            samples: Monte Carlo samples for EV estimation
+            beam_width: Beam search width
+
+        Returns:
+            Dict with 'arrangement' and 'ev' keys
+
+        Example:
+            >>> result = await agent.analyze_with_ev(
+            ...     cards=['AH', 'KH', ...],
+            ...     samples=5000
+            ... )
+            >>> print(f"Best EV: {result['ev'].mean:.2f}")
+        """
+        arrangement = await self.get_best_arrangement(cards, beam_width)
+        ev_response = await self.estimate_ev(arrangement, samples)
+
+        return {
+            "arrangement": arrangement,
+            "ev": ev_response.ev
+        }
+
+
+# ============================================================================
+# Smoke Test Entry Point
+# ============================================================================
+
+async def smoke_test():
+    """Smoke test for BXSAgent (used by verify_claim.py).
+
+    This function verifies:
+    1. BXSAgent can be instantiated
+    2. Health check endpoint is reachable
+    3. Basic analysis works with a test hand
+
+    Returns:
+        True if all checks pass
+
+    Raises:
+        Exception: If any check fails
+    """
+    print("🧪 BXSAgent Smoke Test")
+    print("=" * 70)
+
+    # 1. Instantiation check
+    print("\n[1/3] Testing BXSAgent instantiation...")
+    config = BXSConfig(api_url="http://localhost:8080")
+    agent = BXSAgent(config)
+    print("✓ BXSAgent instantiated")
+
+    try:
+        # 2. Health check
+        print("\n[2/3] Testing health endpoint...")
+        health = await agent.health_check()
+        print(f"✓ Health check passed: {health}")
+
+        # 3. Basic analysis
+        print("\n[3/3] Testing analyze endpoint...")
+        test_hand = [
+            'AH', 'KH', 'QH', 'JH', 'TH',  # Royal flush back
+            '9H', '8H', '7H',               # Straight flush middle
+            '6H', '5H', '4H', '3H', '2H'    # Flush middle/front
+        ]
+        request = BXSAnalysisRequest(
+            cards=test_hand,
+            beam=BeamParams(backTopK=30, middleTopK=30)
+        )
+        response = await agent.analyze(request)
+        print(f"✓ Analysis completed: {response.count} arrangements found")
+
+        print("\n" + "=" * 70)
+        print("✅ BXSAgent Smoke Test: PASSED")
+        print("=" * 70)
+
+        return True
+
+    finally:
+        await agent.close()
+
+
+if __name__ == "__main__":
+    # Run smoke test when module is executed directly
+    asyncio.run(smoke_test())
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)

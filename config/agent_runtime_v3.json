@@ -2089,3 +2089,149 @@
     }
   }
 }
+  "schema_version": "3.0",
+  "generated_at": "2025-11-16T16:25:00Z",
+  "description": "Core Agent Runtime Configuration - Separates persistent services from on-demand agents",
+  "architecture_pattern": "Persistent Control Plane + On-Demand Execution",
+
+  "core_agents": {
+    "WorkflowConfigurationAgent": {
+      "persistence": "persistent",
+      "role": "control_plane",
+      "primary_function": "Workflow design and configuration management",
+      "entrypoint": "aican.agents.workflow_configuration_agent.WorkflowConfigurationAgent",
+      "health_check_interval_seconds": 30,
+      "restart_policy": "always",
+      "resources": {
+        "cpu_limit": "1000m",
+        "memory_limit": "2Gi"
+      }
+    },
+
+    "AgentMonitor": {
+      "persistence": "persistent",
+      "role": "monitoring_plane",
+      "primary_function": "Real-time agent health monitoring and alerting",
+      "entrypoint": "aican.agents.command_center.AgentCommandCenter",
+      "health_check_interval_seconds": 30,
+      "restart_policy": "always",
+      "resources": {
+        "cpu_limit": "500m",
+        "memory_limit": "1Gi"
+      }
+    },
+
+    "RefinedAgentCleanup": {
+      "persistence": "persistent",
+      "role": "janitor",
+      "primary_function": "Garbage collection and resource cleanup",
+      "entrypoint": "tools.refined_agent_cleanup",
+      "health_check_interval_seconds": 60,
+      "restart_policy": "always",
+      "resources": {
+        "cpu_limit": "500m",
+        "memory_limit": "512Mi"
+      }
+    },
+
+    "Deployment": {
+      "persistence": "persistent",
+      "role": "deployment_controller",
+      "primary_function": "Production deployment management",
+      "entrypoint": "aican.agents.tu_agent.deployment.TuDeploymentManager",
+      "health_check_interval_seconds": 30,
+      "restart_policy": "always",
+      "resources": {
+        "cpu_limit": "1000m",
+        "memory_limit": "2Gi"
+      }
+    },
+
+    "ResearchAgent": {
+      "persistence": "on_demand",
+      "role": "research",
+      "primary_function": "Information gathering and analysis",
+      "entrypoint": "aican.agents.research_agent.ResearchAgent",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 300
+    },
+
+    "CodeAgent": {
+      "persistence": "on_demand",
+      "role": "development",
+      "primary_function": "Code generation and analysis",
+      "entrypoint": "aican.agents.consolidated_code_agent.ConsolidatedCodeAgent",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 600
+    },
+
+    "TestAgent": {
+      "persistence": "on_demand",
+      "role": "quality_assurance",
+      "primary_function": "Test generation and execution",
+      "entrypoint": "aican.agents.test_generation_agent.TestGenerationAgent",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 900
+    },
+
+    "DocumentationAgent": {
+      "persistence": "on_demand",
+      "role": "documentation",
+      "primary_function": "API and code documentation generation",
+      "entrypoint": "aican.agents.documentation_agent.DocumentationAgent",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 300
+    },
+
+    "IntegrationAgent": {
+      "persistence": "on_demand",
+      "role": "integration",
+      "primary_function": "Third-party service integration",
+      "entrypoint": "aican.agents.tu_notion_agent.TuNotionAgent",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 300
+    },
+
+    "SecurityAgent": {
+      "persistence": "on_demand",
+      "role": "security",
+      "primary_function": "Security scanning and compliance",
+      "entrypoint": "aican.security.trust_layer.TrustLayer",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 300
+    },
+
+    "AnalyticsAgent": {
+      "persistence": "on_demand",
+      "role": "analytics",
+      "primary_function": "Usage analytics and reporting",
+      "entrypoint": "aican.agents.bsx_agent.BSXAgent",
+      "invocation_trigger": "api_call",
+      "timeout_seconds": 300
+    }
+  },
+
+  "runtime_config": {
+    "message_bus": {
+      "backend": "local_jsonl",
+      "path": "DevAge/bus/message_bus.jsonl",
+      "max_size_mb": 100
+    },
+    "observability": {
+      "opentelemetry_enabled": true,
+      "metrics_port": 9090,
+      "log_level": "INFO"
+    },
+    "resource_limits": {
+      "max_concurrent_agents": 50,
+      "max_memory_total_gb": 16
+    }
+  },
+
+  "deployment": {
+    "orchestrator_service": "core_agent_orchestrator",
+    "supervisor_backend": "systemd",
+    "health_check_endpoint": "/health",
+    "graceful_shutdown_timeout_seconds": 30
+  }
+}

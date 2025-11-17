@@ -2,7 +2,6 @@
 pydantic>=2.7
 pydantic-settings>=2.3
 httpx>=0.27
-requests>=2.31
 tenacity>=8.2
 structlog>=24.1
 opentelemetry-sdk>=1.26
@@ -15,13 +14,8 @@ psutil>=5.9
 pathvalidate>=3.0
 langsmith>=0.4.0
 anthropic>=0.25.0
-cryptography>=41.0
 google-cloud-secret-manager>=2.20
-cffi>=1.16.0
-
-# Scientific computing dependencies (for H0M statistical validation)
-numpy>=1.24.0
-scipy>=1.11.0
+cryptography>=42.0.0
 
 # Development dependencies
 pytest>=8.2
@@ -51,5 +45,3 @@ pillow>=10.0.0
 python-dateutil>=2.8.2
 fastapi>=0.115.0
 uvicorn>=0.32.0
-
-

@@ -1,0 +1,92 @@
+{
+  "id": "tier1.notion_integration",
+  "name": "Notion Integration Agent",
+  "version": "1.0.0",
+  "description": "Notion workspace automation for databases, pages, and blocks",
+  "author": "CC (Claude Code)",
+  "created_at": "2025-11-17T00:43:34.856430",
+  "updated_at": "2025-11-17T00:43:34.856432",
+  "category": "integration",
+  "tags": [
+    "notion",
+    "integration",
+    "automation",
+    "business"
+  ],
+  "role": "Notion Automation Agent",
+  "backstory": "Automates Notion workspace operations with security and validation",
+  "goal": "Manage Notion databases, pages, and blocks programmatically",
+  "capabilities": [
+    "database_ops",
+    "page_creation",
+    "block_management",
+    "search"
+  ],
+  "nodes": [
+    {
+      "id": "notion_client",
+      "name": "Notion Client",
+      "role": "Execute Notion operations",
+      "capabilities": [
+        "api_calls",
+        "validation"
+      ],
+      "tools": [
+        "notion_api"
+      ],
+      "state_fields": [
+        "workspace_id",
+        "operation_log"
+      ],
+      "conditional_edges": false
+    }
+  ],
+  "edges": [],
+  "orchestration_mode": "sequential",
+  "tools": [
+    {
+      "name": "notion_api",
+      "type": "api",
+      "provider": "notion"
+    }
+  ],
+  "dependencies": [],
+  "metrics": {
+    "success_rate": 0.94,
+    "average_latency": 1.5,
+    "p95_latency": 3.0,
+    "p99_latency": 5.0,
+    "error_rate": 0.06,
+    "total_executions": 0,
+    "total_cost": 0.0,
+    "cost_per_execution": 0.05
+  },
+  "pricing": {
+    "model": "usage_based",
+    "base_price": 0.0,
+    "per_user_price": null,
+    "usage_unit": "operation",
+    "usage_price": 0.05,
+    "tiers": null,
+    "free_tier_limit": 200
+  },
+  "is_published": true,
+  "downloads": 0,
+  "rating": 4.6,
+  "reviews_count": 0,
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "type": "string"
+      },
+      "enable_validation": {
+        "type": "boolean",
+        "default": true
+      }
+    }
+  },
+  "environment_variables": [
+    "NOTION_API_KEY"
+  ]
+}

@@ -5,6 +5,34 @@
 **Author:** CC (Claude Code)
 **SOP:** v22.2.3
 
+> **⚠️  DEPRECATION NOTICE (2025-11-17):**
+>
+> This document describes the legacy `framework.aican_scientific_method` API.
+>
+> **Please use the canonical implementation instead:**
+> - **Module:** [`aican.science.scientific_method`](../aican/science/scientific_method.py)
+> - **Documentation:** [Scientific Method Framework](../docs/SCIENTIFIC_METHOD_FRAMEWORK.md)
+> - **Examples:**
+>   - [H1/E1: CG Orchestrator](../tests/test_h1_e1_cg_orchestrator.py)
+>   - [H2/E1: Tier-1 Agent Pack](../tests/test_h2_e1_tier1_agent_pack.py)
+>   - [H3/E1: Email Agents](../tests/test_h3_e1_email_agents.py)
+>
+> **Migration Guide:**
+> ```python
+> # Old (deprecated):
+> from framework.aican_scientific_method import ExperimentationHarness
+>
+> # New (canonical):
+> from aican.science.scientific_method import (
+>     ScientificMethod,
+>     Hypothesis,
+>     Experiment,
+>     MetricSpec,
+>     evaluate_experiment_simple,
+>     record_experiment_simple,
+> )
+> ```
+
 ---
 
 ## Overview

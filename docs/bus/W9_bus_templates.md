@@ -344,7 +344,11 @@
     "Evidence-based approach prevented hallucinations (CLAUDE.md § 3.4 compliance)"
   ],
   "what_went_wrong": [
+<<<<<<< HEAD
     "Could not access GitHub Issue #216_STATUS.md",
+=======
+    "Could not access GitHub Issue #216 directly (gh CLI denied), relied on ISSUE_525_STATUS.md",
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
     "No multi-agent parallel execution (ran W1 → W4 → W9 → W12 sequentially)",
     "Spent 30 minutes on W2 (Entrypoints) before realizing W1 + W12 were higher priority"
   ],
