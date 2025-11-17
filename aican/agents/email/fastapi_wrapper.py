@@ -25,8 +25,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import jwt
 
-from .multi_tenant_config import get_tenant_manager, TenantConfig
-from .gmail_product_agent_v2 import GmailProductAgentV2, AgentConfig, EmailState
+try:
+    from .multi_tenant_config import get_tenant_manager, TenantConfig
+    from .gmail_product_agent_v2 import GmailProductAgent, AgentConfig, EmailState
+except ImportError:
+    from multi_tenant_config import get_tenant_manager, TenantConfig
+    from gmail_product_agent_v2 import GmailProductAgent, AgentConfig, EmailState
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -229,7 +233,7 @@ async def process_email(
         style_learning_enabled=tenant_config.style_learning_enabled
     )
 
-    agent = GmailProductAgentV2(agent_config)
+    agent = GmailProductAgent(agent_config)
 
     # Process email
     try:
