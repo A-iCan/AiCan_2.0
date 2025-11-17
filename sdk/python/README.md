@@ -4,9 +4,21 @@ Official Python SDK for the AiCan API.
 
 ## Installation
 
+### Prerequisites
+
+The SDK requires the following dependencies:
+
+```bash
+pip install httpx pydantic
+```
+
 ### From Source (Development)
 
 ```bash
+# Install dependencies first
+pip install httpx pydantic
+
+# Then install SDK
 cd sdk/python
 pip install -e .
 ```
