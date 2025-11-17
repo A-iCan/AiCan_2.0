@@ -1,0 +1,73 @@
+name: "[A]iCan Scientific Gate"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+jobs:
+  scientific-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install base dependencies
+        run: |
+          if [ -f DevAge/iaf/requirements.txt ]; then
+            echo "Installing DevAge/iaf requirements..."
+            pip install -r DevAge/iaf/requirements.txt
+          else
+            echo "DevAge/iaf/requirements.txt not found; skipping."
+          fi
+
+          pip install pytest flake8
+
+      - name: 🛡️ Guardrail 1: Static analysis (lint)
+        run: |
+          echo "Running flake8 strict error checks..."
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: 🧪 Guardrail 2: Regression tests (pytest)
+        run: |
+          if [ -d tests ]; then
+            echo "Running pytest on tests/..."
+            pytest tests/ --maxfail=1 --disable-warnings -q
+          else
+            echo "No tests/ directory found; skipping pytest."
+          fi
+
+      - name: 🔬 Guardrail 3: Anti-hallucination (verify_claim.py)
+        run: |
+          if [ -f scripts/verify_claim.py ]; then
+            echo "Running scripts/verify_claim.py --strict..."
+            python scripts/verify_claim.py --strict
+          else
+            echo "scripts/verify_claim.py not found; skipping anti-hallucination check."
+          fi
+
+      - name: 🧪 Guardrail 4: Repo-specific CI wrapper (ci_verify.sh)
+        run: |
+          if [ -f scripts/ci_verify.sh ]; then
+            echo "Running scripts/ci_verify.sh..."
+            chmod +x scripts/ci_verify.sh
+            ./scripts/ci_verify.sh
+          else
+            echo "scripts/ci_verify.sh not found; relying on generic checks."
+          fi
+
+      - name: 🏗️ Guardrail 5: Build integrity (optional)
+        run: |
+          if [ -f scripts/build_check.py ]; then
+            echo "Running scripts/build_check.py..."
+            python scripts/build_check.py
+          else
+            echo "scripts/build_check.py not found; skipping build integrity step."
+          fi
