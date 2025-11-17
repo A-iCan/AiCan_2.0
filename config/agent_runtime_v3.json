@@ -1,4 +1,2094 @@
 {
+  "version": "3.0",
+  "generated_from": "config/agent_analysis_report.json",
+  "generated_at_utc": "2025-11-17T00:25:29.160199Z",
+  "sop_version": "25.1",
+  "description": "Runtime registry separating core autonomous agents from experimental/lab agents",
+  "statistics": {
+    "total_agents": 71,
+    "core_agents": 11,
+    "experimental_agents": 60,
+    "persistent_services": 4,
+    "on_demand_agents": 7
+  },
+  "persistent_services": {
+    "control_plane": [
+      "AgentCoordinationConfig"
+    ],
+    "monitoring": [
+      "AgentMonitor"
+    ],
+    "janitor": [
+      "RefinedAgentCleanup"
+    ],
+    "deployment": [
+      "Deployment"
+    ]
+  },
+  "core_agents": {
+    "AgentCoordinationConfig": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/workflow_configuration_agent.py",
+      "primary_function": "workflow",
+      "classes": [
+        "WorkflowType",
+        "CoordinationPattern",
+        "WorkflowTemplate",
+        "AgentCoordinationConfig",
+        "WorkflowConfigurationAgent"
+      ],
+      "lines_of_code": 736,
+      "complexity_score": 17,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 91.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "allowed",
+        "persistent_service": true,
+        "lab_only": false
+      }
+    },
+    "BaseSpecializedAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/specialized.py",
+      "primary_function": "testing",
+      "classes": [
+        "BaseSpecializedAgent",
+        "ResearchAgent",
+        "CodeAgent",
+        "DataAgent",
+        "TestingAgent",
+        "DeploymentAgent",
+        "MonitoringAgent"
+      ],
+      "lines_of_code": 608,
+      "complexity_score": 11,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 4,
+        "maintainability": 94.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    },
+    "TuAgentActivityReport": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/tu_agent_activity_report.py",
+      "primary_function": "data",
+      "classes": [],
+      "lines_of_code": 238,
+      "complexity_score": 21,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 89.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    },
+    "SpecializedImprovers": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/specialized_improvers.py",
+      "primary_function": "code_improvement",
+      "classes": [
+        "BaseImprover",
+        "SecurityImprover",
+        "PerformanceImprover",
+        "DocumentationImprover",
+        "TypeHintImprover",
+        "ErrorHandlingImprover",
+        "CodeStyleImprover",
+        "ImprovementOrchestrator"
+      ],
+      "lines_of_code": 485,
+      "complexity_score": 47,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 4,
+        "maintainability": 76.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    },
+    "SimpleCodeAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/simple_code_agent.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "SimpleCodeAgent"
+      ],
+      "lines_of_code": 153,
+      "complexity_score": 12,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 3,
+        "maintainability": 94.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    },
+    "TuAgentError": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/config.py",
+      "primary_function": "tu_agent",
+      "classes": [
+        "Config",
+        "TuAgentError",
+        "NotionAPIError",
+        "ValidationError",
+        "WorkflowError",
+        "NotionPage",
+        "WorkflowTemplate",
+        "LoggerMixin"
+      ],
+      "lines_of_code": 285,
+      "complexity_score": 17,
+      "performance_metrics": {
+        "overall_score": 107.14285714285714,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 11,
+        "maintainability": 91.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    },
+    "AgentMonitor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/agent_dashboard_apple.py",
+      "primary_function": "monitoring",
+      "classes": [
+        "AgentMonitor"
+      ],
+      "lines_of_code": 523,
+      "complexity_score": 18,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 91.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "allowed",
+        "persistent_service": true,
+        "lab_only": false
+      }
+    },
+    "Init": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/__init__.py",
+      "primary_function": "orchestration",
+      "classes": [],
+      "lines_of_code": 170,
+      "complexity_score": 0,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 100.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    },
+    "Deployment": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/deployment.py",
+      "primary_function": "deployment",
+      "classes": [
+        "TuDeploymentManager"
+      ],
+      "lines_of_code": 260,
+      "complexity_score": 10,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 4,
+        "maintainability": 95.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "allowed",
+        "persistent_service": true,
+        "lab_only": false
+      }
+    },
+    "RefinedAgentCleanup": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/refined_agent_cleanup.py",
+      "primary_function": "backup",
+      "classes": [
+        "RefinedAgentCleanup"
+      ],
+      "lines_of_code": 352,
+      "complexity_score": 48,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 10,
+        "maintainability": 76.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "allowed",
+        "persistent_service": true,
+        "lab_only": false
+      }
+    },
+    "EmailAgentDemo": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/email_agent_demo.py",
+      "primary_function": "email",
+      "classes": [],
+      "lines_of_code": 470,
+      "complexity_score": 14,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 2,
+        "maintainability": 93.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "KEEP",
+      "runtime_policy": {
+        "autonomous_execution": "on_demand",
+        "persistent_service": false,
+        "lab_only": false
+      }
+    }
+  },
+  "experimental_agents": {
+    "TuAgentMonitor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/tu_agent_monitor.py",
+      "primary_function": "monitoring",
+      "classes": [],
+      "lines_of_code": 53,
+      "complexity_score": 5,
+      "performance_metrics": {
+        "overall_score": 100.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 0,
+        "maintainability": 97.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentStatusDashboard": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/agent_status_dashboard.py",
+      "primary_function": "workflow",
+      "classes": [],
+      "lines_of_code": 87,
+      "complexity_score": 15,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 3,
+        "maintainability": 92.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentConfig": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/deploy_all_agents_autonomous.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentConfig",
+        "DeploymentStatus",
+        "AutonomousAgentOrchestrator"
+      ],
+      "lines_of_code": 734,
+      "complexity_score": 57,
+      "performance_metrics": {
+        "overall_score": 106.5,
+        "complexity_penalty": 0.7000000000000001,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 4,
+        "maintainability": 71.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentEvolutionRecord": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/evaluation/agent_eval_system.py",
+      "primary_function": "workflow",
+      "classes": [
+        "EvaluationMetric",
+        "PerformanceLevel",
+        "EvaluationContext",
+        "PerformanceMetrics",
+        "AgentEvolutionRecord",
+        "EvaluationTask",
+        "AgentEvaluationSystem"
+      ],
+      "lines_of_code": 1007,
+      "complexity_score": 101,
+      "performance_metrics": {
+        "overall_score": 80.05555555555556,
+        "complexity_penalty": 5.1000000000000005,
+        "size_penalty": 0.0007,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 17,
+        "maintainability": 50
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "CeoTaskHandler": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/ceo_task_handler.py",
+      "primary_function": "workflow",
+      "classes": [
+        "CEOTaskHandler"
+      ],
+      "lines_of_code": 495,
+      "complexity_score": 17,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 91.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentRunner": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/run_tu_agent.py",
+      "primary_function": "workflow",
+      "classes": [
+        "TuAgentRunner"
+      ],
+      "lines_of_code": 132,
+      "complexity_score": 16,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 2,
+        "maintainability": 92.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AiOSWorkflowAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/aios_workflow_agent.py",
+      "primary_function": "workflow",
+      "classes": [
+        "WorkflowPhase",
+        "ToolMode",
+        "ToolConfig",
+        "WorkflowMetrics",
+        "AiOSWorkflowAgent"
+      ],
+      "lines_of_code": 820,
+      "complexity_score": 37,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 10,
+        "maintainability": 81.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "MasterOrchestratorTu": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/master_orchestrator_tu.py",
+      "primary_function": "workflow",
+      "classes": [
+        "CEOTaskType",
+        "TaskPriority",
+        "DecisionType",
+        "CEOTask",
+        "TuDecision",
+        "MasterOrchestratorTu"
+      ],
+      "lines_of_code": 676,
+      "complexity_score": 27,
+      "performance_metrics": {
+        "overall_score": 103.44827586206897,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 29,
+        "maintainability": 86.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentCLI": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/scripts/agent-cli.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentCLI"
+      ],
+      "lines_of_code": 298,
+      "complexity_score": 29,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 2,
+        "maintainability": 85.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "NotionIntegrationAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/notion_integration_agent.py",
+      "primary_function": "tu_agent",
+      "classes": [
+        "NotionOperationType",
+        "LLMProvider",
+        "NotionIntegrationRequest",
+        "NotionIntegrationResponse",
+        "NotionConfig",
+        "NotionSecurityManager",
+        "NotionLLMOrchestrator",
+        "NotionToolOrchestrator",
+        "NotionWorkflowEngine",
+        "NotionIntegrationAgent"
+      ],
+      "lines_of_code": 1006,
+      "complexity_score": 56,
+      "performance_metrics": {
+        "overall_score": 102.0,
+        "complexity_penalty": 0.6000000000000001,
+        "size_penalty": 0.0006000000000000001,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 16,
+        "maintainability": 72.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "Registry": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/registry.py",
+      "primary_function": "code_analysis",
+      "classes": [],
+      "lines_of_code": 101,
+      "complexity_score": 7,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 96.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "UsageLimitMonitor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/usage_limit_monitor.py",
+      "primary_function": "testing",
+      "classes": [
+        "UsageStatus",
+        "UsageSnapshot",
+        "UsageLimitMonitor"
+      ],
+      "lines_of_code": 522,
+      "complexity_score": 66,
+      "performance_metrics": {
+        "overall_score": 102.0,
+        "complexity_penalty": 1.6,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 2,
+        "maintainability": 67.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "CheckAgentStatus": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/check_agent_status.py",
+      "primary_function": "workflow",
+      "classes": [],
+      "lines_of_code": 109,
+      "complexity_score": 14,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 2,
+        "maintainability": 93.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "EmailAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/email_agent.py",
+      "primary_function": "email",
+      "classes": [
+        "EmailTaskType",
+        "EmailAnalysisResult",
+        "EmailAgent",
+        "EmailCategory",
+        "Priority"
+      ],
+      "lines_of_code": 975,
+      "complexity_score": 67,
+      "performance_metrics": {
+        "overall_score": 96.76315789473685,
+        "complexity_penalty": 1.7000000000000002,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 19,
+        "maintainability": 66.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "Workflow": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/workflow.py",
+      "primary_function": "workflow",
+      "classes": [
+        "WorkflowStatus",
+        "PhaseStatus",
+        "PhaseExecution",
+        "WorkflowExecution",
+        "WorkflowTemplateManager",
+        "WorkflowOrchestrator"
+      ],
+      "lines_of_code": 495,
+      "complexity_score": 27,
+      "performance_metrics": {
+        "overall_score": 105.88235294117646,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 15,
+        "maintainability": 86.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentCapability": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/specialized_workflow_agents.py",
+      "primary_function": "workflow",
+      "classes": [
+        "SpecializationLevel",
+        "AgentCapability",
+        "TaskResult",
+        "BaseSpecializedAgent",
+        "CodeEvaluatorAgent",
+        "VietnameseKaraokeAgent",
+        "DataAnalysisAgent",
+        "SpecializedAgentRegistry",
+        "WorkflowConfigurationAgent",
+        "WorkflowExecutionAgent",
+        "WorkflowMonitoringAgent"
+      ],
+      "lines_of_code": 1347,
+      "complexity_score": 66,
+      "performance_metrics": {
+        "overall_score": 95.70370370370371,
+        "complexity_penalty": 1.6,
+        "size_penalty": 0.0347,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 20,
+        "maintainability": 67.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "MultiLanguageAnalyzer": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/multi_language_analyzer.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "BaseLanguageAnalyzer",
+        "JavaScriptAnalyzer",
+        "TypeScriptAnalyzer",
+        "GoAnalyzer",
+        "MultiLanguageAnalyzer"
+      ],
+      "lines_of_code": 412,
+      "complexity_score": 32,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 84.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuGuidedAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/autonomous_agents_simple.py",
+      "primary_function": "workflow",
+      "classes": [
+        "TuGuidedAgent",
+        "ResearchAgent",
+        "OptimizationAgent",
+        "MonitoringAgent",
+        "SecurityAgent",
+        "CoordinationAgent",
+        "AutonomousOrchestrator"
+      ],
+      "lines_of_code": 329,
+      "complexity_score": 23,
+      "performance_metrics": {
+        "overall_score": 108.33333333333333,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 88.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentInterface": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent_interface.py",
+      "primary_function": "data",
+      "classes": [
+        "TuRequestType",
+        "TuResponseType",
+        "TuRequest",
+        "TuResponse",
+        "TuAgentInterface",
+        "TuAgentCommunicationMixin"
+      ],
+      "lines_of_code": 438,
+      "complexity_score": 21,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 4,
+        "maintainability": 89.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/core.py",
+      "primary_function": "workflow",
+      "classes": [
+        "TuAgent"
+      ],
+      "lines_of_code": 438,
+      "complexity_score": 20,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 10,
+        "maintainability": 90.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentMigrationManager": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/migration.py",
+      "primary_function": "tu_agent",
+      "classes": [
+        "TuAgentMigrationManager"
+      ],
+      "lines_of_code": 253,
+      "complexity_score": 15,
+      "performance_metrics": {
+        "overall_score": 35.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 75,
+        "functionality_breadth": 7,
+        "maintainability": 92.5
+      },
+      "is_backup": false,
+      "is_deprecated": true,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AutonomousAgentRunner": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/run_autonomous_agents.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AutonomousAgentRunner"
+      ],
+      "lines_of_code": 450,
+      "complexity_score": 34,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 5,
+        "maintainability": 83.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "DeployAgenticOrchestration2025": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/deploy_agentic_orchestration_2025.py",
+      "primary_function": "orchestration",
+      "classes": [],
+      "lines_of_code": 505,
+      "complexity_score": 15,
+      "performance_metrics": {
+        "overall_score": 100.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 0,
+        "maintainability": 92.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "NotionIntegration": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/notion_integration.py",
+      "primary_function": "data",
+      "classes": [
+        "NotionIntegrationEngine"
+      ],
+      "lines_of_code": 535,
+      "complexity_score": 26,
+      "performance_metrics": {
+        "overall_score": 105.88235294117646,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 17,
+        "maintainability": 87.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "GitPrCreator": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/git_pr_creator.py",
+      "primary_function": "code_improvement",
+      "classes": [
+        "GitPRCreator",
+        "GitIntegrationManager"
+      ],
+      "lines_of_code": 353,
+      "complexity_score": 25,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 7,
+        "maintainability": 87.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentMetrics": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/enhanced_base_agent.py",
+      "primary_function": "backup",
+      "classes": [
+        "ApprovalLevel",
+        "ErrorSeverity",
+        "RecoveryStrategy",
+        "ApprovalRequest",
+        "ErrorContext",
+        "AgentMetrics",
+        "TuAgentApprovalManager",
+        "ErrorHandler",
+        "AsyncResourceManager",
+        "EnhancedBaseAgent",
+        "EnhancedResearchAgent"
+      ],
+      "lines_of_code": 484,
+      "complexity_score": 28,
+      "performance_metrics": {
+        "overall_score": 109.0909090909091,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 7,
+        "maintainability": 86.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AiKaraMonitoringAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aikara_monitoring_agent.py",
+      "primary_function": "monitoring",
+      "classes": [
+        "AiKaraMonitoringAgent"
+      ],
+      "lines_of_code": 263,
+      "complexity_score": 36,
+      "performance_metrics": {
+        "overall_score": 107.6923076923077,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 13,
+        "maintainability": 82.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "SimpleTuAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/start_tu_agent_simple.py",
+      "primary_function": "workflow",
+      "classes": [
+        "SimpleTuAgent"
+      ],
+      "lines_of_code": 87,
+      "complexity_score": 14,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 93.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "ProductionCodeAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/production_code_agent.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "SecurityIssue",
+        "PerformanceIssue",
+        "SecurityConfig",
+        "ProductionCodeAgent",
+        "ASTAnalyzer",
+        "SecurityAnalyzer",
+        "PerformanceAnalyzer",
+        "IntelligentDocGenerator",
+        "SafeRefactorer"
+      ],
+      "lines_of_code": 577,
+      "complexity_score": 58,
+      "performance_metrics": {
+        "overall_score": 98.77777777777777,
+        "complexity_penalty": 0.8,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 24,
+        "maintainability": 71.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentActivitiesDashboard": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/agent_activities_dashboard.py",
+      "primary_function": "workflow",
+      "classes": [],
+      "lines_of_code": 946,
+      "complexity_score": 57,
+      "performance_metrics": {
+        "overall_score": 106.5,
+        "complexity_penalty": 0.7000000000000001,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 7,
+        "maintainability": 71.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AiKaraMaintenanceAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aikara-autonomous-maintenance-agent.py",
+      "primary_function": "testing",
+      "classes": [
+        "HealthStatus",
+        "HealthCheckResult",
+        "AiKaraMaintenanceAgent"
+      ],
+      "lines_of_code": 640,
+      "complexity_score": 68,
+      "performance_metrics": {
+        "overall_score": 101.0,
+        "complexity_penalty": 1.8,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 66.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentActivityMonitor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/agent_dashboard_app.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentActivityMonitor"
+      ],
+      "lines_of_code": 786,
+      "complexity_score": 38,
+      "performance_metrics": {
+        "overall_score": 108.33333333333333,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 12,
+        "maintainability": 81.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentDeploymentManager": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/deploy_tu_agent.py",
+      "primary_function": "deployment",
+      "classes": [
+        "TuAgentDeploymentManager"
+      ],
+      "lines_of_code": 401,
+      "complexity_score": 24,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 3,
+        "maintainability": 88.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentRole": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/orchestrator/agentic_orchestrator_2025.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentRole",
+        "AgentCapability",
+        "CommunicationProtocol",
+        "AgentMessage",
+        "AgentProfile",
+        "WorkflowTask",
+        "AdaptiveLearningEngine",
+        "AgentToAgentProtocol",
+        "MultiAgentOrchestrator"
+      ],
+      "lines_of_code": 812,
+      "complexity_score": 61,
+      "performance_metrics": {
+        "overall_score": 104.5,
+        "complexity_penalty": 1.1,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 7,
+        "maintainability": 69.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "ExecutionAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/execution_agent.py",
+      "primary_function": "data",
+      "classes": [
+        "ExecutionMode",
+        "DataFormat",
+        "ExecutionContext",
+        "ExecutionResult",
+        "DataProcessingRequest",
+        "BaseDataProcessor",
+        "TransformProcessor",
+        "ExecutionAgent",
+        "ResourceMonitor"
+      ],
+      "lines_of_code": 1464,
+      "complexity_score": 278,
+      "performance_metrics": {
+        "overall_score": 0,
+        "complexity_penalty": 22.8,
+        "size_penalty": 0.046400000000000004,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 34,
+        "maintainability": 50
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "FinalAgentOptimizer": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/final_agent_optimizer.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "FinalAgentOptimizer"
+      ],
+      "lines_of_code": 221,
+      "complexity_score": 16,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 92.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentCleanupExecutor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/execute_agent_cleanup.py",
+      "primary_function": "backup",
+      "classes": [
+        "AgentCleanupExecutor"
+      ],
+      "lines_of_code": 299,
+      "complexity_score": 50,
+      "performance_metrics": {
+        "overall_score": 109.0909090909091,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 11,
+        "maintainability": 75.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "CodeAgentAssessment": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/code_agent_assessment.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "CodeAgentAssessment"
+      ],
+      "lines_of_code": 630,
+      "complexity_score": 34,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 83.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "SimpleAgentDashboard": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/simple_agent_dashboard.py",
+      "primary_function": "workflow",
+      "classes": [],
+      "lines_of_code": 158,
+      "complexity_score": 22,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 5,
+        "maintainability": 89.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentPerformanceAnalyzer": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/agent_performance_report.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentPerformanceAnalyzer"
+      ],
+      "lines_of_code": 360,
+      "complexity_score": 36,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 10,
+        "maintainability": 82.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentManager": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/manage_claude_agents.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentManager"
+      ],
+      "lines_of_code": 375,
+      "complexity_score": 45,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 5,
+        "maintainability": 77.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "EmailMaintenanceAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/email_maintenance_agent.py",
+      "primary_function": "email",
+      "classes": [
+        "EmailMaintenanceAgent"
+      ],
+      "lines_of_code": 453,
+      "complexity_score": 58,
+      "performance_metrics": {
+        "overall_score": 103.14285714285714,
+        "complexity_penalty": 0.8,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 14,
+        "maintainability": 71.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentWorkflowIntegration": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/tu_agent_workflow_integration.py",
+      "primary_function": "workflow",
+      "classes": [
+        "TuAgentWorkflowIntegration"
+      ],
+      "lines_of_code": 500,
+      "complexity_score": 18,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 3,
+        "maintainability": 91.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentInfo": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/comprehensive_agent_analysis.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "AgentInfo",
+        "AgentAnalyzer"
+      ],
+      "lines_of_code": 533,
+      "complexity_score": 80,
+      "performance_metrics": {
+        "overall_score": 15.882352941176471,
+        "complexity_penalty": 3.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 75,
+        "functionality_breadth": 17,
+        "maintainability": 60.0
+      },
+      "is_backup": false,
+      "is_deprecated": true,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "StartAgents": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/scripts/start-agents.py",
+      "primary_function": "orchestration",
+      "classes": [],
+      "lines_of_code": 100,
+      "complexity_score": 8,
+      "performance_metrics": {
+        "overall_score": 100.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 0,
+        "maintainability": 96.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentDeployer": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/deploy_all_agents.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentDeployer"
+      ],
+      "lines_of_code": 283,
+      "complexity_score": 31,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 3,
+        "maintainability": 84.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "N8nAutomationAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/n8n_automation_agent.py",
+      "primary_function": "workflow",
+      "classes": [
+        "WorkflowType",
+        "NodeType",
+        "N8nNode",
+        "N8nWorkflow",
+        "N8nMetrics",
+        "N8nAutomationAgent"
+      ],
+      "lines_of_code": 1102,
+      "complexity_score": 38,
+      "performance_metrics": {
+        "overall_score": 103.33333333333333,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0102,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 30,
+        "maintainability": 81.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentHealthMonitor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/agent_health_monitor.py",
+      "primary_function": "monitoring",
+      "classes": [
+        "HealthAlert",
+        "AgentHealthMonitor"
+      ],
+      "lines_of_code": 396,
+      "complexity_score": 47,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 2,
+        "maintainability": 76.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "VSCodeRemoteAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/remote_dev.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "VSCodeRemoteAgent",
+        "RemoteSecurityAgent",
+        "AIIntegrationAgent",
+        "RemoteMonitoringAgent"
+      ],
+      "lines_of_code": 2052,
+      "complexity_score": 19,
+      "performance_metrics": {
+        "overall_score": 105.03555555555556,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.1052,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 15,
+        "maintainability": 90.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentSupervisor": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent_supervisor.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "ApprovalDecision",
+        "OperationType",
+        "ApprovalPriority",
+        "ApprovalResponse",
+        "TuAgentSupervisor"
+      ],
+      "lines_of_code": 147,
+      "complexity_score": 6,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 4,
+        "maintainability": 97.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "WorkflowPlanningAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/complete_workflow_agents.py",
+      "primary_function": "workflow",
+      "classes": [
+        "WorkflowPhase",
+        "WorkflowTask",
+        "WorkflowPlanningAgent",
+        "WorkflowExecutionAgent",
+        "WorkflowMonitoringAgent",
+        "WorkflowSynthesisAgent"
+      ],
+      "lines_of_code": 1371,
+      "complexity_score": 141,
+      "performance_metrics": {
+        "overall_score": 56.67391304347826,
+        "complexity_penalty": 9.1,
+        "size_penalty": 0.0371,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 43,
+        "maintainability": 50
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "CodeGenerationAgent": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/development_agents.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "CodeGenerationAgent",
+        "CodeAnalysisAgent",
+        "TestGenerationAgent",
+        "DocumentationAgent"
+      ],
+      "lines_of_code": 1533,
+      "complexity_score": 75,
+      "performance_metrics": {
+        "overall_score": 91.07142857142857,
+        "complexity_penalty": 2.5,
+        "size_penalty": 0.0533,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 23,
+        "maintainability": 62.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AutonomousAgentLauncher": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/launch_autonomous_agents.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AutonomousAgentLauncher"
+      ],
+      "lines_of_code": 228,
+      "complexity_score": 18,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 9,
+        "maintainability": 91.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentPerformanceMetrics": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/monitoring/agentic_monitoring_2025.py",
+      "primary_function": "monitoring",
+      "classes": [
+        "MonitoringLevel",
+        "AlertType",
+        "AgentPerformanceMetrics",
+        "CollaborationMetrics",
+        "WorkflowMetrics",
+        "AgentNetworkAnalyzer",
+        "PredictiveAlertEngine",
+        "AgenticMonitoringSystem"
+      ],
+      "lines_of_code": 661,
+      "complexity_score": 36,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 7,
+        "maintainability": 82.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AutonomousCodeImprover": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/autonomous_code_improver.py",
+      "primary_function": "code_analysis",
+      "classes": [
+        "CodeImprovementTask",
+        "CodeMetrics",
+        "AutonomousCodeImprover"
+      ],
+      "lines_of_code": 870,
+      "complexity_score": 90,
+      "performance_metrics": {
+        "overall_score": 90.0,
+        "complexity_penalty": 4.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 8,
+        "maintainability": 55.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentIntegrationConfig": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/tu_agent_integration_manager.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentIntegrationConfig",
+        "TuAgentIntegrationManager",
+        "MockAgent"
+      ],
+      "lines_of_code": 643,
+      "complexity_score": 24,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 88.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentStatus": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/deployment_monitor_agent.py",
+      "primary_function": "monitoring",
+      "classes": [
+        "AgentStatus",
+        "AgentHealthCheck",
+        "TroubleshootingRequest",
+        "DeploymentMonitorAgent"
+      ],
+      "lines_of_code": 571,
+      "complexity_score": 57,
+      "performance_metrics": {
+        "overall_score": 106.5,
+        "complexity_penalty": 0.7000000000000001,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 71.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "AgentType": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/dynamic_agent_system.py",
+      "primary_function": "workflow",
+      "classes": [
+        "AgentType",
+        "AgentState",
+        "TaskComplexity",
+        "ResourceType",
+        "AgentCapability",
+        "TaskRequirement",
+        "AgentProfile",
+        "SelectionCriteria",
+        "AgentScore",
+        "AgentFactory",
+        "StandardAgentFactory",
+        "DynamicAgentSelectionSystem",
+        "MockScaler"
+      ],
+      "lines_of_code": 1486,
+      "complexity_score": 130,
+      "performance_metrics": {
+        "overall_score": 63.84615384615385,
+        "complexity_penalty": 8.0,
+        "size_penalty": 0.048600000000000004,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 25,
+        "maintainability": 50
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentApprovalManager": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/integration/tu_agent_integration.py",
+      "primary_function": "workflow",
+      "classes": [
+        "ApprovalLevel",
+        "OperationType",
+        "ApprovalRequest",
+        "TuAgentApprovalManager",
+        "EnhancedWorkflowOrchestrator"
+      ],
+      "lines_of_code": 725,
+      "complexity_score": 53,
+      "performance_metrics": {
+        "overall_score": 108.5,
+        "complexity_penalty": 0.30000000000000004,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 6,
+        "maintainability": 73.5
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    },
+    "TuAgentUpgradeManager": {
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/deploy_enhanced_tu_agent.py",
+      "primary_function": "code_improvement",
+      "classes": [
+        "TuAgentUpgradeManager"
+      ],
+      "lines_of_code": 273,
+      "complexity_score": 20,
+      "performance_metrics": {
+        "overall_score": 110.0,
+        "complexity_penalty": 0.0,
+        "size_penalty": 0.0,
+        "backup_penalty": 0,
+        "deprecated_penalty": 0,
+        "functionality_breadth": 1,
+        "maintainability": 90.0
+      },
+      "is_backup": false,
+      "is_deprecated": false,
+      "status": "REMOVE",
+      "runtime_policy": {
+        "autonomous_execution": "forbidden",
+        "persistent_service": false,
+        "lab_only": true,
+        "reason": "Marked for removal"
+      }
+    }
+  }
+}
   "schema_version": "3.0",
   "generated_at": "2025-11-16T16:25:00Z",
   "description": "Core Agent Runtime Configuration - Separates persistent services from on-demand agents",
