@@ -1,0 +1,42 @@
+{
+  "experiments": [
+    {
+      "id": "LINKEDIN_DMS",
+      "aliases": [
+        "LINKEDIN_DMS_WARM"
+      ],
+      "channel": "LinkedIn DMs – warm",
+      "default_time_hours": 1.5,
+      "baseline_ev_per_hour": 720.0,
+      "expected_revenue_per_conversion": 1000.0,
+      "prior_alpha": 1.0,
+      "prior_beta": 1.0
+    },
+    {
+      "id": "WARM_EMAIL",
+      "aliases": [
+        "WARM_EMAIL_PROOF"
+      ],
+      "channel": "Warm email outreach",
+      "default_time_hours": 2.0,
+      "baseline_ev_per_hour": 500.0,
+      "expected_revenue_per_conversion": 1000.0,
+      "prior_alpha": 1.0,
+      "prior_beta": 1.0
+    },
+    {
+      "id": "HN_SHOW_MERGEPROOF",
+      "aliases": [
+        "HN_SHOW",
+        "HN_SHOW_AUDIT"
+      ],
+      "channel": "Hacker News Show HN",
+      "default_time_hours": 2.0,
+      "baseline_ev_per_hour": 415.8,
+      "expected_revenue_per_conversion": 1200.0,
+      "prior_alpha": 1.0,
+      "prior_beta": 1.0
+    }
+  ]
+}
+

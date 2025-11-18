@@ -1,3 +1,11 @@
+import os
+import sys
+
+# Ensure project root is importable for tests collection in various environments
+ROOT = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
 import sys; import os; sys.path.insert(0, os.path.abspath("."))  # P0 Path Fix
 import os
 from pathlib import Path

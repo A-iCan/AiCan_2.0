@@ -8,8 +8,10 @@ from apscheduler.triggers.interval import IntervalTrigger  # type: ignore
 
 from aican.jobs import db
 from aican.agents.master_taa_agent import MasterTAAAgent  # type: ignore
+from aican.agents.collaboration.collaboration_agent import CollaborationAgent  # type: ignore
 
 _scheduler: BackgroundScheduler | None = None
+_collab = CollaborationAgent()
 
 
 def _update_job_record(job_id: str, status: str, next_run: datetime | None) -> None:
@@ -47,6 +49,8 @@ def start_scheduler() -> None:
 	_scheduler.add_job(task_taa_check_new_leads, IntervalTrigger(minutes=5), id="taa_check_new_leads")
 	_scheduler.add_job(task_sales_process_gumroad, IntervalTrigger(minutes=5), id="sales_process_gumroad")
 	_scheduler.add_job(task_product_scan_gmail, IntervalTrigger(minutes=15), id="product_scan_gmail")
+	# Prune stale collaboration nodes every 2 minutes
+	_scheduler.add_job(lambda: _collab.prune_stale(), IntervalTrigger(minutes=2), id="collab_prune_nodes")
 	_scheduler.start()
 
 

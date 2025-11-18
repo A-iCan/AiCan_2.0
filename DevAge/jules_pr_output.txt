@@ -1,0 +1,9 @@
+WARNING:root:Trust Layer not available - security validation disabled
+Traceback (most recent call last):
+  File "/Users/nguythe/DevAge_clean/aican/agents/jules_pr_agent.py", line 37, in <module>
+    title, body = jules.generate_monetization_pr()
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/nguythe/DevAge_clean/aican/agents/jules_pr_agent.py", line 25, in generate_monetization_pr
+    f"**Source Lead ID:** {opportunity.lead_record.lead_id}\n"
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LeadRecord' object has no attribute 'lead_id'

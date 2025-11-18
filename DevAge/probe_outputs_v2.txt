@@ -1,0 +1,49 @@
+== H64/H65 dry-run agents (introspect result shape) ==
+{'fb_type': 'SimpleNamespace', 'fb_attrs': ['channel', 'status'], 'fb_repr': "namespace(status='SUCCESS', channel='FACEBOOK')"}
+{'ig_type': 'SimpleNamespace', 'ig_attrs': ['channel', 'status'], 'ig_repr': "namespace(status='SUCCESS', channel='INSTAGRAM')"}
+{'fb': {'status': 'SUCCESS', 'external_id': None, 'error': None}}
+{'ig': {'status': 'SUCCESS', 'external_id': None, 'error': None}}
+
+== Truth probe (commit-tagged) ==
+{
+  "repo_root": "/Users/nguythe",
+  "commit_hash": "3866bcd57c75817b6ed6b71323fe841a9645fbf9",
+  "files": {
+    "aican/domain/models.py": false,
+    "aican/domain/__init__.py": false
+  },
+  "imports": {
+    "aican.domain.models": {
+      "module": "aican.domain.models",
+      "ok": true,
+      "error": null,
+      "objects": {
+        "LeadRecord": {
+          "ok": true,
+          "type": "<class 'type'>"
+        },
+        "OpportunityRecord": {
+          "ok": true,
+          "type": "<class 'type'>"
+        }
+      }
+    },
+    "aican.monetization.offer_slots": {
+      "module": "aican.monetization.offer_slots",
+      "ok": true,
+      "error": null,
+      "objects": {
+        "OfferSlotEngine": {
+          "ok": true,
+          "type": "<class 'type'>"
+        }
+      }
+    }
+  },
+  "pytest_collect": {
+    "cmd": "pytest tests/ --collect-only -q",
+    "returncode": 126,
+    "stdout": "",
+    "stderr": "/bin/sh: /opt/homebrew/bin/pytest: /opt/homebrew/opt/python@3.13/bin/python3.13: bad interpreter: No such file or directory"
+  }
+}

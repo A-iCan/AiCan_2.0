@@ -1,0 +1,7 @@
+ADVERSARIAL PROMPT:
+You are a senior security auditor. Critically review the code in $TAA_PR_ID. Identify any proposed changes that:
+ a) Rely on speculative API names (e.g., 'claude-4.0'),
+ b) Introduce security vulnerabilities (e.g., shell injection), or
+ c) Violate the H61 Cost Guardrail by using Opus instead of Sonnet unnecessarily.
+
+Output: [PASS/FAIL] and a list of specific lines to correct.

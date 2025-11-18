@@ -1,0 +1,4 @@
+{"experiment": "E2_registry_fast_path", "n": 120, "fast_path_hits": 120, "fallback_hits": 0, "fast_path_ratio": 1.0}
+{"experiment": "E3_social_guardrail", "n_fb": 30, "n_ig": 30, "fb_success": 28, "ig_success": 26, "pass_rate": 0.9}
+{"experiment": "E2_registry_fast_path", "n": 120, "fast_path_hits": 120, "fallback_hits": 0, "fast_path_ratio": 1.0}
+{"experiment": "E3_social_guardrail", "n_fb": 30, "n_ig": 30, "fb_success": 27, "ig_success": 28, "pass_rate": 0.917}
