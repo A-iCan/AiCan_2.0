@@ -1,4 +1,4 @@
-t #!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Deployment Agent Validation Script
 

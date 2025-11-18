@@ -20,6 +20,23 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
+      - name: 🔐 Guardrail 0 - GitHub Access Validation
+        run: |
+          echo "Validating GitHub access and authentication..."
+          python3 scripts/github_access_guard.py --validate --json > access_report.json
+
+          # Check connectivity status
+          connectivity=$(jq -r '.connectivity' access_report.json)
+
+          if [ "$connectivity" = "full" ] || [ "$connectivity" = "limited" ]; then
+            echo "✅ GitHub access validated: $connectivity"
+            cat access_report.json | jq '.'
+          else
+            echo "❌ GitHub access validation failed"
+            cat access_report.json | jq '.'
+            exit 1
+          fi
+
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
