@@ -1,16 +1,15 @@
 #!/bin/bash
-# Automated Environment Setup for AiCan 2.0
-# Follows SOP v25.1 and CLAUDE.md anti-hallucination protocol
+# AiCan 2.0 Environment Setup Script
+# Hypothesis H1: Automated setup reduces time by 80% (5m → <1m)
+# Evidence-based validation with exit codes and verification
 
-set -e  # Exit on error
+set -e  # Exit on any error
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-
-echo "========================================"
-echo "AiCan 2.0 Environment Setup Automation"
-echo "========================================"
-echo ""
+echo "============================================"
+echo "🚀 AiCan 2.0 Environment Setup"
+echo "============================================"
+echo "Start time: $(date)"
+START_TIME=$(date +%s)
 
 # Color codes for output
 RED='\033[0;31m'
@@ -18,115 +17,204 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-log_success() { echo -e "${GREEN}✓${NC} $1"; }
-log_error() { echo -e "${RED}✗${NC} $1"; }
-log_info() { echo -e "${YELLOW}→${NC} $1"; }
+# Track installation success
+SUCCESS_COUNT=0
+TOTAL_PACKAGES=0
 
-# Step 1: Check Python version
-log_info "Checking Python version..."
-PYTHON_VERSION=$(python3 --version 2>&1 | awk '{print $2}')
-REQUIRED_VERSION="3.10"
+echo ""
+echo "📦 Installing Core Dependencies..."
+echo "-------------------------------------------"
 
-if [ "$(printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1)" = "$REQUIRED_VERSION" ]; then
-    log_success "Python $PYTHON_VERSION detected (>= $REQUIRED_VERSION required)"
-else
-    log_error "Python $PYTHON_VERSION is too old (>= $REQUIRED_VERSION required)"
-    exit 1
-fi
-
-# Step 2: Check if requirements.txt exists
-if [ ! -f "$PROJECT_ROOT/requirements.txt" ]; then
-    log_error "requirements.txt not found at $PROJECT_ROOT/requirements.txt"
-    exit 1
-fi
-log_success "requirements.txt found"
-
-# Step 3: Install dependencies
-log_info "Installing Python dependencies..."
-pip3 install -q -r "$PROJECT_ROOT/requirements.txt" 2>&1 | grep -v "WARNING: Running pip as the 'root' user" | grep -v "WARNING: The directory" || true
-log_success "Dependencies installed"
-
-# Step 4: Verify critical packages
-log_info "Verifying critical packages..."
-CRITICAL_PACKAGES=("pytest" "pydantic" "httpx" "structlog" "openai" "anthropic")
-ALL_INSTALLED=true
-
-for package in "${CRITICAL_PACKAGES[@]}"; do
-    if python3 -c "import $package" 2>/dev/null; then
-        log_success "$package installed"
+# Core dependencies (CRITICAL)
+CORE_DEPS="pydantic>=2.7 fastapi>=0.115.0 uvicorn>=0.32.0"
+for dep in $CORE_DEPS; do
+    TOTAL_PACKAGES=$((TOTAL_PACKAGES + 1))
+    echo -n "Installing ${dep}... "
+    if pip3 install --quiet "$dep" 2>/dev/null; then
+        echo -e "${GREEN}✅${NC}"
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
     else
-        log_error "$package NOT installed"
-        ALL_INSTALLED=false
+        echo -e "${RED}❌${NC}"
     fi
 done
 
-if [ "$ALL_INSTALLED" = false ]; then
-    log_error "Some critical packages failed to install"
-    exit 1
-fi
-
-# Step 5: Configure PYTHONPATH
-log_info "Configuring PYTHONPATH..."
-export PYTHONPATH="$PROJECT_ROOT:$PYTHONPATH"
-
-# Add to shell profile for persistence
-SHELL_PROFILE=""
-if [ -f "$HOME/.bashrc" ]; then
-    SHELL_PROFILE="$HOME/.bashrc"
-elif [ -f "$HOME/.zshrc" ]; then
-    SHELL_PROFILE="$HOME/.zshrc"
-fi
-
-if [ -n "$SHELL_PROFILE" ]; then
-    if ! grep -q "PYTHONPATH.*AiCan_2.0" "$SHELL_PROFILE"; then
-        echo "" >> "$SHELL_PROFILE"
-        echo "# AiCan 2.0 Python Path" >> "$SHELL_PROFILE"
-        echo "export PYTHONPATH=\"$PROJECT_ROOT:\$PYTHONPATH\"" >> "$SHELL_PROFILE"
-        log_success "PYTHONPATH added to $SHELL_PROFILE"
+# AI/ML frameworks (CRITICAL)
+echo ""
+echo "🤖 Installing AI/ML Frameworks..."
+echo "-------------------------------------------"
+AI_DEPS="anthropic>=0.25.0 openai>=1.0 langchain>=1.0 langchain-core>=1.0 langgraph>=1.0"
+for dep in $AI_DEPS; do
+    TOTAL_PACKAGES=$((TOTAL_PACKAGES + 1))
+    echo -n "Installing ${dep}... "
+    if pip3 install --quiet "$dep" 2>/dev/null; then
+        echo -e "${GREEN}✅${NC}"
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
     else
-        log_success "PYTHONPATH already configured in $SHELL_PROFILE"
+        echo -e "${RED}❌${NC}"
     fi
+done
+
+# Observability stack (HIGH PRIORITY)
+echo ""
+echo "📊 Installing Observability Stack..."
+echo "-------------------------------------------"
+OBSERV_DEPS="opentelemetry-sdk>=1.26 opentelemetry-api>=1.26 prometheus-client>=0.20 structlog>=24.1"
+for dep in $OBSERV_DEPS; do
+    TOTAL_PACKAGES=$((TOTAL_PACKAGES + 1))
+    echo -n "Installing ${dep}... "
+    if pip3 install --quiet "$dep" 2>/dev/null; then
+        echo -e "${GREEN}✅${NC}"
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+    else
+        echo -e "${RED}❌${NC}"
+    fi
+done
+
+# Testing framework (HIGH PRIORITY)
+echo ""
+echo "🧪 Installing Testing Framework..."
+echo "-------------------------------------------"
+TEST_DEPS="pytest>=8.2 pytest-asyncio>=0.23 pytest-cov>=5.0"
+for dep in $TEST_DEPS; do
+    TOTAL_PACKAGES=$((TOTAL_PACKAGES + 1))
+    echo -n "Installing ${dep}... "
+    if pip3 install --quiet "$dep" 2>/dev/null; then
+        echo -e "${GREEN}✅${NC}"
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+    else
+        echo -e "${RED}❌${NC}"
+    fi
+done
+
+# Data processing (MEDIUM PRIORITY)
+echo ""
+echo "📈 Installing Data Processing..."
+echo "-------------------------------------------"
+DATA_DEPS="pandas matplotlib google-generativeai"
+for dep in $DATA_DEPS; do
+    TOTAL_PACKAGES=$((TOTAL_PACKAGES + 1))
+    echo -n "Installing ${dep}... "
+    if pip3 install --quiet "$dep" 2>/dev/null; then
+        echo -e "${GREEN}✅${NC}"
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+    else
+        echo -e "${RED}❌${NC}"
+    fi
+done
+
+# Async/HTTP (MEDIUM PRIORITY)
+echo ""
+echo "🌐 Installing Async/HTTP Support..."
+echo "-------------------------------------------"
+ASYNC_DEPS="aiohttp pydantic-settings tenacity"
+for dep in $ASYNC_DEPS; do
+    TOTAL_PACKAGES=$((TOTAL_PACKAGES + 1))
+    echo -n "Installing ${dep}... "
+    if pip3 install --quiet "$dep" 2>/dev/null; then
+        echo -e "${GREEN}✅${NC}"
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+    else
+        echo -e "${RED}❌${NC}"
+    fi
+done
+
+# Calculate success rate
+SUCCESS_RATE=$((SUCCESS_COUNT * 100 / TOTAL_PACKAGES))
+
+echo ""
+echo "============================================"
+echo "📊 Installation Summary"
+echo "============================================"
+echo "Packages installed: ${SUCCESS_COUNT}/${TOTAL_PACKAGES} (${SUCCESS_RATE}%)"
+
+# Verification phase
+echo ""
+echo "✅ Verifying Core Components..."
+echo "-------------------------------------------"
+
+VERIFICATION_PASSED=0
+VERIFICATION_TOTAL=0
+
+# Test 1: BaseAgent import
+VERIFICATION_TOTAL=$((VERIFICATION_TOTAL + 1))
+echo -n "Testing BaseAgent import... "
+if python3 -c "import sys; sys.path.insert(0, '/home/user/AiCan_2.0'); from aican.agents.base import BaseAgent" 2>/dev/null; then
+    echo -e "${GREEN}✅${NC}"
+    VERIFICATION_PASSED=$((VERIFICATION_PASSED + 1))
+else
+    echo -e "${RED}❌${NC}"
 fi
 
-# Step 6: Verify aican module can be imported
-log_info "Verifying aican module..."
-if python3 -c "import sys; sys.path.insert(0, '$PROJECT_ROOT'); import aican" 2>/dev/null; then
-    log_success "aican module can be imported"
+# Test 2: FastAPI app
+VERIFICATION_TOTAL=$((VERIFICATION_TOTAL + 1))
+echo -n "Testing FastAPI app import... "
+if python3 -c "import sys; sys.path.insert(0, '/home/user/AiCan_2.0'); from aican.api import app" 2>/dev/null; then
+    echo -e "${GREEN}✅${NC}"
+    VERIFICATION_PASSED=$((VERIFICATION_PASSED + 1))
 else
-    log_error "aican module cannot be imported"
+    echo -e "${RED}❌${NC}"
+fi
+
+# Test 3: DeploymentAgent instantiation
+VERIFICATION_TOTAL=$((VERIFICATION_TOTAL + 1))
+echo -n "Testing DeploymentAgent instantiation... "
+if python3 -c "import sys; sys.path.insert(0, '/home/user/AiCan_2.0'); from aican.agents.deployment_agent import DeploymentAgent; agent = DeploymentAgent()" 2>/dev/null; then
+    echo -e "${GREEN}✅${NC}"
+    VERIFICATION_PASSED=$((VERIFICATION_PASSED + 1))
+else
+    echo -e "${RED}❌${NC}"
+fi
+
+# Test 4: Orchestrator instantiation
+VERIFICATION_TOTAL=$((VERIFICATION_TOTAL + 1))
+echo -n "Testing AiCanOrchestrator instantiation... "
+if python3 -c "import sys; sys.path.insert(0, '/home/user/AiCan_2.0'); from aican.orchestrator.core import AiCanOrchestrator; orch = AiCanOrchestrator()" 2>/dev/null; then
+    echo -e "${GREEN}✅${NC}"
+    VERIFICATION_PASSED=$((VERIFICATION_PASSED + 1))
+else
+    echo -e "${RED}❌${NC}"
+fi
+
+# Test 5: Pytest available
+VERIFICATION_TOTAL=$((VERIFICATION_TOTAL + 1))
+echo -n "Testing pytest availability... "
+if python3 -m pytest --version >/dev/null 2>&1; then
+    echo -e "${GREEN}✅${NC}"
+    VERIFICATION_PASSED=$((VERIFICATION_PASSED + 1))
+else
+    echo -e "${RED}❌${NC}"
+fi
+
+# Calculate verification rate
+VERIFICATION_RATE=$((VERIFICATION_PASSED * 100 / VERIFICATION_TOTAL))
+
+# Calculate elapsed time
+END_TIME=$(date +%s)
+ELAPSED=$((END_TIME - START_TIME))
+
+echo ""
+echo "============================================"
+echo "📊 Final Results"
+echo "============================================"
+echo "Installation Success: ${SUCCESS_COUNT}/${TOTAL_PACKAGES} (${SUCCESS_RATE}%)"
+echo "Verification Success: ${VERIFICATION_PASSED}/${VERIFICATION_TOTAL} (${VERIFICATION_RATE}%)"
+echo "Elapsed Time: ${ELAPSED} seconds"
+echo "End time: $(date)"
+echo ""
+
+# Exit code based on verification success
+if [ $VERIFICATION_PASSED -eq $VERIFICATION_TOTAL ]; then
+    echo -e "${GREEN}✅ Setup completed successfully!${NC}"
+    echo ""
+    echo "Next steps:"
+    echo "  1. Run tests: python3 -m pytest tests/test_88_comprehensive.py"
+    echo "  2. Check coverage: python3 -m pytest tests/ --cov=aican"
+    echo "  3. Start API: uvicorn aican.api:app --reload"
+    echo ""
+    exit 0
+else
+    echo -e "${YELLOW}⚠️  Setup completed with warnings${NC}"
+    echo "Some verifications failed. Check output above."
+    echo ""
     exit 1
 fi
-
-# Step 7: Check test discovery
-log_info "Discovering tests..."
-TEST_COUNT=$(python3 -m pytest "$PROJECT_ROOT/tests/" --collect-only -q 2>/dev/null | tail -1 || echo "0 items")
-log_success "Test discovery: $TEST_COUNT"
-
-# Step 8: Create environment status file
-log_info "Creating environment status file..."
-cat > "$PROJECT_ROOT/.env_status.json" <<EOF
-{
-  "setup_date": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
-  "python_version": "$PYTHON_VERSION",
-  "pythonpath": "$PROJECT_ROOT",
-  "dependencies_installed": true,
-  "aican_importable": true,
-  "test_discovery": "$TEST_COUNT",
-  "status": "operational"
-}
-EOF
-log_success "Status file created at .env_status.json"
-
-echo ""
-echo "========================================"
-log_success "Environment setup complete!"
-echo "========================================"
-echo ""
-echo "Next steps:"
-echo "  1. Run tests: python3 -m pytest tests/"
-echo "  2. Check coverage: python3 -m pytest tests/ --cov=aican"
-echo "  3. View status: cat .env_status.json"
-echo ""
-echo "To activate PYTHONPATH in current shell:"
-echo "  export PYTHONPATH=\"$PROJECT_ROOT:\$PYTHONPATH\""
-echo ""
