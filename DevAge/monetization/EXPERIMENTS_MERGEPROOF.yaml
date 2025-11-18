@@ -1,52 +1,113 @@
-## MergeProof – Monetization Experiments
-## Product: MergeProof (formerly Ultra Audit)
-## Purpose: Rapidly land a small number of high-value customers to pay 3 months of overdue rent.
+# DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml
+# Purpose: Rapidly land high-value MergeProof clients (formerly Ultra Audit)
+# Framework: Multi-Armed Bandit with Thompson Sampling (Microsoft Research)
+# Inspired by: Salesforce Agentforce Testing Center, Google Vertex AI Rapid Eval, AWS Bedrock AgentCore
+
+metadata:
+  version: "1.0.0"
+  last_updated: "2025-11-18"
+  framework: "Multi-Armed Bandit (Thompson Sampling)"
+  optimization_metric: "EV_per_hour"
+  p0_threshold_ev_per_hour: 150.0  # Minimum EV/hour for P0 priority
 
 mergeproof:
-  avg_deal_revenue: 1200 # $ per MergeProof Standard Audit
+  avg_deal_revenue: 1200  # Average revenue per closed deal (baseline)
 
-experiments:
-  - id: HN_SHOW_MERGEPROOF
-    channel: "Hacker News – Show HN"
-    description: "Post Show HN: MergeProof – make your Storybook/PR merges safe in 3 days."
-    time_cost_hours: 2.0
-    expected_leads: 6
-    prob_lead_to_call: 0.35
-    prob_call_to_deal: 0.45
-    avg_deal_revenue: 1200
+  # Enterprise Best Practices (2025):
+  # - Salesforce: Parallel testing, consumption-based pricing
+  # - Google Vertex AI: Automated A/B testing, rapid evaluation
+  # - AWS Bedrock: Cost allocation tags, real-time experimentation
+  # - Microsoft: Thompson Sampling for exploration-exploitation balance
 
-  - id: REDDIT_WEBDEV_MERGEPROOF
-    channel: "Reddit – r/webdev"
-    description: "Long-form post about real Storybook issues seen, with a CTA for a discounted first audit."
-    time_cost_hours: 1.5
-    expected_leads: 3
-    prob_lead_to_call: 0.3
-    prob_call_to_deal: 0.4
-    avg_deal_revenue: 1200
+  experiments:
+    # HIGH EV EXPERIMENTS (P0 Priority)
+    - id: HN_SHOW_MERGEPROOF
+      channel: "Hacker News – Show HN"
+      description: "Post Show HN: MergeProof – make your Storybook/PR merges safe in 3 days. Link to landing page and sample audit."
+      time_cost_hours: 2.0
+      expected_leads: 6
+      prob_lead_to_call: 0.35
+      prob_call_to_deal: 0.45
+      cost_allocation_tag: "HN_OUTREACH"  # AWS Bedrock pattern
+      test_status: "READY"  # Salesforce Testing Center pattern
 
-  - id: LINKEDIN_DMS
-    channel: "LinkedIn DMs – warm"
-    description: "Targeted direct messages to existing contacts running Storybooks, offering a discounted pilot."
-    time_cost_hours: 1.5
-    expected_leads: 3
-    prob_lead_to_call: 0.6
-    prob_call_to_deal: 0.6
-    avg_deal_revenue: 1000
+    - id: LINKEDIN_DMS_WARM
+      channel: "LinkedIn DMs – warm contacts"
+      description: "Direct messages to existing contacts/prospects running Storybooks, offering a discounted first audit."
+      time_cost_hours: 1.5
+      expected_leads: 3
+      prob_lead_to_call: 0.6
+      prob_call_to_deal: 0.6
+      avg_deal_revenue: 1000  # Discounted EV
+      cost_allocation_tag: "LINKEDIN_WARM"
+      test_status: "READY"
 
-  - id: WARM_EMAIL
-    channel: "Email – warm leads"
-    description: "Targeted emails to companies whose public Storybook we've already looked at (with 1–2 concrete issues)."
-    time_cost_hours: 2.0
-    expected_leads: 4
-    prob_lead_to_call: 0.5
-    prob_call_to_deal: 0.5
-    avg_deal_revenue: 1000
+    - id: WARM_EMAIL_PROOF
+      channel: "Email – warm leads with proof"
+      description: "Targeted emails to companies whose public Storybook has visible issues (with 1–2 concrete issues as proof)."
+      time_cost_hours: 2.0
+      expected_leads: 4
+      prob_lead_to_call: 0.5
+      prob_call_to_deal: 0.5
+      avg_deal_revenue: 1000
+      cost_allocation_tag: "EMAIL_WARM_PROOF"
+      test_status: "READY"
 
-  - id: DISCORD_COMMUNITIES
-    channel: "Discord / Slack communities"
-    description: "Offer 1–2 free mini-audits to get testimonials & case studies."
-    time_cost_hours: 2.5
-    expected_leads: 3
-    prob_lead_to_call: 0.4
-    prob_call_to_deal: 0.3
-    avg_deal_revenue: 800
+    # MEDIUM EV EXPERIMENTS (P1 Priority)
+    - id: REDDIT_WEBDEV_MERGEPROOF
+      channel: "Reddit – r/webdev"
+      description: "Long-form post about real Storybook issues seen, with a CTA for 3-day MergeProof slot."
+      time_cost_hours: 1.5
+      expected_leads: 3
+      prob_lead_to_call: 0.3
+      prob_call_to_deal: 0.4
+      cost_allocation_tag: "REDDIT_WEBDEV"
+      test_status: "READY"
+
+    - id: TWITTER_X_TECH_THREAD
+      channel: "Twitter/X – tech thread"
+      description: "Thread about common Storybook gotchas with MergeProof CTA."
+      time_cost_hours: 1.0
+      expected_leads: 2
+      prob_lead_to_call: 0.25
+      prob_call_to_deal: 0.3
+      cost_allocation_tag: "TWITTER_TECH"
+      test_status: "READY"
+
+    # LOW EV EXPERIMENTS (P2 Priority - for future A/B testing)
+    - id: COLD_EMAIL_GENERIC
+      channel: "Email – cold outreach"
+      description: "Generic cold email to SaaS companies (low conversion expected)."
+      time_cost_hours: 2.5
+      expected_leads: 5
+      prob_lead_to_call: 0.15
+      prob_call_to_deal: 0.2
+      cost_allocation_tag: "EMAIL_COLD"
+      test_status: "PENDING"  # Requires A/B testing first
+
+# Thompson Sampling Configuration (Microsoft Research pattern)
+thompson_sampling:
+  enabled: true
+  prior_alpha: 1  # Success prior
+  prior_beta: 1   # Failure prior
+  exploration_rate: 0.1  # 10% exploration vs exploitation
+  min_samples_before_pruning: 5  # Minimum tests before KIO decision
+
+# A/B Testing Configuration (Google Vertex AI pattern)
+ab_testing:
+  enabled: true
+  min_sample_size: 30  # Statistical significance threshold
+  confidence_level: 0.95  # p < 0.05
+  parallel_variants: 3  # Max parallel tests (Salesforce pattern)
+
+# Cost Tracking (AWS Bedrock pattern)
+cost_tracking:
+  track_per_experiment: true
+  alert_threshold_hours: 5.0  # Alert if time exceeds budget
+  max_cost_per_experiment_hours: 10.0  # Hard limit
+
+# KIO Framework Integration
+kio_thresholds:
+  keep_nnp: 0.70  # NNP ≥ 0.70 → KEEP
+  integrate_nnp: 0.40  # NNP 0.40-0.69 → INTEGRATE
+  # NNP < 0.40 → OMIT
