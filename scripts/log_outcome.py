@@ -68,7 +68,7 @@ def log_outcome(
         fieldnames = reader.fieldnames
     
     if not fieldnames:
-        # Fallback to standard format
+        # Fallback to standard format (matches monetization_sprint.py output)
         fieldnames = [
             "date",
             "experiment_id",
@@ -83,6 +83,7 @@ def log_outcome(
     with log_file.open("a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         
+        # Build row matching exact schema
         row = {
             "date": datetime.now().strftime("%Y-%m-%d"),
             "experiment_id": experiment_id,
@@ -90,16 +91,8 @@ def log_outcome(
             "time_spent_hours": time_spent_hours,
             "deals_closed": deals_closed,
             "revenue_realized": revenue_realized,
-            "notes": notes,
+            "notes": f"Contacted: {leads_contacted}, Responded: {leads_responded}, Calls: {calls_booked}. {notes}".strip(),
         }
-        
-        # Add optional fields if they exist in schema
-        if "leads_contacted" in fieldnames:
-            row["leads_contacted"] = leads_contacted
-        if "leads_responded" in fieldnames:
-            row["leads_responded"] = leads_responded
-        if "calls_booked" in fieldnames:
-            row["calls_booked"] = calls_booked
         
         writer.writerow(row)
     
