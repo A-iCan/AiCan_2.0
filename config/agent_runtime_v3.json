@@ -1,4 +1,15 @@
 {
+  "version": "3.0.0",
+  "generated_from": "config/agent_analysis_report.json",
+  "generated_at_utc": "2025-11-17T00:00:00Z",
+  "generated_by": "CC (Claude Code) - Scientific Method Implementation",
+  "hypothesis": "H0: Core orchestrator with persistent vs on-demand classification improves system reliability",
+  "measurement_criteria": {
+    "baseline": "Unknown - requires instrumentation",
+    "success_metrics": [
+      "Agent uptime % for persistent agents > 99.5%",
+      "On-demand agent spawn latency < 2s P95",
+      "Resource utilization efficiency > 80%"
   "version": "3.0",
   "generated_from": "config/agent_analysis_report.json",
   "generated_at_utc": "2025-11-17T00:25:29.160199Z",
@@ -27,6 +38,137 @@
   },
   "core_agents": {
     "AgentCoordinationConfig": {
+      "file_path": "aican/agents/workflow_configuration_agent.py",
+      "primary_function": "workflow",
+      "runtime_mode": "on_demand",
+      "justification": "Workflow coordination typically event-driven, not requiring 24/7 uptime",
+      "performance_score": 110.0,
+      "lines_of_code": 736,
+      "classes": ["WorkflowType", "CoordinationPattern", "WorkflowTemplate", "AgentCoordinationConfig", "WorkflowConfigurationAgent"]
+    },
+    "BaseSpecializedAgent": {
+      "file_path": "aican/agents/specialized.py",
+      "primary_function": "role_type_system",
+      "runtime_mode": "library",
+      "justification": "Base class for other agents, not a standalone service",
+      "performance_score": 110.0,
+      "lines_of_code": 608,
+      "classes": ["BaseSpecializedAgent", "ResearchAgent", "CodeAgent", "DataAgent", "TestingAgent", "DeploymentAgent", "MonitoringAgent"]
+    },
+    "TuAgentActivityReport": {
+      "file_path": "tu_agent_activity_report.py",
+      "primary_function": "analytics_sink",
+      "runtime_mode": "on_demand",
+      "justification": "Analytics reporting is batch/scheduled, not requiring persistent runtime",
+      "performance_score": 110.0,
+      "lines_of_code": 238
+    },
+    "SpecializedImprovers": {
+      "file_path": "aican/agents/specialized_improvers.py",
+      "primary_function": "code_improvement",
+      "runtime_mode": "on_demand",
+      "justification": "Code improvement is triggered by events (PR, commits), not continuous",
+      "performance_score": 110.0,
+      "lines_of_code": 485,
+      "classes": ["BaseImprover", "SecurityImprover", "PerformanceImprover", "DocumentationImprover", "TypeHintImprover", "ErrorHandlingImprover", "CodeStyleImprover", "ImprovementOrchestrator"]
+    },
+    "SimpleCodeAgent": {
+      "file_path": "aican/agents/simple_code_agent.py",
+      "primary_function": "code_analysis",
+      "runtime_mode": "on_demand",
+      "justification": "Code analysis is request-driven, not requiring persistent runtime",
+      "performance_score": 110.0,
+      "lines_of_code": 153,
+      "classes": ["SimpleCodeAgent"]
+    },
+    "TuAgentError": {
+      "file_path": "aican/agents/tu_agent/config.py",
+      "primary_function": "error_validation",
+      "runtime_mode": "library",
+      "justification": "Error handling utilities, not a standalone service",
+      "performance_score": 107.14,
+      "lines_of_code": 285,
+      "classes": ["Config", "TuAgentError", "NotionAPIError", "ValidationError", "WorkflowError", "NotionPage", "WorkflowTemplate", "LoggerMixin"]
+    },
+    "AgentMonitor": {
+      "file_path": "agent_dashboard_apple.py",
+      "primary_function": "monitoring",
+      "runtime_mode": "persistent",
+      "justification": "Monitoring requires continuous operation to track system health - CANDIDATE for persistent runtime",
+      "performance_score": 110.0,
+      "lines_of_code": 523,
+      "classes": ["AgentMonitor"],
+      "persistent_config": {
+        "health_check_interval_seconds": 60,
+        "alert_on_failure": true,
+        "restart_on_crash": true
+      }
+    },
+    "Init": {
+      "file_path": "aican/agents/tu_agent/__init__.py",
+      "primary_function": "orchestration_glue",
+      "runtime_mode": "library",
+      "justification": "Module initialization code, not a runtime service",
+      "performance_score": 110.0,
+      "lines_of_code": 170
+    },
+    "Deployment": {
+      "file_path": "aican/agents/tu_agent/deployment.py",
+      "primary_function": "deployment",
+      "runtime_mode": "persistent",
+      "justification": "Deployment controller may need to watch for deployment events - CANDIDATE for persistent runtime",
+      "performance_score": 110.0,
+      "lines_of_code": 260,
+      "classes": ["TuDeploymentManager"],
+      "persistent_config": {
+        "watch_interval_seconds": 300,
+        "auto_rollback_on_failure": true
+      }
+    },
+    "RefinedAgentCleanup": {
+      "file_path": "refined_agent_cleanup.py",
+      "primary_function": "janitor",
+      "runtime_mode": "scheduled",
+      "justification": "Cleanup is typically scheduled (e.g., daily/weekly), not requiring 24/7 runtime",
+      "performance_score": 110.0,
+      "lines_of_code": 352,
+      "classes": ["RefinedAgentCleanup"],
+      "schedule_config": {
+        "cron": "0 2 * * *",
+        "timezone": "UTC"
+      }
+    },
+    "EmailAgentDemo": {
+      "file_path": "email_agent_demo.py",
+      "primary_function": "email_sandbox",
+      "runtime_mode": "on_demand",
+      "justification": "Demo/sandbox environment, not production service",
+      "performance_score": 110.0,
+      "lines_of_code": 470
+    }
+  },
+  "experimental_agents": {
+    "note": "60 agents marked for REMOVE in agent_analysis_report.json",
+    "removal_candidates_count": 60,
+    "reference": "See agent_analysis_report.json for full list"
+  },
+  "runtime_mode_definitions": {
+    "persistent": "Agent runs 24/7, managed by orchestrator, auto-restart on crash",
+    "on_demand": "Agent spawned when needed, terminated after task completion",
+    "scheduled": "Agent runs on cron schedule",
+    "event_driven": "Agent triggered by Pub/Sub, webhooks, or Team Bus messages",
+    "library": "Not a runtime service, used as import/base class"
+  },
+  "deployment_notes": {
+    "current_state": "No agents currently running persistently - ALL are on-demand or event-driven",
+    "recommendation": "Start with 2 persistent agents (AgentMonitor, Deployment) and measure impact",
+    "hypothesis_test": "Run A/B test: persistent vs on-demand for AgentMonitor to validate latency improvement",
+    "next_steps": [
+      "Instrument core_agent_orchestrator.py with metrics collection",
+      "Run 7-day trial with AgentMonitor in persistent mode",
+      "Measure: uptime %, latency, resource usage, error rate",
+      "Apply KIO framework (Keep/Integrate/Omit) based on NNP score"
+    ]
       "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/workflow_configuration_agent.py",
       "primary_function": "workflow",
       "classes": [
