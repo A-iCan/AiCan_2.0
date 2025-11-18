@@ -56,7 +56,7 @@
 ### CG Orchestrator
 - ✅ Skeleton structure
 - ✅ Message schema handling
-- ❌ **NOT IMPLEMENTED:** GitHub Issue #525 read/write
+- ❌ **NOT IMPLEMENTED:** GitHub Issue #216 read/write
 - ❌ **NOT IMPLEMENTED:** Actual bus polling loop
 - ❌ **NOT IMPLEMENTED:** Error handling & retries
 - **Status:** Code structure exists but integration incomplete
@@ -77,7 +77,7 @@
 - ❌ No agent discovery or health monitoring
 - **Status:** Future work
 
-### GitHub Issue #525 Integration
+### GitHub Issue #216 Integration
 - ❌ Cannot read comments programmatically
 - ❌ Cannot extract fenced ```bus``` blocks
 - ❌ Cannot post bus messages to Issue
@@ -236,7 +236,7 @@ Testing:               15% ███░░░░░░░░░░░░░░�
 ### P0 (Blocking)
 1. Fix pytest execution (install dependencies in CI)
 2. Run test suite and fix failures
-3. Test GitHub Issue #525 integration end-to-end
+3. Test GitHub Issue #216 integration end-to-end
 
 ### P1 (High Value)
 4. Collect H1/E1 baseline data (n=30 manual setups)
@@ -257,7 +257,7 @@ Testing:               15% ███░░░░░░░░░░░░░░�
 - **Statistical Validation:** `aican/science/statistical_validation.py`
 - **Bus Protocol:** `docs/cg_bus_protocol.md`
 - **Anti-Hallucination:** `CLAUDE.md § Critical Lesson`
-- **Issue #525:** https://github.com/A-iCan/AiCan_2.0/issues/525
+- **Issue #216:** https://github.com/A-iCan/AiCan_2.0/issues/216
 
 ---
 

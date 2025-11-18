@@ -16,10 +16,8 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from aican.orchestration.cg_orchestrator import (
+from aican.orchestrator.cg_orchestrator import (
     CGOrchestrator,
-    CGOrchestratorConfig,
-    BUS_ISSUE_URL,
 )
 from aican.orchestrator.bus_schema_v3 import BusMessageV3, MessageType, Priority, Actor
 
