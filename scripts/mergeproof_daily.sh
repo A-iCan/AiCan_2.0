@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # MergeProof Daily Monetization Sprint Runner
 # Run this script every day to get your prioritized monetization actions
+# [A]iCan Scientific Method - Revenue Engine
 
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+cd "$PROJECT_ROOT"
 
 echo "╔═══════════════════════════════════════════════════════════════╗"
 echo "║  MergeProof Daily Monetization Sprint                        ║"
@@ -12,27 +18,31 @@ echo ""
 
 # Check dependencies
 echo "🔍 Checking dependencies..."
-if ! command -v python &> /dev/null; then
-    echo "❌ Python not found. Please install Python 3.10+"
+if ! command -v python3 &> /dev/null; then
+    echo "❌ Python 3 not found. Please install Python 3.10+"
     exit 1
 fi
 
 # Ensure PyYAML is installed
-echo "📦 Ensuring PyYAML is installed..."
-pip install -q PyYAML 2>/dev/null || {
-    echo "⚠️  PyYAML installation failed. Trying user install..."
-    pip install --user -q PyYAML || {
-        echo "❌ Could not install PyYAML. Please install manually: pip install PyYAML"
-        exit 1
+if ! python3 -c "import yaml" 2>/dev/null; then
+    echo "⚠️  PyYAML not installed. Installing..."
+    pip install -q PyYAML 2>/dev/null || {
+        echo "⚠️  PyYAML installation failed. Trying user install..."
+        pip install --user -q PyYAML || {
+            echo "❌ Could not install PyYAML. Please install manually: pip install PyYAML"
+            exit 1
+        }
     }
-}
+fi
 
+echo "✅ Dependencies OK"
 echo ""
+
 echo "🚀 Running MergeProof Monetization Sprint Engine..."
 echo ""
 
 # Run the monetization sprint engine
-python scripts/monetization_sprint.py
+python3 scripts/monetization_sprint.py
 
 echo ""
 echo "═══════════════════════════════════════════════════════════════"
@@ -60,6 +70,13 @@ echo "════════════════════════�
 echo ""
 echo "💡 PRO TIP: The #1 ranked experiment (highest EV/hour) should"
 echo "   be your FIRST action today. Maximum leverage for your time."
+echo ""
+echo "📊 View Top P0 Tasks (if jq installed):"
+echo "   cat DevAge/monetization/_generated/monetization_plan_*.json | jq -r '.experiments_ranked[] | \"[\(.channel)] EV: $\(.ev_per_hour)/hr | Revenue: $\(.expected_revenue)\"'"
+echo ""
+echo "⚠️  SCIENTIFIC NOTE: Current probabilities are optimistic (2-3× industry average)."
+echo "   Use conservative estimates for planning until n≥30 samples collected."
+echo "   See: DevAge/monetization/SCIENTIFIC_VALIDATION_REPORT.md"
 echo ""
 echo "✅ Daily sprint complete. Now execute and log results!"
 echo ""
