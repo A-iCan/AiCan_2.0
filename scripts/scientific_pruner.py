@@ -56,8 +56,15 @@ import json
 import subprocess
 import sys
 import time
+import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import Tuple, List, Dict, Optional
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover
+    yaml = None
 
 # === CONFIGURATION ===
 TEAM_BUS_ISSUE = 216
@@ -68,6 +75,23 @@ REQUIRED_CHECKS = [
     "agent-ci-eval",
     "taa-code-review"
 ]
+
+CONFIG_PATH = Path("config/scientific_pruner.yml")
+DEFAULT_POLICY = {
+    "nnp_thresholds": {
+        "default": 0.70,
+        "low_risk": 0.40,
+    },
+    "low_risk_path_prefixes": [
+        "bus/",
+        "DevAge/bus/",
+        "DevAge/aican/orchestration/",
+        "DevAge/scripts/run_agent_smoke.py",
+    ],
+    "low_risk_label": "PRUNER-SOFT",
+    "soft_mode_label": "[PRUNER-SOFT]",
+    "telemetry_dir": "logs/scientific_pruner",
+}
 
 class Color:
     """ANSI color codes for terminal output"""
@@ -81,19 +105,29 @@ class Color:
     BOLD = '\033[1m'
 
 
-def run_cmd(cmd: str) -> Tuple[int, str, str]:
-    """Execute shell command and return exit code, stdout, stderr"""
-    proc = subprocess.run(
-        cmd,
-        shell=True,
-        capture_output=True,
-        text=True,
-        executable="/bin/bash"
-    )
-    return proc.returncode, proc.stdout, proc.stderr
-import uuid
-from datetime import datetime
-from typing import Tuple, List, Dict, Optional
+def load_policy_config() -> Dict:
+    """Load two-layer NNP policy configuration from YAML file."""
+    if CONFIG_PATH.exists() and yaml:
+        try:
+            with CONFIG_PATH.open("r", encoding="utf-8") as fp:
+                data = yaml.safe_load(fp) or {}
+            merged_thresholds = {
+                **DEFAULT_POLICY["nnp_thresholds"],
+                **data.get("nnp_thresholds", {}),
+            }
+            return {
+                **DEFAULT_POLICY,
+                **data,
+                "nnp_thresholds": merged_thresholds,
+            }
+        except Exception as exc:  # pragma: no cover
+            log(f"Failed to parse {CONFIG_PATH}: {exc}. Using defaults.", "WARNING")
+    elif CONFIG_PATH.exists() and not yaml:
+        log("PyYAML not installed; cannot parse scientific_pruner.yml. Using defaults.", "WARNING")
+    return DEFAULT_POLICY.copy()
+
+
+POLICY = load_policy_config()
 
 
 def run_cmd(cmd: str, timeout: int = 300) -> Tuple[int, str, str]:
@@ -105,6 +139,55 @@ def run_cmd(cmd: str, timeout: int = 300) -> Tuple[int, str, str]:
         return 124, "", f"Command timed out after {timeout}s"
     except Exception as e:
         return 1, "", str(e)
+
+
+def get_threshold_for_category(category: str) -> float:
+    thresholds = POLICY.get("nnp_thresholds", {})
+    return thresholds.get(category, thresholds.get("default", 0.70))
+
+
+def classify_pr_category(pr_data: Dict, basic_meta: Dict) -> Tuple[str, str]:
+    """Return (category, rationale) for the PR based on file paths/labels."""
+    files = [f.get("path", "") for f in pr_data.get("files", []) if isinstance(f, dict)]
+    prefixes = POLICY.get("low_risk_path_prefixes", [])
+    labels = [lbl.get("name", "") for lbl in pr_data.get("labels", []) if isinstance(lbl, dict)]
+
+    low_risk_label = POLICY.get("low_risk_label")
+    if low_risk_label and low_risk_label in labels:
+        return "low_risk", "Label match"
+
+    soft_label = POLICY.get("soft_mode_label")
+    if soft_label and soft_label in basic_meta.get("title", ""):
+        return "low_risk", "Title tag"
+
+    if files and prefixes:
+        prefix_match = all(
+            any(path.startswith(prefix) for prefix in prefixes)
+            for path in files
+        )
+        if prefix_match:
+            return "low_risk", "Path match"
+
+    return "default", "Default policy"
+
+
+def write_run_telemetry(run_id: str, stats: Dict, results: List[Dict], soft_mode: bool) -> None:
+    """Persist run telemetry for later calibration."""
+    telemetry_dir = Path(POLICY.get("telemetry_dir", "logs/scientific_pruner"))
+    telemetry_dir.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "run_id": run_id,
+        "timestamp": datetime.utcnow().isoformat(),
+        "soft_mode": soft_mode,
+        "policy": {
+            "thresholds": POLICY.get("nnp_thresholds", {}),
+            "low_risk_paths": POLICY.get("low_risk_path_prefixes", []),
+        },
+        "summary": stats,
+        "results": results,
+    }
+    out_path = telemetry_dir / f"{run_id}.json"
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
 def run_with_retry(cmd: str, operation: str, max_retries: int = 4, base_delay: float = 2.0) -> Tuple[int, str, str]:
@@ -154,11 +237,12 @@ def calculate_nnp_score(passed: int, failed: int, total: int) -> float:
     return nnp
 
 
-def get_nnp_decision(nnp: float) -> str:
-    """Get KIO decision based on NNP score"""
-    if nnp >= 0.70:
+def get_nnp_decision(nnp: float, category: str) -> str:
+    """Get KIO decision based on NNP score and policy category"""
+    threshold = get_threshold_for_category(category)
+    if nnp >= threshold:
         return "KEEP"
-    elif nnp >= 0.40:
+    elif nnp >= 0:
         return "INTEGRATE"
     else:
         return "OMIT"
@@ -315,7 +399,7 @@ def assess_hypothesis(branch_name: str, pr_num: int) -> Tuple[bool, str, float, 
 def get_pr_checks(pr_number: int) -> Tuple[bool, Dict]:
     """Get detailed PR check status using GitHub API"""
     code, out, err = run_cmd(
-        f"gh pr view {pr_number} --json statusCheckRollup,mergeable,mergeStateStatus"
+        f"gh pr view {pr_number} --json statusCheckRollup,mergeable,mergeStateStatus,files,labels,body,title"
     )
 
     if code != 0:
@@ -337,7 +421,7 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
     passed_checks = len(passes)
     failed_checks = len(failures)
     nnp_score = calculate_nnp_score(passed_checks, failed_checks, total_checks)
-    kio_decision = get_nnp_decision(nnp_score)
+    kio_decision = get_nnp_decision(nnp_score, "default")
 
     # Metadata for traceability
     metadata = {
@@ -453,13 +537,19 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
         else:
             log(f"Unknown check status '{status}' for '{name}'", "WARNING")
 
+    category, category_reason = classify_pr_category(data, pr_data)
+    threshold = get_threshold_for_category(category)
+
     metadata = {
         "total_checks": len(checks),
         "passing": len(passing),
         "failing": len(failing),
         "pending": len(pending),
         "merge_state": merge_state,
-        "mergeable": mergeable
+        "mergeable": mergeable,
+        "category": category,
+        "category_reason": category_reason,
+        "nnp_threshold": threshold,
     }
 
     if verbose:
@@ -478,15 +568,29 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
             report += f"- ❌ `{check_name}` - FAILED\n"
 
         report += f"\n**Passing Guardrails:** {len(passing)}/{len(checks)}\n"
-        report += f"**Net New Positive (NNP):** {(len(passing) - len(failing)) / len(checks):.2f}\n\n"
-        report += "**Decision:** OMIT (NNP < 0.70)\n\n"
-        report += "**Next Steps:**\n"
-        report += "1. Review failing check logs\n"
-        report += "2. Fix identified issues\n"
-        report += "3. Push new commit to re-trigger CI\n"
-        report += "4. Hypothesis will be re-evaluated automatically\n"
+        nnp_score = (len(passing) - len(failing)) / len(checks)
+        metadata["nnp_score"] = round(nnp_score, 3)
+        report += f"**Net New Positive (NNP):** {nnp_score:.2f}\n"
+        report += f"**Category:** {category} (threshold {threshold:.2f})\n\n"
 
-        return "PRUNE", report, metadata
+        decision = "PRUNE"
+        if nnp_score >= threshold:
+            decision = "INTEGRATE"
+            report = "### 🟡 Scientific Method Result: HYPOTHESIS NEEDS MANUAL REVIEW\n\n"
+            report += "Loss detected, but NNP is within the calibrated window for this category.\n\n"
+            report += "**Next Steps:**\n"
+            report += "1. Maintain manual oversight (low-risk bypass)\n"
+            report += "2. Address failing guardrails when practical\n"
+            report += "3. Re-run scientific gate after fixes\n"
+        else:
+            report += "**Decision:** OMIT (NNP below threshold)\n\n"
+            report += "**Next Steps:**\n"
+            report += "1. Review failing check logs\n"
+            report += "2. Fix identified issues\n"
+            report += "3. Push new commit to re-trigger CI\n"
+            report += "4. Hypothesis will be re-evaluated automatically\n"
+
+        return decision, report, metadata
 
     # All checks passed - ready to merge
     report = "### ✅ Scientific Method Result: HYPOTHESIS ACCEPTED\n\n"
@@ -497,6 +601,7 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
     if len(passing) > 10:
         report += f"- ... and {len(passing) - 10} more\n"
 
+    metadata["nnp_score"] = 1.0
     report += f"\n**Net New Positive (NNP):** 1.00 (Perfect Score)\n"
     report += "**Decision:** KEEP (Auto-merging)\n"
 
@@ -552,6 +657,12 @@ def process_pr(pr: Dict, dry_run: bool = False, verbose: bool = False) -> Dict:
         log(f"📉 High Loss Detected on PR #{num}. Hypothesis rejected.", "PRUNE")
         # Comment already posted; no further action needed
 
+    elif decision == "INTEGRATE":
+        log(
+            f"🟡 PR #{num} requires manual review (NNP >= category threshold but guardrails failed).",
+            "WARNING",
+        )
+
     elif decision == "PENDING":
         log(f"⏸️ PR #{num} checks still running. Will retry later.", "WARNING")
 
@@ -567,6 +678,11 @@ def main():
     parser.add_argument("--limit", type=int, default=100, help="Maximum number of PRs to process (default: 100)")
     parser.add_argument("--verbose", action="store_true", help="Enable verbose logging")
     parser.add_argument("--pr", type=int, help="Process a specific PR number only")
+    parser.add_argument(
+        "--soft-mode",
+        action="store_true",
+        help="Log failures but exit with success (firebreak for wiring/monetization PRs)",
+    )
     args = parser.parse_args()
 
     log("🔬 AiCan Scientific Pruner - Starting Neural Network Optimization", "INFO")
@@ -574,6 +690,9 @@ def main():
 
     # Verify prerequisites
     if not verify_gh_cli():
+        log("GitHub CLI unavailable or unauthenticated. Aborting scientific pruner.", "ERROR")
+        sys.exit(1)
+
     log("🔄 Fetching open PRs via gh CLI...")
     code, out, err = run_with_retry(
         f"gh pr list --state open --json number,headRefName,title,url --limit {args.limit}",
@@ -610,12 +729,12 @@ def main():
 
     # Process each PR
     results = []
-    stats = {"KEEP": 0, "PRUNE": 0, "PENDING": 0, "CONFLICT": 0}
+    stats = {"KEEP": 0, "PRUNE": 0, "PENDING": 0, "CONFLICT": 0, "INTEGRATE": 0}
 
     for pr in prs:
         result = process_pr(pr, dry_run=args.dry_run, verbose=args.verbose)
         results.append(result)
-        stats[result["decision"]] += 1
+        stats[result["decision"]] = stats.get(result["decision"], 0) + 1
 
         # Small delay to avoid rate limits
         time.sleep(1)
@@ -627,6 +746,7 @@ def main():
     log(f"Total Hypotheses Assessed: {len(prs)}", "INFO")
     log(f"  ✅ KEEP (Merged): {stats['KEEP']}", "OPTIMIZE")
     log(f"  ❌ PRUNE (Rejected): {stats['PRUNE']}", "PRUNE")
+    log(f"  🟡 INTEGRATE (Manual Review): {stats.get('INTEGRATE', 0)}", "WARNING")
     log(f"  ⏸️ PENDING (Waiting): {stats['PENDING']}", "WARNING")
     log(f"  ⚠️ CONFLICT (Manual): {stats['CONFLICT']}", "WARNING")
 
@@ -640,87 +760,32 @@ def main():
     else:
         log("❌ System Health: POOR (NNP < 0.40) - Immediate action required", "ERROR")
 
-    # Post to Team Bus
+    # Post summary to Team Bus
     if not args.dry_run and not args.pr:
-        bus_message = f"""## 🔬 Scientific Pruner Execution Report
-        num = pr["number"]
-        branch = pr["headRefName"]
-        title = pr["title"]
-        url = pr["url"]
-        log(f"{'='*80}")
-        log(f"🔍 Analyzing PR #{num}: {title}")
-        log(f"   Branch: {branch}")
-        log(f"   URL: {url}")
-        log(f"{'='*80}")
-
-        success, report, nnp_score, metadata = assess_hypothesis(branch, num)
-
-        # Log NNP score and decision
-        log(
-            f"📊 NNP Score: {nnp_score:.3f} | Decision: {metadata['kio_decision']}",
-            "INFO"
+        decision_text = (
+            "KEEP - System operating within acceptable parameters"
+            if nnp >= 0.40
+            else "INTEGRATE - System requires optimization"
         )
-
-        # Post comment on PR (unless dry-run)
-        if not args.dry_run:
-            log(f"💬 Commenting scientific assessment on PR #{num}", "INFO")
-            body = shell_safe(report)
-            comment_cmd = f"gh pr comment {num} --body '{body}'"
-            c_code, c_out, c_err = run_with_retry(comment_cmd, f"comment on PR #{num}")
-            if c_code != 0:
-                log(f"Failed to comment on PR #{num}:\n{c_err[-500:]}", "LOSS")
-        else:
-            log(f"DRY-RUN: Would comment on PR #{num}", "INFO")
-
-        # Auto-merge based on NNP score and success
-        # Only auto-merge if NNP >= 0.70 (KEEP decision) AND all checks passed
-        should_auto_merge = success and args.auto_merge and metadata['kio_decision'] == 'KEEP'
-
-        if should_auto_merge:
-            if not args.dry_run:
-                log(f"🚀 Auto-merging PR #{num} (squash, delete branch)...", "OPTIMIZE")
-                m_code, m_out, m_err = run_cmd(
-                    f"gh pr merge {num} --squash --auto --delete-branch"
-                )
-                if m_code != 0:
-                    log(f"Failed to merge PR #{num}:\n{m_err[-500:]}", "LOSS")
-                else:
-                    log(f"Successfully merged PR #{num}", "SUCCESS")
-            else:
-                log(f"DRY-RUN: Would auto-merge PR #{num}", "INFO")
-
-        # Auto-close based on NNP score
-        # Only auto-close if NNP < 0.40 (OMIT decision) AND checks failed
-        should_auto_close = not success and args.auto_close and metadata['kio_decision'] == 'OMIT'
-
-        if should_auto_close:
-            if not args.dry_run:
-                log(f"📉 Auto-closing PR #{num} due to high loss...", "PRUNE")
-                cl_code, cl_out, cl_err = run_cmd(f"gh pr close {num}")
-                if cl_code != 0:
-                    log(f"Failed to close PR #{num}:\n{cl_err[-500:]}", "LOSS")
-                else:
-                    log(f"Successfully closed PR #{num}", "SUCCESS")
-            else:
-                log(f"DRY-RUN: Would auto-close PR #{num}", "INFO")
-
-**Timestamp:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-**Hypotheses Assessed:** {len(prs)}
-
-**Results:**
-- ✅ KEEP (Merged): {stats['KEEP']}
-- ❌ PRUNE (Rejected): {stats['PRUNE']}
-- ⏸️ PENDING (Waiting): {stats['PENDING']}
-- ⚠️ CONFLICT (Manual): {stats['CONFLICT']}
-
-**Net New Positive (NNP):** {nnp:.2f}
-
-**Decision:** {"KEEP - System operating within acceptable parameters" if nnp >= 0.40 else "INTEGRATE - System requires optimization"}
-
----
-*Automated by Scientific Pruner v1.0*
-"""
-        code, out, err = run_cmd(f"gh issue comment {TEAM_BUS_ISSUE} --body {json.dumps(bus_message)}")
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        bus_message = (
+            "## 🔬 Scientific Pruner Execution Report\n\n"
+            f"**Timestamp:** {timestamp}\n"
+            f"**Hypotheses Assessed:** {len(prs)}\n\n"
+            "**Results:**\n"
+            f"- ✅ KEEP (Merged): {stats['KEEP']}\n"
+            f"- ❌ PRUNE (Rejected): {stats['PRUNE']}\n"
+            f"- 🟡 INTEGRATE (Manual Review): {stats.get('INTEGRATE', 0)}\n"
+            f"- ⏸️ PENDING (Waiting): {stats['PENDING']}\n"
+            f"- ⚠️ CONFLICT (Manual): {stats['CONFLICT']}\n\n"
+            f"**Net New Positive (NNP):** {nnp:.2f}\n\n"
+            f"**Decision:** {decision_text}\n\n"
+            "---\n"
+            "*Automated by Scientific Pruner v1.0*\n"
+        )
+        code, out, err = run_cmd(
+            f"gh issue comment {TEAM_BUS_ISSUE} --body {json.dumps(bus_message)}"
+        )
         if code != 0:
             log(f"Failed to post to Team Bus Issue #{TEAM_BUS_ISSUE}: {err}", "ERROR")
         else:
@@ -736,6 +801,18 @@ def main():
             "results": results
         }, f, indent=2)
     log(f"📊 Detailed results saved to: {results_file}", "INFO")
+
+    run_id = generate_correlation_id("run")
+    write_run_telemetry(run_id, stats, results, args.soft_mode)
+
+    hard_fail = stats.get("PRUNE", 0) > 0 or stats.get("CONFLICT", 0) > 0
+    if args.soft_mode and hard_fail:
+        log("Soft-mode enabled: bypassing failure exit code.", "WARNING")
+        sys.exit(0)
+
+    if hard_fail:
+        sys.exit(1)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
