@@ -1,49 +1,50 @@
 # Actionable Summary — Environment & Test Readiness (18 Nov 2025)
 
 ## Immediate Priority (Do Now)
-1. **ConfigManager path handling (P0)**
-   - Issue: `ConfigManager` writes to `/home/runner/...`, which does not exist locally.
-   - Action: Parameterize config root (e.g., default to repo-local `.cache/config`).
-   - Test: Re-run `tests/test_88_comprehensive.py::TestCoreInfrastructure::test_04_configuration_loading` until it passes.
+1. **Coverage gate strategy (P0)**
+   - Coverage currently 6.73% vs fail-under 60%.
+   - Decide whether to (a) narrow coverage scope to exercised modules or (b) expand tests incrementally.
+   - Without this decision, CI will continue to fail despite 88/88 test success.
 
-2. **Async teardown fix (P0)**
-   - Issue: `cleanup_test_environment` assumes an active event loop; Python 3.13 raises `RuntimeError`.
-   - Action: Guard teardown with `try/except` and create a loop when absent.
-   - Test: Ensure `test_06`–`test_09` tear down cleanly.
+2. **Lock down ConfigManager defaults (P0)**
+   - Now portable via `AICAN_CONFIG_DIR` and repo-local fallback.
+   - Ensure CI sets `AICAN_CONFIG_DIR` explicitly to avoid accidental writes.
 
-3. **Document test limitations (P0)**
-   - Clarify that the 88-test suite currently halts at 10% locally.
-   - Update scientific claims to reflect actual pass counts (8/88 at time of test).
+3. **Document test procedure (P0)**
+   - Update README/CI docs with `setup_environment.sh` + pytest command to make reproduction trivial.
 
 ## Short-Term (This Week)
-4. **Stabilize comprehensive suite (H4, 2h)**
-   - After P0 fixes, run entire `tests/test_88_comprehensive.py` and capture new baseline.
-   - Target: ≥ 80/88 tests passing locally.
+4. **Coverage tuning (H4, 2h)**
+   - Option A: Use `--cov` include filters so only exercised modules count.
+   - Option B: Add smoke tests targeting critical modules to raise coverage >60%.
 
-5. **Automate environment verification (H1, 1h)**
-   - Extend `setup_environment.sh` to optionally run a smoke subset (e.g., top 10 tests) and assert success.
+5. **Setup script enhancements (H1, 1h)**
+   - Add optional `--smoke` flag to run a quick subset and exit non-zero on failure.
+   - Emit summarized dependency versions for auditing.
 
-6. **Update reports & pipeline (H2, 4h)**
-   - Commit `ENVIRONMENT_ASSESSMENT_2025-11-18.md` and this summary.
-   - Wire setup script + smoke tests into CI (Cloud Build Stage 0 or GitHub Actions when re-enabled).
+6. **CI integration (H2, 3h)**
+   - Wire `setup_environment.sh` + smoke subset into Cloud Build Stage 0.
+   - Store artifacts (e.g., `.env_status.json`) for traceability.
 
 ## Medium-Term (This Month)
-7. **Full test coverage expansion (H2)**
-   - Add missing fixtures/mocks so the entire 88-test matrix passes locally and in CI.
+7. **Full coverage roadmap (H2)**
+   - Prioritize modules for new tests (agents, orchestrator, monetization).
+   - Track progress until ≥60% target is realistic.
 
-8. **LLM integration validation (H3)**
-   - Ensure OpenAI/Anthropic keys can be mocked or injected in tests without external calls.
+8. **Async fixture modernization (H3)**
+   - `tests/conftest.py` still triggers `pytest-asyncio` deprecation warnings.
+   - Update fixtures to recommended pattern to avoid future breakage.
 
 9. **Graceful degradation (H5)**
-   - Harden ConfigManager and async helpers to fall back automatically when optional services (Redis, Cloud Run) are absent.
+   - Continue hardening ConfigManager + async helpers to handle missing services by default.
 
 ## Status Snapshot
 | Metric | Value |
 |--------|-------|
-| Dependencies | ✅ Installed |
-| Tests attempted | 9/88 executed (8 passed, 1 failed, 4 errors) |
 | Setup script | ✅ `scripts/setup_environment.sh` |
-| Reports | ✅ `ENVIRONMENT_ASSESSMENT_2025-11-18.md`, ✅ `ACTIONABLE_SUMMARY_2025-11-18.md` |
+| Tests | ✅ 88/88 pass locally |
+| Coverage | ❌ 6.73% (<60 fail-under) |
 | Branch | `claude/assess-code-environment-016T1inFXSbHaqtoHMVWn9RG` |
+| Latest commit | `1360d1b2a` (ConfigManager + teardown fix) |
 
-**Readiness Verdict:** Environment automation in place, but comprehensive test suite requires configuration and teardown fixes before KEEP-level claims are valid.
+**Readiness Verdict:** Tests are finally passing locally, but CI will continue to fail on coverage until we either focus the measurement or raise real coverage. This is the next gating item before KEEP-level environment readiness can be claimed.
