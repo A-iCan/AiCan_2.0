@@ -1,195 +1,251 @@
 #!/usr/bin/env python3
 """
-monetization_sprint.py
-
-[A]iCan Dev Scientific Method – MergeProof Monetization Sprint Engine
-
-* Treats each outbound channel as a hypothesis.
-* Uses EV/hour (expected revenue per hour) as the objective.
-* Outputs:
-  * Ranked console plan
-  * JSON plan file
-  * CSV log template (for tracking real outcomes)
-
-Config: DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml
+Monetization Sprint Planner
+Ranks experiments by Expected Value (EV) per hour to maximize revenue.
 """
 
-from __future__ import annotations
-
 import csv
-import json
-from dataclasses import dataclass
+import os
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict, List, Tuple
 
-import yaml  # type: ignore[import]
-
-CONFIG_PATH = Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml")
-GENERATED_DIR = Path("DevAge/monetization/_generated")
-
-
-@dataclass
-class Experiment:
-    id: str
-    channel: str
-    description: str
-    time_cost_hours: float
-    expected_leads: float
-    prob_lead_to_call: float
-    prob_call_to_deal: float
-    avg_deal_revenue: float
-
-    @property
-    def expected_revenue(self) -> float:
-        return (
-            self.expected_leads
-            * self.prob_lead_to_call
-            * self.prob_call_to_deal
-            * self.avg_deal_revenue
-        )
-
-    @property
-    def ev_per_hour(self) -> float:
-        if self.time_cost_hours <= 0:
-            return 0.0
-        return self.expected_revenue / self.time_cost_hours
-
-    def to_plan_dict(self) -> Dict[str, Any]:
-        return {
-            "id": self.id,
-            "channel": self.channel,
-            "description": self.description,
-            "time_cost_hours": self.time_cost_hours,
-            "expected_leads": self.expected_leads,
-            "prob_lead_to_call": self.prob_lead_to_call,
-            "prob_call_to_deal": self.prob_call_to_deal,
-            "avg_deal_revenue": self.avg_deal_revenue,
-            "expected_revenue": round(self.expected_revenue, 2),
-            "ev_per_hour": round(self.ev_per_hour, 2),
-        }
-
-
-def load_experiments(config_path: Path) -> List[Experiment]:
-    if not config_path.exists():
-        raise FileNotFoundError(
-            f"Config file not found: {config_path}. "
-            "Create DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml first."
-        )
-
-    with config_path.open("r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-
-    experiments_data = data.get("experiments", [])
-    experiments: List[Experiment] = []
-
-    for raw in experiments_data:
-        try:
-            exp = Experiment(
-                id=str(raw["id"]),
-                channel=str(raw["channel"]),
-                description=str(raw["description"]),
-                time_cost_hours=float(raw["time_cost_hours"]),
-                expected_leads=float(raw["expected_leads"]),
-                prob_lead_to_call=float(raw["prob_lead_to_call"]),
-                prob_call_to_deal=float(raw["prob_call_to_deal"]),
-                avg_deal_revenue=float(raw["avg_deal_revenue"]),
-            )
-            experiments.append(exp)
-        except KeyError as e:
-            raise ValueError(
-                f"Missing required field {e} in experiment config: {raw}"
-            ) from e
-
-    if not experiments:
-        raise ValueError("No experiments defined in config.")
-
-    return experiments
-
-
-def rank_experiments(experiments: List[Experiment]) -> List[Experiment]:
-    # Sort by EV/hour descending, then by expected_revenue descending
-    return sorted(
-        experiments,
-        key=lambda e: (e.ev_per_hour, e.expected_revenue),
-        reverse=True,
-    )
-
-
-def print_plan(experiments: List[Experiment]) -> None:
-    print("\n[A]iCan Monetization Sprint – MergeProof")
-    print("=======================================\n")
-    print("Ranked by EV/hour (expected revenue per hour of your time):\n")
-
-    for idx, exp in enumerate(experiments, start=1):
-        print(f"{idx}. [{exp.id}] {exp.channel}")
-        print(f"   Description      : {exp.description}")
-        print(f"   Time cost (hrs)  : {exp.time_cost_hours:.2f}")
-        print(f"   Expected leads   : {exp.expected_leads:.1f}")
-        print(f"   P(lead → call)   : {exp.prob_lead_to_call:.2f}")
-        print(f"   P(call → deal)   : {exp.prob_call_to_deal:.2f}")
-        print(f"   Avg deal revenue : ${exp.avg_deal_revenue:,.2f}")
-        print(f"   Expected revenue : ${exp.expected_revenue:,.2f}")
-        print(f"   EV/hour          : ${exp.ev_per_hour:,.2f}\n")
-
-    print(
-        "Pick the top 1–3 experiments that fit the hours you actually have TODAY, "
-        "run them, and log real outcomes in the generated CSV."
-    )
-
-
-def write_generated_files(experiments: List[Experiment]) -> None:
-    GENERATED_DIR.mkdir(parents=True, exist_ok=True)
-
-    today_str = datetime.utcnow().strftime("%Y%m%d")
-
-    plan_path = GENERATED_DIR / f"monetization_plan_{today_str}.json"
-    log_path = GENERATED_DIR / f"monetization_log_{today_str}.csv"
-
-    # JSON plan
-    plan_obj = {
-        "ts": datetime.utcnow().isoformat() + "Z",
-        "kind": "monetization.plan",
-        "plan_id": f"mergeproof_{today_str}",
-        "experiments_ranked": [e.to_plan_dict() for e in experiments],
-        "notes": (
-            "Generated by monetization_sprint.py using EV/hour ranking. "
-            "Use the CSV log to record real outcomes and update the YAML config over time."
-        ),
+# Experiment definitions with time estimates and conversion assumptions
+EXPERIMENTS = [
+    {
+        "id": "E1",
+        "name": "HN Post - Show HN: AiCan Studio",
+        "description": "Post 'Show HN' on Hacker News about AiCan Studio",
+        "time_hours": 0.5,
+        "reach": 5000,  # Estimated HN views
+        "ctr": 0.05,  # 5% click-through rate
+        "conversion_rate": 0.02,  # 2% conversion (100 signups)
+        "lifetime_value": 228,  # $19/mo * 12 months
+        "platform": "HackerNews",
+        "type": "post"
+    },
+    {
+        "id": "E2",
+        "name": "Reddit r/entrepreneur Post",
+        "description": "Post in r/entrepreneur about AI agent automation",
+        "time_hours": 0.75,
+        "reach": 3000,
+        "ctr": 0.04,
+        "conversion_rate": 0.015,
+        "lifetime_value": 228,
+        "platform": "Reddit",
+        "type": "post"
+    },
+    {
+        "id": "E3",
+        "name": "LinkedIn DMs to 50 Prospects",
+        "description": "Personalized LinkedIn DMs to 50 target creators",
+        "time_hours": 2.0,
+        "reach": 50,
+        "ctr": 0.60,  # High for DMs
+        "conversion_rate": 0.10,  # 10% conversion (5 signups)
+        "lifetime_value": 228,
+        "platform": "LinkedIn",
+        "type": "dm"
+    },
+    {
+        "id": "E4",
+        "name": "Twitter/X Thread",
+        "description": "Post a thread about building AI agents",
+        "time_hours": 0.5,
+        "reach": 2000,
+        "ctr": 0.03,
+        "conversion_rate": 0.01,
+        "lifetime_value": 228,
+        "platform": "Twitter",
+        "type": "post"
+    },
+    {
+        "id": "E5",
+        "name": "Indie Hackers Post",
+        "description": "Post in Indie Hackers community",
+        "time_hours": 0.5,
+        "reach": 1500,
+        "ctr": 0.06,
+        "conversion_rate": 0.02,
+        "lifetime_value": 228,
+        "platform": "IndieHackers",
+        "type": "post"
+    },
+    {
+        "id": "E6",
+        "name": "Product Hunt Launch Prep",
+        "description": "Prepare and schedule Product Hunt launch",
+        "time_hours": 3.0,
+        "reach": 10000,
+        "ctr": 0.08,
+        "conversion_rate": 0.03,
+        "lifetime_value": 228,
+        "platform": "ProductHunt",
+        "type": "launch"
+    },
+    {
+        "id": "E7",
+        "name": "Email Outreach to 20 Beta Testers",
+        "description": "Personalized emails to 20 potential beta testers",
+        "time_hours": 1.5,
+        "reach": 20,
+        "ctr": 0.70,  # Very high for email
+        "conversion_rate": 0.25,  # 25% conversion (5 signups)
+        "lifetime_value": 228,
+        "platform": "Email",
+        "type": "outreach"
     }
-
-    with plan_path.open("w", encoding="utf-8") as f:
-        json.dump(plan_obj, f, indent=2)
-
-    # CSV log template
-    fieldnames = [
-        "date",
-        "experiment_id",
-        "channel",
-        "description",
-        "time_spent_hours",
-        "leads_contacted",
-        "leads_responded",
-        "calls_booked",
-        "deals_closed",
-        "revenue_realized",
-        "notes",
-    ]
-
-    with log_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-
-    print(f"\n[INFO] Wrote plan JSON to: {plan_path}")
-    print(f"[INFO] Wrote log CSV template to: {log_path}\n")
+]
 
 
-def main() -> None:
-    experiments = load_experiments(CONFIG_PATH)
-    ranked = rank_experiments(experiments)
-    print_plan(ranked)
-    write_generated_files(ranked)
+def calculate_ev(experiment: Dict) -> Tuple[float, Dict]:
+    """Calculate Expected Value (EV) and detailed metrics for an experiment."""
+    # Calculate conversions
+    clicks = experiment["reach"] * experiment["ctr"]
+    conversions = clicks * experiment["conversion_rate"]
+    
+    # Calculate revenue
+    revenue = conversions * experiment["lifetime_value"]
+    
+    # Calculate EV per hour
+    ev_per_hour = revenue / experiment["time_hours"] if experiment["time_hours"] > 0 else 0
+    
+    metrics = {
+        "clicks": clicks,
+        "conversions": conversions,
+        "revenue": revenue,
+        "ev_per_hour": ev_per_hour
+    }
+    
+    return ev_per_hour, metrics
+
+
+def rank_experiments(experiments: List[Dict]) -> List[Tuple[Dict, float, Dict]]:
+    """Rank experiments by EV/hour."""
+    ranked = []
+    for exp in experiments:
+        ev_per_hour, metrics = calculate_ev(exp)
+        ranked.append((exp, ev_per_hour, metrics))
+    
+    # Sort by EV/hour (descending)
+    ranked.sort(key=lambda x: x[1], reverse=True)
+    return ranked
+
+
+def print_ranked_output(ranked: List[Tuple[Dict, float, Dict]]):
+    """Print ranked experiments in a readable format."""
+    print("\n" + "="*80)
+    print("MONETIZATION SPRINT PLANNER - RANKED BY EV/HOUR")
+    print("="*80)
+    print(f"\nGenerated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    
+    for rank, (exp, ev_per_hour, metrics) in enumerate(ranked, 1):
+        print(f"#{rank} - {exp['name']}")
+        print(f"  Platform: {exp['platform']} | Type: {exp['type']}")
+        print(f"  Time: {exp['time_hours']} hours")
+        print(f"  Reach: {exp['reach']:,} | CTR: {exp['ctr']*100:.1f}% | Conversion: {exp['conversion_rate']*100:.1f}%")
+        print(f"  Expected: {metrics['clicks']:.0f} clicks → {metrics['conversions']:.1f} conversions")
+        print(f"  Revenue: ${metrics['revenue']:,.2f}")
+        print(f"  ⭐ EV/Hour: ${ev_per_hour:,.2f}")
+        print()
+
+
+def create_csv_log(ranked: List[Tuple[Dict, float, Dict]], output_path: Path):
+    """Create CSV log file for tracking experiment outcomes."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    # Check if file exists to determine if we need headers
+    file_exists = output_path.exists()
+    
+    with open(output_path, 'a', newline='') as f:
+        writer = csv.writer(f)
+        
+        # Write headers if new file
+        if not file_exists:
+            writer.writerow([
+                "timestamp",
+                "experiment_id",
+                "experiment_name",
+                "platform",
+                "type",
+                "time_hours",
+                "reach",
+                "ctr",
+                "conversion_rate",
+                "expected_clicks",
+                "expected_conversions",
+                "expected_revenue",
+                "ev_per_hour",
+                "rank",
+                "executed",
+                "actual_clicks",
+                "actual_conversions",
+                "actual_revenue",
+                "notes"
+            ])
+        
+        # Write experiment data
+        for rank, (exp, ev_per_hour, metrics) in enumerate(ranked, 1):
+            writer.writerow([
+                datetime.now().isoformat(),
+                exp["id"],
+                exp["name"],
+                exp["platform"],
+                exp["type"],
+                exp["time_hours"],
+                exp["reach"],
+                exp["ctr"],
+                exp["conversion_rate"],
+                round(metrics["clicks"], 2),
+                round(metrics["conversions"], 2),
+                round(metrics["revenue"], 2),
+                round(ev_per_hour, 2),
+                rank,
+                "NO",  # Not executed yet
+                "",  # Actual clicks (to be filled)
+                "",  # Actual conversions (to be filled)
+                "",  # Actual revenue (to be filled)
+                ""  # Notes (to be filled)
+            ])
+    
+    print(f"\n✅ CSV log created: {output_path}")
+    print(f"   Log your actual outcomes in this file after executing experiments.\n")
+
+
+def main():
+    """Main execution function."""
+    # Rank experiments
+    ranked = rank_experiments(EXPERIMENTS)
+    
+    # Print ranked output
+    print_ranked_output(ranked)
+    
+    # Create CSV log
+    output_dir = Path("/Users/nguythe/DevAge/monetization/_generated")
+    today = datetime.now().strftime("%Y%m%d")
+    output_path = output_dir / f"monetization_log_{today}.csv"
+    
+    create_csv_log(ranked, output_path)
+    
+    # Print recommendations
+    print("="*80)
+    print("RECOMMENDATIONS")
+    print("="*80)
+    print("\nTop 3 experiments for TODAY (highest EV/hour):")
+    for rank, (exp, ev_per_hour, metrics) in enumerate(ranked[:3], 1):
+        total_time = sum(r[0]["time_hours"] for r in ranked[:rank])
+        print(f"  {rank}. {exp['name']} (${ev_per_hour:,.2f}/hr, {exp['time_hours']}h)")
+    
+    total_time_top3 = sum(r[0]["time_hours"] for r in ranked[:3])
+    total_ev_top3 = sum(r[1] * r[0]["time_hours"] for r in ranked[:3])
+    
+    print(f"\nTotal time for top 3: {total_time_top3:.1f} hours")
+    print(f"Total expected value: ${total_ev_top3:,.2f}")
+    print(f"\nAfter executing, log outcomes in: {output_path}")
+    print("="*80)
 
 
 if __name__ == "__main__":
     main()
+
