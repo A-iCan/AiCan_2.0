@@ -945,10 +945,8 @@ async def facebook_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="facebook",
-            published_at=None,
-            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Facebook] Failed to publish: {e}")
