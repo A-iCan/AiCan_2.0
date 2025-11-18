@@ -94,8 +94,6 @@ from aican.orchestrator.bus_schema_v3 import (
     create_ack_message
 )
 
-logger = structlog.get_logger()
-
 
 class BusClient:
     """

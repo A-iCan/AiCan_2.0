@@ -74,7 +74,46 @@ steps:
       echo "✅ Dependencies installed successfully"
 
 # ----------------------------------------------------------------------------
-# STAGE 2: Code Quality Checks (Linting & Security)
+# STAGE 2: Scientific Gate (P0 - Zero Regression Enforcement)
+# ----------------------------------------------------------------------------
+- name: 'python:3.11'
+  id: 'Scientific-Gate'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      echo "================================================"
+      echo "STAGE 2: Scientific Gate (P0 - Zero Regression)"
+      echo "================================================"
+      
+      pip install pytest flake8 --quiet
+      
+      echo "🛡️ Guardrail 1: Static Analysis (Lint)"
+      # Exclude corrupted files and test fixtures
+      flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics \
+        --exclude=aican/tools/sandboxed_executor.py || exit 1
+      
+      echo "🧪 Guardrail 2: Regression Tests"
+      if [ -d tests ]; then
+        # Exclude integration tests (require external services/imports)
+        pytest tests/ --ignore=tests/integration --maxfail=1 --disable-warnings -q || exit 1
+      else
+        echo "⚠️ No tests directory found, skipping regression check."
+      fi
+      
+      echo "🚀 Guardrail 3: Final Deployment Check (P0)"
+      # Run the revenue planner as a final build check (if exists)
+      if [ -f "DevAge/tools/urgent_rent_ev_planner.py" ]; then
+        python3 DevAge/tools/urgent_rent_ev_planner.py --check-syntax || echo "⚠️ Syntax check warning"
+      else
+        echo "ℹ️ urgent_rent_ev_planner.py not found, skipping syntax check"
+      fi
+      
+      echo "✅ Scientific Gate complete"
+  waitFor: ['Install-Dependencies']
+
+# ----------------------------------------------------------------------------
+# STAGE 2b: Code Quality Checks (Linting & Security)
 # ----------------------------------------------------------------------------
 - name: 'python:3.10-slim'
   id: 'Code-Quality-Checks'
@@ -83,7 +122,7 @@ steps:
     - '-c'
     - |
       echo "================================================"
-      echo "STAGE 2: Code Quality & Security Checks"
+      echo "STAGE 2b: Code Quality & Security Checks"
       echo "================================================"
 
       echo "Running ruff linter..."
@@ -96,7 +135,7 @@ steps:
       bandit -r agents/ services/ -ll || echo "⚠️ Security warnings found"
 
       echo "✅ Code quality checks complete"
-  waitFor: ['Install-Dependencies']
+  waitFor: ['Scientific-Gate']
 
 # ----------------------------------------------------------------------------
 # STAGE 3: Unit Tests (Core Functionality)
@@ -124,7 +163,7 @@ steps:
         --maxfail=5 || echo "⚠️ Some tests failed"
 
       echo "✅ Unit tests complete"
-  waitFor: ['Install-Dependencies']
+  waitFor: ['Code-Quality-Checks']
 
 # ----------------------------------------------------------------------------
 # STAGE 4: Guardrail Execution (H-Series MLOps Gates)

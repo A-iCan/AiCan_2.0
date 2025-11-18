@@ -16,6 +16,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs';
+import Stripe from 'stripe';
+
+// Initialize Stripe
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
+  apiVersion: '2024-11-20.acacia',
+});
 
 /**
  * Tier pricing from PRICING_TIERS.yaml
@@ -46,8 +53,17 @@ interface CreateSessionRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    // Verify authentication
+    const { userId } = auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'Unauthorized. Please sign in.' },
+        { status: 401 }
+      );
+    }
+
     const body: CreateSessionRequest = await request.json();
-    const { tier, billingPeriod, userId, successUrl, cancelUrl } = body;
+    const { tier, billingPeriod, successUrl, cancelUrl } = body;
 
     // Validate tier
     if (!tier || !['creator', 'pro'].includes(tier)) {
@@ -70,28 +86,50 @@ export async function POST(request: NextRequest) {
       ? pricing.monthly_price_usd
       : pricing.annual_price_usd;
 
-    // TODO (P1): Integrate with actual payment provider
-    // Option 1: Stripe
-    // const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-    // const session = await stripe.checkout.sessions.create({
-    //   payment_method_types: ['card'],
-    //   line_items: [{
-    //     price_data: {
-    //       currency: 'usd',
-    //       product_data: { name: pricing.name },
-    //       unit_amount: amount * 100,
-    //       recurring: { interval: billingPeriod === 'monthly' ? 'month' : 'year' },
-    //     },
-    //     quantity: 1,
-    //   }],
-    //   mode: 'subscription',
-    //   success_url: successUrl || `${process.env.NEXT_PUBLIC_BASE_URL}/success`,
-    //   cancel_url: cancelUrl || `${process.env.NEXT_PUBLIC_BASE_URL}/pricing`,
-    //   client_reference_id: userId,
-    // });
+    // Check if Stripe is configured
+    if (!process.env.STRIPE_SECRET_KEY) {
+      console.warn('STRIPE_SECRET_KEY not configured, returning stub response');
+      return NextResponse.json({
+        success: true,
+        checkoutUrl: `https://checkout.stripe.com/pay/mock-${tier}-${billingPeriod}-${Date.now()}`,
+        session: {
+          id: `cs_mock_${Date.now()}`,
+          tier,
+          amount,
+          billingPeriod,
+          currency: 'usd',
+        },
+        message: 'STUB: Stripe not configured. Set STRIPE_SECRET_KEY environment variable.',
+      });
+    }
 
-    // Option 2: Gumroad
-    // const gumroadUrl = `https://gum.co/${pricing.sku}`;
+    // Create Stripe checkout session
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [{
+        price_data: {
+          currency: 'usd',
+          product_data: { 
+            name: pricing.name,
+            description: `AiCan Studio ${pricing.name} - ${billingPeriod} subscription`,
+          },
+          unit_amount: amount * 100, // Convert to cents
+          recurring: { 
+            interval: billingPeriod === 'monthly' ? 'month' : 'year' 
+          },
+        },
+        quantity: 1,
+      }],
+      mode: 'subscription',
+      success_url: successUrl || `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: cancelUrl || `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/pricing`,
+      client_reference_id: userId,
+      metadata: {
+        tier,
+        billing_period: billingPeriod,
+        user_id: userId,
+      },
+    });
 
     // TODO (P1): Log to Cost Logger agent
     // await fetch('/api/cost-logger', {
@@ -106,20 +144,16 @@ export async function POST(request: NextRequest) {
     //   }),
     // });
 
-    // Stub response - return mock checkout URL
-    const mockCheckoutUrl = `https://checkout.stripe.com/pay/mock-${tier}-${billingPeriod}-${Date.now()}`;
-
     return NextResponse.json({
       success: true,
-      checkoutUrl: mockCheckoutUrl,
+      checkoutUrl: session.url,
       session: {
-        id: `cs_mock_${Date.now()}`,
+        id: session.id,
         tier,
         amount,
         billingPeriod,
         currency: 'usd',
       },
-      message: 'STUB: Actual payment integration pending (P1)',
     });
 
   } catch (error) {

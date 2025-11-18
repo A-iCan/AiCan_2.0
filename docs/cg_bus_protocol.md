@@ -311,7 +311,11 @@ python3 -m aican.orchestrator.cg_orchestrator \
 - **Bus Client:** `aican/orchestrator/bus_client.py`
 - **CG Orchestrator:** `aican/orchestrator/cg_orchestrator.py`
 - **Coordination Helpers:** `aican/orchestrator/coordination_dispatch.py`
+<<<<<<< HEAD
 - **Issue #216
+=======
+- **Issue #216:** https://github.com/A-iCan/AiCan_2.0/issues/525
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 
 ## Anti-Patterns
 

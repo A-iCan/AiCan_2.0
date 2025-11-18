@@ -63,6 +63,206 @@ from aican.science.statistical_validation import (
 )
 
 
+# ============================================================================
+# Simplified API (Mission-aligned helpers)
+# ============================================================================
+
+
+def evaluate_experiment_simple(
+    experiment: "Experiment",
+    metrics_before: Dict[str, float],
+    metrics_after: Dict[str, float],
+    n_observed: int,
+) -> "ExperimentResult":
+    """
+    Simplified experiment evaluation for rapid iteration.
+
+    This is a lightweight wrapper that doesn't require full statistical
+    validation - useful for quick checks and CI gates.
+
+    Args:
+        experiment: Experiment spec with hypothesis and metrics
+        metrics_before: Baseline metric values (single values, not distributions)
+        metrics_after: Variant metric values (single values, not distributions)
+        n_observed: Number of observations
+
+    Returns:
+        ExperimentResult with KIO decision
+    """
+    regressions = []
+    improvements = []
+
+    for spec in experiment.metrics:
+        before = metrics_before.get(spec.name)
+        after = metrics_after.get(spec.name)
+        if before is None or after is None:
+            continue
+
+        delta = after - before
+        # For lower_better metrics, invert delta
+        if spec.target_direction == "lower_better":
+            delta = -delta
+
+        # Improvement if delta >= threshold
+        if delta >= spec.threshold:
+            improvements.append((spec.name, delta))
+        # Clear regression if negative delta (worse than before by any amount)
+        elif delta < 0:
+            regressions.append((spec.name, delta))
+
+    if regressions:
+        decision = KIODecision.OMIT
+        status = ExperimentStatus.REJECTED
+        reason = f"Regressions detected: {regressions}"
+    elif improvements and n_observed >= experiment.n_required:
+        decision = KIODecision.KEEP
+        status = ExperimentStatus.ACCEPTED
+        reason = f"Improvements: {improvements}, n={n_observed}"
+    else:
+        decision = KIODecision.INTEGRATE
+        status = ExperimentStatus.ANALYZING
+        reason = f"Partial improvements or insufficient samples: n={n_observed}"
+
+    note_parts = [
+        f"improvements={improvements}",
+        f"regressions={regressions}",
+        f"n={n_observed}",
+    ]
+    notes = "; ".join(note_parts)
+
+    # Calculate simple NNP: ratio of improvements to total metrics
+    total_metrics = len(experiment.metrics)
+    nnp = len(improvements) / total_metrics if total_metrics > 0 else 0.0
+
+    return ExperimentResult(
+        experiment_id=experiment.id,
+        hypothesis=experiment.hypothesis.description,
+        status=status,
+        decision=decision,
+        nnp=nnp,
+        metrics={
+            "before": metrics_before,
+            "after": metrics_after,
+            "improvements": improvements,
+            "regressions": regressions,
+        },
+        statistical_validation=None,
+        reason=reason,
+        recommendation=decision.value,
+        timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    )
+
+
+def record_experiment_simple(
+    experiment_id: str,
+    hypothesis: str,
+    metrics_before: Dict[str, float],
+    metrics_after: Dict[str, float],
+    decision: KIODecision,
+    notes: str = "",
+    workspace: str = "/home/user/AiCan_2.0"
+) -> None:
+    """
+    Simple experiment recording to registry.
+
+    Convenience function for recording experiment results without
+    full ScientificMethod class instantiation.
+
+    Args:
+        experiment_id: Experiment ID (e.g., "H1-E1")
+        hypothesis: Hypothesis description
+        metrics_before: Baseline metrics
+        metrics_after: Variant metrics
+        decision: KIO decision (KEEP/INTEGRATE/OMIT)
+        notes: Additional notes
+        workspace: Workspace path
+    """
+    registry_path = Path(workspace) / "experiments" / "registry.json"
+
+    if not registry_path.exists():
+        registry = {
+            "schema": "v1",
+            "description": "AiCan Dev Scientific Method - Experiment Registry",
+            "experiments": [],
+            "metadata": {
+                "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "last_updated": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "version": "1.0.0"
+            }
+        }
+    else:
+        with open(registry_path, 'r') as f:
+            registry = json.load(f)
+
+    # Parse experiment_id (e.g., "H1-E1" or "H1/E1")
+    parts = experiment_id.replace("/", "-").split("-")
+    hypothesis_id = parts[0] if len(parts) > 0 else "H?"
+    experiment_num = parts[1] if len(parts) > 1 else "E?"
+
+    # Try to update existing experiment
+    found = False
+    for exp in registry.get("experiments", []):
+        if exp.get("hypothesis_id") == hypothesis_id and exp.get("experiment_id") == experiment_num:
+            exp["metrics"]["outcome"] = {
+                "decision": decision.value,
+                "metrics_before": metrics_before,
+                "metrics_after": metrics_after,
+                "notes": notes,
+                "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            }
+            exp["status"] = decision.value
+            found = True
+            break
+
+    # If not found, append new
+    if not found:
+        registry.setdefault("experiments", []).append({
+            "hypothesis_id": hypothesis_id,
+            "experiment_id": experiment_num,
+            "description": hypothesis,
+            "target_surface": "Platform",
+            "status": decision.value,
+            "metrics": {
+                "before": metrics_before,
+                "after": metrics_after,
+                "outcome": {
+                    "decision": decision.value,
+                    "notes": notes
+                }
+            },
+            "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        })
+
+    registry["metadata"]["last_updated"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+    with open(registry_path, 'w') as f:
+        json.dump(registry, f, indent=2)
+
+
+# ============================================================================
+# Simplified Data Classes (Mission-aligned)
+# ============================================================================
+
+
+@dataclass
+class Hypothesis:
+    """Simple hypothesis definition (mission-aligned)."""
+    id: str                # e.g., "H1"
+    description: str       # Main hypothesis statement
+    null_hypothesis: str   # H0
+    alternative: str       # H1
+
+
+@dataclass
+class Experiment:
+    """Simple experiment definition (mission-aligned)."""
+    id: str                        # e.g., "H1-E1"
+    hypothesis: Hypothesis
+    metrics: List[MetricSpec]
+    n_required: int = 30           # Recommended default
+    risk_level: str = "low"        # "low" | "medium" | "high"
+
+
 class KIODecision(str, Enum):
     """KIO decision based on NNP score."""
     KEEP = "KEEP"  # NNP ≥ 0.70 - Deploy to production
@@ -72,12 +272,38 @@ class KIODecision(str, Enum):
 
 @dataclass
 class MetricSpec:
-    """Specification for a single metric."""
+    """
+    Specification for a single metric.
+
+    Supports both APIs:
+    - Legacy: baseline, target, direction, weight
+    - Mission-aligned: name, target_direction, threshold, baseline (optional)
+    """
     name: str
-    baseline: float
-    target: float
-    direction: str  # "higher_is_better" or "lower_is_better"
+
+    # Mission-aligned API (primary)
+    target_direction: Optional[str] = None  # "higher_better" or "lower_better"
+    threshold: Optional[float] = None       # minimal improvement threshold
+
+    # Legacy API (backward compatibility)
+    baseline: Optional[float] = None
+    target: Optional[float] = None
+    direction: Optional[str] = None  # "higher_is_better" or "lower_is_better"
     weight: float = 1.0  # Weight for NNP calculation
+
+    def __post_init__(self):
+        """Normalize field names for compatibility."""
+        # If using legacy 'direction', map to 'target_direction'
+        if self.direction and not self.target_direction:
+            self.target_direction = self.direction.replace("_is_", "_")
+
+        # If using legacy API without target_direction, set it
+        if not self.target_direction and self.direction:
+            self.target_direction = self.direction
+
+        # Default to higher_better if not specified
+        if not self.target_direction:
+            self.target_direction = "higher_better"
 
 
 @dataclass
