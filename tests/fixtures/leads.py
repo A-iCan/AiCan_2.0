@@ -241,6 +241,7 @@ REAL_LEAD_SAMPLES: List[Dict[str, Any]] = [
     },
 
     # Add more samples to reach n=30 (abbreviated for brevity)
+] + [
     {
         "lead_id": f"L{str(i).zfill(3)}",
         "company": f"Company {i}",
