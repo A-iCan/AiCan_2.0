@@ -141,16 +141,6 @@ def assess_hypothesis(branch_name: str) -> Tuple[bool, str]:
     return True, "\n".join(report_lines)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Prune/assess open PRs via [A]iCan Scientific Method.")
-    parser.add_argument(
-        "--auto-merge",
-        action="store_true",
-        help="If set, auto-merge PRs that pass all guardrails (squash, delete branch)."
-from datetime import datetime
-from typing import List, Tuple
-
-
 def run_cmd(cmd: str) -> Tuple[int, str, str]:
     """Execute command and return (exit_code, stdout, stderr)"""
     try:
