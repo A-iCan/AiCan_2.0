@@ -298,7 +298,6 @@ def main() -> None:
     parser.add_argument(
         "--auto-close",
         action="store_true",
-        help="If set, auto-close PRs that fail guardrails. By default, they are only commented on."
         help="Auto-close PRs that fail guardrails."
     )
     parser.add_argument(
@@ -339,46 +338,22 @@ def main() -> None:
         sys.exit(1)
 
     if not prs:
-        log("No open PRs to process. Exiting.", "IDLE")
-        return
-
-        log(f"Failed to parse JSON from gh pr list: {e}", "LOSS")
-        sys.exit(1)
-
-    if not prs:
         log("No open PRs to process. Exiting.", "INFO")
         return
 
     log(f"Found {len(prs)} open PR(s) to assess.")
+
+    if args.list_only:
+        log("Listing PRs (--list-only mode):")
+        for pr in prs:
+            print(f"  PR #{pr['number']}: {pr['headRefName']} - {pr['title']}")
+        return
 
     for pr in prs:
         num = pr["number"]
         branch = pr["headRefName"]
         title = pr["title"]
         url = pr["url"]
-        log(f"🔍 Analyzing PR #{num}: {title} ({url})")
-
-        success, report = assess_hypothesis(branch)
-
-        # Post a comment with the scientific assessment
-        log(f"💬 Commenting scientific result on PR #{num}", "INFO")
-        escaped_report = report.replace("'", "'\\''")
-        comment_cmd = f"gh pr comment {num} --body '{escaped_report}'"
-        c_code, c_out, c_err = run_cmd(comment_cmd)
-        if c_code != 0:
-            log(f"Failed to comment on PR #{num}:\n{c_err[-500:]}", "ERROR")
-
-        if success and args.auto_merge:
-            log(f"🚀 Auto-merging PR #{num} (squash, delete branch)...", "OPTIMIZE")
-            m_code, m_out, m_err = run_cmd(f"gh pr merge {num} --squash --auto --delete-branch")
-            if m_code != 0:
-                log(f"Failed to merge PR #{num}:\n{m_err[-500:]}", "ERROR")
-        elif not success and args.auto_close:
-            log(f"📉 Auto-closing PR #{num} due to high loss...", "PRUNE")
-            cl_code, cl_out, cl_err = run_cmd(f"gh pr close {num}")
-            if cl_code != 0:
-                log(f"Failed to close PR #{num}:\n{cl_err[-500:]}", "ERROR")
-
         log(f"{'='*80}")
         log(f"🔍 Analyzing PR #{num}: {title}")
         log(f"   Branch: {branch}")
