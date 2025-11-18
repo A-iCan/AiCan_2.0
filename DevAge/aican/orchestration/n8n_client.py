@@ -1,5 +1,5 @@
-import os
 import json
+import os
 import time
 import hmac
 import hashlib
@@ -9,14 +9,15 @@ from typing import Dict, Any, Optional, Tuple
 
 class N8nClient:
 	"""
-	N8n Client Stub: Executes external, low-code workflows (Meta Graph API posting).
-	P0 HARDENING: Includes automated retry logic with exponential backoff.
+	Execution bridge for H64/H65 social agents that trigger external n8n workflows.
+	P0 HARDENING: Includes automated retry logic with exponential backoff + HMAC signatures.
 	"""
 
 	MAX_RETRIES = 3
 	BACKOFF_BASE_SECONDS = 2  # 2, 4, 8 ...
 
 	def __init__(self, webhook_url: Optional[str] = None) -> None:
+		# Production URL for the n8n workflow that handles API posting
 		self.webhook_url = webhook_url or os.environ.get("N8N_SOCIAL_WEBHOOK", "")
 		self.headers = {
 			"Content-Type": "application/json",
@@ -25,12 +26,20 @@ class N8nClient:
 		self.hmac_secret = os.environ.get("N8N_HMAC_SECRET", "")
 
 	def validate_environment(self) -> Tuple[bool, Optional[str]]:
+		"""
+		Validates required environment configuration for safe execution.
+		Returns (ok, error_message). Error message None on success.
+		"""
 		if not self.webhook_url:
 			return False, "missing_webhook_url"
 		return True, None
 
 	@staticmethod
 	def build_idempotency_key(payload: Dict[str, Any], *, keys: Tuple[str, ...] = ("campaign_id", "channel")) -> str:
+		"""
+		Builds a deterministic idempotency key from the payload using selected keys.
+		Default keys ensure one trigger per campaign+channel.
+		"""
 		values = "|".join(str(payload.get(k, "")) for k in keys)
 		return hashlib.sha256(values.encode("utf-8")).hexdigest()
 
