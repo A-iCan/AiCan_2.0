@@ -1,5 +1,5 @@
 {
-  "timestamp": 1763296245.46436,
+  "timestamp": 1763452012.607339,
   "validation_run": "agent_reality_guardrails",
   "total_tests": 6,
   "passed": 6,
@@ -10,7 +10,7 @@
     {
       "test": "runtime_guard_standalone_import",
       "passed": true,
-      "output": "\u2713 Runtime guard works: 6 agents",
+      "output": "\u2713 Runtime guard works: 8 agents",
       "error": null
     },
     {

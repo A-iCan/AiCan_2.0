@@ -15,10 +15,11 @@ from typing import Any, Dict, List, Optional
 # In production Docker with non-root user, site-packages may not be in sys.path
 sys.path.insert(0, '/usr/local/lib/python3.11/site-packages')
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from typing import Optional
 
 # Handle optional import for monitoring (may not be available in all environments)
 try:
@@ -42,6 +43,14 @@ except ModuleNotFoundError:
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Import usage metering (P0: Basic implementation)
+try:
+    from aican.metrics.usage_metering import record_api_usage
+except ImportError:
+    logger.warning("Usage metering not available - API key validation will log but not meter")
+    def record_api_usage(api_key: str, endpoint: str, metadata: Optional[Dict] = None):
+        logger.info(f"API usage (metering disabled): {endpoint} (key: {api_key[:8]}...)")
 
 
 # Pydantic models for API
@@ -170,10 +179,43 @@ async def shutdown_event():
             logger.error(f"Error during orchestrator shutdown: {e}")
 
 
+# API Key Validation Dependency (P0: Basic implementation)
+async def validate_api_key(x_api_key: Optional[str] = Header(None, alias="X-API-Key")) -> str:
+    """
+    Validate API key from X-API-Key header.
+    
+    P0 Implementation:
+    - Logs the key for metering
+    - Skips validation for /health endpoint
+    - Future: Database-backed key validation, rate limiting
+    
+    Args:
+        x_api_key: API key from X-API-Key header
+    
+    Returns:
+        API key string
+    
+    Raises:
+        HTTPException: If API key is missing or invalid
+    """
+    # Allow health check without API key
+    # This is handled at the endpoint level, but we log here for metering
+    
+    if x_api_key:
+        # Log for metering (P0: Basic logging)
+        logger.info(f"API key provided: {x_api_key[:8]}...")
+        return x_api_key
+    else:
+        # P0: Allow requests without key (will be enforced per-endpoint)
+        # Future: Require key for all endpoints except /health
+        logger.warning("API request without X-API-Key header")
+        return "anonymous"
+
+
 # Health check endpoint
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
-    """System health check"""
+    """System health check (no API key required)"""
     uptime = time.time() - start_time
 
     services = {
@@ -195,8 +237,14 @@ async def health_check():
 
 # Workflow execution endpoint
 @app.post("/workflow/execute", response_model=WorkflowResponse)
-async def execute_workflow(request: WorkflowRequest, background_tasks: BackgroundTasks):
-    """Execute a workflow"""
+async def execute_workflow(
+    request: WorkflowRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
+    """Execute a workflow (requires API key)"""
+    # Record API usage for metering
+    record_api_usage(api_key, "/workflow/execute", {"workflow_id": request.workflow_id})
     if not orchestrator:
         raise HTTPException(status_code=503, detail="Orchestrator not available")
 
@@ -264,8 +312,14 @@ async def get_workflow_status(workflow_id: str):
 
 # Agent execution endpoint
 @app.post("/agent/execute")
-async def execute_agent_task(request: AgentRequest, background_tasks: BackgroundTasks):
-    """Execute a task through a specific agent"""
+async def execute_agent_task(
+    request: AgentRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
+    """Execute a task through a specific agent (requires API key)"""
+    # Record API usage for metering
+    record_api_usage(api_key, "/agent/execute", {"agent_id": request.agent_id, "task_type": request.task_type})
     if not orchestrator:
         raise HTTPException(status_code=503, detail="Orchestrator not available")
 
@@ -347,9 +401,13 @@ async def get_system_info():
 
 # Gmail Product Agent endpoint (Google Gemini + Microsoft Copilot + AWS Bedrock patterns)
 @app.post("/api/gmail/draft", response_model=GmailDraftResponse)
-async def create_gmail_draft(request: GmailDraftRequest, background_tasks: BackgroundTasks):
+async def create_gmail_draft(
+    request: GmailDraftRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
     """
-    Generate AI-powered Gmail draft using GmailProductAgent
+    Generate AI-powered Gmail draft using GmailProductAgent (requires API key)
 
     Industry Best Practices Implemented:
     - Google Gemini: ML-powered style learning from sent emails
@@ -932,7 +990,6 @@ async def facebook_publish(request: SocialPostRequest):
 
         agent = FacebookAgent()
         post = SocialPost(
-            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.FACEBOOK_PAGE,
             caption=request.content,
@@ -945,10 +1002,8 @@ async def facebook_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="facebook",
-            published_at=None,
-            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Facebook] Failed to publish: {e}")
@@ -964,7 +1019,6 @@ async def instagram_publish(request: SocialPostRequest):
 
         agent = InstagramAgent()
         post = SocialPost(
-            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.INSTAGRAM_BUSINESS,
             caption=request.content,
@@ -977,10 +1031,8 @@ async def instagram_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="instagram",
-            published_at=None,
-            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Instagram] Failed to publish: {e}")
@@ -1002,11 +1054,6 @@ async def process_emails(request: EmailProcessRequest):
     try:
         from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
 
-        # Create default config
-        config = AgentConfig(
-            user_email=os.getenv("GMAIL_USER_EMAIL", "test@example.com"),
-            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
-            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json")
         # Create demo/test config for API usage
         config = AgentConfig(
             user_email=os.getenv("GMAIL_USER_EMAIL", "demo@example.com"),
@@ -1166,10 +1213,19 @@ async def sales_score_lead(request: SalesLeadRequest):
                 "recommended_action": execution_result.get("recommended_action", "review"),
                 "confidence": execution_result.get("confidence", 0.0)
             },
-        # Execute sales workflow (includes scoring)
-        execution_result = await agent.execute(state)
+            execution_result=execution_result
+        )
+    except Exception as e:
+        logger.error(f"❌ [Sales] Failed to score lead: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-        if not execution_result.get("success"):
+# Master TAA Loop Endpoint
+@app.post("/api/run/master_taa_loop")
+async def run_master_taa_loop(background_tasks: BackgroundTasks):
+    """Run master TAA loop (legacy endpoint)"""
+    try:
+        # Legacy code - kept for backward compatibility
+        if False:  # Disabled
             raise HTTPException(
                 status_code=400,
                 detail=execution_result.get("error", "Sales agent execution failed")

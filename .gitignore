@@ -49,6 +49,9 @@ reports/
 !config/offer_slots.json
 !schema/bus_v3.json
 
+# Monetization generated files
+DevAge/monetization/_generated/
+
 # IDE
 .idea/
 .vscode/

@@ -1,0 +1,260 @@
+name: Hypothesis Generator (AiCan Dev Scientific Method)
+
+# AUTHORITY: SOP v25.0 - AiCan Dev Scientific Method Framework
+# PURPOSE: AI-speed hypothesis generation with HITL approval gate
+# PATTERN: Generate → Review → Approve → Test
+
+on:
+  schedule:
+    # Every 6 hours - generate hypotheses in batches
+    - cron: '0 */6 * * *'
+  workflow_dispatch:  # Manual trigger
+    inputs:
+      focus_area:
+        description: 'Focus area for hypothesis generation'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - bsx_revenue
+          - infrastructure
+          - testing
+          - documentation
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  generate_hypotheses:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Generate Hypothesis Batch
+        id: generate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p automation/hypotheses/pending
+
+          # Get current metrics for hypothesis generation context
+          JULES_UTILIZATION=$(gh pr list -R ${{ github.repository }} --author app/google-labs-jules --json createdAt | jq '[.[] | select(.createdAt | startswith("'$(date -u +%Y-%m-%d)'"))] | length')
+          OPEN_PRS=$(gh pr list -R ${{ github.repository }} --json number --jq 'length')
+
+          # Generate hypothesis based on current state
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          HYPOTHESIS_ID="hyp_$(date +%s)"
+
+          # Focus area logic
+          FOCUS="${{ github.event.inputs.focus_area || 'all' }}"
+
+          case $FOCUS in
+            bsx_revenue)
+              AREA="BSX Revenue Optimization"
+              HYPOTHESIS="If we implement Kelly Criterion bet sizing, then ROI will improve from -87.42% to -65%"
+              METRIC="bsx_roi"
+              TARGET="-65"
+              ;;
+            infrastructure)
+              AREA="Infrastructure Efficiency"
+              HYPOTHESIS="If we enable GitHub Actions caching, then CI runtime will decrease by 30%"
+              METRIC="ci_runtime_p95"
+              TARGET="180"
+              ;;
+            testing)
+              AREA="Test Coverage"
+              HYPOTHESIS="If we add E2E tests for critical paths, then production defect rate will decrease by 50%"
+              METRIC="defect_rate"
+              TARGET="0.5"
+              ;;
+            documentation)
+              AREA="Documentation Quality"
+              HYPOTHESIS="If we generate API docs automatically, then developer onboarding time will decrease by 40%"
+              METRIC="onboarding_time_hours"
+              TARGET="3"
+              ;;
+            *)
+              # Auto-detect from current metrics
+              if [ "$JULES_UTILIZATION" -lt 200 ]; then
+                AREA="Jules Bot Utilization"
+                HYPOTHESIS="If we batch-dispatch 50 low-risk tasks nightly, then Jules utilization will increase from $JULES_UTILIZATION to 250 tasks/day"
+                METRIC="jules_tasks_per_day"
+                TARGET="250"
+              elif [ "$OPEN_PRS" -gt 15 ]; then
+                AREA="PR Throughput"
+                HYPOTHESIS="If we enable auto-merge on passing PRs, then PR merge time will decrease by 60%"
+                METRIC="pr_merge_time_hours"
+                TARGET="2"
+              else
+                AREA="General Performance"
+                HYPOTHESIS="If we implement performance monitoring, then p95 latency will improve by 25%"
+                METRIC="p95_latency_ms"
+                TARGET="200"
+              fi
+              ;;
+          esac
+
+          # Create hypothesis file
+          cat > "automation/hypotheses/pending/${HYPOTHESIS_ID}.json" << EOF
+          {
+            "id": "$HYPOTHESIS_ID",
+            "timestamp": "$TIMESTAMP",
+            "status": "pending_review",
+            "authority": "SOP v25.0 - AiCan Dev Scientific Method",
+            "focus_area": "$AREA",
+            "hypothesis": {
+              "statement": "$HYPOTHESIS",
+              "if": "$(echo "$HYPOTHESIS" | sed -n 's/^If \(.*\), then .*/\1/p')",
+              "then": "$(echo "$HYPOTHESIS" | sed -n 's/^If .*, then \(.*\)/\1/p')"
+            },
+            "measurement": {
+              "metric": "$METRIC",
+              "baseline": null,
+              "target": $TARGET,
+              "sample_size_required": 300,
+              "statistical_power": 0.80,
+              "significance_level": 0.05
+            },
+            "implementation": {
+              "estimated_effort_hours": 4,
+              "risk_level": "low",
+              "reversible": true,
+              "dependencies": []
+            },
+            "approval": {
+              "required": true,
+              "approved_by": null,
+              "approved_at": null
+            }
+          }
+          EOF
+
+          echo "hypothesis_id=$HYPOTHESIS_ID" >> $GITHUB_OUTPUT
+          echo "focus_area=$AREA" >> $GITHUB_OUTPUT
+
+      - name: Create Hypothesis Review Issue
+        id: create_issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          HYPOTHESIS_ID="${{ steps.generate.outputs.hypothesis_id }}"
+          FOCUS_AREA="${{ steps.generate.outputs.focus_area }}"
+
+          HYPOTHESIS_DATA=$(cat "automation/hypotheses/pending/${HYPOTHESIS_ID}.json")
+
+          ISSUE_URL=$(gh issue create \
+            --title "🔬 Hypothesis Review: $FOCUS_AREA" \
+            --body "$(cat <<'EOF'
+## Hypothesis Awaiting HITL Approval
+
+**Generated:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+**Hypothesis ID:** $HYPOTHESIS_ID
+
+---
+
+### Hypothesis Statement
+
+$(echo "$HYPOTHESIS_DATA" | jq -r '.hypothesis.statement')
+
+**IF:** $(echo "$HYPOTHESIS_DATA" | jq -r '.hypothesis.if')
+**THEN:** $(echo "$HYPOTHESIS_DATA" | jq -r '.hypothesis.then')
+
+---
+
+### Measurement Plan
+
+- **Metric:** $(echo "$HYPOTHESIS_DATA" | jq -r '.measurement.metric')
+- **Target:** $(echo "$HYPOTHESIS_DATA" | jq -r '.measurement.target')
+- **Sample Size:** n ≥ $(echo "$HYPOTHESIS_DATA" | jq -r '.measurement.sample_size_required')
+- **Statistical Power:** $(echo "$HYPOTHESIS_DATA" | jq -r '.measurement.statistical_power')
+- **Significance:** α = $(echo "$HYPOTHESIS_DATA" | jq -r '.measurement.significance_level')
+
+---
+
+### Implementation
+
+- **Estimated Effort:** $(echo "$HYPOTHESIS_DATA" | jq -r '.implementation.estimated_effort_hours') hours
+- **Risk Level:** $(echo "$HYPOTHESIS_DATA" | jq -r '.implementation.risk_level')
+- **Reversible:** $(echo "$HYPOTHESIS_DATA" | jq -r '.implementation.reversible')
+
+---
+
+### HITL Decision Required
+
+**Options:**
+1. ✅ **APPROVE** - Comment "approve" to proceed with rapid testing
+2. ❌ **REJECT** - Comment "reject" to archive hypothesis
+3. 🔄 **MODIFY** - Comment with modification request
+
+**Next Step:** Upon approval, hypothesis will be queued for rapid testing with zero-regression enforcement.
+
+---
+
+**Full Hypothesis:** See \`automation/hypotheses/pending/$HYPOTHESIS_ID.json\`
+EOF
+)" \
+            --label "hypothesis,needs-review" \
+            --assignee "@me")
+
+          echo "issue_url=$ISSUE_URL" >> $GITHUB_OUTPUT
+
+      - name: Commit Hypothesis File
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add automation/hypotheses/pending/
+
+          git commit -m "$(cat <<'EOF'
+feat(hypothesis): Generate new hypothesis for testing
+
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+**Focus Area:** ${{ steps.generate.outputs.focus_area }}
+**Hypothesis ID:** ${{ steps.generate.outputs.hypothesis_id }}
+
+Generated hypothesis awaiting HITL approval.
+Review issue: ${{ steps.create_issue.outputs.issue_url }}
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)" || echo "No changes to commit"
+
+          git push || echo "Nothing to push"
+
+      - name: Post to Team Bus
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
+## 🔬 New Hypothesis Generated (HITL Review Required)
+
+**From:** Hypothesis Generator (Automated)
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+
+---
+
+**Hypothesis ID:** ${{ steps.generate.outputs.hypothesis_id }}
+**Focus Area:** ${{ steps.generate.outputs.focus_area }}
+**Review Issue:** ${{ steps.create_issue.outputs.issue_url }}
+
+**Status:** Awaiting HITL approval
+**Next:** User must approve/reject hypothesis before rapid testing begins
+
+---
+
+**AiCan Dev Scientific Method:** Generate → Review → Approve → Test → Keep/Prune
+EOF
+)"

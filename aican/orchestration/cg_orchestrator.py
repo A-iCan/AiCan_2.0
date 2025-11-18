@@ -140,6 +140,9 @@ class CGOrchestrator:
         Raises:
             ValueError: If message is invalid
         """
+        import time
+        start_time = time.monotonic()
+
         # Validate message
         self.validate_bus_message(msg)
 
@@ -192,6 +195,9 @@ class CGOrchestrator:
         if not self.config.dry_run:
             self._trigger_cg_relay(payload)
 
+        # Calculate latency
+        latency_ms = (time.monotonic() - start_time) * 1000
+
         # Create STATUS message
         status = create_status_message(
             actor=Actor.CG,
@@ -215,6 +221,13 @@ class CGOrchestrator:
                 "result": "dispatched",
                 "dry_run": self.config.dry_run,
             })
+
+        # Add metrics (latency tracking for H1/E1 validation)
+        if "metrics" not in status.metadata:
+            status.metadata["metrics"] = {}
+        status.metadata["metrics"]["cg_directive_latency_ms"] = latency_ms
+        status.metadata["details"] = status.metadata.get("details", {})
+        status.metadata["details"]["idempotency_key"] = idem_key
 
         return status
 

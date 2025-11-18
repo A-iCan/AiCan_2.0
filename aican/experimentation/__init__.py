@@ -1,26 +1,23 @@
 """
 AiCan Experimentation Framework
 
-Implements the [A]iCan Dev Scientific Method:
-- H0M: Hypothesis-Outcome-Measurement
-- KIO: Keep/Integrate/Omit decisions
-- NNP: Net New Positive scoring
+Rapid agent validation using Scientific Method (H0M) and neural-network-style training loops.
 """
 
-from .scientific_method import (
-    Decision,
-    MetricsSnapshot,
+from .rapid_agent_framework import (
+    Experiment,
+    ExperimentMetrics,
+    ExperimentOutcome,
     ExperimentResult,
-    compute_decision,
-    record_experiment_result,
-    load_experiment_registry,
+    KIODecision,
+    RapidAgentExperimentationFramework,
 )
 
 __all__ = [
-    "Decision",
-    "MetricsSnapshot",
-    "ExperimentResult",
-    "compute_decision",
-    "record_experiment_result",
-    "load_experiment_registry",
+    'Experiment',
+    'ExperimentMetrics',
+    'ExperimentOutcome',
+    'ExperimentResult',
+    'KIODecision',
+    'RapidAgentExperimentationFramework',
 ]

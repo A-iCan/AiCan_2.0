@@ -8,7 +8,7 @@ import sys
 from typing import Any, Dict, List
 
 
-def probe_import(path: string) -> Dict[str, Any]:  # type: ignore[name-defined]
+def probe_import(path: str) -> Dict[str, Any]:
 	try:
 		mod = importlib.import_module(path)
 		return {"module": path, "ok": True, "error": None, "attrs": dir(mod)[:50]}
