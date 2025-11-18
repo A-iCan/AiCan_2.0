@@ -1,0 +1,255 @@
+name: Hypothesis Pruner (AiCan Dev Scientific Method)
+
+# AUTHORITY: SOP v25.0 - AiCan Dev Scientific Method Framework
+# PURPOSE: Automatic cleanup of failed hypotheses and stale experiments
+# PATTERN: Scan → Archive → Report
+
+on:
+  schedule:
+    # Daily at 02:00 UTC - prune stale hypotheses
+    - cron: '0 2 * * *'
+  workflow_dispatch:  # Manual trigger
+    inputs:
+      max_age_days:
+        description: 'Maximum age for pending hypotheses (days)'
+        required: false
+        default: '7'
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  prune_stale_hypotheses:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Identify Stale Hypotheses
+        id: identify
+        run: |
+          MAX_AGE_DAYS=${{ github.event.inputs.max_age_days || '7' }}
+          CUTOFF_DATE=$(date -u -d "$MAX_AGE_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-${MAX_AGE_DAYS}d +%Y-%m-%dT%H:%M:%SZ)
+
+          echo "Scanning for hypotheses older than $MAX_AGE_DAYS days (cutoff: $CUTOFF_DATE)"
+
+          mkdir -p automation/hypotheses/archived
+
+          STALE_COUNT=0
+          PRUNED_IDS=""
+
+          # Check pending hypotheses
+          if [ -d "automation/hypotheses/pending" ]; then
+            for hyp_file in automation/hypotheses/pending/*.json; do
+              if [ -f "$hyp_file" ]; then
+                TIMESTAMP=$(jq -r '.timestamp' "$hyp_file")
+                HYP_ID=$(jq -r '.id' "$hyp_file")
+
+                # Compare timestamps
+                if [[ "$TIMESTAMP" < "$CUTOFF_DATE" ]]; then
+                  echo "STALE: $HYP_ID (created $TIMESTAMP)"
+
+                  # Move to archived
+                  mv "$hyp_file" "automation/hypotheses/archived/$HYP_ID.json"
+
+                  STALE_COUNT=$((STALE_COUNT + 1))
+                  PRUNED_IDS="$PRUNED_IDS $HYP_ID"
+                fi
+              fi
+            done
+          fi
+
+          # Check OMIT hypotheses (archive after 30 days)
+          if [ -d "automation/hypotheses/omit" ]; then
+            OMIT_CUTOFF=$(date -u -d "30 days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-30d +%Y-%m-%dT%H:%M:%SZ)
+
+            for hyp_file in automation/hypotheses/omit/*.json; do
+              if [ -f "$hyp_file" ]; then
+                TIMESTAMP=$(jq -r '.timestamp' "$hyp_file")
+                HYP_ID=$(jq -r '.id' "$hyp_file")
+
+                if [[ "$TIMESTAMP" < "$OMIT_CUTOFF" ]]; then
+                  echo "ARCHIVING OMIT: $HYP_ID (created $TIMESTAMP)"
+                  mv "$hyp_file" "automation/hypotheses/archived/$HYP_ID.json"
+                  STALE_COUNT=$((STALE_COUNT + 1))
+                  PRUNED_IDS="$PRUNED_IDS $HYP_ID"
+                fi
+              fi
+            done
+          fi
+
+          echo "stale_count=$STALE_COUNT" >> $GITHUB_OUTPUT
+          echo "pruned_ids=$PRUNED_IDS" >> $GITHUB_OUTPUT
+
+      - name: Cleanup Experiment Results
+        id: cleanup
+        run: |
+          # Remove experiment results for archived hypotheses
+          ARCHIVED_COUNT=0
+
+          if [ -d "automation/experiments/results" ]; then
+            for result_dir in automation/experiments/results/hyp_*; do
+              if [ -d "$result_dir" ]; then
+                HYP_ID=$(basename "$result_dir")
+
+                # Check if hypothesis is archived
+                if [ -f "automation/hypotheses/archived/$HYP_ID.json" ]; then
+                  echo "Cleaning up results for archived hypothesis: $HYP_ID"
+
+                  # Create summary before deletion
+                  if [ -f "$result_dir/validation.json" ]; then
+                    VERDICT=$(jq -r '.verdict' "$result_dir/validation.json")
+                    echo "  Verdict: $VERDICT"
+                  fi
+
+                  # Archive results (compress)
+                  tar -czf "automation/experiments/results/${HYP_ID}_results.tar.gz" "$result_dir"
+                  rm -rf "$result_dir"
+
+                  ARCHIVED_COUNT=$((ARCHIVED_COUNT + 1))
+                fi
+              fi
+            done
+          fi
+
+          echo "archived_results=$ARCHIVED_COUNT" >> $GITHUB_OUTPUT
+
+      - name: Close Stale Review Issues
+        id: close_issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PRUNED_IDS="${{ steps.identify.outputs.pruned_ids }}"
+          CLOSED_COUNT=0
+
+          if [ -n "$PRUNED_IDS" ]; then
+            for HYP_ID in $PRUNED_IDS; do
+              # Find review issue for this hypothesis
+              ISSUE_NUM=$(gh issue list -R ${{ github.repository }} \
+                --label hypothesis,needs-review \
+                --search "$HYP_ID" \
+                --json number \
+                --jq '.[0].number' 2>/dev/null || echo "")
+
+              if [ -n "$ISSUE_NUM" ]; then
+                echo "Closing review issue #$ISSUE_NUM for $HYP_ID"
+
+                gh issue close $ISSUE_NUM \
+                  --comment "Auto-closed by Hypothesis Pruner: Hypothesis $HYP_ID archived (stale > 7 days without approval)" \
+                  -R ${{ github.repository }}
+
+                CLOSED_COUNT=$((CLOSED_COUNT + 1))
+              fi
+            done
+          fi
+
+          echo "closed_issues=$CLOSED_COUNT" >> $GITHUB_OUTPUT
+
+      - name: Generate Prune Report
+        id: report
+        run: |
+          mkdir -p automation/reports
+
+          cat > automation/reports/prune_report_$(date +%Y%m%d).md << EOF
+# Hypothesis Pruning Report
+
+**Generated:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+
+---
+
+## Summary
+
+- **Stale Hypotheses Archived:** ${{ steps.identify.outputs.stale_count }}
+- **Experiment Results Cleaned:** ${{ steps.cleanup.outputs.archived_results }}
+- **Review Issues Closed:** ${{ steps.close_issues.outputs.closed_issues }}
+
+## Pruning Criteria
+
+- **Pending Hypotheses:** Archived after ${{ github.event.inputs.max_age_days || '7' }} days without approval
+- **OMIT Hypotheses:** Archived after 30 days
+- **Experiment Results:** Compressed and archived with hypothesis
+
+## Pruned Hypotheses
+
+${{ steps.identify.outputs.pruned_ids }}
+
+---
+
+**Rationale:** Keep hypothesis queue clean, remove stale experiments blocking AI-speed iteration
+
+**Full Archive:** \`automation/hypotheses/archived/\`
+EOF
+
+          cat automation/reports/prune_report_$(date +%Y%m%d).md
+
+      - name: Commit Cleanup Changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add automation/hypotheses/
+          git add automation/experiments/
+          git add automation/reports/
+
+          git commit -m "$(cat <<'EOF'
+chore(prune): Auto-archive stale hypotheses
+
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+**Archived:** ${{ steps.identify.outputs.stale_count }} hypotheses
+**Cleaned:** ${{ steps.cleanup.outputs.archived_results }} experiment results
+
+Pruning criteria:
+- Pending > ${{ github.event.inputs.max_age_days || '7' }} days
+- OMIT > 30 days
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)" || echo "No changes to commit"
+
+          git push || echo "Nothing to push"
+
+      - name: Post to Team Bus
+        if: steps.identify.outputs.stale_count > 0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
+## 🧹 Hypothesis Pruning Complete
+
+**From:** Hypothesis Pruner (Automated)
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+
+---
+
+### Cleanup Summary
+
+- **Archived:** ${{ steps.identify.outputs.stale_count }} stale hypotheses
+- **Cleaned:** ${{ steps.cleanup.outputs.archived_results }} experiment results
+- **Closed:** ${{ steps.close_issues.outputs.closed_issues }} review issues
+
+### Pruned IDs
+
+${{ steps.identify.outputs.pruned_ids }}
+
+---
+
+**Rationale:** Keep hypothesis queue clean for AI-speed iteration
+**Report:** \`automation/reports/prune_report_$(date +%Y%m%d).md\`
+
+---
+
+**AiCan Dev Scientific Method:** Prune what doesn't work, keep queue clean
+EOF
+)"
