@@ -30,15 +30,25 @@ def run_lighthouse_audit(url: str, output_path: Path, mode: str = "baseline") ->
     """
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
-    # Lighthouse command
-    command = [
-        "lighthouse",
+    # Lighthouse command (use npx if lighthouse not in PATH)
+    lighthouse_cmd = "lighthouse"
+    try:
+        subprocess.run(["which", "lighthouse"], check=True, capture_output=True)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        # Fallback to npx if lighthouse not in PATH
+        lighthouse_cmd = "npx"
+        # npx will be prepended, lighthouse will be first arg
+    
+    command = [lighthouse_cmd]
+    if lighthouse_cmd == "npx":
+        command.extend(["--yes", "lighthouse"])
+    command.extend([
         url,
         "--output=json",
         f"--output-path={output_path}",
         "--quiet",
         "--no-enable-error-reporting",
-    ]
+    ])
     
     # Add mode-specific flags
     if mode == "desktop":
@@ -83,7 +93,10 @@ def run_lighthouse_multi_run(
     num_runs: int = 5
 ) -> Optional[Path]:
     """
-    Run multiple Lighthouse audits and return path to single run.
+    Run single Lighthouse audit and save raw JSON with deterministic naming.
+    
+    CRITICAL: Saves FULL raw Lighthouse JSON for auditability.
+    File naming: {phase}_{repo_name}_{date}_R{run_id}_of_{num_runs}.json
     
     For multi-run aggregation, use aggregate_lighthouse_runs().
     
@@ -92,21 +105,30 @@ def run_lighthouse_multi_run(
         repo_name: Repository name
         phase: "baseline" or "after"
         run_id: Run number (1, 2, 3, ...)
-        output_dir: Output directory
+        output_dir: Output directory (should be raw/ subdirectory)
         mode: Audit mode
         num_runs: Number of runs (default 5, as per Google recommendation)
         
     Returns:
-        Path to output file if successful, None otherwise
+        Path to saved raw JSON file if successful, None otherwise
     """
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-    output_path = output_dir / f"{repo_name}_{phase}_run{run_id}_lighthouse_{timestamp}.json"
+    # Deterministic file naming for full auditability
+    # Format: baseline_mergeproof_landing_20251118_R1_of_5.json
+    date_str = datetime.utcnow().strftime("%Y%m%d")
+    filename = f"{phase}_{repo_name}_{date_str}_R{run_id}_of_{num_runs}.json"
+    output_path = output_dir / filename
+    
+    # Ensure raw directory exists
+    output_dir.mkdir(parents=True, exist_ok=True)
     
     print(f"   Run {run_id}/{num_runs}...", end=" ", flush=True)
     result = run_lighthouse_audit(url, output_path, mode=mode)
     
-    if result:
-        print("✅")
+    if result and result.exists():
+        # Verify file was saved (full raw Lighthouse JSON)
+        file_size = result.stat().st_size
+        print(f"✅ ({file_size//1024}KB)")
+        print(f"      💾 Saved raw audit data: {result.name}")
         return result
     else:
         print("❌")
@@ -297,10 +319,12 @@ def run_audit_multi_run(
     print(f"🔬 Running {num_runs} Lighthouse audits ({phase})...")
     print(f"   URL: {url}")
     print(f"   Mode: {mode}")
+    print(f"   Raw data will be saved to: {raw_dir}")
+    print()
     
     run_paths = []
     
-    # Run multiple audits
+    # Run multiple audits - each saves FULL raw Lighthouse JSON
     for run_id in range(1, num_runs + 1):
         result = run_lighthouse_multi_run(
             url=url,
@@ -319,6 +343,8 @@ def run_audit_multi_run(
         return {"success": False, "runs": []}
     
     print(f"\n✅ Completed {len(run_paths)}/{num_runs} runs")
+    print(f"📁 All raw Lighthouse JSON files saved to: {raw_dir}")
+    print(f"   Files: {len(run_paths)} raw JSON files (full audit trail)")
     
     # Aggregate if requested
     aggregated = None

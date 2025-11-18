@@ -14,27 +14,127 @@ import statistics
 
 
 def load_validation_log(log_path: Path) -> Dict:
-    """Load validation_log.json with strict schema validation."""
-    if not log_path.exists():
-        print(f"❌ Validation log not found: {log_path}")
-        return {}
+    """
+    Load validation_log.json with strict schema validation.
     
-    try:
-        with open(log_path, "r") as f:
-            data = json.load(f)
-        
-        # Basic schema validation
-        if "repos" not in data:
-            print(f"⚠️  Warning: 'repos' key missing in validation log")
+    Also supports reading directly from raw JSON files in DevAge/mergeproof_evals/raw/
+    if validation_log.json doesn't exist (for backward compatibility).
+    """
+    if log_path.exists():
+        try:
+            with open(log_path, "r") as f:
+                data = json.load(f)
+            
+            # Basic schema validation
+            if "repos" not in data:
+                print(f"⚠️  Warning: 'repos' key missing in validation log")
+                return {}
+            
+            return data
+        except json.JSONDecodeError as e:
+            print(f"❌ Invalid JSON in validation log: {e}")
             return {}
+        except Exception as e:
+            print(f"❌ Error loading validation log: {e}")
+            return {}
+    
+    # Fallback: Try to build validation log from raw files
+    print(f"⚠️  Validation log not found: {log_path}")
+    print(f"   Attempting to build from raw JSON files...")
+    
+    raw_dir = Path("DevAge/mergeproof_evals/raw")
+    if raw_dir.exists():
+        return build_validation_log_from_raw(raw_dir)
+    
+    print(f"❌ No validation log and no raw files found")
+    return {}
+
+
+def build_validation_log_from_raw(raw_dir: Path) -> Dict:
+    """
+    Build validation_log.json structure from raw Lighthouse JSON files.
+    
+    Reads all raw JSON files in raw_dir and aggregates them by repo/phase.
+    """
+    repos_data = {}
+    
+    # Find all raw JSON files
+    raw_files = list(raw_dir.glob("*.json"))
+    
+    if not raw_files:
+        print(f"⚠️  No raw JSON files found in {raw_dir}")
+        return {"repos": []}
+    
+    print(f"📁 Found {len(raw_files)} raw JSON files")
+    
+    # Group files by repo and phase
+    for raw_file in raw_files:
+        # Parse filename: baseline_mergeproof_landing_20251118_R1_of_5.json
+        # or: mergeproof_landing_baseline_run1_lighthouse_20251118_234224.json (old format)
+        filename = raw_file.stem
         
-        return data
-    except json.JSONDecodeError as e:
-        print(f"❌ Invalid JSON in validation log: {e}")
-        return {}
-    except Exception as e:
-        print(f"❌ Error loading validation log: {e}")
-        return {}
+        # Try new format first
+        if "_R" in filename and "_of_" in filename:
+            parts = filename.split("_")
+            phase = parts[0]  # baseline or after
+            repo_name = "_".join(parts[1:-3])  # Everything between phase and date
+        # Fallback to old format
+        elif "_run" in filename:
+            parts = filename.split("_")
+            repo_name = parts[0]
+            phase = parts[1] if parts[1] in ["baseline", "after"] else "baseline"
+        else:
+            print(f"⚠️  Could not parse filename: {filename}")
+            continue
+        
+        if repo_name not in repos_data:
+            repos_data[repo_name] = {
+                "repo_name": repo_name,
+                "url": "",  # Will be filled from JSON
+                "runs": [],
+                "fixes": [],
+                "summary": {}
+            }
+        
+        # Load raw Lighthouse JSON
+        try:
+            with open(raw_file, "r") as f:
+                lighthouse_data = json.load(f)
+            
+            # Extract metrics
+            categories = lighthouse_data.get("categories", {})
+            audits = lighthouse_data.get("audits", {})
+            
+            run_entry = {
+                "phase": phase,
+                "timestamp": lighthouse_data.get("fetchTime", datetime.utcnow().isoformat()),
+                "page": "/",
+                "run_id": filename,
+                "lighthouse": {
+                    "performance": categories.get("performance", {}).get("score", 0) * 100,
+                    "accessibility": categories.get("accessibility", {}).get("score", 0) * 100,
+                    "best_practices": categories.get("best-practices", {}).get("score", 0) * 100,
+                    "seo": categories.get("seo", {}).get("score", 0) * 100,
+                    "core_web_vitals": {
+                        "lcp_ms": audits.get("largest-contentful-paint", {}).get("numericValue"),
+                        "cls": audits.get("cumulative-layout-shift", {}).get("numericValue"),
+                        "inp_ms": audits.get("interactive", {}).get("numericValue"),
+                    }
+                },
+                "raw_file": str(raw_file)  # Keep reference to raw file
+            }
+            
+            if not repos_data[repo_name]["url"]:
+                repos_data[repo_name]["url"] = lighthouse_data.get("finalUrl", lighthouse_data.get("requestedUrl", ""))
+            
+            repos_data[repo_name]["runs"].append(run_entry)
+            
+        except Exception as e:
+            print(f"⚠️  Failed to load {raw_file}: {e}")
+            continue
+    
+    print(f"✅ Built validation log from {len(raw_files)} raw files")
+    return {"repos": list(repos_data.values())}
 
 
 def check_guardrails(repo_data: Dict) -> Dict[str, bool]:
