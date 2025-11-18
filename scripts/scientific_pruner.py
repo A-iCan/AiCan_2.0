@@ -16,8 +16,8 @@ Neural-style pruning for AiCan 2.0 PRs:
 
 This script does NOT change bus schema, orchestrator, or any infra.
 It only uses git + gh CLI + your codebase.
-"""
 
+Neural Pruner for AiCan 2.0 PRs using the [A]iCan Dev Scientific Method:
 - Each open PR = hypothesis.
 - Run core guardrails (same logic as .github/workflows/aican-scientific-gate.yml):
   1. Linting (flake8)
