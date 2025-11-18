@@ -62,9 +62,9 @@ def check_agents() -> int:
     
     try:
         import aioredis
-    except ImportError:
+    except (ImportError, TypeError):
         missing_deps.append("aioredis")
-        logger.warning("⚠️  aioredis not available - agent system may not be fully functional")
+        logger.warning("⚠️  aioredis not available (Python 3.13 incompatible) - using fallback health check")
     
     if missing_deps and "psutil" in missing_deps:
         logger.error(f"❌ Missing required dependency: psutil")
@@ -77,9 +77,9 @@ def check_agents() -> int:
         try:
             from aican.deployment.autonomous_agent_system import AutonomousAgent, AgentConfig
             logger.info("✅ Autonomous agent system importable")
-        except ImportError as e:
-            if "aioredis" in str(e):
-                logger.warning("⚠️  aioredis dependency missing - using fallback health check")
+        except (ImportError, TypeError) as e:
+            if "aioredis" in str(e) or "TimeoutError" in str(e):
+                logger.warning("⚠️  aioredis dependency missing (Python 3.13 incompatible) - using fallback health check")
             else:
                 raise
         
@@ -439,9 +439,9 @@ def check_agents() -> int:
     
     try:
         import aioredis
-    except ImportError:
+    except (ImportError, TypeError):
         missing_deps.append("aioredis")
-        logger.warning("⚠️  aioredis not available - agent system may not be fully functional")
+        logger.warning("⚠️  aioredis not available (Python 3.13 incompatible) - using fallback health check")
     
     if missing_deps and "psutil" in missing_deps:
         logger.error(f"❌ Missing required dependency: psutil")
@@ -454,9 +454,9 @@ def check_agents() -> int:
         try:
             from aican.deployment.autonomous_agent_system import AutonomousAgent, AgentConfig
             logger.info("✅ Autonomous agent system importable")
-        except ImportError as e:
-            if "aioredis" in str(e):
-                logger.warning("⚠️  aioredis dependency missing - using fallback health check")
+        except (ImportError, TypeError) as e:
+            if "aioredis" in str(e) or "TimeoutError" in str(e):
+                logger.warning("⚠️  aioredis dependency missing (Python 3.13 incompatible) - using fallback health check")
             else:
                 raise
         
