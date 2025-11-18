@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 [A]iCan Dev Scientific Method – MergeProof Monetization Sprint Engine
-Purpose: Calculate EV/hour for experiments and rank by priority
+Purpose: Calculate EV/hour for experiments and rank by priority with Bayesian learning
 
 Enterprise Best Practices (2025):
 - Salesforce Agentforce: Parallel testing, consumption-based pricing
@@ -14,6 +14,7 @@ SOP: v25.1 compliant
 """
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from dataclasses import dataclass, asdict
@@ -30,7 +31,7 @@ RESULTS_LOG = Path("DevAge/monetization/_generated/experiment_results.jsonl")
 
 @dataclass
 class Experiment:
-    """Individual experiment with EV calculation."""
+    """Individual experiment with EV calculation and Bayesian learning."""
     
     id: str
     channel: str
@@ -82,10 +83,6 @@ class Experiment:
             "test_status": self.test_status,
             "thompson_score": round(self.thompson_score, 3),
         }
-    
-    def to_directive_line(self, rank: int, priority: str) -> str:
-        """Format for Team Bus directive."""
-        return f"{priority} Task {rank}: [{self.channel}] EV: ${self.ev_per_hour:,.0f}/hr | {self.description[:60]}..."
 
 
 def load_config(config_path: Path) -> Dict[str, Any]:
@@ -119,6 +116,121 @@ def load_experiments(config_path: Path) -> List[Experiment]:
         experiments.append(exp)
     
     return experiments
+
+
+def load_historical_data(log_dir: Path) -> Dict[str, Dict[str, Any]]:
+    """
+    Load historical experiment outcomes from CSV log files.
+    
+    Returns:
+        Dict mapping experiment_id to aggregated statistics
+    """
+    history: Dict[str, Dict[str, Any]] = {}
+    
+    # Find all log files
+    log_files = sorted(log_dir.glob("monetization_log_*.csv"))
+    
+    if not log_files:
+        return history
+    
+    for log_file in log_files:
+        try:
+            with log_file.open("r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    exp_id = row.get("experiment_id", "").strip()
+                    if not exp_id:
+                        continue
+                    
+                    # Handle ID aliasing (config vs CSV mismatch)
+                    # Map CSV IDs to config IDs
+                    id_mapping = {
+                        "LINKEDIN_DMS": "LINKEDIN_DMS_WARM",
+                        "WARM_EMAIL": "WARM_EMAIL_PROOF",
+                        "HN_SHOW_MERGEPROOF": "HN_SHOW_MERGEPROOF",
+                        "REDDIT_WEBDEV_MERGEPROOF": "REDDIT_WEBDEV_MERGEPROOF",
+                    }
+                    exp_id = id_mapping.get(exp_id, exp_id)
+                    
+                    if exp_id not in history:
+                        history[exp_id] = {
+                            "executions": 0,
+                            "deals_closed": 0,
+                            "revenue_realized": 0.0,
+                            "time_spent_total": 0.0,
+                        }
+                    
+                    history[exp_id]["executions"] += 1
+                    try:
+                        history[exp_id]["deals_closed"] += int(row.get("deals_closed", 0) or 0)
+                        history[exp_id]["revenue_realized"] += float(row.get("revenue_realized", 0.0) or 0.0)
+                        history[exp_id]["time_spent_total"] += float(row.get("time_spent_hours", 0.0) or 0.0)
+                    except (ValueError, TypeError):
+                        pass  # Handle empty or invalid values
+        except Exception as e:
+            print(f"[WARNING] Failed to load {log_file.name}: {e}", file=sys.stderr)
+    
+    if history:
+        print(f"[INFO] Loaded historical data for {len(history)} experiments")
+        for exp_id, data in history.items():
+            print(f"  {exp_id}: {data['executions']} executions, {data['deals_closed']} deals, ${data['revenue_realized']:.2f} revenue")
+    
+    return history
+
+
+def apply_bayesian_updates(
+    experiments: List[Experiment],
+    history: Dict[str, Dict[str, Any]]
+) -> List[Experiment]:
+    """
+    Apply Bayesian updates to experiment probabilities based on historical data.
+    
+    Uses Beta-Binomial model:
+    - Prior: Beta(α=1, β=1) - uniform prior
+    - Posterior: Beta(α + successes, β + failures)
+    - Updated probability = (α + successes) / (α + successes + β + failures)
+    """
+    updated_experiments = []
+    
+    for exp in experiments:
+        if exp.id in history:
+            hist = history[exp.id]
+            executions = hist["executions"]
+            deals_closed = hist["deals_closed"]
+            
+            if executions > 0:
+                # Bayesian update for prob_call_to_deal (simplified: deals/executions)
+                # Prior: Beta(1, 1) - uniform
+                prior_alpha = 1
+                prior_beta = 1
+                
+                successes = deals_closed
+                failures = executions - deals_closed
+                
+                # Ensure non-negative
+                successes = max(0, successes)
+                failures = max(0, failures)
+                
+                # Posterior: Beta(α + successes, β + failures)
+                posterior_alpha = prior_alpha + successes
+                posterior_beta = prior_beta + failures
+                
+                # Updated probability (mean of posterior Beta distribution)
+                updated_prob = posterior_alpha / (posterior_alpha + posterior_beta)
+                
+                # Update prob_call_to_deal (conservative: blend with prior)
+                # Use 70% weight on learned value, 30% on original
+                exp.prob_call_to_deal = 0.7 * updated_prob + 0.3 * exp.prob_call_to_deal
+                
+                # Update Thompson Sampling parameters
+                exp.alpha = int(posterior_alpha)
+                exp.beta = int(posterior_beta)
+                
+                print(f"[INFO] Bayesian update for {exp.id}: prob_call_to_deal = {exp.prob_call_to_deal:.3f} (from {executions} executions, {deals_closed} deals)")
+        
+        updated_experiments.append(exp)
+    
+    return updated_experiments
 
 
 def rank_experiments(experiments: List[Experiment]) -> List[Experiment]:
@@ -167,6 +279,7 @@ def generate_plan(
     config: Dict[str, Any]
 ) -> Dict[str, Any]:
     """Generate execution plan with enterprise metadata."""
+    # Use utcnow() for compatibility (deprecated but works on all Python versions)
     today_str = datetime.utcnow().strftime("%Y%m%d")
     
     # Get P0 threshold from config
@@ -210,6 +323,7 @@ def generate_plan(
             "cost_tracking_enabled": config.get("cost_tracking", {}).get("track_per_experiment", False),
         },
         
+        "bayesian_updates_applied": True,
         "notes": "Generated by monetization_sprint.py. P0 tasks are top priority for immediate execution.",
     }
     
@@ -227,6 +341,32 @@ def save_plan(plan_obj: Dict[str, Any], output_dir: Path) -> Path:
         json.dump(plan_obj, f, indent=2)
     
     return plan_path
+
+
+def write_log_template(output_dir: Path) -> Path:
+    """Create CSV log template for today."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    today_str = datetime.utcnow().strftime("%Y%m%d")
+    log_path = output_dir / f"monetization_log_{today_str}.csv"
+    
+    # Only create if it doesn't exist
+    if not log_path.exists():
+        fieldnames = [
+            "date",
+            "experiment_id",
+            "channel",
+            "time_spent_hours",
+            "deals_closed",
+            "revenue_realized",
+            "notes",
+        ]
+        
+        with log_path.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+    
+    return log_path
 
 
 def print_summary(plan_obj: Dict[str, Any], categorized: Dict[str, List[Experiment]]) -> None:
@@ -274,6 +414,12 @@ def main() -> int:
             print("❌ [ERROR] No experiments found in configuration.")
             return 1
         
+        # Load historical data and apply Bayesian updates
+        history = load_historical_data(GENERATED_DIR)
+        if history:
+            experiments = apply_bayesian_updates(experiments, history)
+            print("[INFO] Bayesian updates applied from historical data")
+        
         # Rank experiments
         ranked = rank_experiments(experiments)
         
@@ -285,11 +431,15 @@ def main() -> int:
         plan_obj = generate_plan(ranked, config)
         plan_path = save_plan(plan_obj, GENERATED_DIR)
         
+        # Create log template
+        log_path = write_log_template(GENERATED_DIR)
+        
         # Print summary
         print_summary(plan_obj, categorized)
         
         print(f"\n✅ [SUCCESS] Plan saved to: {plan_path}")
         print(f"📋 Plan ID: {plan_obj['plan_id']}")
+        print(f"📝 Log template: {log_path}")
         
         # Output JSON for Team Bus posting
         print("\n--- JSON OUTPUT FOR TEAM BUS ---")
