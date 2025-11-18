@@ -4,6 +4,9 @@
 
 This script reads EXPERIMENTS_MERGEPROOF.yaml, calculates EV/hour, and generates
 a daily action plan and log template.
+
+ENHANCED: Now includes Bayesian feedback loop - reads historical CSV data to update
+probabilities based on real outcomes, completing the scientific method.
 """
 
 import csv
@@ -12,7 +15,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 
 import yaml  # type: ignore[import]
 
@@ -56,7 +59,133 @@ class Experiment:
         }
 
 
-def load_experiments(config_path: Path) -> List[Experiment]:
+def load_historical_data() -> Dict[str, Dict[str, Any]]:
+    """Load historical outcomes from CSV log files (Bayesian feedback loop)."""
+    historical = {}
+    log_dir = GENERATED_DIR
+    
+    if not log_dir.exists():
+        return historical
+    
+    # Find all CSV log files
+    csv_files = sorted(log_dir.glob("monetization_log_*.csv"))
+    
+    for csv_file in csv_files:
+        try:
+            with csv_file.open("r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    exp_id = row.get("experiment_id", "")
+                    if not exp_id or exp_id == "experiment_id":
+                        continue
+                    
+                    if exp_id not in historical:
+                        historical[exp_id] = {
+                            "total_time": 0.0,
+                            "total_deals": 0,
+                            "total_revenue": 0.0,
+                            "executions": 0,
+                        }
+                    
+                    # Aggregate data
+                    time_spent = float(row.get("time_spent_hours", 0) or 0)
+                    deals = int(row.get("deals_closed", 0) or 0)
+                    revenue = float(row.get("revenue_realized", 0) or 0)
+                    
+                    historical[exp_id]["total_time"] += time_spent
+                    historical[exp_id]["total_deals"] += deals
+                    historical[exp_id]["total_revenue"] += revenue
+                    historical[exp_id]["executions"] += 1
+        except Exception as e:
+            print(f"[WARNING] Failed to read {csv_file}: {e}", file=sys.stderr)
+    
+    return historical
+
+
+def bayesian_update_probability(
+    prior: float, observed_successes: int, observed_trials: int, alpha: float = 1.0, beta: float = 1.0
+) -> float:
+    """
+    Bayesian update of probability using Beta-Binomial model.
+    
+    Uses Beta distribution as conjugate prior for binomial likelihood.
+    Returns posterior mean (expected probability).
+    
+    Args:
+        prior: Prior probability estimate
+        observed_successes: Number of successful outcomes
+        observed_trials: Total number of trials
+        alpha: Beta distribution alpha parameter (default 1.0 = uniform prior)
+        beta: Beta distribution beta parameter (default 1.0 = uniform prior)
+    
+    Returns:
+        Updated probability (posterior mean)
+    """
+    if observed_trials == 0:
+        return prior  # No data, return prior
+    
+    # Beta-Binomial posterior: Beta(alpha + successes, beta + failures)
+    posterior_alpha = alpha + observed_successes
+    posterior_beta = beta + (observed_trials - observed_successes)
+    
+    # Posterior mean
+    posterior_mean = posterior_alpha / (posterior_alpha + posterior_beta)
+    
+    # Weighted average: blend prior and posterior based on data strength
+    # More data = more weight on posterior
+    data_weight = min(observed_trials / 10.0, 1.0)  # Full weight after 10 trials
+    updated = (1 - data_weight) * prior + data_weight * posterior_mean
+    
+    return updated
+
+
+def update_experiment_from_history(
+    exp: Experiment, historical: Dict[str, Dict[str, Any]]
+) -> Experiment:
+    """Update experiment probabilities based on historical outcomes (Bayesian learning)."""
+    hist = historical.get(exp.id, {})
+    
+    if hist.get("executions", 0) == 0:
+        return exp  # No historical data, return original
+    
+    # Calculate actual conversion rates from history
+    total_time = hist.get("total_time", 0)
+    total_deals = hist.get("total_deals", 0)
+    executions = hist.get("executions", 0)
+    
+    if executions > 0 and total_time > 0:
+        # Estimate actual leads from time spent (assuming consistent time per lead)
+        estimated_leads = (total_time / exp.time_cost_hours) * exp.expected_leads
+        
+        if estimated_leads > 0:
+            # Calculate actual conversion: deals / estimated_leads
+            actual_deal_rate = total_deals / estimated_leads
+            
+            # Bayesian update for prob_call_to_deal
+            updated_prob_deal = bayesian_update_probability(
+                exp.prob_call_to_deal,
+                total_deals,
+                int(estimated_leads),
+            )
+            
+            # Update experiment with learned probability
+            # Create new experiment with updated probability
+            return Experiment(
+                id=exp.id,
+                channel=exp.channel,
+                description=exp.description,
+                time_cost_hours=exp.time_cost_hours,
+                expected_leads=exp.expected_leads,
+                prob_lead_to_call=exp.prob_lead_to_call,  # Keep original (harder to measure)
+                prob_call_to_deal=updated_prob_deal,  # Updated from data
+                avg_deal_revenue=exp.avg_deal_revenue,
+            )
+    
+    return exp
+
+
+def load_experiments(config_path: Path, use_history: bool = True) -> List[Experiment]:
+    """Load experiments from YAML, optionally updating with historical data."""
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")
     with config_path.open("r", encoding="utf-8") as f:
@@ -83,6 +212,14 @@ def load_experiments(config_path: Path) -> List[Experiment]:
             avg_deal_revenue=float(raw["avg_deal_revenue"]),
         )
         experiments.append(exp)
+    
+    # Apply Bayesian updates from historical data
+    if use_history:
+        historical = load_historical_data()
+        if historical:
+            print(f"[INFO] Loaded historical data for {len(historical)} experiments")
+            experiments = [update_experiment_from_history(exp, historical) for exp in experiments]
+    
     return experiments
 
 
@@ -103,6 +240,7 @@ def write_generated_files(experiments: List[Experiment]) -> None:
         "kind": "monetization.plan",
         "plan_id": f"mergeproof_{today_str}",
         "experiments_ranked": [e.to_plan_dict() for e in experiments],
+        "bayesian_updates_applied": len(load_historical_data()) > 0,
     }
     with plan_path.open("w", encoding="utf-8") as f:
         json.dump(plan_obj, f, indent=2)
@@ -124,9 +262,11 @@ def write_generated_files(experiments: List[Experiment]) -> None:
     print(f"✅ Log template written to: {log_path}")
 
 
-def print_ranked_output(ranked: List[Experiment]) -> None:
+def print_ranked_output(ranked: List[Experiment], historical_applied: bool = False) -> None:
     print("\n" + "=" * 80)
     print("MERGEProof MONETIZATION SPRINT - RANKED BY EV/HOUR")
+    if historical_applied:
+        print("(Bayesian updates applied from historical data)")
     print("=" * 80)
     print(f"\nGenerated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
 
@@ -135,7 +275,7 @@ def print_ranked_output(ranked: List[Experiment]) -> None:
         print(f"  Channel: {exp.channel}")
         print(f"  Time: {exp.time_cost_hours} hours")
         print(f"  Expected Leads: {exp.expected_leads}")
-        print(f"  Conversion: {exp.prob_lead_to_call*100:.0f}% → {exp.prob_call_to_deal*100:.0f}%")
+        print(f"  Conversion: {exp.prob_lead_to_call*100:.0f}% → {exp.prob_call_to_deal*100:.1f}%")
         print(f"  Expected Revenue: ${exp.expected_revenue:,.2f}")
         print(f"  ⭐ EV/Hour: ${exp.ev_per_hour:,.2f}")
         print()
@@ -143,11 +283,14 @@ def print_ranked_output(ranked: List[Experiment]) -> None:
 
 def main() -> int:
     try:
-        experiments = load_experiments(CONFIG_PATH)
+        historical = load_historical_data()
+        experiments = load_experiments(CONFIG_PATH, use_history=True)
         ranked = rank_experiments(experiments)
         write_generated_files(ranked)
-        print_ranked_output(ranked)
+        print_ranked_output(ranked, historical_applied=len(historical) > 0)
         print(f"[SUCCESS] Top 3 EV/hr experiments: {[e.id for e in ranked[:3]]}")
+        if historical:
+            print(f"[INFO] Bayesian updates applied from {len(historical)} experiments with historical data")
         return 0
     except Exception as e:
         print(f"[FATAL ERROR] Monetization Sprint Engine failed: {e}", file=sys.stderr)
