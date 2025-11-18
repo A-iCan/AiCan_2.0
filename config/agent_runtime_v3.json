@@ -10,6 +10,8 @@
       "Agent uptime % for persistent agents > 99.5%",
       "On-demand agent spawn latency < 2s P95",
       "Resource utilization efficiency > 80%"
+    ]
+  },
   "version": "3.0",
   "generated_from": "config/agent_analysis_report.json",
   "generated_at_utc": "2025-11-17T00:25:29.160199Z",
@@ -169,6 +171,9 @@
       "Measure: uptime %, latency, resource usage, error rate",
       "Apply KIO framework (Keep/Integrate/Omit) based on NNP score"
     ]
+  },
+  "experimental_agents_detail": {
+    "AgentCoordinationConfig": {
       "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/workflow_configuration_agent.py",
       "primary_function": "workflow",
       "classes": [
