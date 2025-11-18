@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -71,3 +73,89 @@ jobs:
           else
             echo "scripts/build_check.py not found; skipping build integrity step."
           fi
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest flake8
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+
+      - name: 🛡️ Guardrail 1 - Static Analysis (Lint)
+        run: |
+          echo "Running strict linting checks..."
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics \
+            --exclude=.git,__pycache__,build,dist,.eggs,*.egg-info,node_modules,.venv,venv
+
+      - name: 🧪 Guardrail 2 - Regression Tests
+        run: |
+          if [ -d tests ]; then
+            echo "Running regression test suite..."
+            pytest tests/ --maxfail=1 --disable-warnings -q
+          else
+            echo "⚠️ No tests directory found"
+            exit 1
+          fi
+
+      - name: 🔬 Guardrail 3 - Anti-Hallucination (Claim Verification)
+        run: |
+          if [ -f scripts/verify_claim.py ]; then
+            echo "Verifying implementation claims..."
+            python scripts/verify_claim.py --strict
+          else
+            echo "⚠️ verify_claim.py not found, skipping verification"
+          fi
+
+      - name: 🏗️ Guardrail 4 - Build Integrity
+        run: |
+          if [ -f scripts/build_check.py ]; then
+            echo "Checking build integrity..."
+            python scripts/build_check.py
+          else
+            echo "⚠️ build_check.py not found, skipping build check"
+          fi
+
+      - name: 📊 Report Results
+        if: always()
+        run: |
+          echo "## Scientific Gate Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "All guardrails executed. Check individual step results above." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Principle:** AI-speed iteration with 0 regression guarantees" >> $GITHUB_STEP_SUMMARY
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Install Dependencies
+        run: |
+          pip install pytest flake8
+          if [ -f DevAge/iaf/requirements.txt ]; then pip install -r DevAge/iaf/requirements.txt; fi
+
+      - name: "Guardrail 1: Static Analysis (Lint)"
+        run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: "Guardrail 2: Regression Tests"
+        run: |
+          if [ -d tests ]; then pytest tests/ --maxfail=1 --disable-warnings -q; else echo "No tests directory found"; fi
+
+      - name: "Guardrail 3: Anti-Hallucination (Claim Verification)"
+        run: |
+          if [ -f scripts/verify_claim.py ]; then python scripts/verify_claim.py --strict; fi
+
+      - name: "Guardrail 4: Build Integrity"
+        run: |
+          if [ -f scripts/build_check.py ]; then python scripts/build_check.py; fi
+
+      - name: "Guardrail 5: Repo CI Wrapper"
+        run: |
+          if [ -f scripts/ci_verify.sh ]; then chmod +x scripts/ci_verify.sh && ./scripts/ci_verify.sh; else echo "ci_verify.sh not found, skipping"; fi
+
+      - name: "Guardrail 6: Readiness Check"
+        run: |
+          if [ -f scripts/check-readiness.sh ]; then chmod +x scripts/check-readiness.sh && ./scripts/check-readiness.sh; else echo "check-readiness.sh not found, skipping"; fi
+
+      - name: "Guardrail 7: Workflow Validation"
+        run: |
+          if [ -f workflows/validate_workflow.py ]; then python workflows/validate_workflow.py; else echo "validate_workflow.py not found, skipping"; fi
