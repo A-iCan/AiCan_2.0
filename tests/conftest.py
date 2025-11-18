@@ -673,5 +673,7 @@ def cleanup_test_environment():
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
-        # No event loop running, which is fine
-        pass
+        loop = None
+
+    if loop is not None:
+        setattr(loop, 'close_if_alive', lambda: None)
