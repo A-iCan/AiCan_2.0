@@ -961,7 +961,6 @@ async def instagram_publish(request: SocialPostRequest):
 
         agent = InstagramAgent()
         post = SocialPost(
-            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.INSTAGRAM_BUSINESS,
             caption=request.content,
