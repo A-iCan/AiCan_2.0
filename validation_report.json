@@ -1,35 +1,35 @@
 {
-  "timestamp": 1763296245.46436,
+  "timestamp": 1763448441.011674,
   "validation_run": "agent_reality_guardrails",
   "total_tests": 6,
-  "passed": 6,
-  "failed": 0,
-  "success_rate": 100.0,
-  "operational": true,
+  "passed": 2,
+  "failed": 4,
+  "success_rate": 33.33,
+  "operational": false,
   "results": [
     {
       "test": "runtime_guard_standalone_import",
-      "passed": true,
-      "output": "\u2713 Runtime guard works: 6 agents",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/home/user/AiCan_2.0/aican/agents/runtime_guard.py\", line 16, in <module>\n    @dataclass\n     ^^^^^^^^^\n  File \"/usr/lib/python3.11/dataclasses.py\", line 1232, in dataclass\n    return wrap(cls)\n           ^^^^^^^^^\n  File \"/usr/lib/python3.11/dataclasses.py\", line 1222, in wrap\n    return _process_class(cls, init, repr, eq, order, unsafe_hash,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/dataclasses.py\", line 947, in _process_class\n    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/dataclasses.py\", line 712, in _is_type\n    ns = sys.modules.get(cls.__module__).__dict__\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?"
     },
     {
       "test": "verify_claim_agents_code_exist",
-      "passed": true,
-      "output": "VERDICT: CLAIM 'agents_code_exist' is TRUE (all checks passed)",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "File \"/home/user/AiCan_2.0/scripts/verify_claim.py\", line 50\n    ],\n    ^\nSyntaxError: closing parenthesis ']' does not match opening parenthesis '{' on line 33"
     },
     {
       "test": "verify_claim_agents_sales_pipeline_smoke",
-      "passed": true,
-      "output": "VERDICT: CLAIM 'agents_sales_pipeline_smoke' is TRUE (all checks passed)",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "File \"/home/user/AiCan_2.0/scripts/verify_claim.py\", line 50\n    ],\n    ^\nSyntaxError: closing parenthesis ']' does not match opening parenthesis '{' on line 33"
     },
     {
       "test": "verify_claim_agents_runtime_infrastructure",
-      "passed": true,
-      "output": "VERDICT: CLAIM 'agents_runtime_infrastructure' is TRUE (all checks passed)",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "File \"/home/user/AiCan_2.0/scripts/verify_claim.py\", line 50\n    ],\n    ^\nSyntaxError: closing parenthesis ']' does not match opening parenthesis '{' on line 33"
     },
     {
       "test": "report_to_bus_script_exists",
