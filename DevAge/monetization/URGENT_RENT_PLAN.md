@@ -91,7 +91,8 @@
 - Prioritized tasks with effort estimates
 - Optional implementation help
 
-**Landing Page:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
+**Landing Page:** https://teano-uttu-9788.github.io/AiCan_2.0/mergeproof.html
+**Legacy Redirect:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html (redirects to mergeproof.html)
 
 **Payment:** Gumroad (credit card, PayPal)
 
@@ -415,7 +416,7 @@ NNP = ($1,000 - $0 - $1,500) / $3,000 = -0.17 (OMIT – pivot to Freelance)
 - `/DevAge/monetization/UltraAudit_Channel_Copies.md` – Ready-to-post copy
 
 **Landing Page:**
-- https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
+- https://teano-uttu-9788.github.io/AiCan_2.0/mergeproof.html
 
 ---
 
