@@ -74,7 +74,38 @@ steps:
       echo "✅ Dependencies installed successfully"
 
 # ----------------------------------------------------------------------------
-# STAGE 2: Scientific Gate (P0 - Zero Regression Enforcement)
+# STAGE 2: Agent Health & Monetization Gate (NEW)
+# ----------------------------------------------------------------------------
+- name: 'python:3.11'
+  id: 'Agent-Health-Monetization-Gate'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      echo "================================================"
+      echo "STAGE 2: Agent Health & Monetization Gate"
+      echo "================================================"
+
+      # Install required dependencies
+      pip install pyyaml --quiet
+
+      # Run agent health and monetization orchestrator
+      echo "Running agent health & monetization orchestrator..."
+      chmod +x scripts/run_agent_health_and_monetization.sh
+      ./scripts/run_agent_health_and_monetization.sh || {
+        echo "⚠️  Agent health/monetization gate failed (non-blocking in CI)"
+        echo "    This gate validates:"
+        echo "    - Autonomous agent infrastructure"
+        echo "    - MergeProof monetization experiments"
+        echo "    - Scientific method compliance"
+        exit 0
+      }
+
+      echo "✅ Agent Health & Monetization Gate complete"
+  waitFor: ['Install-Dependencies']
+
+# ----------------------------------------------------------------------------
+# STAGE 3: Scientific Gate (P0 - Zero Regression Enforcement)
 # ----------------------------------------------------------------------------
 - name: 'python:3.11'
   id: 'Scientific-Gate'
@@ -83,9 +114,9 @@ steps:
     - '-c'
     - |
       echo "================================================"
-      echo "STAGE 2: Scientific Gate (P0 - Zero Regression)"
+      echo "STAGE 3: Scientific Gate (P0 - Zero Regression)"
       echo "================================================"
-      
+
       pip install pytest flake8 --quiet
       
       echo "🛡️ Guardrail 1: Static Analysis (Lint)"
@@ -110,10 +141,10 @@ steps:
       fi
       
       echo "✅ Scientific Gate complete"
-  waitFor: ['Install-Dependencies']
+  waitFor: ['Agent-Health-Monetization-Gate']
 
 # ----------------------------------------------------------------------------
-# STAGE 2b: Code Quality Checks (Linting & Security)
+# STAGE 4: Code Quality Checks (Linting & Security)
 # ----------------------------------------------------------------------------
 - name: 'python:3.10-slim'
   id: 'Code-Quality-Checks'
@@ -122,7 +153,7 @@ steps:
     - '-c'
     - |
       echo "================================================"
-      echo "STAGE 2b: Code Quality & Security Checks"
+      echo "STAGE 4: Code Quality & Security Checks"
       echo "================================================"
 
       echo "Running ruff linter..."
@@ -138,7 +169,7 @@ steps:
   waitFor: ['Scientific-Gate']
 
 # ----------------------------------------------------------------------------
-# STAGE 3: Unit Tests (Core Functionality)
+# STAGE 5: Unit Tests (Core Functionality)
 # ----------------------------------------------------------------------------
 - name: 'python:3.10-slim'
   id: 'Unit-Tests'
@@ -147,7 +178,7 @@ steps:
     - '-c'
     - |
       echo "================================================"
-      echo "STAGE 3: Unit Tests"
+      echo "STAGE 5: Unit Tests"
       echo "================================================"
 
       # Run unit tests with coverage
@@ -166,7 +197,7 @@ steps:
   waitFor: ['Code-Quality-Checks']
 
 # ----------------------------------------------------------------------------
-# STAGE 4: Guardrail Execution (H-Series MLOps Gates)
+# STAGE 6: Guardrail Execution (H-Series MLOps Gates)
 # ----------------------------------------------------------------------------
 - name: 'python:3.10-slim'
   id: 'Guardrail-Execution'
@@ -175,7 +206,7 @@ steps:
     - '-c'
     - |
       echo "================================================"
-      echo "STAGE 4: H-Series Guardrail Execution (P0 Gate)"
+      echo "STAGE 6: H-Series Guardrail Execution (P0 Gate)"
       echo "================================================"
 
       echo "Testing H61 Cost Monitoring Agent..."
@@ -191,7 +222,7 @@ steps:
   waitFor: ['Unit-Tests']
 
 # ----------------------------------------------------------------------------
-# STAGE 5a: Build API Container
+# STAGE 7a: Build API Container
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/docker'
   id: 'Build-API-Container'
@@ -205,7 +236,7 @@ steps:
   waitFor: ['Guardrail-Execution']
 
 # ----------------------------------------------------------------------------
-# STAGE 5b: Build Orchestrator Container
+# STAGE 7b: Build Orchestrator Container
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/docker'
   id: 'Build-Orchestrator-Container'
@@ -220,7 +251,7 @@ steps:
   waitFor: ['Guardrail-Execution']
 
 # ----------------------------------------------------------------------------
-# STAGE 6a: Push API Container
+# STAGE 8a: Push API Container
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/docker'
   id: 'Push-API-Container'
@@ -231,7 +262,7 @@ steps:
   waitFor: ['Build-API-Container']
 
 # ----------------------------------------------------------------------------
-# STAGE 6b: Push Orchestrator Container
+# STAGE 8b: Push Orchestrator Container
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/docker'
   id: 'Push-Orchestrator-Container'
@@ -242,7 +273,7 @@ steps:
   waitFor: ['Build-Orchestrator-Container']
 
 # ----------------------------------------------------------------------------
-# STAGE 7a: Deploy API to Cloud Run
+# STAGE 9a: Deploy API to Cloud Run
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/gcloud'
   id: 'Deploy-API'
@@ -271,7 +302,7 @@ steps:
   waitFor: ['Push-API-Container']
 
 # ----------------------------------------------------------------------------
-# STAGE 7b: Deploy Orchestrator to Cloud Run
+# STAGE 9b: Deploy Orchestrator to Cloud Run
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/gcloud'
   id: 'Deploy-Orchestrator'
@@ -301,7 +332,7 @@ steps:
   waitFor: ['Push-Orchestrator-Container']
 
 # ----------------------------------------------------------------------------
-# STAGE 8: Post-Deployment Validation (Smoke Tests)
+# STAGE 10: Post-Deployment Validation (Smoke Tests)
 # ----------------------------------------------------------------------------
 - name: 'gcr.io/cloud-builders/gcloud'
   id: 'Smoke-Tests'
@@ -311,7 +342,7 @@ steps:
     - |
       if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
         echo "================================================"
-        echo "STAGE 8: Post-Deployment Smoke Tests"
+        echo "STAGE 10: Post-Deployment Smoke Tests"
         echo "================================================"
 
         # Test Orchestrator health endpoint
