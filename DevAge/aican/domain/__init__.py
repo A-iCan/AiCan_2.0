@@ -1,15 +1,6 @@
-from .models import (
-	LeadRecord,
-	OpportunityRecord,
-	new_lead,
-	new_opportunity,
-)
+from .models import LeadRecord, OpportunityRecord
 
-__all__ = [
-	"LeadRecord",
-	"OpportunityRecord",
-	"new_lead",
-	"new_opportunity",
-]
+__all__ = ["LeadRecord", "OpportunityRecord"]
 
+__all__ = ["models"]
 
