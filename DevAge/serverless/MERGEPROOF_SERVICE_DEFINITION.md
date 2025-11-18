@@ -1,13 +1,14 @@
-# Ultra Audit Service Definition
-**Version:** 1.0  
-**Last Updated:** 2025-10-25  
-**Owner:** CU (Cursor IDE) — DevAge  
+# MergeProof Service Definition
+**Version:** 2.0
+**Last Updated:** 2025-11-18
+**Owner:** DevAge
+**Legacy Name:** Ultra Audit (rebranded Nov 2025)
 
 ---
 
 ## Service Overview
 
-**Ultra Audit** is a professional Storybook analysis service that delivers actionable insights for privacy compliance, UX performance, and technical quality. Designed for teams launching Chrome extensions, component libraries, or design systems built on Storybook.
+**MergeProof** is a professional Storybook analysis service that delivers actionable insights for privacy compliance, UX performance, and technical quality. Designed for teams launching Chrome extensions, component libraries, or design systems built on Storybook.
 
 ---
 
@@ -226,14 +227,15 @@
 Email: [theanhbach@gmail.com](mailto:theanhbach@gmail.com)  
 Typical response time: <4 hours (business days)
 
-**Book now:**  
-- Standard (3 days): https://devage.gumroad.com/l/ultra-audit
-- Rush (24 hours): https://devage.gumroad.com/l/ultra-audit-rush
+**Book now:**
+- Standard (3 days): https://devage.gumroad.com/l/mergeproof
+- Rush (24 hours): https://devage.gumroad.com/l/mergeproof-rush
 
 ---
 
 ## Changelog
 
-- **v1.0 (2025-10-25):** Initial service definition
+- **v2.0 (2025-11-18):** Rebranded from "Ultra Audit" to "MergeProof"
+- **v1.0 (2025-10-25):** Initial service definition (as Ultra Audit)
 
 
