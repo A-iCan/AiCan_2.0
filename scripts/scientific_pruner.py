@@ -90,6 +90,12 @@ def assess_hypothesis(branch_name: str, pr_num: int) -> Tuple[bool, str]:
     # 3. Define checks mirroring CI workflow (.github/workflows/aican-scientific-gate.yml)
     checks: List[Tuple[str, str]] = [
         (
+            "Guardrail 0: Monetization Evidence (structured log)",
+            "if [ -f scripts/verify_monetization_metrics.py ]; then "
+            "python scripts/verify_monetization_metrics.py; "
+            "else echo 'scripts/verify_monetization_metrics.py not found' && exit 1; fi"
+        ),
+        (
             "Guardrail 1: Linting (flake8)",
             "flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics"
         ),
