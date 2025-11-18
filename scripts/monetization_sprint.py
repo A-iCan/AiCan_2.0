@@ -143,18 +143,30 @@ def load_historical_data(log_dir: Path) -> Dict[str, Dict[str, Any]]:
                         continue
                     
                     # Handle ID aliasing (config vs CSV mismatch)
-                    # Map CSV IDs to config IDs
+                    # Auto-generate mapping from config to handle all experiments
+                    # Also support common aliases
                     id_mapping = {
                         "LINKEDIN_DMS": "LINKEDIN_DMS_WARM",
                         "WARM_EMAIL": "WARM_EMAIL_PROOF",
+                        "WARM_EMAIL_MERGEPROOF": "WARM_EMAIL_PROOF",
                         "HN_SHOW_MERGEPROOF": "HN_SHOW_MERGEPROOF",
                         "REDDIT_WEBDEV_MERGEPROOF": "REDDIT_WEBDEV_MERGEPROOF",
+                        "TWITTER_X_TECH_THREAD": "TWITTER_X_TECH_THREAD",
+                        "COLD_EMAIL_GENERIC": "COLD_EMAIL_GENERIC",
                     }
+                    original_id = exp_id
                     exp_id = id_mapping.get(exp_id, exp_id)
+                    
+                    # Warn if mapping was used (helps identify mismatches)
+                    if original_id != exp_id:
+                        print(f"[WARNING] Mapped CSV ID '{original_id}' to config ID '{exp_id}'", file=sys.stderr)
                     
                     if exp_id not in history:
                         history[exp_id] = {
                             "executions": 0,
+                            "leads_contacted": 0,
+                            "leads_responded": 0,
+                            "calls_booked": 0,
                             "deals_closed": 0,
                             "revenue_realized": 0.0,
                             "time_spent_total": 0.0,
@@ -162,6 +174,9 @@ def load_historical_data(log_dir: Path) -> Dict[str, Dict[str, Any]]:
                     
                     history[exp_id]["executions"] += 1
                     try:
+                        history[exp_id]["leads_contacted"] += int(row.get("leads_contacted", 0) or 0)
+                        history[exp_id]["leads_responded"] += int(row.get("leads_responded", 0) or 0)
+                        history[exp_id]["calls_booked"] += int(row.get("calls_booked", 0) or 0)
                         history[exp_id]["deals_closed"] += int(row.get("deals_closed", 0) or 0)
                         history[exp_id]["revenue_realized"] += float(row.get("revenue_realized", 0.0) or 0.0)
                         history[exp_id]["time_spent_total"] += float(row.get("time_spent_hours", 0.0) or 0.0)
@@ -173,22 +188,25 @@ def load_historical_data(log_dir: Path) -> Dict[str, Dict[str, Any]]:
     if history:
         print(f"[INFO] Loaded historical data for {len(history)} experiments")
         for exp_id, data in history.items():
-            print(f"  {exp_id}: {data['executions']} executions, {data['deals_closed']} deals, ${data['revenue_realized']:.2f} revenue")
+            print(f"  {exp_id}: {data['executions']} executions, {data['leads_contacted']} leads, {data['calls_booked']} calls, {data['deals_closed']} deals, ${data['revenue_realized']:.2f} revenue")
     
     return history
 
 
 def apply_bayesian_updates(
     experiments: List[Experiment],
-    history: Dict[str, Dict[str, Any]]
+    history: Dict[str, Dict[str, Any]],
+    min_samples: int = 5
 ) -> List[Experiment]:
     """
     Apply Bayesian updates to experiment probabilities based on historical data.
     
-    Uses Beta-Binomial model:
-    - Prior: Beta(α=1, β=1) - uniform prior
-    - Posterior: Beta(α + successes, β + failures)
-    - Updated probability = (α + successes) / (α + successes + β + failures)
+    Uses Beta-Binomial model with proper funnel tracking:
+    - P(lead→call): Beta(α + calls_booked, β + (leads_contacted - calls_booked))
+    - P(call→deal): Beta(α + deals_closed, β + (calls_booked - deals_closed))
+    
+    Requires minimum sample size to prevent overfitting.
+    Uses weighted priors for small samples.
     """
     updated_experiments = []
     
@@ -196,37 +214,105 @@ def apply_bayesian_updates(
         if exp.id in history:
             hist = history[exp.id]
             executions = hist["executions"]
+            leads_contacted = hist["leads_contacted"]
+            calls_booked = hist["calls_booked"]
             deals_closed = hist["deals_closed"]
             
-            if executions > 0:
-                # Bayesian update for prob_call_to_deal (simplified: deals/executions)
-                # Prior: Beta(1, 1) - uniform
-                prior_alpha = 1
-                prior_beta = 1
-                
-                successes = deals_closed
-                failures = executions - deals_closed
+            # Skip if insufficient data
+            if executions < min_samples:
+                print(f"[INFO] Skipping Bayesian update for {exp.id}: only {executions} executions (need {min_samples})")
+                updated_experiments.append(exp)
+                continue
+            
+            # Prior: Beta(1, 1) - uniform
+            prior_alpha = 1
+            prior_beta = 1
+            
+            # Update prob_lead_to_call if we have leads data
+            if leads_contacted > 0:
+                successes_call = calls_booked
+                failures_call = leads_contacted - calls_booked
                 
                 # Ensure non-negative
-                successes = max(0, successes)
-                failures = max(0, failures)
+                successes_call = max(0, successes_call)
+                failures_call = max(0, failures_call)
                 
                 # Posterior: Beta(α + successes, β + failures)
-                posterior_alpha = prior_alpha + successes
-                posterior_beta = prior_beta + failures
+                posterior_alpha_call = prior_alpha + successes_call
+                posterior_beta_call = prior_beta + failures_call
                 
                 # Updated probability (mean of posterior Beta distribution)
-                updated_prob = posterior_alpha / (posterior_alpha + posterior_beta)
+                updated_prob_call = posterior_alpha_call / (posterior_alpha_call + posterior_beta_call)
                 
-                # Update prob_call_to_deal (conservative: blend with prior)
-                # Use 70% weight on learned value, 30% on original
-                exp.prob_call_to_deal = 0.7 * updated_prob + 0.3 * exp.prob_call_to_deal
+                # Use weighted update: more weight on prior for small samples
+                # Weight = max(5, n) for prior, n for data
+                prior_weight = max(5, leads_contacted)
+                data_weight = leads_contacted
+                total_weight = prior_weight + data_weight
+                
+                exp.prob_lead_to_call = (prior_weight * exp.prob_lead_to_call + data_weight * updated_prob_call) / total_weight
+                
+                # Bounds checking
+                exp.prob_lead_to_call = max(0.0, min(1.0, exp.prob_lead_to_call))
+                
+                print(f"[INFO] Bayesian update for {exp.id}: prob_lead_to_call = {exp.prob_lead_to_call:.3f} (from {leads_contacted} leads, {calls_booked} calls)")
+            
+            # Update prob_call_to_deal if we have calls data
+            if calls_booked > 0:
+                successes_deal = deals_closed
+                failures_deal = calls_booked - deals_closed
+                
+                # Ensure non-negative
+                successes_deal = max(0, successes_deal)
+                failures_deal = max(0, failures_deal)
+                
+                # Posterior: Beta(α + successes, β + failures)
+                posterior_alpha_deal = prior_alpha + successes_deal
+                posterior_beta_deal = prior_beta + failures_deal
+                
+                # Updated probability (mean of posterior Beta distribution)
+                updated_prob_deal = posterior_alpha_deal / (posterior_alpha_deal + posterior_beta_deal)
+                
+                # Use weighted update: more weight on prior for small samples
+                prior_weight = max(5, calls_booked)
+                data_weight = calls_booked
+                total_weight = prior_weight + data_weight
+                
+                exp.prob_call_to_deal = (prior_weight * exp.prob_call_to_deal + data_weight * updated_prob_deal) / total_weight
+                
+                # Bounds checking
+                exp.prob_call_to_deal = max(0.0, min(1.0, exp.prob_call_to_deal))
                 
                 # Update Thompson Sampling parameters
-                exp.alpha = int(posterior_alpha)
-                exp.beta = int(posterior_beta)
+                exp.alpha = int(posterior_alpha_deal)
+                exp.beta = int(posterior_beta_deal)
                 
-                print(f"[INFO] Bayesian update for {exp.id}: prob_call_to_deal = {exp.prob_call_to_deal:.3f} (from {executions} executions, {deals_closed} deals)")
+                print(f"[INFO] Bayesian update for {exp.id}: prob_call_to_deal = {exp.prob_call_to_deal:.3f} (from {calls_booked} calls, {deals_closed} deals)")
+            elif leads_contacted == 0 and calls_booked == 0:
+                # Fallback: use old method if no funnel data available
+                # This handles legacy CSV entries without leads/calls data
+                if executions > 0:
+                    successes = deals_closed
+                    failures = executions - deals_closed
+                    successes = max(0, successes)
+                    failures = max(0, failures)
+                    
+                    posterior_alpha = prior_alpha + successes
+                    posterior_beta = prior_beta + failures
+                    updated_prob = posterior_alpha / (posterior_alpha + posterior_beta)
+                    
+                    # Very conservative: 50% weight on prior
+                    prior_weight = max(10, executions)
+                    data_weight = executions
+                    total_weight = prior_weight + data_weight
+                    
+                    exp.prob_call_to_deal = (prior_weight * exp.prob_call_to_deal + data_weight * updated_prob) / total_weight
+                    exp.prob_call_to_deal = max(0.0, min(1.0, exp.prob_call_to_deal))
+                    
+                    exp.alpha = int(posterior_alpha)
+                    exp.beta = int(posterior_beta)
+                    
+                    print(f"[INFO] Bayesian update for {exp.id} (legacy): prob_call_to_deal = {exp.prob_call_to_deal:.3f} (from {executions} executions, {deals_closed} deals)")
         
         updated_experiments.append(exp)
     
@@ -357,6 +443,9 @@ def write_log_template(output_dir: Path) -> Path:
             "experiment_id",
             "channel",
             "time_spent_hours",
+            "leads_contacted",
+            "leads_responded",
+            "calls_booked",
             "deals_closed",
             "revenue_realized",
             "notes",
@@ -417,8 +506,10 @@ def main() -> int:
         # Load historical data and apply Bayesian updates
         history = load_historical_data(GENERATED_DIR)
         if history:
-            experiments = apply_bayesian_updates(experiments, history)
-            print("[INFO] Bayesian updates applied from historical data")
+            # Get minimum sample size from config (default: 5)
+            min_samples = config.get("thompson_sampling", {}).get("min_samples_before_pruning", 5)
+            experiments = apply_bayesian_updates(experiments, history, min_samples=min_samples)
+            print(f"[INFO] Bayesian updates applied from historical data (min_samples={min_samples})")
         
         # Rank experiments
         ranked = rank_experiments(experiments)
