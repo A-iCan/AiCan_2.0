@@ -998,11 +998,6 @@ async def process_emails(request: EmailProcessRequest):
     try:
         from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
 
-        # Create default config
-        config = AgentConfig(
-            user_email=os.getenv("GMAIL_USER_EMAIL", "test@example.com"),
-            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
-            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json")
         # Create demo/test config for API usage
         config = AgentConfig(
             user_email=os.getenv("GMAIL_USER_EMAIL", "demo@example.com"),
