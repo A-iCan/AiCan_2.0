@@ -1,0 +1,38 @@
+# MergeProof Validation Makefile
+# Convenience targets for validation harness
+
+.PHONY: mergeproof-validate mergeproof-verify mergeproof-test mergeproof-dataset
+
+# Run MergeProof evaluation harness
+mergeproof-validate:
+	@echo "🔬 Running MergeProof evaluation harness..."
+	python3 scripts/mergeproof_eval.py \
+		--dataset data/mergeproof_eval_dataset.yaml \
+		--config DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml \
+		--output-json DevAge/monetization/metrics/MERGEPROOF_EVAL_$$(date +%Y%m%d).json \
+		--output-md DevAge/coordination/MERGEPROOF_VALIDATION_ANALYSIS.md
+
+# Verify MergeProof claims
+mergeproof-verify:
+	@echo "🔍 Verifying MergeProof claims..."
+	python3 scripts/verify_claim.py --product MERGEPROOF --strict
+
+# Run test validation (quick test with example dataset)
+mergeproof-test:
+	@echo "🧪 Running test validation..."
+	python3 scripts/mergeproof_eval.py \
+		--dataset data/mergeproof_eval_dataset.yaml \
+		--config DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml \
+		--output-json DevAge/monetization/metrics/MERGEPROOF_EVAL_TEST.json \
+		--output-md DevAge/coordination/MERGEPROOF_VALIDATION_ANALYSIS_TEST.md
+	@echo "✅ Test validation complete. Review: DevAge/coordination/MERGEPROOF_VALIDATION_ANALYSIS_TEST.md"
+
+# Validate and verify in one command
+mergeproof-full: mergeproof-validate mergeproof-verify
+	@echo "✅ Full validation complete!"
+
+# Check dataset status
+mergeproof-dataset:
+	@echo "📊 Dataset Status:"
+	@python3 -c "import yaml; data = yaml.safe_load(open('data/mergeproof_eval_dataset.yaml')); repos = data.get('repositories', []); print(f'  Repositories: {len(repos)}'); print(f'  Target: n≥30'); print(f'  Status: {\"✅ PASS\" if len(repos) >= 30 else \"⚠️ NEEDS n≥30\"}')"
+
