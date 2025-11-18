@@ -74,7 +74,25 @@ steps:
       echo "✅ Dependencies installed successfully"
 
 # ----------------------------------------------------------------------------
-# STAGE 2: Scientific Gate (P0 - Zero Regression Enforcement)
+# STAGE 2: Agent Health & Monetization Orchestrator
+# ----------------------------------------------------------------------------
+- name: 'python:3.11'
+  id: 'Agent-Health-and-Monetization'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      echo "================================================"
+      echo "STAGE 2: Agent Health & Monetization Orchestrator"
+      echo "================================================"
+      
+      pip install pyyaml psutil --quiet
+      
+      chmod +x scripts/run_agent_health_and_monetization.sh
+      ./scripts/run_agent_health_and_monetization.sh
+
+# ----------------------------------------------------------------------------
+# STAGE 3: Scientific Gate (P0 - Zero Regression Enforcement)
 # ----------------------------------------------------------------------------
 - name: 'python:3.11'
   id: 'Scientific-Gate'
@@ -83,7 +101,7 @@ steps:
     - '-c'
     - |
       echo "================================================"
-      echo "STAGE 2: Scientific Gate (P0 - Zero Regression)"
+      echo "STAGE 3: Scientific Gate (P0 - Zero Regression)"
       echo "================================================"
       
       pip install pytest flake8 --quiet
