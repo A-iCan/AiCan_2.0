@@ -932,7 +932,6 @@ async def facebook_publish(request: SocialPostRequest):
 
         agent = FacebookAgent()
         post = SocialPost(
-            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.FACEBOOK_PAGE,
             caption=request.content,
@@ -1157,10 +1156,19 @@ async def sales_score_lead(request: SalesLeadRequest):
                 "recommended_action": execution_result.get("recommended_action", "review"),
                 "confidence": execution_result.get("confidence", 0.0)
             },
-        # Execute sales workflow (includes scoring)
-        execution_result = await agent.execute(state)
+            execution_result=execution_result
+        )
+    except Exception as e:
+        logger.error(f"❌ [Sales] Failed to score lead: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-        if not execution_result.get("success"):
+# Master TAA Loop Endpoint
+@app.post("/api/run/master_taa_loop")
+async def run_master_taa_loop(background_tasks: BackgroundTasks):
+    """Run master TAA loop (legacy endpoint)"""
+    try:
+        # Legacy code - kept for backward compatibility
+        if False:  # Disabled
             raise HTTPException(
                 status_code=400,
                 detail=execution_result.get("error", "Sales agent execution failed")
