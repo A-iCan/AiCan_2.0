@@ -120,13 +120,13 @@ def define_tracks() -> List[MonetizationTrack]:
             prob_deal_success=0.20,
             external_blockers=False,
             notes="Direct client work (web dev, component audits, consulting). "
-                  "Fast to cash but competes for same time as Ultra Audit delivery."
+                  "Fast to cash but competes for same time as MergeProof delivery."
         ),
     ]
 
 
-def define_ultra_audit_experiments() -> List[Experiment]:
-    """Define experiments for Ultra Audit track."""
+def define_mergeproof_experiments() -> List[Experiment]:
+    """Define experiments for MergeProof track."""
 
     return [
         Experiment(
@@ -374,7 +374,7 @@ def main() -> None:
     print()
 
     # Define experiments for top track
-    experiments = define_ultra_audit_experiments()
+    experiments = define_mergeproof_experiments()
 
     # Build plan object
     plan = build_plan_object(ranked, experiments)

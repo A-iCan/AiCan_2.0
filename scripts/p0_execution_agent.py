@@ -3,7 +3,7 @@
 P0 Execution Agent - Marketing Copy Submission (E1-E4)
 
 This script executes the P0 revenue sprint by logging marketing copy submissions
-for the Ultra Audit offer across multiple channels (HN, Reddit, Twitter, LinkedIn).
+for the MergeProof offer across multiple channels (HN, Reddit, Twitter, LinkedIn).
 
 Scientific Method Compliance:
 - Logs execution metrics for H₀M validation

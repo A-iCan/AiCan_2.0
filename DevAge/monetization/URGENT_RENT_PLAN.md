@@ -15,8 +15,8 @@
 **Time Horizon:** ~13 days remaining (2025-11-17 to 2025-11-30)
 
 **Success Criteria:**
-- Close ≥ 2 Ultra Audit deals (Standard: $1,500 × 2 = $3,000 minimum)
-- OR: Close 1 Rush Ultra Audit + 1 Standard ($2,500 + $1,500 = $4,000)
+- Close ≥ 2 MergeProof deals (Standard: $1,500 × 2 = $3,000 minimum)
+- OR: Close 1 Rush MergeProof + 1 Standard ($2,500 + $1,500 = $4,000)
 - OR: Any combination yielding ≥ $3,000 net revenue
 
 **Hard Constraints:**
@@ -32,7 +32,7 @@
 ### 2.1 Hypothesis
 
 **H0 (Null Hypothesis):**
-> "Ultra Audit positioned as 'Storybook Privacy & Performance Audit' can generate $3,000+ revenue in 13 days via organic channels (HN, Reddit, Twitter, LinkedIn, warm outreach)."
+> "MergeProof positioned as 'Storybook Privacy & Performance Audit' can generate $3,000+ revenue in 13 days via organic channels (HN, Reddit, Twitter, LinkedIn, warm outreach)."
 
 **Success Metrics:**
 - **Primary:** Total revenue ≥ $3,000 USD
@@ -43,7 +43,7 @@
 
 | Track | Min Time to Cash | Setup Hours | Price Point | Max Attempts | P(Success) | Raw EV | Weighted EV | Rank |
 |-------|------------------|-------------|-------------|--------------|------------|--------|-------------|------|
-| **Ultra Audit** | 3 days | 4 hours | $1,500-$2,500 | 50 | 0.15 | $11,250 | $11,250 | **1** |
+| **MergeProof** | 3 days | 4 hours | $1,500-$2,500 | 50 | 0.15 | $11,250 | $11,250 | **1** |
 | **Chrome Extension** | 7 days | 20 hours | $5/month | 100 | 0.05 | $25 | $6.25 | 3 |
 | **StoryApp Tips** | 14 days | 30 hours | $2/tip | 500 | 0.01 | $10 | $0 | 4 |
 | **Freelance** | 2 days | 2 hours | $3,000 | 10 | 0.20 | $6,000 | $6,000 | **2** |
@@ -58,10 +58,10 @@
 ### 2.3 KIO Decision (Keep / Integrate / Omit)
 
 **KEEP (P0):**
-- **Ultra Audit** — NNP ≥ 0.70 (highest weighted EV, fastest time to cash, proven product)
+- **MergeProof** — NNP ≥ 0.70 (highest weighted EV, fastest time to cash, proven product)
 
 **INTEGRATE (P1 – After Rent Solved):**
-- **Freelance** — NNP ~0.60 (backup plan, but competes for same time as Ultra Audit delivery)
+- **Freelance** — NNP ~0.60 (backup plan, but competes for same time as MergeProof delivery)
 
 **OMIT (P2 – Defer Indefinitely):**
 - **Chrome Extension** — NNP ~0.25 (setup time exceeds available hours, revenue too low)
@@ -69,7 +69,7 @@
 
 ---
 
-## § 3. Ultra Audit – Product Snapshot
+## § 3. MergeProof – Product Snapshot
 
 **Service:** Professional Storybook privacy & performance audits
 
@@ -169,7 +169,7 @@ See **§ 5. Experiments (E1–E4)** below for detailed execution plan.
 **Hard Stop:** If downvoted to oblivion in first hour, pivot to E2
 
 **Execution:**
-- Post title: "Show HN: Ultra Audit – Professional Storybook Privacy & Performance Audits"
+- Post title: "Show HN: MergeProof – Professional Storybook Privacy & Performance Audits"
 - Include landing page link
 - Monitor for first 2 hours, respond to all comments
 - Track leads via email (theanhbach@gmail.com)
@@ -216,7 +216,7 @@ See **§ 5. Experiments (E1–E4)** below for detailed execution plan.
 - Twitter: 5-7 tweet thread
   - Tweet 1: Problem framing (Storybooks as unmonitored surfaces)
   - Tweet 2-3: Concrete issues (leaked state, PII, slow bundles)
-  - Tweet 4-5: Ultra Audit offer (3 bullet points)
+  - Tweet 4-5: MergeProof offer (3 bullet points)
   - Tweet 6-7: CTA + link
 - LinkedIn: Professional tone, target design system owners/eng managers
 
@@ -290,7 +290,7 @@ See **§ 5. Experiments (E1–E4)** below for detailed execution plan.
 **Day 6-10:**
 - Am I on track for $3,000? (revenue to date)
 - Do I need to activate Freelance backup? (Y/N)
-- Should I pause Ultra Audit and pivot? (only if zero conversions)
+- Should I pause MergeProof and pivot? (only if zero conversions)
 
 ### 7.2 Pivot Triggers
 
