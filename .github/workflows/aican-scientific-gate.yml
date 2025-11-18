@@ -85,7 +85,16 @@ jobs:
             echo "⚠️ check-readiness.sh not found, skipping"
           fi
 
-      - name: 🔬 Guardrail 7 - Workflow Validation
+      - name: 🔬 Guardrail 7 - Monetization Config Check
+        run: |
+          echo "🛡️ Guardrail 7: Monetization Config Validation"
+          if [ -f "DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml" ]; then
+            python3 scripts/check_monetization_config.py || exit 1
+          else
+            echo "⚠️  Monetization config not found (may be expected for non-monetization PRs)"
+          fi
+
+      - name: 🔬 Guardrail 8 - Workflow Validation
         run: |
           if [ -f workflows/validate_workflow.py ]; then
             echo "Validating workflows..."
