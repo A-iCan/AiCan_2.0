@@ -895,10 +895,51 @@ class AiCanOrchestrator(BaseOrchestrator):
 
             return result
         elif execution_type == "task":
-            task_id = self.task_manager.create_task(
-                config.get("task_id", f"task_{datetime.now().timestamp()}"), config
-            )
-            return {"task_id": task_id, "status": "created"}
+            # Previously only enqueued. Now orchestrate via hierarchical pipeline by default.
+            # Build a minimal hierarchical task from config hints.
+            try:
+                from aican.agents.hierarchical_orchestrator import (
+                    HierarchicalOrchestrator,
+                    HierarchicalTask,
+                    TaskComplexity,
+                )
+                # Derive fields with safe defaults
+                task_id = config.get("task_id", f"task_{datetime.now().timestamp()}")
+                description = config.get("description", "general task")
+                domain = config.get("domain", "code")
+                required_caps = config.get("required_capabilities", ["python_code"])
+                complexity_str = (config.get("complexity") or "simple").upper()
+                complexity = getattr(TaskComplexity, complexity_str, TaskComplexity.SIMPLE)
+
+                orchestrator = HierarchicalOrchestrator(max_depth=3)
+                # Use factory to pre-wire sensible defaults
+                default_h = None
+                try:
+                    from aican.agents.hierarchical_orchestrator import create_default_hierarchy
+                    default_h = create_default_hierarchy()
+                except Exception:
+                    default_h = None
+                if default_h:
+                    orchestrator = default_h
+
+                htask = HierarchicalTask(
+                    task_id=task_id,
+                    description=description,
+                    complexity=complexity,
+                    domain=domain,
+                    required_capabilities=required_caps,
+                    context=config.get("context", {}),
+                )
+                result = await orchestrator.process_task(htask)
+                result.update({"status": "completed" if result.get("success") else "failed", "task_id": task_id})
+                return result
+            except Exception as e:
+                # Fallback to queueing if orchestration is unavailable
+                task_id = self.task_manager.create_task(
+                    config.get("task_id", f"task_{datetime.now().timestamp()}"), config
+                )
+                self.logger.warning(f"Falling back to queue-only task creation due to error: {e}")
+                return {"task_id": task_id, "status": "created", "fallback": True, "error": str(e)}
         else:
             return {
                 "status": "error",

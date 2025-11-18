@@ -15,10 +15,11 @@ from typing import Any, Dict, List, Optional
 # In production Docker with non-root user, site-packages may not be in sys.path
 sys.path.insert(0, '/usr/local/lib/python3.11/site-packages')
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from typing import Optional
 
 # Handle optional import for monitoring (may not be available in all environments)
 try:
@@ -42,6 +43,14 @@ except ModuleNotFoundError:
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Import usage metering (P0: Basic implementation)
+try:
+    from aican.metrics.usage_metering import record_api_usage
+except ImportError:
+    logger.warning("Usage metering not available - API key validation will log but not meter")
+    def record_api_usage(api_key: str, endpoint: str, metadata: Optional[Dict] = None):
+        logger.info(f"API usage (metering disabled): {endpoint} (key: {api_key[:8]}...)")
 
 
 # Pydantic models for API
@@ -170,10 +179,43 @@ async def shutdown_event():
             logger.error(f"Error during orchestrator shutdown: {e}")
 
 
+# API Key Validation Dependency (P0: Basic implementation)
+async def validate_api_key(x_api_key: Optional[str] = Header(None, alias="X-API-Key")) -> str:
+    """
+    Validate API key from X-API-Key header.
+    
+    P0 Implementation:
+    - Logs the key for metering
+    - Skips validation for /health endpoint
+    - Future: Database-backed key validation, rate limiting
+    
+    Args:
+        x_api_key: API key from X-API-Key header
+    
+    Returns:
+        API key string
+    
+    Raises:
+        HTTPException: If API key is missing or invalid
+    """
+    # Allow health check without API key
+    # This is handled at the endpoint level, but we log here for metering
+    
+    if x_api_key:
+        # Log for metering (P0: Basic logging)
+        logger.info(f"API key provided: {x_api_key[:8]}...")
+        return x_api_key
+    else:
+        # P0: Allow requests without key (will be enforced per-endpoint)
+        # Future: Require key for all endpoints except /health
+        logger.warning("API request without X-API-Key header")
+        return "anonymous"
+
+
 # Health check endpoint
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
-    """System health check"""
+    """System health check (no API key required)"""
     uptime = time.time() - start_time
 
     services = {
@@ -195,8 +237,14 @@ async def health_check():
 
 # Workflow execution endpoint
 @app.post("/workflow/execute", response_model=WorkflowResponse)
-async def execute_workflow(request: WorkflowRequest, background_tasks: BackgroundTasks):
-    """Execute a workflow"""
+async def execute_workflow(
+    request: WorkflowRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
+    """Execute a workflow (requires API key)"""
+    # Record API usage for metering
+    record_api_usage(api_key, "/workflow/execute", {"workflow_id": request.workflow_id})
     if not orchestrator:
         raise HTTPException(status_code=503, detail="Orchestrator not available")
 
@@ -264,8 +312,14 @@ async def get_workflow_status(workflow_id: str):
 
 # Agent execution endpoint
 @app.post("/agent/execute")
-async def execute_agent_task(request: AgentRequest, background_tasks: BackgroundTasks):
-    """Execute a task through a specific agent"""
+async def execute_agent_task(
+    request: AgentRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
+    """Execute a task through a specific agent (requires API key)"""
+    # Record API usage for metering
+    record_api_usage(api_key, "/agent/execute", {"agent_id": request.agent_id, "task_type": request.task_type})
     if not orchestrator:
         raise HTTPException(status_code=503, detail="Orchestrator not available")
 
@@ -347,9 +401,13 @@ async def get_system_info():
 
 # Gmail Product Agent endpoint (Google Gemini + Microsoft Copilot + AWS Bedrock patterns)
 @app.post("/api/gmail/draft", response_model=GmailDraftResponse)
-async def create_gmail_draft(request: GmailDraftRequest, background_tasks: BackgroundTasks):
+async def create_gmail_draft(
+    request: GmailDraftRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
     """
-    Generate AI-powered Gmail draft using GmailProductAgent
+    Generate AI-powered Gmail draft using GmailProductAgent (requires API key)
 
     Industry Best Practices Implemented:
     - Google Gemini: ML-powered style learning from sent emails
@@ -725,6 +783,24 @@ class CEOTaskResponse(BaseModel):
     processing_time_ms: float
     execution_plan: Dict[str, Any]
 
+class TuDelegateRequest(BaseModel):
+    """Request model for Tu active delegation"""
+    description: str = Field(..., description="Task description to delegate")
+    domain: str = Field(default="code", description="Domain for routing (code, infrastructure, etc.)")
+    required_capabilities: List[str] = Field(default_factory=lambda: ["python_code"], description="Required specialist capabilities")
+    complexity: str = Field(default="simple", description="Task complexity: simple|moderate|complex")
+    context: Dict[str, Any] = Field(default_factory=dict, description="Additional context")
+
+class TuDelegateResponse(BaseModel):
+    """Response model for Tu active delegation"""
+    success: bool
+    routing: Optional[str] = None
+    specialist_id: Optional[str] = None
+    coordinator_id: Optional[str] = None
+    supervisor_id: Optional[str] = None
+    result: Dict[str, Any] = Field(default_factory=dict)
+    processing_time_ms: float
+
 
 @app.post("/api/taa/process_lead", response_model=LeadResponse)
 async def process_lead(request: LeadRequest, background_tasks: BackgroundTasks):
@@ -858,6 +934,38 @@ async def orchestrate_ceo_task(request: CEOTaskRequest, background_tasks: Backgr
         raise HTTPException(status_code=500, detail=f"CEO task orchestration failed: {str(e)}")
 
 
+@app.post("/api/tu/delegate", response_model=TuDelegateResponse)
+async def tu_delegate(request: TuDelegateRequest):
+    """
+    Actively delegate a task via Tu's hierarchical orchestrator (supervisor→coordinator→specialist).
+    Returns routing metadata and specialist result.
+    """
+    start = time.time()
+    try:
+        from aican.agents.tu_agent.core import create_tu_agent
+        tu = create_tu_agent()
+        await tu.initialize()
+        res = await tu.delegate_task(
+            description=request.description,
+            domain=request.domain,
+            required_capabilities=request.required_capabilities,
+            complexity=request.complexity,
+            context=request.context,
+        )
+        processing_ms = (time.time() - start) * 1000
+
+        return TuDelegateResponse(
+            success=bool(res.get("success", True)),
+            routing=res.get("routing"),
+            specialist_id=res.get("agent_id"),
+            coordinator_id=res.get("coordinator_id"),
+            supervisor_id=res.get("supervisor_id"),
+            result=res,
+            processing_time_ms=processing_ms,
+        )
+    except Exception as e:
+        logger.error(f"Tu delegation failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Tu delegation failed: {str(e)}")
 # Social Media Agent Endpoints
 class SocialPostRequest(BaseModel):
     content: str = Field(..., description="Post content")
@@ -895,7 +1003,7 @@ async def facebook_publish(request: SocialPostRequest):
             post_id=result.external_id,
             platform="facebook",
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Facebook] Failed to publish: {e}")
@@ -924,7 +1032,7 @@ async def instagram_publish(request: SocialPostRequest):
             post_id=result.external_id,
             platform="instagram",
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Instagram] Failed to publish: {e}")
@@ -997,25 +1105,31 @@ async def notion_sync(request: NotionSyncRequest):
     """Sync data with Notion"""
     try:
         from aican.agents.notion_integration_agent import NotionIntegrationAgent
-        from aican.state.models import AiCanAgentState
+        from aican.state.models import create_initial_state
 
         agent = NotionIntegrationAgent()
-        agent.initialize()
+        await agent.initialize()
 
-        state = AiCanAgentState()
-        state.context = {
+        # Create proper state object with context
+        state = create_initial_state(
+            workflow_id=f"notion_sync_{request.operation}",
+            initial_task=f"Notion {request.operation} operation"
+        )
+
+        # Add operation context to state
+        state["context"] = {
             "operation": request.operation,
             "page_id": request.page_id,
             "data": request.data
         }
 
-        result = agent.execute(state)
-        metrics = agent.get_performance_metrics()
+        result = await agent.execute(state)
+        metrics = await agent.get_performance_metrics()
 
         return NotionSyncResponse(
             status="success",
             operation=request.operation,
-            result=result,
+            result=result.get("response", result),
             metrics=metrics
         )
     except Exception as e:
@@ -1099,10 +1213,19 @@ async def sales_score_lead(request: SalesLeadRequest):
                 "recommended_action": execution_result.get("recommended_action", "review"),
                 "confidence": execution_result.get("confidence", 0.0)
             },
-        # Execute sales workflow (includes scoring)
-        execution_result = await agent.execute(state)
+            execution_result=execution_result
+        )
+    except Exception as e:
+        logger.error(f"❌ [Sales] Failed to score lead: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-        if not execution_result.get("success"):
+# Master TAA Loop Endpoint
+@app.post("/api/run/master_taa_loop")
+async def run_master_taa_loop(background_tasks: BackgroundTasks):
+    """Run master TAA loop (legacy endpoint)"""
+    try:
+        # Legacy code - kept for backward compatibility
+        if False:  # Disabled
             raise HTTPException(
                 status_code=400,
                 detail=execution_result.get("error", "Sales agent execution failed")

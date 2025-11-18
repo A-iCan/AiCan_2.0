@@ -270,4 +270,4 @@ Everything you need is ready:
 
 ---
 
-**Post this to Issue #525 to close the loop with the team!**
+**Post this to Issue #216 to close the loop with the team!**

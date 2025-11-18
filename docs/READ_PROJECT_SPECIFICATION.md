@@ -227,9 +227,9 @@ Read's assumptions are validated via H-style experiments:
 - [ ] Handle ACK messages in UI
 - [ ] Display STATUS results in UI
 - [ ] Store correlation_id for audit trail
-- [ ] Post sample messages to GitHub Issue #525
+- [ ] Post sample messages to GitHub Issue #216
 
-**Success:** Real messages flow end-to-end, posted to #525
+**Success:** Real messages flow end-to-end, posted to #216
 
 ### Phase 4: Monetization (PLANNED)
 **Deliverables:**
@@ -258,7 +258,7 @@ Read's assumptions are validated via H-style experiments:
 - [ ] Run H22 (monetization fit)
 - [ ] Calculate NNP scores
 - [ ] Make KEEP/INTEGRATE/OMIT decisions
-- [ ] Report findings to GitHub Issue #525
+- [ ] Report findings to GitHub Issue #216
 
 **Success:** Measurable results validate or refute hypotheses, guide next iteration
 
@@ -396,7 +396,7 @@ H22 experiment:
 | H-experiments | ⚠️ Ad-hoc | ✅ H20, H21, H22 | 6 |
 | Monetization SKU | ❌ None | ✅ 3 tiers | 4 |
 | Guardrails enforcement | ❌ None | ✅ 100% | 5 |
-| Audit trail (Bus messages on #525) | ❌ None | ✅ All operations | 3 |
+| Audit trail (Bus messages on #216) | ❌ None | ✅ All operations | 3 |
 
 ---
 
@@ -436,7 +436,7 @@ Read's existing implementation in `apps/read/`:
 1. Create `DevAge/projects/read/agents.yaml`
 2. Implement orchestrator agent (route DIRECTIVEs)
 3. Implement generator agent (storybook creation)
-4. Post sample messages to GitHub Issue #525
+4. Post sample messages to GitHub Issue #216
 
 **Then Phases 3-6 in sequence**
 

@@ -2,7 +2,7 @@
 CG (Coordination Gateway) Orchestrator
 
 Implements the CG agent's core responsibilities:
-1. Read bus messages from Issue #525
+1. Read bus messages from Issue #216
 2. Process DIRECTIVEs addressed to CG
 3. Trigger GitHub Actions via /api/cg-relay
 4. Post STATUS messages back to bus
@@ -85,7 +85,7 @@ class CGOrchestrator:
 
     def load_bus_messages_from_issue(self) -> List[Dict[str, Any]]:
         """
-        Load bus messages from GitHub Issue #525.
+        Load bus messages from GitHub Issue #216.
 
         Returns:
             List of bus messages (dicts)
@@ -140,6 +140,9 @@ class CGOrchestrator:
         Raises:
             ValueError: If message is invalid
         """
+        import time
+        start_time = time.monotonic()
+
         # Validate message
         self.validate_bus_message(msg)
 
@@ -192,6 +195,9 @@ class CGOrchestrator:
         if not self.config.dry_run:
             self._trigger_cg_relay(payload)
 
+        # Calculate latency
+        latency_ms = (time.monotonic() - start_time) * 1000
+
         # Create STATUS message
         status = create_status_message(
             actor=Actor.CG,
@@ -215,6 +221,13 @@ class CGOrchestrator:
                 "result": "dispatched",
                 "dry_run": self.config.dry_run,
             })
+
+        # Add metrics (latency tracking for H1/E1 validation)
+        if "metrics" not in status.metadata:
+            status.metadata["metrics"] = {}
+        status.metadata["metrics"]["cg_directive_latency_ms"] = latency_ms
+        status.metadata["details"] = status.metadata.get("details", {})
+        status.metadata["details"]["idempotency_key"] = idem_key
 
         return status
 
@@ -263,7 +276,7 @@ class CGOrchestrator:
 
     def post_status_to_issue(self, status: BusMessageV3) -> None:
         """
-        Post a STATUS message to GitHub Issue #525.
+        Post a STATUS message to GitHub Issue #216.
 
         Args:
             status: STATUS message to post

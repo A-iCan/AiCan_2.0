@@ -5,6 +5,25 @@
 **Status:** Production-Ready
 **Compliance:** SOP v25.1, H₀M Methodology, Zero Regression
 
+> **📦 Canonical Implementation:** [`aican.science.scientific_method`](../aican/science/scientific_method.py)
+>
+> **Quick Start:**
+> ```python
+> from aican.science.scientific_method import (
+>     ScientificMethod,
+>     MetricSpec,
+>     Hypothesis,
+>     Experiment,
+>     evaluate_experiment_simple,
+>     record_experiment_simple,
+> )
+> ```
+>
+> **Example Tests:**
+> - H1/E1: [CG Orchestrator](../tests/test_h1_e1_cg_orchestrator.py)
+> - H2/E1: [Tier-1 Agent Pack](../tests/test_h2_e1_tier1_agent_pack.py)
+> - H3/E1: [Email Agents](../tests/test_h3_e1_email_agents.py)
+
 ---
 
 ## Executive Summary

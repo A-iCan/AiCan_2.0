@@ -1,5 +1,24 @@
-# Require expert review for all code; replace @code-experts with your team or bot account.
-*       @code-experts
-aican/** @code-experts
-tests/** @code-experts
-scripts/** @code-experts
+# CODEOWNERS - Monetization-First Regime
+# Enforces branch/label discipline and prioritization
+
+# Monetization Critical - Highest Priority
+# These paths directly impact MergeProof revenue
+/DevAge/monetization/ @nguythe
+/scripts/monetization_sprint.py @nguythe
+/scripts/measure_monetization_experiments.py @nguythe
+/scripts/mergeproof_daily.sh @nguythe
+
+# CI/Infra Supporting - Only if unblocking monetization
+/.github/workflows/aican-scientific-gate.yml @nguythe
+/scripts/scientific_pruner.py @nguythe
+/scripts/check_monetization_config.py @nguythe
+/cloudbuild.yaml @nguythe
+
+# Experimental - FROZEN until MRR >= $X
+# All other paths default to experimental
+* @nguythe
+
+# Branch Protection Rules:
+# - monetization/* branches: Auto-merge if Scientific Gate passes
+# - ci/* branches: Require review + Scientific Gate
+# - experimental/* branches: No auto-merge, require explicit approval

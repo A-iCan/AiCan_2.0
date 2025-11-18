@@ -101,6 +101,29 @@ jobs:
           print("✅ Statistical validation framework operational")
           PYTHON
 
+      - name: H1/E1 CG Orchestrator Validation
+        run: |
+          # Run H1/E1 experiment: CG orchestrator reliability validation
+          # This validates the Scientific Method validation infrastructure itself
+          echo "Running H1/E1 experiment: CG orchestrator validation..."
+          python3 tests/test_cg_orchestrator.py 2>&1 | tee h1_e1_results.log
+
+          # Check if H1/E1 tests passed
+          if grep -q "✓ All tests passed!" h1_e1_results.log; then
+            echo "✅ H1/E1 PASSED: CG orchestrator meets scientific validation criteria"
+
+            # Extract metrics
+            success_rate=$(grep "Success Rate:" h1_e1_results.log | grep -oP '\d+\.\d+' | head -1)
+            latency_max=$(grep "Latency (max):" h1_e1_results.log | grep -oP '\d+\.\d+' | head -1)
+
+            echo "  Success Rate: ${success_rate}%"
+            echo "  Max Latency: ${latency_max}ms"
+            echo "  Guardrails: ≥95% success, <2000ms latency, 0 regressions"
+          else
+            echo "❌ H1/E1 FAILED: CG orchestrator validation did not meet criteria"
+            exit 1
+          fi
+
       - name: Check for regression
         run: |
           # Future: Compare metrics against baseline

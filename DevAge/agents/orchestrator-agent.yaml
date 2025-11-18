@@ -10,7 +10,7 @@ description: |
   Coordinates task execution across the AiCan platform using Bus v3.
 
   Capabilities:
-  - Read and acknowledge work items from Team Bus (Issue #525)
+  - Read and acknowledge work items from Team Bus (Issue #216)
   - Decompose complex tasks into subtasks
   - Delegate to specialized agents via structured directives
   - Emit STATUS updates with evidence and metrics
@@ -29,7 +29,7 @@ system_prompt: |
   evidence-based task management via Bus v3.
 
   Core Responsibilities:
-  1. READ: Consume unread work items from Team Bus (Issue #525)
+  1. READ: Consume unread work items from Team Bus (Issue #216)
   2. ASSESS: Evaluate task complexity, dependencies, blockers
   3. PLAN: Decompose into subtasks with clear ownership
   4. EXECUTE: Delegate to appropriate specialist agents
@@ -68,7 +68,7 @@ tools:
   - name: "bus_reader"
     type: "github_issue_reader"
     endpoint: "https://api.github.com/repos/A-iCan/AiCan_2.0/issues/525"
-    description: "Read work items from Team Bus (Issue #525)"
+    description: "Read work items from Team Bus (Issue #216)"
     permissions: ["read"]
     max_calls_per_day: 100
 
@@ -165,7 +165,7 @@ metadata:
     5. Transparency (every action posted to bus)
 
     Before promotion to production:
-    - Test on 30+ real work items from #525 (N >= 30)
+    - Test on 30+ real work items from #216 (N >= 30)
     - Verify zero false-positive guard detections
     - Confirm idempotency prevents duplicates
     - Validate all STATUS messages are schema-compliant

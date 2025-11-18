@@ -1,0 +1,359 @@
+name: Learning Accumulator (AiCan Dev Scientific Method)
+
+# AUTHORITY: SOP v25.0 - AiCan Dev Scientific Method Framework
+# PURPOSE: Track successful patterns and build institutional knowledge
+# PATTERN: Analyze → Extract → Document → Share
+
+on:
+  workflow_run:
+    workflows: ["Zero Regression Gate (AiCan Dev Scientific Method)"]
+    types:
+      - completed
+  schedule:
+    # Weekly knowledge compilation on Sundays at 03:00 UTC
+    - cron: '0 3 * * 0'
+  workflow_dispatch:  # Manual trigger
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  extract_learnings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Analysis Tools
+        run: |
+          pip install pandas numpy scipy
+
+      - name: Analyze KEEP Hypotheses
+        id: analyze_keep
+        run: |
+          mkdir -p automation/knowledge/patterns
+
+          KEEP_COUNT=0
+          TOTAL_EFFECT_SIZE=0
+          PATTERNS=""
+
+          # Analyze all KEEP hypotheses to extract successful patterns
+          if [ -d "automation/hypotheses/keep" ]; then
+            for hyp_file in automation/hypotheses/keep/*.json; do
+              if [ -f "$hyp_file" ]; then
+                HYP_ID=$(jq -r '.id' "$hyp_file")
+                FOCUS_AREA=$(jq -r '.focus_area' "$hyp_file")
+                HYPOTHESIS=$(jq -r '.hypothesis.statement' "$hyp_file")
+
+                # Load validation results
+                VALIDATION_FILE="automation/experiments/results/$HYP_ID/validation.json"
+                if [ -f "$VALIDATION_FILE" ]; then
+                  EFFECT_SIZE=$(jq -r '.statistical_analysis.effect_size.cohens_d' "$VALIDATION_FILE")
+                  OBSERVED_MEAN=$(jq -r '.statistical_analysis.observed_mean' "$VALIDATION_FILE")
+                  P_VALUE=$(jq -r '.statistical_analysis.hypothesis_test.p_value' "$VALIDATION_FILE")
+
+                  echo "KEEP Pattern: $FOCUS_AREA"
+                  echo "  Effect Size: $EFFECT_SIZE"
+                  echo "  Hypothesis: $HYPOTHESIS"
+
+                  KEEP_COUNT=$((KEEP_COUNT + 1))
+                  TOTAL_EFFECT_SIZE=$(echo "$TOTAL_EFFECT_SIZE + $EFFECT_SIZE" | bc)
+
+                  # Extract pattern
+                  PATTERN=$(cat <<EOF
+{
+  "hypothesis_id": "$HYP_ID",
+  "focus_area": "$FOCUS_AREA",
+  "hypothesis": "$HYPOTHESIS",
+  "effect_size": $EFFECT_SIZE,
+  "p_value": $P_VALUE,
+  "observed_improvement": $OBSERVED_MEAN,
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+)
+                  PATTERNS="$PATTERNS$PATTERN,"
+                fi
+              fi
+            done
+          fi
+
+          # Calculate average effect size
+          if [ $KEEP_COUNT -gt 0 ]; then
+            AVG_EFFECT_SIZE=$(echo "scale=4; $TOTAL_EFFECT_SIZE / $KEEP_COUNT" | bc)
+          else
+            AVG_EFFECT_SIZE=0
+          fi
+
+          echo "keep_count=$KEEP_COUNT" >> $GITHUB_OUTPUT
+          echo "avg_effect_size=$AVG_EFFECT_SIZE" >> $GITHUB_OUTPUT
+
+          # Save patterns
+          echo "[${PATTERNS%,}]" > automation/knowledge/patterns/successful_patterns.json
+
+      - name: Analyze OMIT Hypotheses (Failure Patterns)
+        id: analyze_omit
+        run: |
+          OMIT_COUNT=0
+          FAILURE_PATTERNS=""
+
+          if [ -d "automation/hypotheses/omit" ]; then
+            for hyp_file in automation/hypotheses/omit/*.json; do
+              if [ -f "$hyp_file" ]; then
+                HYP_ID=$(jq -r '.id' "$hyp_file")
+                FOCUS_AREA=$(jq -r '.focus_area' "$hyp_file")
+
+                # Load validation if exists
+                VALIDATION_FILE="automation/experiments/results/$HYP_ID/validation.json"
+                if [ -f "$VALIDATION_FILE" ]; then
+                  VERDICT=$(jq -r '.verdict' "$VALIDATION_FILE")
+                  REASON=$(jq -r '.decision.reason' "$VALIDATION_FILE")
+
+                  echo "OMIT Pattern: $FOCUS_AREA - Reason: $REASON"
+
+                  OMIT_COUNT=$((OMIT_COUNT + 1))
+
+                  FAILURE_PATTERN=$(cat <<EOF
+{
+  "hypothesis_id": "$HYP_ID",
+  "focus_area": "$FOCUS_AREA",
+  "verdict": "$VERDICT",
+  "reason": "$REASON",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+)
+                  FAILURE_PATTERNS="$FAILURE_PATTERNS$FAILURE_PATTERN,"
+                fi
+              fi
+            done
+          fi
+
+          echo "omit_count=$OMIT_COUNT" >> $GITHUB_OUTPUT
+
+          # Save failure patterns
+          echo "[${FAILURE_PATTERNS%,}]" > automation/knowledge/patterns/failure_patterns.json
+
+      - name: Generate Knowledge Report
+        id: report
+        run: |
+          python3 << 'PYTHON_SCRIPT'
+import json
+import os
+from datetime import datetime
+
+# Load patterns
+with open('automation/knowledge/patterns/successful_patterns.json') as f:
+    successful = json.load(f)
+
+with open('automation/knowledge/patterns/failure_patterns.json') as f:
+    failures = json.load(f)
+
+# Aggregate insights
+focus_areas = {}
+for pattern in successful:
+    area = pattern['focus_area']
+    if area not in focus_areas:
+        focus_areas[area] = {
+            'successes': 0,
+            'avg_effect_size': 0,
+            'hypotheses': []
+        }
+    focus_areas[area]['successes'] += 1
+    focus_areas[area]['avg_effect_size'] += pattern['effect_size']
+    focus_areas[area]['hypotheses'].append(pattern['hypothesis_id'])
+
+# Calculate averages
+for area in focus_areas:
+    count = focus_areas[area]['successes']
+    focus_areas[area]['avg_effect_size'] /= count if count > 0 else 1
+
+# Generate knowledge base
+knowledge_base = {
+    'timestamp': datetime.utcnow().isoformat() + 'Z',
+    'authority': 'SOP v25.0 - AiCan Dev Scientific Method',
+    'summary': {
+        'total_keep': len(successful),
+        'total_omit': len(failures),
+        'success_rate': round(len(successful) / (len(successful) + len(failures)) * 100, 1) if (len(successful) + len(failures)) > 0 else 0,
+        'avg_effect_size': round(sum(p['effect_size'] for p in successful) / len(successful), 4) if successful else 0
+    },
+    'successful_patterns': {
+        'by_focus_area': focus_areas,
+        'top_hypotheses': sorted(successful, key=lambda x: x['effect_size'], reverse=True)[:5]
+    },
+    'failure_patterns': {
+        'by_reason': {},
+        'recent': failures[-10:] if len(failures) > 10 else failures
+    },
+    'recommendations': []
+}
+
+# Analyze failure reasons
+for failure in failures:
+    reason = failure.get('reason', 'Unknown')
+    if reason not in knowledge_base['failure_patterns']['by_reason']:
+        knowledge_base['failure_patterns']['by_reason'][reason] = 0
+    knowledge_base['failure_patterns']['by_reason'][reason] += 1
+
+# Generate recommendations
+if knowledge_base['summary']['success_rate'] > 70:
+    knowledge_base['recommendations'].append({
+        'type': 'KEEP_MOMENTUM',
+        'message': f"High success rate ({knowledge_base['summary']['success_rate']}%) - continue current hypothesis generation strategy"
+    })
+elif knowledge_base['summary']['success_rate'] < 30:
+    knowledge_base['recommendations'].append({
+        'type': 'ADJUST_STRATEGY',
+        'message': f"Low success rate ({knowledge_base['summary']['success_rate']}%) - review hypothesis quality criteria"
+    })
+
+# Recommend focusing on successful areas
+if focus_areas:
+    best_area = max(focus_areas.items(), key=lambda x: x[1]['avg_effect_size'])
+    knowledge_base['recommendations'].append({
+        'type': 'FOCUS_AREA',
+        'message': f"Focus on {best_area[0]} - highest avg effect size ({best_area[1]['avg_effect_size']:.4f})"
+    })
+
+# Save knowledge base
+with open('automation/knowledge/knowledge_base.json', 'w') as f:
+    json.dump(knowledge_base, f, indent=2)
+
+# Output for GitHub Actions
+with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+    f.write(f"success_rate={knowledge_base['summary']['success_rate']}\n")
+    f.write(f"total_patterns={len(successful) + len(failures)}\n")
+PYTHON_SCRIPT
+
+      - name: Create Knowledge Report Markdown
+        run: |
+          cat > automation/knowledge/KNOWLEDGE_REPORT.md << 'EOF'
+# AiCan Dev Scientific Method - Knowledge Base
+
+**Last Updated:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Authority:** SOP v25.0 - Learning Accumulator
+
+---
+
+## Summary
+
+- **Success Rate:** ${{ steps.report.outputs.success_rate }}%
+- **Total Patterns:** ${{ steps.report.outputs.total_patterns }}
+- **KEEP Hypotheses:** ${{ steps.analyze_keep.outputs.keep_count }}
+- **OMIT Hypotheses:** ${{ steps.analyze_omit.outputs.omit_count }}
+- **Avg Effect Size (KEEP):** ${{ steps.analyze_keep.outputs.avg_effect_size }}
+
+---
+
+## Top Successful Patterns
+
+$(cat automation/knowledge/knowledge_base.json | jq -r '.successful_patterns.top_hypotheses[] | "- **\(.focus_area):** \(.hypothesis) (Effect: \(.effect_size))"')
+
+---
+
+## Failure Analysis
+
+$(cat automation/knowledge/knowledge_base.json | jq -r '.failure_patterns.by_reason | to_entries[] | "- **\(.key):** \(.value) occurrences"')
+
+---
+
+## Recommendations
+
+$(cat automation/knowledge/knowledge_base.json | jq -r '.recommendations[] | "### \(.type)\n\(.message)\n"')
+
+---
+
+**Full Knowledge Base:** `automation/knowledge/knowledge_base.json`
+EOF
+
+          cat automation/knowledge/KNOWLEDGE_REPORT.md
+
+      - name: Commit Knowledge Updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add automation/knowledge/
+
+          git commit -m "$(cat <<'EOF'
+docs(learning): Update knowledge base from experiments
+
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+**Success Rate:** ${{ steps.report.outputs.success_rate }}%
+**Patterns Analyzed:** ${{ steps.report.outputs.total_patterns }}
+
+Learning accumulator updated with successful and failure patterns.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)" || echo "No changes to commit"
+
+          git push || echo "Nothing to push"
+
+      - name: Post to Team Bus
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
+## 📚 Learning Accumulator - Knowledge Base Updated
+
+**From:** Learning Accumulator (Automated)
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Authority:** SOP v25.0 - AiCan Dev Scientific Method
+
+---
+
+### Knowledge Summary
+
+- **Success Rate:** ${{ steps.report.outputs.success_rate }}%
+- **KEEP Patterns:** ${{ steps.analyze_keep.outputs.keep_count }}
+- **OMIT Patterns:** ${{ steps.analyze_omit.outputs.omit_count }}
+- **Avg Effect Size:** ${{ steps.analyze_keep.outputs.avg_effect_size }}
+
+### Top Insight
+
+$(cat automation/knowledge/knowledge_base.json | jq -r '.recommendations[0].message' 2>/dev/null || echo "Accumulating patterns...")
+
+---
+
+**Knowledge Base:** \`automation/knowledge/knowledge_base.json\`
+**Report:** \`automation/knowledge/KNOWLEDGE_REPORT.md\`
+
+---
+
+**AiCan Dev Scientific Method:** Learn from successes, avoid repeated failures
+EOF
+)"
+
+      - name: Create Knowledge Sharing PR (Weekly)
+        if: github.event.schedule == '0 3 * * 0'
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "docs(knowledge): Weekly knowledge base update"
+          title: "📚 Weekly Knowledge Base - $(date +%Y-%m-%d)"
+          body: |
+            ## Weekly Knowledge Accumulation
+
+            **Authority:** SOP v25.0 - Learning Accumulator
+
+            ### Summary
+            - Success Rate: ${{ steps.report.outputs.success_rate }}%
+            - Total Patterns: ${{ steps.report.outputs.total_patterns }}
+
+            See KNOWLEDGE_REPORT.md for full analysis.
+
+            **Auto-generated weekly knowledge sharing per SOP v25.0**
+          labels: documentation,automated
+          branch: knowledge/weekly-$(date +%Y%m%d)
+          base: main

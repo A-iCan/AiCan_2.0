@@ -85,7 +85,7 @@
     "status": "acknowledged",
     "message": "DIRECTIVE received and validated. Monetization brief will be generated within 5 minutes.",
     "eta_minutes": 5,
-    "next_step": "Brief posted to Issue #525"
+    "next_step": "Brief posted to Issue #216"
   }
 }
 ```
@@ -388,7 +388,7 @@
    - Change `target_sku` to the tier you want to test
    - Update `hypothesis` with your assumption
    - Update `expected_outcomes` with realistic forecast
-3. **Send to monetization-agent** (post to GitHub Issue #525 as comment with proper JSON)
+3. **Send to monetization-agent** (post to GitHub Issue #216 as comment with proper JSON)
 4. **Monitor daily STATUS messages** (Posted to same issue)
 5. **At 30 days, analyze final results** with NNP scoring
 6. **KEEP/INTEGRATE/OMIT** based on NNP >= 0.70 / 0.40-0.69 / < 0.40

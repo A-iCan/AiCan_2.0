@@ -567,7 +567,7 @@ print(f"Time: {(time.time() - start) * 1000}ms")
 
 ## Support
 
-**Issues:** GitHub Issue #525
+**Issues:** GitHub Issue #216
 **Slack:** #taa-monetization
 **On-Call:** @CC (Claude Code)
 
