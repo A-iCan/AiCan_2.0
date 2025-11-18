@@ -13,7 +13,7 @@ import argparse
 import csv
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Optional
 
@@ -55,7 +55,7 @@ def append_structured_log(
 ) -> None:
     """Write a JSONL entry consumed by dev_method/scientific pruner."""
     STRUCTURED_LOG.parent.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now().isoformat()
+    ts = datetime.now(timezone.utc).isoformat()
 
     metrics = {
         "response_rate": (responded / contacted) if contacted else 0.0,
