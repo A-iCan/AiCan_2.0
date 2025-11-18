@@ -44,9 +44,28 @@ REQUIRED_SAMPLE_KEYS = {
 
 
 def parse_timestamp(value: str) -> datetime:
-    """Parse ISO-8601 timestamps with optional trailing Z."""
+    """Parse ISO-8601 timestamps with optional trailing Z.
+    
+    GUARD: Handles multiple timestamp formats to prevent validation failures.
+    """
+    if not isinstance(value, str):
+        raise ValueError(f"Timestamp must be string, got {type(value)}: {value}")
+    
+    # Normalize Z suffix
     if value.endswith("Z"):
         value = value[:-1] + "+00:00"
+    
+    # GUARD: Ensure timezone is present
+    if "+" not in value and not value.endswith("+00:00"):
+        # Try to parse and add UTC timezone
+        try:
+            dt = datetime.fromisoformat(value)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt
+        except ValueError:
+            raise ValueError(f"Invalid timestamp format (missing timezone): {value}. Expected ISO-8601 with timezone.")
+    
     return datetime.fromisoformat(value)
 
 

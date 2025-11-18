@@ -41,6 +41,40 @@ def load_experiment_metadata(experiment_id: str) -> Dict[str, Any]:
     return {}
 
 
+def validate_payload(payload: Dict[str, Any]) -> None:
+    """Validate payload structure before writing (GUARD: Prevent invalid entries)."""
+    required_keys = {"ts", "experiment_id", "channel", "metrics", "samples"}
+    missing = required_keys - payload.keys()
+    if missing:
+        raise ValueError(f"Payload missing required keys: {missing}")
+    
+    # Validate timestamp format (GUARD: Prevent timezone-less timestamps)
+    ts = payload["ts"]
+    if not isinstance(ts, str):
+        raise ValueError(f"Timestamp must be string, got {type(ts)}")
+    if not (ts.endswith("+00:00") or ts.endswith("Z") or "+" in ts):
+        raise ValueError(f"Timestamp missing timezone: {ts}. Must include timezone (e.g., +00:00 or Z)")
+    
+    # Validate metrics structure
+    metrics = payload.get("metrics", {})
+    required_metrics = {"response_rate", "meeting_rate", "deal_rate", "revenue_per_contact", "revenue_total"}
+    missing_metrics = required_metrics - metrics.keys()
+    if missing_metrics:
+        raise ValueError(f"Metrics missing keys: {missing_metrics}")
+    
+    # Validate samples structure
+    samples = payload.get("samples", {})
+    required_samples = {"contacted", "responded", "calls", "deals", "time_spent_hours"}
+    missing_samples = required_samples - samples.keys()
+    if missing_samples:
+        raise ValueError(f"Samples missing keys: {missing_samples}")
+    
+    # GUARD: Warn if contacted is 0 (infrastructure experiments should use contacted=1 minimum)
+    if samples.get("contacted", 0) == 0:
+        print("⚠️  WARNING: contacted=0. Infrastructure experiments should use contacted=1 minimum.", file=sys.stderr)
+        print("   This entry may fail Guardrail 0 validation.", file=sys.stderr)
+
+
 def append_structured_log(
     *,
     experiment_id: str,
@@ -55,7 +89,12 @@ def append_structured_log(
 ) -> None:
     """Write a JSONL entry consumed by dev_method/scientific pruner."""
     STRUCTURED_LOG.parent.mkdir(parents=True, exist_ok=True)
+    
+    # GUARD: Ensure timezone is always included (prevent recurrence of timestamp bug)
     ts = datetime.now(timezone.utc).isoformat()
+    # Verify timezone is present
+    if not (ts.endswith("+00:00") or "+" in ts):
+        raise RuntimeError(f"Timestamp generation failed: missing timezone: {ts}")
 
     metrics = {
         "response_rate": (responded / contacted) if contacted else 0.0,
@@ -80,9 +119,26 @@ def append_structured_log(
         "samples": samples,
         "notes": notes,
     }
-
+    
+    # GUARD: Validate before writing
+    validate_payload(payload)
+    
+    # Write entry
     with STRUCTURED_LOG.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(payload) + "\n")
+    
+    # GUARD: Self-verify after writing (prevent corruption)
+    try:
+        with STRUCTURED_LOG.open("r", encoding="utf-8") as fh:
+            lines = fh.readlines()
+            last_line = lines[-1].strip() if lines else ""
+            if last_line:
+                parsed = json.loads(last_line)
+                if parsed.get("ts") != ts or parsed.get("experiment_id") != experiment_id:
+                    raise RuntimeError("Self-verification failed: written entry doesn't match")
+    except Exception as e:
+        print(f"⚠️  WARNING: Self-verification failed: {e}", file=sys.stderr)
+        # Don't fail, but warn
 
 
 def log_outcome(
