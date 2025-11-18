@@ -1,0 +1,60 @@
+agents:
+  autonomous_code_improver:
+    auto_approve_threshold: 0.95
+    enabled: true
+    priority: 8
+    scan_interval: 300
+  production_code_agent:
+    analysis_depth: full
+    enable_suggestions: true
+    enabled: true
+    priority: 9
+analysis:
+  analysis_timeout: 30
+  auto_fix_threshold: 0.8
+  max_file_size_mb: 10
+  quality_threshold: 0.7
+  security_threshold: 0.9
+  supported_languages:
+  - python
+  - javascript
+  - typescript
+  - java
+cache:
+  cache_dir: /tmp/aican_cache
+  enabled: true
+  max_age_hours: 24
+  max_entries: 10000
+  max_memory_mb: 100
+error_handling:
+  circuit_breaker_threshold: 5
+  circuit_breaker_timeout: 60.0
+  enable_graceful_degradation: true
+  max_retries: 3
+  retry_delay: 1.0
+monitoring:
+  alert_thresholds:
+    cpu_percent: 90
+    error_rate: 0.1
+    memory_percent: 85
+  enabled: true
+  health_check_interval: 30
+  metrics_interval: 60
+security:
+  allowed_file_extensions:
+  - .py
+  - .js
+  - .ts
+  - .java
+  - .cpp
+  - .c
+  enable_security_analysis: true
+  max_analysis_time: 60
+  security_level: strict
+system:
+  debug_mode: false
+  log_level: INFO
+  max_memory_mb: 500
+  name: AiCan Coding Agent System
+  scan_interval: 300
+  version: 2.0.0

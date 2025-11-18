@@ -147,7 +147,7 @@ class ConfigurationManager:
     def __init__(
         self,
         config_file: str = "aican_config.yaml",
-        config_dir: str = "/home/runner/work/AiCan_2.0/AiCan_2.0/config",
+        config_dir: str = None,
         watch_changes: bool = True,
     ):
         """
@@ -155,11 +155,23 @@ class ConfigurationManager:
 
         Args:
             config_file: Primary configuration file name
-            config_dir: Directory containing configuration files
+            config_dir: Directory containing configuration files (default: auto-detect repo root or ~/.cache/aican)
             watch_changes: Whether to watch for file changes
         """
+        # Auto-detect config directory if not provided
+        if config_dir is None:
+            config_dir = self._detect_config_dir()
+
         self.config_dir = Path(config_dir)
-        self.config_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.config_dir.mkdir(parents=True, exist_ok=True)
+        except (OSError, PermissionError) as e:
+            # Fallback to user cache directory if creation fails
+            logger.warning(f"Cannot create config_dir {self.config_dir}: {e}. Using fallback.")
+            fallback_dir = Path.home() / ".cache" / "aican" / "config"
+            fallback_dir.mkdir(parents=True, exist_ok=True)
+            self.config_dir = fallback_dir
+            logger.info(f"Using fallback config directory: {self.config_dir}")
 
         self.config_file = self.config_dir / config_file
         self.config: Dict[str, Any] = {}
@@ -183,6 +195,36 @@ class ConfigurationManager:
             self.start_watching()
 
         logger.info(f"Configuration manager initialized with {len(self.config)} settings")
+
+    def _detect_config_dir(self) -> str:
+        """
+        Detect appropriate config directory
+
+        Priority:
+        1. AICAN_CONFIG_DIR environment variable
+        2. Repo root /config directory (if we can find it)
+        3. User cache directory ~/.cache/aican/config
+        """
+        # Check environment variable first
+        env_config_dir = os.environ.get("AICAN_CONFIG_DIR")
+        if env_config_dir:
+            return env_config_dir
+
+        # Try to detect repo root by looking for marker files
+        current_dir = Path(__file__).resolve()
+        for parent in [current_dir] + list(current_dir.parents):
+            # Look for repo markers
+            if (parent / ".git").exists() or (parent / "pyproject.toml").exists():
+                repo_config_dir = parent / "config"
+                # Only use if writable
+                try:
+                    repo_config_dir.mkdir(parents=True, exist_ok=True)
+                    return str(repo_config_dir)
+                except (OSError, PermissionError):
+                    pass
+
+        # Fallback to user cache directory
+        return str(Path.home() / ".cache" / "aican" / "config")
 
     def _load_default_config(self):
         """Load default configuration values"""
