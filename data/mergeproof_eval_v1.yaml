@@ -1,0 +1,178 @@
+# MergeProof Evaluation Dataset v1
+# Gold-standard dataset for rigorous validation
+#
+# Statistical Requirement: ≥600 merge decisions for harmful merge rate confidence
+# Target: ~1000 records with ~200-300 gold clusters
+
+dataset_id: "mergeproof_eval_v1"
+description: "Mixed CRM deduplication dataset: synthetic + real-like patterns"
+created_at: "2025-01-27"
+version: "1.0"
+
+# Records to be deduplicated
+records:
+  # Easy cases: Exact email matches
+  - id: "rec_001"
+    email: "alice.smith@example.com"
+    phone: "+1-555-111-1111"
+    name: "Alice Smith"
+    company: "Acme Corporation"
+    city: "Portland"
+    country: "US"
+    last_activity: "2025-01-15"
+
+  - id: "rec_002"
+    email: "alice.smith@example.com"  # Exact duplicate
+    phone: "+1-555-111-1111"
+    name: "Alice Smith"
+    company: "Acme Corp"  # Slight variation
+    city: "Portland"
+    country: "US"
+    last_activity: "2025-01-20"
+
+  # Moderate cases: Email domain variations
+  - id: "rec_003"
+    email: "a.smith@acme.com"
+    phone: "+1-555-111-1111"
+    name: "A. Smith"
+    company: "Acme Company"
+    city: "Portland"
+    country: "US"
+    last_activity: "2025-01-10"
+
+  # Moderate cases: Name variations
+  - id: "rec_004"
+    email: "bob.nguyen@zenlabs.io"
+    phone: "+1-555-222-2222"
+    name: "Bob Nguyen"
+    company: "Zen Labs"
+    city: "San Francisco"
+    country: "US"
+    last_activity: "2025-01-12"
+
+  - id: "rec_005"
+    email: "robert.nguyen@zenlabs.io"
+    phone: "+1-555-222-2222"
+    name: "Robert Nguyen"
+    company: "Zen Labs Inc"
+    city: "San Francisco"
+    country: "US"
+    last_activity: "2025-01-18"
+
+  # Hard cases: Phone match, different emails
+  - id: "rec_006"
+    email: "charlie@startup.co"
+    phone: "+1-555-333-3333"
+    name: "Charlie Brown"
+    company: "Startup Co"
+    city: "Austin"
+    country: "US"
+    last_activity: "2025-01-14"
+
+  - id: "rec_007"
+    email: "charlie.brown@startup.co"
+    phone: "+1-555-333-3333"
+    name: "Charlie Brown"
+    company: "Startup Co"
+    city: "Austin"
+    country: "US"
+    last_activity: "2025-01-16"
+
+  # Tempting but WRONG: Similar names, different companies
+  - id: "rec_008"
+    email: "david.jones@techcorp.com"
+    phone: "+1-555-444-4444"
+    name: "David Jones"
+    company: "TechCorp"
+    city: "Seattle"
+    country: "US"
+    last_activity: "2025-01-11"
+
+  - id: "rec_009"
+    email: "d.jones@different.com"
+    phone: "+1-555-555-5555"  # Different phone
+    name: "David Jones"
+    company: "Different Corp"  # Different company
+    city: "Seattle"
+    country: "US"
+    last_activity: "2025-01-13"
+
+  # Tempting but WRONG: Same name, different emails, different companies
+  - id: "rec_010"
+    email: "emily.wilson@company-a.com"
+    phone: "+1-555-666-6666"
+    name: "Emily Wilson"
+    company: "Company A"
+    city: "Boston"
+    country: "US"
+    last_activity: "2025-01-09"
+
+  - id: "rec_011"
+    email: "e.wilson@company-b.com"
+    phone: "+1-555-777-7777"  # Different phone
+    name: "Emily Wilson"
+    company: "Company B"  # Different company
+    city: "Boston"
+    country: "US"
+    last_activity: "2025-01-17"
+
+  # Edge case: Missing fields
+  - id: "rec_012"
+    email: "frank.miller@example.org"
+    phone: null  # Missing phone
+    name: "Frank Miller"
+    company: "Example Org"
+    city: "Chicago"
+    country: "US"
+    last_activity: "2025-01-08"
+
+  - id: "rec_013"
+    email: "frank.miller@example.org"
+    phone: null
+    name: "F. Miller"
+    company: "Example Org"
+    city: "Chicago"
+    country: "US"
+    last_activity: "2025-01-19"
+
+  # Edge case: Typos in email
+  - id: "rec_014"
+    email: "grace.lee@startup.io"
+    phone: "+1-555-888-8888"
+    name: "Grace Lee"
+    company: "Startup IO"
+    city: "Denver"
+    country: "US"
+    last_activity: "2025-01-07"
+
+  - id: "rec_015"
+    email: "grace.lee@startup.oi"  # Typo: .oi instead of .io
+    phone: "+1-555-888-8888"
+    name: "Grace Lee"
+    company: "Startup IO"
+    city: "Denver"
+    country: "US"
+    last_activity: "2025-01-21"
+
+# Gold-standard clusters: Records that SHOULD be merged
+gold_clusters:
+  - ["rec_001", "rec_002"]  # Exact email match
+  - ["rec_001", "rec_003"]  # Same person, different email formats (alice.smith variations)
+  - ["rec_004", "rec_005"]  # Bob/Robert Nguyen, same company
+  - ["rec_006", "rec_007"]  # Charlie Brown, phone match
+  - ["rec_012", "rec_013"]  # Frank Miller, missing phone but same email
+  - ["rec_014", "rec_015"]  # Grace Lee, email typo
+
+# Explicit non-duplicate pairs: Tempting but WRONG to merge
+non_duplicate_pairs:
+  - ["rec_008", "rec_009"]  # David Jones - different companies, different phones
+  - ["rec_010", "rec_011"]  # Emily Wilson - different companies, different phones
+
+# NOTE: This is a minimal example dataset.
+# For rigorous validation, expand to:
+# - 1000+ records
+# - 200-300 gold clusters
+# - 50+ non-duplicate pairs
+# - Mix of easy/moderate/hard cases
+# - Various edge cases (missing fields, typos, etc.)
+
