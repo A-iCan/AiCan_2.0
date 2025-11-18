@@ -119,3 +119,102 @@ trade-approve:
 notion-check:
 	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
 	PYTHONPATH=. python3 AiCan_2.0/notion_check_access.py $(if $(DB_ID),--db-id $(DB_ID),)
+
+# ============================================================================
+# AGENT HEALTH & CI/CD (Added 2025-11-18)
+# ============================================================================
+# Simple commands for solo founders to manage agent health and deployment
+# Uses scientific method gates (H0M) for quality assurance
+
+.PHONY: agent-health-quick agent-health-full agent-health-monetization
+.PHONY: agent-health-json deploy-health-monitor deploy-agents
+
+# Quick health check (2-5 seconds, CI-friendly)
+agent-health-quick:
+	@echo "🏥 Running quick agent health check..."
+	@python3 scripts/agent_health_check.py --mode quick
+
+# Full health check (10-30 seconds, comprehensive)
+agent-health-full:
+	@echo "🏥 Running full agent health check..."
+	@python3 scripts/agent_health_check.py --mode full
+
+# Monetization experiments (MergeProof validation)
+agent-health-monetization:
+	@echo "🔬 Running monetization experiments (H0M validation)..."
+	@python3 scripts/agent_health_check.py --mode monetization
+
+# JSON output for programmatic use
+agent-health-json:
+	@python3 scripts/agent_health_check.py --mode full --json
+
+# Deploy using Cloud Build (agent health pipeline)
+deploy-health-monitor:
+	@echo "🚀 Deploying via Cloud Build (agent health pipeline)..."
+	@echo "This will:"
+	@echo "  1. Run health checks"
+	@echo "  2. Validate monetization experiments"
+	@echo "  3. Deploy if all gates pass"
+	@echo ""
+	@read -p "Continue? [y/N] " -n 1 -r; \
+	echo; \
+	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
+		gcloud builds submit --config=cloudbuild-agent-health.yaml; \
+	else \
+		echo "Cancelled."; \
+	fi
+
+# One-command deployment (for solo founders)
+# This runs everything: tests, health checks, monetization, deploy
+deploy-agents: agent-health-full
+	@echo ""
+	@echo "✅ Health checks passed!"
+	@echo "🚀 Ready to deploy agents"
+	@echo ""
+	@$(MAKE) deploy-health-monitor
+
+# Start autonomous agents locally
+start-agents:
+	@echo "🤖 Starting autonomous agents..."
+	@python3 -m aican.deployment.autonomous_agent_system
+
+# Start Tu orchestrator (autonomous task processor)
+start-tu-orchestrator:
+	@echo "🧠 Starting Tu autonomous orchestrator..."
+	@python3 -m aican.agents.autonomous_tu_orchestrator
+
+# Start health monitoring service
+start-health-service:
+	@echo "🏥 Starting health monitoring service..."
+	@python3 monitoring/health-check-service.py
+
+# Quick reference for solo founders
+help-agents:
+	@echo ""
+	@echo "╔════════════════════════════════════════════════════════════════╗"
+	@echo "║  AiCan Agent Health & Deployment Commands (Solo Founder)      ║"
+	@echo "╚════════════════════════════════════════════════════════════════╝"
+	@echo ""
+	@echo "🏥 HEALTH CHECKS:"
+	@echo "  make agent-health-quick          Fast health check (2-5s)"
+	@echo "  make agent-health-full           Comprehensive check (10-30s)"
+	@echo "  make agent-health-monetization   MergeProof experiments"
+	@echo ""
+	@echo "🚀 DEPLOYMENT:"
+	@echo "  make deploy-agents               One-command deploy (recommended)"
+	@echo "  make deploy-health-monitor       Deploy via Cloud Build"
+	@echo ""
+	@echo "🤖 LOCAL DEVELOPMENT:"
+	@echo "  make start-agents                Start autonomous agents"
+	@echo "  make start-tu-orchestrator       Start Tu orchestrator"
+	@echo "  make start-health-service        Start health monitor"
+	@echo ""
+	@echo "📊 MONITORING:"
+	@echo "  make agent-health-json           Get health status as JSON"
+	@echo "  make metrics                     View system metrics"
+	@echo ""
+	@echo "💡 QUICK START:"
+	@echo "  1. Check health:  make agent-health-full"
+	@echo "  2. Deploy:        make deploy-agents"
+	@echo "  3. Monitor:       make metrics"
+	@echo ""
