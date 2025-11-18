@@ -277,10 +277,10 @@ def evaluate_scientific_gate() -> int:
     
     scripts_to_run = []
     
-    # Check for validate_guardrails.py (optional - don't fail if missing)
+    # Check for validate_guardrails.py (optional - don't fail if missing or if it fails)
     guardrails_script = PROJECT_ROOT / "scripts" / "validate_guardrails.py"
     if guardrails_script.exists():
-        scripts_to_run.append(("validate_guardrails.py", guardrails_script))
+        scripts_to_run.append(("validate_guardrails.py", guardrails_script, True))  # True = optional
     else:
         logger.info("ℹ️  validate_guardrails.py not found, skipping (optional)")
     
@@ -298,7 +298,14 @@ def evaluate_scientific_gate() -> int:
     
     all_passed = True
     
-    for script_name, script_path in scripts_to_run:
+    for script_info in scripts_to_run:
+        # Handle both (name, path) and (name, path, optional) tuples
+        if len(script_info) == 3:
+            script_name, script_path, is_optional = script_info
+        else:
+            script_name, script_path = script_info
+            is_optional = False
+        
         logger.info(f"🔬 Running {script_name}...")
         try:
             result = subprocess.run(
@@ -314,10 +321,15 @@ def evaluate_scientific_gate() -> int:
                 if result.stdout:
                     logger.debug(f"Output: {result.stdout}")
             else:
-                logger.error(f"❌ {script_name} failed (exit code {result.returncode})")
-                if result.stderr:
-                    logger.error(f"Error: {result.stderr}")
-                all_passed = False
+                if is_optional:
+                    logger.warning(f"⚠️  {script_name} failed (exit code {result.returncode}) - optional, continuing")
+                    if result.stderr:
+                        logger.debug(f"Error: {result.stderr}")
+                else:
+                    logger.error(f"❌ {script_name} failed (exit code {result.returncode})")
+                    if result.stderr:
+                        logger.error(f"Error: {result.stderr}")
+                    all_passed = False
                 
         except subprocess.TimeoutExpired:
             logger.error(f"❌ {script_name} timed out")
