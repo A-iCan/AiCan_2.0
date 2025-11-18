@@ -237,8 +237,14 @@ async def health_check():
 
 # Workflow execution endpoint
 @app.post("/workflow/execute", response_model=WorkflowResponse)
-async def execute_workflow(request: WorkflowRequest, background_tasks: BackgroundTasks):
-    """Execute a workflow"""
+async def execute_workflow(
+    request: WorkflowRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
+    """Execute a workflow (requires API key)"""
+    # Record API usage for metering
+    record_api_usage(api_key, "/workflow/execute", {"workflow_id": request.workflow_id})
     if not orchestrator:
         raise HTTPException(status_code=503, detail="Orchestrator not available")
 
@@ -306,8 +312,14 @@ async def get_workflow_status(workflow_id: str):
 
 # Agent execution endpoint
 @app.post("/agent/execute")
-async def execute_agent_task(request: AgentRequest, background_tasks: BackgroundTasks):
-    """Execute a task through a specific agent"""
+async def execute_agent_task(
+    request: AgentRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
+    """Execute a task through a specific agent (requires API key)"""
+    # Record API usage for metering
+    record_api_usage(api_key, "/agent/execute", {"agent_id": request.agent_id, "task_type": request.task_type})
     if not orchestrator:
         raise HTTPException(status_code=503, detail="Orchestrator not available")
 
@@ -389,9 +401,13 @@ async def get_system_info():
 
 # Gmail Product Agent endpoint (Google Gemini + Microsoft Copilot + AWS Bedrock patterns)
 @app.post("/api/gmail/draft", response_model=GmailDraftResponse)
-async def create_gmail_draft(request: GmailDraftRequest, background_tasks: BackgroundTasks):
+async def create_gmail_draft(
+    request: GmailDraftRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(validate_api_key)
+):
     """
-    Generate AI-powered Gmail draft using GmailProductAgent
+    Generate AI-powered Gmail draft using GmailProductAgent (requires API key)
 
     Industry Best Practices Implemented:
     - Google Gemini: ML-powered style learning from sent emails
