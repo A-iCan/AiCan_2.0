@@ -16,6 +16,7 @@ Based on industry patterns:
 """
 
 import logging
+import time
 from typing import Optional
 from datetime import datetime
 
@@ -121,6 +122,18 @@ class HealthResponse(BaseModel):
     tenants_active: int
 
 
+class ConnectivityTestResponse(BaseModel):
+    """Response from connectivity test"""
+    success: bool
+    latency_ms: float
+    auth_latency_ms: Optional[float] = None
+    api_latency_ms: Optional[float] = None
+    can_list_messages: bool
+    error: Optional[str] = None
+    emails_found: int = 0
+    timestamp: str
+
+
 # ==================== AUTHENTICATION ====================
 
 def verify_jwt_token(credentials: HTTPAuthorizationCredentials = Security(security)) -> dict:
@@ -155,6 +168,98 @@ async def health_check():
         timestamp=datetime.now().isoformat(),
         tenants_active=len(tenant_manager.list_tenants())
     )
+
+
+@app.get("/api/v2/connectivity/{tenant_id}", response_model=ConnectivityTestResponse)
+async def test_connectivity(
+    tenant_id: str,
+    auth_tenant_id: str = Depends(get_tenant_from_token)
+):
+    """
+    H1 Experiment: Test Gmail API connectivity for a tenant
+    
+    Requires: JWT authentication
+    Zero-Regression: Does not affect health endpoint
+    """
+    # Verify tenant_id matches token
+    if tenant_id != auth_tenant_id:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    start_time = time.time()
+
+    try:
+        # Get tenant config
+        tenant_manager = get_tenant_manager()
+        tenant_config = tenant_manager.get_tenant(tenant_id)
+
+        if not tenant_config:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+
+        # Initialize agent
+        agent_config = AgentConfig(
+            user_email=tenant_config.user_email,
+            credentials_path=tenant_config.credentials_path,
+            token_path=tenant_config.token_path,
+            vector_store_path=tenant_config.vector_store_path,
+            style_learning_enabled=tenant_config.style_learning_enabled
+        )
+
+        agent = GmailProductAgent(agent_config)
+
+        # Test authentication
+        auth_start = time.time()
+        if not await agent.initialize():
+            raise HTTPException(
+                status_code=500,
+                detail="Agent initialization failed - check OAuth credentials"
+            )
+        auth_latency = (time.time() - auth_start) * 1000
+
+        # Test API connectivity (list messages)
+        api_start = time.time()
+        try:
+            emails = agent.gmail_client.get_recent_emails(max_results=1)
+            api_latency = (time.time() - api_start) * 1000
+            can_list = True
+            emails_found = len(emails)
+        except Exception as e:
+            api_latency = (time.time() - api_start) * 1000
+            can_list = False
+            emails_found = 0
+            logger.warning(f"API call failed: {e}")
+
+        total_latency = (time.time() - start_time) * 1000
+
+        logger.info(
+            f"Connectivity test for tenant {tenant_id}: "
+            f"success=True, latency={total_latency:.1f}ms, can_list={can_list}"
+        )
+
+        return ConnectivityTestResponse(
+            success=True,
+            latency_ms=total_latency,
+            auth_latency_ms=auth_latency,
+            api_latency_ms=api_latency,
+            can_list_messages=can_list,
+            error=None,
+            emails_found=emails_found,
+            timestamp=datetime.now().isoformat()
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        latency = (time.time() - start_time) * 1000
+        error_msg = str(e)
+        logger.error(f"Connectivity test failed for tenant {tenant_id}: {error_msg}")
+
+        return ConnectivityTestResponse(
+            success=False,
+            latency_ms=latency,
+            can_list_messages=False,
+            error=error_msg,
+            timestamp=datetime.now().isoformat()
+        )
 
 
 @app.post("/api/v2/tenants", response_model=CreateTenantResponse)
