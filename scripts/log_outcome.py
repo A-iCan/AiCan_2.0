@@ -1,19 +1,88 @@
 #!/usr/bin/env python3
 """
 Log Monetization Experiment Outcome
-Updates CSV log with actual results for adaptive loop
+Updates CSV + structured JSONL logs with actual results for adaptive loop
 
 Usage:
     python3 scripts/log_outcome.py --id LINKEDIN_DMS_WARM --contacted 20 --responded 5 --calls 2 --deals 1 --revenue 1000 --time 1.5 --notes "Day 2 execution"
 """
 
+from __future__ import annotations
+
 import argparse
 import csv
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Dict, Any, Optional
+
+import yaml
 
 LOG_DIR = Path("DevAge/monetization/_generated")
+CONFIG_PATH = Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml")
+STRUCTURED_LOG = LOG_DIR / "experiment_results.jsonl"
+
+
+def load_experiment_metadata(experiment_id: str) -> Dict[str, Any]:
+    """Return experiment metadata (channel, description, etc.) from config."""
+    if not CONFIG_PATH.exists():
+        return {}
+    try:
+        with CONFIG_PATH.open("r", encoding="utf-8") as fh:
+            data = yaml.safe_load(fh) or {}
+    except yaml.YAMLError:
+        return {}
+
+    experiments = data.get("mergeproof", {}).get("experiments", [])
+    for exp in experiments:
+        if str(exp.get("id")) == experiment_id:
+            return exp
+    return {}
+
+
+def append_structured_log(
+    *,
+    experiment_id: str,
+    channel: str,
+    contacted: int,
+    responded: int,
+    calls: int,
+    deals: int,
+    revenue: float,
+    time_spent: float,
+    notes: str,
+) -> None:
+    """Write a JSONL entry consumed by dev_method/scientific pruner."""
+    STRUCTURED_LOG.parent.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().isoformat()
+
+    metrics = {
+        "response_rate": (responded / contacted) if contacted else 0.0,
+        "meeting_rate": (calls / contacted) if contacted else 0.0,
+        "deal_rate": (deals / contacted) if contacted else 0.0,
+        "revenue_per_contact": (revenue / contacted) if contacted else 0.0,
+        "revenue_total": revenue,
+    }
+    samples = {
+        "contacted": contacted,
+        "responded": responded,
+        "calls": calls,
+        "deals": deals,
+        "time_spent_hours": time_spent,
+    }
+
+    payload = {
+        "ts": ts,
+        "experiment_id": experiment_id,
+        "channel": channel,
+        "metrics": metrics,
+        "samples": samples,
+        "notes": notes,
+    }
+
+    with STRUCTURED_LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload) + "\n")
 
 
 def log_outcome(
@@ -28,7 +97,10 @@ def log_outcome(
 ):
     """Log experiment outcome to CSV."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    
+
+    metadata = load_experiment_metadata(experiment_id)
+    channel = metadata.get("channel", experiment_id)
+
     # Find or create today's log file
     today = datetime.now().strftime("%Y%m%d")
     log_file = LOG_DIR / f"monetization_log_{today}.csv"
@@ -57,7 +129,7 @@ def log_outcome(
         writer.writerow({
             "date": datetime.now().isoformat(),
             "experiment_id": experiment_id,
-            "channel": experiment_id,  # Will be updated from config
+            "channel": channel,
             "time_spent_hours": time_spent,
             "leads_contacted": contacted,
             "responses_received": responded,
@@ -67,8 +139,21 @@ def log_outcome(
             "notes": notes,
         })
     
+    append_structured_log(
+        experiment_id=experiment_id,
+        channel=channel,
+        contacted=contacted,
+        responded=responded,
+        calls=calls,
+        deals=deals,
+        revenue=revenue,
+        time_spent=time_spent,
+        notes=notes,
+    )
+
     print(f"✅ Logged outcome to {log_file}")
     print(f"   Experiment: {experiment_id}")
+    print(f"   Channel: {channel}")
     print(f"   Contacted: {contacted}, Responded: {responded}, Calls: {calls}, Deals: {deals}")
     print(f"   Revenue: ${revenue:.2f}, Time: {time_spent}h")
     
