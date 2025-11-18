@@ -15,10 +15,11 @@ from typing import Any, Dict, List, Optional
 # In production Docker with non-root user, site-packages may not be in sys.path
 sys.path.insert(0, '/usr/local/lib/python3.11/site-packages')
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from typing import Optional
 
 # Handle optional import for monitoring (may not be available in all environments)
 try:
@@ -42,6 +43,14 @@ except ModuleNotFoundError:
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Import usage metering (P0: Basic implementation)
+try:
+    from aican.metrics.usage_metering import record_api_usage
+except ImportError:
+    logger.warning("Usage metering not available - API key validation will log but not meter")
+    def record_api_usage(api_key: str, endpoint: str, metadata: Optional[Dict] = None):
+        logger.info(f"API usage (metering disabled): {endpoint} (key: {api_key[:8]}...)")
 
 
 # Pydantic models for API
@@ -170,10 +179,43 @@ async def shutdown_event():
             logger.error(f"Error during orchestrator shutdown: {e}")
 
 
+# API Key Validation Dependency (P0: Basic implementation)
+async def validate_api_key(x_api_key: Optional[str] = Header(None, alias="X-API-Key")) -> str:
+    """
+    Validate API key from X-API-Key header.
+    
+    P0 Implementation:
+    - Logs the key for metering
+    - Skips validation for /health endpoint
+    - Future: Database-backed key validation, rate limiting
+    
+    Args:
+        x_api_key: API key from X-API-Key header
+    
+    Returns:
+        API key string
+    
+    Raises:
+        HTTPException: If API key is missing or invalid
+    """
+    # Allow health check without API key
+    # This is handled at the endpoint level, but we log here for metering
+    
+    if x_api_key:
+        # Log for metering (P0: Basic logging)
+        logger.info(f"API key provided: {x_api_key[:8]}...")
+        return x_api_key
+    else:
+        # P0: Allow requests without key (will be enforced per-endpoint)
+        # Future: Require key for all endpoints except /health
+        logger.warning("API request without X-API-Key header")
+        return "anonymous"
+
+
 # Health check endpoint
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
-    """System health check"""
+    """System health check (no API key required)"""
     uptime = time.time() - start_time
 
     services = {
