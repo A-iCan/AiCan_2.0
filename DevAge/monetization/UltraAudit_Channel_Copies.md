@@ -1,6 +1,6 @@
-# Ultra Audit – Channel Copy Pack
+# MergeProof – Channel Copy Pack
 
-**Product:** Ultra Audit (Storybook Privacy & Performance Audits)
+**Product:** MergeProof (Storybook Privacy & Performance Audits)
 **Pricing:** $1,500 Standard / $2,500 Rush
 **Landing Page:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
 **Payment:** Gumroad (credit card, PayPal)
@@ -14,16 +14,16 @@
 ### Title
 
 ```
-Show HN: Ultra Audit – Professional Storybook Privacy & Performance Audits
+Show HN: MergeProof – Professional Storybook Privacy & Performance Audits
 ```
 
 ### Body
 
 ```
-Hi HN – I built Ultra Audit, a professional service for teams shipping Storybook-based design systems and component libraries.
+Hi HN – I built MergeProof, a professional service for teams shipping Storybook-based design systems and component libraries.
 
 **What it is:**
-Ultra Audit delivers a comprehensive analysis of your Storybook focused on three areas:
+MergeProof delivers a comprehensive analysis of your Storybook focused on three areas:
 1. Performance (Lighthouse Core Web Vitals: LCP, CLS, INP)
 2. Privacy compliance (Chrome Web Store policies, GDPR/CCPA)
 3. Technical quality (bundle size, accessibility, console errors)
@@ -39,7 +39,7 @@ Ultra Audit delivers a comprehensive analysis of your Storybook focused on three
 **Why I built it:**
 I've audited 20+ Storybooks and seen the same issues repeatedly: leaked API keys in public Storybooks, slow bundle sizes (5MB+ JS), missing accessibility attributes, and privacy policies that don't match actual permissions.
 
-Teams launching Chrome extensions or public component libraries often hit CWS rejections or performance bottlenecks right before launch. Ultra Audit helps you catch these issues early.
+Teams launching Chrome extensions or public component libraries often hit CWS rejections or performance bottlenecks right before launch. MergeProof helps you catch these issues early.
 
 **Pricing:**
 - Standard: $1,500 (3 business days delivery)
@@ -53,7 +53,7 @@ Teams launching Chrome extensions or public component libraries often hit CWS re
 
 **Landing page:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
 
-**Limited beta offer:** First 3 customers get $300 off ($1,200 for Standard tier). Email theanhbach@gmail.com with subject "HN Beta – Ultra Audit".
+**Limited beta offer:** First 3 customers get $300 off ($1,200 for Standard tier). Email theanhbach@gmail.com with subject "HN Beta – MergeProof".
 
 Open to questions and feedback!
 ```
@@ -72,7 +72,7 @@ Recent example: Found a 300ms render bottleneck in a Storybook's landing page (l
 
 **If asked about differentiation vs. Lighthouse:**
 ```
-Lighthouse gives you scores. Ultra Audit gives you a prioritized action plan with copy-paste fixes. We also review privacy policies against actual code (e.g., "Your policy says you don't collect analytics but you have Google Analytics in your Storybook"). Manual review catches things automated tools miss.
+Lighthouse gives you scores. MergeProof gives you a prioritized action plan with copy-paste fixes. We also review privacy policies against actual code (e.g., "Your policy says you don't collect analytics but you have Google Analytics in your Storybook"). Manual review catches things automated tools miss.
 ```
 
 **If asked about team size:**
@@ -98,7 +98,7 @@ I built a Storybook audit service – feedback wanted
 
 **Body:**
 ```
-Hi r/reactjs – I've been auditing Storybook instances for teams launching design systems and Chrome extensions. After doing 20+ audits manually, I productized it into a service called Ultra Audit.
+Hi r/reactjs – I've been auditing Storybook instances for teams launching design systems and Chrome extensions. After doing 20+ audits manually, I productized it into a service called MergeProof.
 
 **The problem I'm solving:**
 Storybook is often a public-facing surface (deployed to Vercel, Netlify, GitHub Pages), but many teams treat it as a "dev-only" tool. This leads to:
@@ -107,7 +107,7 @@ Storybook is often a public-facing surface (deployed to Vercel, Netlify, GitHub 
 - Privacy policy mismatches (CWS rejections)
 - Accessibility gaps (missing ARIA labels, keyboard nav broken)
 
-**What Ultra Audit does:**
+**What MergeProof does:**
 - Runs Lighthouse + Chrome DevTools Protocol (CDP) on your Storybook
 - Manual privacy policy review (cross-reference with manifest.json permissions)
 - Deliverable: 20-40 page PDF with prioritized fixes + code snippets + video walkthrough
@@ -117,7 +117,7 @@ Storybook is often a public-facing surface (deployed to Vercel, Netlify, GitHub 
 - $2,500 (24 hours) for urgent CWS rejections
 
 **Beta offer:**
-First 3 customers from Reddit get $300 off. Email theanhbach@gmail.com with subject "Reddit Beta – Ultra Audit".
+First 3 customers from Reddit get $300 off. Email theanhbach@gmail.com with subject "Reddit Beta – MergeProof".
 
 **Landing page:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
 
@@ -149,7 +149,7 @@ Over the past year, I've audited 20+ Storybooks for performance, privacy, and ac
 - Privacy policy doesn't match actual data collection
 
 **The service:**
-Ultra Audit = Lighthouse + CDP + manual privacy review + actionable fixes
+MergeProof = Lighthouse + CDP + manual privacy review + actionable fixes
 
 **Deliverables:**
 - 20-40 page PDF report
@@ -183,7 +183,7 @@ I audited 20+ Storybooks for perf/privacy – AMA
 ```
 Hi r/frontend – Over the past year, I've done deep-dive audits on 20+ Storybook instances (public design systems, Chrome extension demos, component libraries).
 
-I'm launching a productized service (Ultra Audit) and wanted to share some patterns I've seen:
+I'm launching a productized service (MergeProof) and wanted to share some patterns I've seen:
 
 **Most common issues:**
 1. **Slow LCP (>2.5s):** Usually large hero images without `loading="lazy"` or missing preconnect hints for fonts/CDNs
@@ -268,9 +268,9 @@ Fix: Add aria-label, implement focus management.
 Impact: WCAG 2.1 Level AA compliance (required for many enterprise customers).
 ```
 
-### Tweet 6 (Solution: Ultra Audit)
+### Tweet 6 (Solution: MergeProof)
 ```
-6/ I productized these audits into a service: Ultra Audit
+6/ I productized these audits into a service: MergeProof
 
 What you get:
 - 20-40 page PDF (Lighthouse + CDP + privacy review)
@@ -308,7 +308,7 @@ Landing page: https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
 ```
 Over the past year, I've conducted deep-dive audits on 20+ Storybook instances for design systems, component libraries, and Chrome extension demos.
 
-I'm launching Ultra Audit – a professional service that helps teams ship faster by catching privacy, performance, and accessibility issues before launch.
+I'm launching MergeProof – a professional service that helps teams ship faster by catching privacy, performance, and accessibility issues before launch.
 
 **Common issues I see:**
 
@@ -326,7 +326,7 @@ I'm launching Ultra Audit – a professional service that helps teams ship faste
 - No ARIA labels on icon buttons
 - WCAG 2.1 Level AA non-compliance
 
-**What Ultra Audit delivers:**
+**What MergeProof delivers:**
 
 ✅ 20-40 page PDF report with prioritized fixes (P0/P1/P2)
 ✅ Before/after metrics (LCP, CLS, INP, bundle size)
@@ -340,7 +340,7 @@ I'm launching Ultra Audit – a professional service that helps teams ship faste
 - Rush: $2,500 (24 hours – for urgent CWS rejections or critical launch dates)
 
 **Beta offer:**
-First 3 customers get $300 off. Email theanhbach@gmail.com with subject "LinkedIn Beta – Ultra Audit".
+First 3 customers get $300 off. Email theanhbach@gmail.com with subject "LinkedIn Beta – MergeProof".
 
 **Landing page:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
 
@@ -528,7 +528,7 @@ Plus, I review privacy policies against actual code (e.g., "Your policy says no 
 
 **Response:**
 ```
-You can! But here's what you get with Ultra Audit that freelancers often miss:
+You can! But here's what you get with MergeProof that freelancers often miss:
 
 1. **Speed:** 3-day turnaround (freelancers typically quote 1-2 weeks)
 2. **Specialization:** I've audited 20+ Storybooks – I know the ecosystem deeply
