@@ -2,7 +2,11 @@
 **Date:** 2025-11-16
 **Correlation ID:** test-cg-001
 **Framework:** AiCan Dev Scientific Method v1
+<<<<<<< HEAD
 **Issue #216)
+=======
+**Issue:** [#216](https://github.com/A-iCan/AiCan_2.0/issues/525)
+>>>>>>> 5f5af4b36 (feat(P0/BXS): Python agent integration, dependency hardening, and deployment docs)
 
 ---
 

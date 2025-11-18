@@ -1,0 +1,71 @@
+# MergeProof – Monetization Experiments
+
+# Product: MergeProof (formerly Ultra Audit)
+# Purpose: Rapidly land a small number of high-value customers to pay 3 months of overdue rent.
+
+mergeproof:
+  avg_deal_revenue: 1200        # Adjust to your real MergeProof price
+
+experiments:
+  - id: HN_SHOW_MERGEPROOF
+    channel: "Hacker News – Show HN"
+    description: "Show HN: MergeProof – make your Storybook/PR merges safe in 3 days. Landing page + concrete case study."
+    time_cost_hours: 2.0
+    expected_leads: 6
+    prob_lead_to_call: 0.35
+    prob_call_to_deal: 0.45
+    avg_deal_revenue: 1200
+
+  - id: REDDIT_WEBDEV_MERGEPROOF
+    channel: "Reddit – r/webdev"
+    description: "Deep post about real issues in Storybook/merge workflows you've seen, with a CTA for a MergeProof slot."
+    time_cost_hours: 1.5
+    expected_leads: 3
+    prob_lead_to_call: 0.30
+    prob_call_to_deal: 0.40
+    avg_deal_revenue: 1200
+
+  - id: REDDIT_REACT_MERGEPROOF
+    channel: "Reddit – r/reactjs"
+    description: "React-focused MergeProof case study: preventing regressions in component libraries before merge."
+    time_cost_hours: 1.5
+    expected_leads: 2
+    prob_lead_to_call: 0.35
+    prob_call_to_deal: 0.45
+    avg_deal_revenue: 1200
+
+  - id: LINKEDIN_POST_MERGEPROOF
+    channel: "LinkedIn post"
+    description: "Credibility-heavy MergeProof post describing a recent 'save' before a risky merge, with metrics and CTA."
+    time_cost_hours: 1.0
+    expected_leads: 2
+    prob_lead_to_call: 0.40
+    prob_call_to_deal: 0.50
+    avg_deal_revenue: 1200
+
+  - id: LINKEDIN_DMS_WARM
+    channel: "LinkedIn DMs – warm"
+    description: "DM existing contacts who own Storybooks/PR workflows, offering a discounted MergeProof slot."
+    time_cost_hours: 1.5
+    expected_leads: 3
+    prob_lead_to_call: 0.60
+    prob_call_to_deal: 0.60
+    avg_deal_revenue: 1000
+
+  - id: WARM_EMAIL_MERGEPROOF
+    channel: "Email – warm leads"
+    description: "Emails to teams whose public Storybook or merge process you've already inspected, with 1–2 concrete issues."
+    time_cost_hours: 2.0
+    expected_leads: 4
+    prob_lead_to_call: 0.50
+    prob_call_to_deal: 0.50
+    avg_deal_revenue: 1000
+
+  - id: COMMUNITY_MINI_AUDITS
+    channel: "Discord/Slack communities"
+    description: "Offer 1–2 free mini-MergeProof audits in dev/design communities for testimonials and case studies."
+    time_cost_hours: 2.5
+    expected_leads: 3
+    prob_lead_to_call: 0.40
+    prob_call_to_deal: 0.30
+    avg_deal_revenue: 800

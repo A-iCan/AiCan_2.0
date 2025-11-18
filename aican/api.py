@@ -932,7 +932,6 @@ async def facebook_publish(request: SocialPostRequest):
 
         agent = FacebookAgent()
         post = SocialPost(
-            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.FACEBOOK_PAGE,
             caption=request.content,
@@ -945,10 +944,8 @@ async def facebook_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="facebook",
-            published_at=None,
-            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Facebook] Failed to publish: {e}")
@@ -964,7 +961,6 @@ async def instagram_publish(request: SocialPostRequest):
 
         agent = InstagramAgent()
         post = SocialPost(
-            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.INSTAGRAM_BUSINESS,
             caption=request.content,
@@ -977,10 +973,8 @@ async def instagram_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="instagram",
-            published_at=None,
-            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
-            message=result.error if result.status == "FAILED" else "Post published successfully"
+            message="Posted successfully" if result.status == "SUCCESS" else (result.error or "Failed")
         )
     except Exception as e:
         logger.error(f"❌ [Instagram] Failed to publish: {e}")
@@ -1002,11 +996,6 @@ async def process_emails(request: EmailProcessRequest):
     try:
         from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
 
-        # Create default config
-        config = AgentConfig(
-            user_email=os.getenv("GMAIL_USER_EMAIL", "test@example.com"),
-            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
-            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json")
         # Create demo/test config for API usage
         config = AgentConfig(
             user_email=os.getenv("GMAIL_USER_EMAIL", "demo@example.com"),
@@ -1166,10 +1155,19 @@ async def sales_score_lead(request: SalesLeadRequest):
                 "recommended_action": execution_result.get("recommended_action", "review"),
                 "confidence": execution_result.get("confidence", 0.0)
             },
-        # Execute sales workflow (includes scoring)
-        execution_result = await agent.execute(state)
+            execution_result=execution_result
+        )
+    except Exception as e:
+        logger.error(f"❌ [Sales] Failed to score lead: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-        if not execution_result.get("success"):
+# Master TAA Loop Endpoint
+@app.post("/api/run/master_taa_loop")
+async def run_master_taa_loop(background_tasks: BackgroundTasks):
+    """Run master TAA loop (legacy endpoint)"""
+    try:
+        # Legacy code - kept for backward compatibility
+        if False:  # Disabled
             raise HTTPException(
                 status_code=400,
                 detail=execution_result.get("error", "Sales agent execution failed")
