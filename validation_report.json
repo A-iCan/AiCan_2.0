@@ -1,35 +1,35 @@
 {
-  "timestamp": 1763296245.46436,
+  "timestamp": 1763448028.890496,
   "validation_run": "agent_reality_guardrails",
   "total_tests": 6,
-  "passed": 6,
-  "failed": 0,
-  "success_rate": 100.0,
-  "operational": true,
+  "passed": 2,
+  "failed": 4,
+  "success_rate": 33.33,
+  "operational": false,
   "results": [
     {
       "test": "runtime_guard_standalone_import",
-      "passed": true,
-      "output": "\u2713 Runtime guard works: 6 agents",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import sys; sys.path.insert(0, '.'); import importlib.util; spec = importlib.util.spec_from_file_location('runtime_guard', 'aican/agents/runtime_guard.py'); module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); statuses = module.check_core_agents(); print(f'\u2713 Runtime guard works: {len(statuses)} agents')\n                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 1026, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/Users/nguythe/DevAge_clean/aican/agents/runtime_guard.py\", line 16, in <module>\n    @dataclass\n     ^^^^^^^^^\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/dataclasses.py\", line 1305, in dataclass\n    return wrap(cls)\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/dataclasses.py\", line 1295, in wrap\n    return _process_class(cls, init, repr, eq, order, unsafe_hash,\n                          frozen, match_args, kw_only, slots,\n                          weakref_slot)\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/dataclasses.py\", line 997, in _process_class\n    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,\n        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                 _is_kw_only))):\n                 ^^^^^^^^^^^^\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/dataclasses.py\", line 757, in _is_type\n    ns = sys.modules.get(cls.__module__).__dict__\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?"
     },
     {
       "test": "verify_claim_agents_code_exist",
-      "passed": true,
-      "output": "VERDICT: CLAIM 'agents_code_exist' is TRUE (all checks passed)",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "File \"/Users/nguythe/DevAge_clean/scripts/verify_claim.py\", line 50\n    ],\n    ^\nSyntaxError: closing parenthesis ']' does not match opening parenthesis '{' on line 33"
     },
     {
       "test": "verify_claim_agents_sales_pipeline_smoke",
-      "passed": true,
-      "output": "VERDICT: CLAIM 'agents_sales_pipeline_smoke' is TRUE (all checks passed)",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "File \"/Users/nguythe/DevAge_clean/scripts/verify_claim.py\", line 50\n    ],\n    ^\nSyntaxError: closing parenthesis ']' does not match opening parenthesis '{' on line 33"
     },
     {
       "test": "verify_claim_agents_runtime_infrastructure",
-      "passed": true,
-      "output": "VERDICT: CLAIM 'agents_runtime_infrastructure' is TRUE (all checks passed)",
-      "error": null
+      "passed": false,
+      "output": "",
+      "error": "File \"/Users/nguythe/DevAge_clean/scripts/verify_claim.py\", line 50\n    ],\n    ^\nSyntaxError: closing parenthesis ']' does not match opening parenthesis '{' on line 33"
     },
     {
       "test": "report_to_bus_script_exists",
