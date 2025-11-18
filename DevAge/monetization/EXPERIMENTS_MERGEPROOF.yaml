@@ -1,0 +1,52 @@
+## MergeProof – Monetization Experiments
+## Product: MergeProof (formerly Ultra Audit)
+## Purpose: Rapidly land a small number of high-value customers to pay 3 months of overdue rent.
+
+mergeproof:
+  avg_deal_revenue: 1200 # $ per MergeProof Standard Audit
+
+experiments:
+  - id: HN_SHOW_MERGEPROOF
+    channel: "Hacker News – Show HN"
+    description: "Post Show HN: MergeProof – make your Storybook/PR merges safe in 3 days."
+    time_cost_hours: 2.0
+    expected_leads: 6
+    prob_lead_to_call: 0.35
+    prob_call_to_deal: 0.45
+    avg_deal_revenue: 1200
+
+  - id: REDDIT_WEBDEV_MERGEPROOF
+    channel: "Reddit – r/webdev"
+    description: "Long-form post about real Storybook issues seen, with a CTA for a discounted first audit."
+    time_cost_hours: 1.5
+    expected_leads: 3
+    prob_lead_to_call: 0.3
+    prob_call_to_deal: 0.4
+    avg_deal_revenue: 1200
+
+  - id: LINKEDIN_DMS
+    channel: "LinkedIn DMs – warm"
+    description: "Targeted direct messages to existing contacts running Storybooks, offering a discounted pilot."
+    time_cost_hours: 1.5
+    expected_leads: 3
+    prob_lead_to_call: 0.6
+    prob_call_to_deal: 0.6
+    avg_deal_revenue: 1000
+
+  - id: WARM_EMAIL
+    channel: "Email – warm leads"
+    description: "Targeted emails to companies whose public Storybook we've already looked at (with 1–2 concrete issues)."
+    time_cost_hours: 2.0
+    expected_leads: 4
+    prob_lead_to_call: 0.5
+    prob_call_to_deal: 0.5
+    avg_deal_revenue: 1000
+
+  - id: DISCORD_COMMUNITIES
+    channel: "Discord / Slack communities"
+    description: "Offer 1–2 free mini-audits to get testimonials & case studies."
+    time_cost_hours: 2.5
+    expected_leads: 3
+    prob_lead_to_call: 0.4
+    prob_call_to_deal: 0.3
+    avg_deal_revenue: 800

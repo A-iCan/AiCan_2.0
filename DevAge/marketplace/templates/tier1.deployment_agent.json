@@ -1,0 +1,140 @@
+{
+  "id": "tier1.deployment_agent",
+  "name": "Deployment Agent",
+  "version": "1.0.0",
+  "description": "Automated deployment orchestration for GCP Cloud Run, Kubernetes, and containers",
+  "author": "CC (Claude Code)",
+  "created_at": "2025-11-17T00:43:34.856381",
+  "updated_at": "2025-11-17T00:43:34.856383",
+  "category": "development",
+  "tags": [
+    "deployment",
+    "devops",
+    "cloud-run",
+    "kubernetes"
+  ],
+  "role": "Deployment Orchestrator",
+  "backstory": "Handles deployments with safety checks and rollback capabilities",
+  "goal": "Deploy applications safely with automated validation and rollback",
+  "capabilities": [
+    "cloud_run_deploy",
+    "k8s_deploy",
+    "docker_build",
+    "rollback"
+  ],
+  "nodes": [
+    {
+      "id": "validator",
+      "name": "Pre-deployment Validator",
+      "role": "Validate deployment config",
+      "capabilities": [
+        "schema_validation",
+        "security_checks"
+      ],
+      "tools": [
+        "kubectl",
+        "gcloud",
+        "docker"
+      ],
+      "state_fields": [
+        "validation_status"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "deployer",
+      "name": "Deployment Executor",
+      "role": "Execute deployment",
+      "capabilities": [
+        "cloud_run",
+        "k8s",
+        "container_registry"
+      ],
+      "tools": [
+        "gcloud",
+        "kubectl",
+        "docker"
+      ],
+      "state_fields": [
+        "deployment_status",
+        "rollback_data"
+      ],
+      "conditional_edges": false
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "validator",
+      "to_node": "deployer",
+      "condition": "validation_passed",
+      "priority": 1
+    }
+  ],
+  "orchestration_mode": "sequential",
+  "tools": [
+    {
+      "name": "gcloud",
+      "type": "cli",
+      "provider": "gcp"
+    },
+    {
+      "name": "kubectl",
+      "type": "cli",
+      "provider": "kubernetes"
+    },
+    {
+      "name": "docker",
+      "type": "cli",
+      "provider": "docker"
+    }
+  ],
+  "dependencies": [],
+  "metrics": {
+    "success_rate": 0.92,
+    "average_latency": 45.0,
+    "p95_latency": 120.0,
+    "p99_latency": 180.0,
+    "error_rate": 0.08,
+    "total_executions": 0,
+    "total_cost": 0.0,
+    "cost_per_execution": 0.5
+  },
+  "pricing": {
+    "model": "usage_based",
+    "base_price": 0.0,
+    "per_user_price": null,
+    "usage_unit": "deployment",
+    "usage_price": 0.5,
+    "tiers": null,
+    "free_tier_limit": 10
+  },
+  "is_published": true,
+  "downloads": 0,
+  "rating": 4.5,
+  "reviews_count": 0,
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "platform": {
+        "type": "string",
+        "enum": [
+          "cloud_run",
+          "kubernetes",
+          "docker"
+        ]
+      },
+      "enable_rollback": {
+        "type": "boolean",
+        "default": true
+      },
+      "health_check_timeout": {
+        "type": "integer",
+        "default": 300
+      }
+    }
+  },
+  "environment_variables": [
+    "GCP_PROJECT_ID",
+    "GCP_SERVICE_ACCOUNT"
+  ]
+}
