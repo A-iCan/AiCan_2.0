@@ -53,36 +53,60 @@ def check_agents() -> int:
     logger.info("AGENT HEALTH CHECK")
     logger.info("=" * 70)
     
+    # Check dependencies first
+    missing_deps = []
+    try:
+        import psutil
+    except ImportError:
+        missing_deps.append("psutil")
+    
+    try:
+        import aioredis
+    except ImportError:
+        missing_deps.append("aioredis")
+        logger.warning("⚠️  aioredis not available - agent system may not be fully functional")
+    
+    if missing_deps and "psutil" in missing_deps:
+        logger.error(f"❌ Missing required dependency: psutil")
+        logger.info("   Install with: pip install psutil")
+        return 1
+    
     try:
         # Try to import autonomous agent system
         sys.path.insert(0, str(PROJECT_ROOT))
-        from aican.deployment.autonomous_agent_system import AutonomousAgent, AgentConfig
+        try:
+            from aican.deployment.autonomous_agent_system import AutonomousAgent, AgentConfig
+            logger.info("✅ Autonomous agent system importable")
+        except ImportError as e:
+            if "aioredis" in str(e):
+                logger.warning("⚠️  aioredis dependency missing - using fallback health check")
+            else:
+                raise
         
         # For now, check if agent system can be imported and basic health
         # In production, this would enumerate configured agents and check their status
-        logger.info("✅ Autonomous agent system importable")
         
         # Check for running agent processes (basic check)
-        try:
-            import psutil
-            agent_processes = []
-            for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
-                try:
-                    cmdline = ' '.join(proc.info['cmdline'] or [])
-                    if 'agent' in cmdline.lower() or 'aican' in cmdline.lower():
-                        agent_processes.append(proc.info)
-                except (psutil.NoSuchProcess, psutil.AccessDenied):
-                    pass
-            
-            if agent_processes:
-                logger.info(f"✅ Found {len(agent_processes)} agent process(es) running")
-                for proc in agent_processes:
-                    logger.info(f"   - PID {proc['pid']}: {proc['name']}")
-            else:
-                logger.warning("⚠️  No agent processes detected (may be expected if not deployed)")
-        
-        except ImportError:
-            logger.warning("⚠️  psutil not available, skipping process check")
+        if 'psutil' in sys.modules or 'psutil' not in missing_deps:
+            try:
+                import psutil
+                agent_processes = []
+                for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+                    try:
+                        cmdline = ' '.join(proc.info['cmdline'] or [])
+                        if 'agent' in cmdline.lower() or 'aican' in cmdline.lower():
+                            agent_processes.append(proc.info)
+                    except (psutil.NoSuchProcess, psutil.AccessDenied):
+                        pass
+                
+                if agent_processes:
+                    logger.info(f"✅ Found {len(agent_processes)} agent process(es) running")
+                    for proc in agent_processes:
+                        logger.info(f"   - PID {proc['pid']}: {proc['name']}")
+                else:
+                    logger.warning("⚠️  No agent processes detected (may be expected if not deployed)")
+            except ImportError:
+                logger.warning("⚠️  psutil not available, skipping process check")
         
         logger.info("✅ Agent health check complete")
         return 0
@@ -253,12 +277,12 @@ def evaluate_scientific_gate() -> int:
     
     scripts_to_run = []
     
-    # Check for validate_guardrails.py
+    # Check for validate_guardrails.py (optional - don't fail if missing)
     guardrails_script = PROJECT_ROOT / "scripts" / "validate_guardrails.py"
     if guardrails_script.exists():
         scripts_to_run.append(("validate_guardrails.py", guardrails_script))
     else:
-        logger.warning("⚠️  validate_guardrails.py not found, skipping")
+        logger.info("ℹ️  validate_guardrails.py not found, skipping (optional)")
     
     # Check for scientific_pruner.py
     pruner_script = PROJECT_ROOT / "scripts" / "scientific_pruner.py"

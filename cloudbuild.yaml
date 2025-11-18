@@ -86,9 +86,25 @@ steps:
       echo "STAGE 2: Agent Health & Monetization Orchestrator"
       echo "================================================"
       
-      pip install pyyaml psutil --quiet
+      # Install required dependencies for orchestrator
+      echo "📦 Installing orchestrator dependencies..."
+      pip install pyyaml psutil --quiet || {
+        echo "⚠️  Failed to install some dependencies, continuing..."
+      }
       
+      # Verify critical dependencies
+      python3 -c "import yaml, psutil" || {
+        echo "❌ Critical dependencies missing (yaml, psutil)"
+        exit 1
+      }
+      
+      echo "✅ Dependencies verified"
+      
+      # Make scripts executable
       chmod +x scripts/run_agent_health_and_monetization.sh
+      chmod +x scripts/agent_health_and_monetization_orchestrator.py
+      
+      # Run orchestrator
       ./scripts/run_agent_health_and_monetization.sh
 
 # ----------------------------------------------------------------------------
