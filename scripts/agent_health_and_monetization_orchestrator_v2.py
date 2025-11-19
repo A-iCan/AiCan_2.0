@@ -130,7 +130,9 @@ def run_mergeproof_experiment() -> int:
         with open(config_path, "r") as f:
             config = yaml.safe_load(f)
 
-        experiments = config.get("experiments", [])
+        # Config has nested structure: mergeproof -> experiments
+        mergeproof_config = config.get("mergeproof", {})
+        experiments = mergeproof_config.get("experiments", [])
 
         if not experiments:
             logger.warning("⚠️  No experiments found in config")
