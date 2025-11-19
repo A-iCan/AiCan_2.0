@@ -1,82 +1,101 @@
 #!/usr/bin/env bash
-# MergeProof Daily Monetization Sprint Runner
-# Run this script every day to get your prioritized monetization actions
-# [A]iCan Scientific Method - Revenue Engine
+#
+# mergeproof_daily.sh
+# Helper script to generate personalized cold email DRAFTS from a small CSV.
+# It DOES NOT send email. You still review and send manually.
+#
+# Usage:
+#   ./scripts/mergeproof_daily.sh DevAge/mergeproof_sales/leads_seed.csv template_name
+#
+# template_name: broken_window | peer_review | short_brusque
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-cd "$PROJECT_ROOT"
-
-echo "╔═══════════════════════════════════════════════════════════════╗"
-echo "║  MergeProof Daily Monetization Sprint                        ║"
-echo "║  [A]iCan Scientific Method - Revenue Engine                  ║"
-echo "╚═══════════════════════════════════════════════════════════════╝"
-echo ""
-
-# Check dependencies
-echo "🔍 Checking dependencies..."
-if ! command -v python3 &> /dev/null; then
-    echo "❌ Python 3 not found. Please install Python 3.10+"
-    exit 1
+if [ "$#" -lt 2 ]; then
+  echo "Usage: $0 <leads_csv> <template_name>" >&2
+  echo "Templates: broken_window | peer_review | short_brusque" >&2
+  exit 1
 fi
 
-# Ensure PyYAML is installed
-if ! python3 -c "import yaml" 2>/dev/null; then
-    echo "⚠️  PyYAML not installed. Installing..."
-    pip install -q PyYAML 2>/dev/null || {
-        echo "⚠️  PyYAML installation failed. Trying user install..."
-        pip install --user -q PyYAML || {
-            echo "❌ Could not install PyYAML. Please install manually: pip install PyYAML"
-            exit 1
-        }
-    }
+LEADS_CSV="$1"
+TEMPLATE="$2"
+
+if [ ! -f "$LEADS_CSV" ]; then
+  echo "Leads CSV not found: $LEADS_CSV" >&2
+  exit 1
 fi
 
-echo "✅ Dependencies OK"
-echo ""
+# Skip header, read each line
+tail -n +2 "$LEADS_CSV" | while IFS=',' read -r PROSPECT_NAME COMPANY ROLE EMAIL HOMEPAGE_URL NOTED_ISSUE; do
+  # Skip empty lines
+  [ -z "$PROSPECT_NAME" ] && continue
+  
+  echo "=============================================="
+  echo "DRAFT for: $PROSPECT_NAME <$EMAIL> at $COMPANY"
+  echo "Template: $TEMPLATE"
+  echo ""
 
-echo "🚀 Running MergeProof Monetization Sprint Engine..."
-echo ""
+  case "$TEMPLATE" in
+    broken_window)
+      cat << MSG
+Subject: ${COMPANY} checkout flow (time-sensitive)
 
-# Run the monetization sprint engine
-python3 scripts/monetization_sprint.py
+${PROSPECT_NAME},
 
-echo ""
-echo "═══════════════════════════════════════════════════════════════"
-echo ""
-echo "📋 NEXT ACTIONS:"
-echo ""
-echo "1. Review the ranked experiments above"
-echo "2. Open DevAge/monetization/_generated/ to see:"
-echo "   - monetization_plan_*.json (full plan with all data)"
-echo "   - monetization_log_*.csv (CSV template for logging results)"
-echo ""
-echo "3. Execute the TOP 1-3 experiments by EV/hour TODAY:"
-echo "   - Pick experiments that fit your available hours"
-echo "   - Focus on warm channels (LinkedIn DMs, warm emails) first"
-echo "   - Log REAL results in the CSV"
-echo ""
-echo "4. After executing, update EXPERIMENTS_MERGEPROOF.yaml with:"
-echo "   - Actual leads contacted"
-echo "   - Actual conversion rates (lead→call, call→deal)"
-echo "   - Actual revenue realized"
-echo ""
-echo "5. Re-run this script tomorrow to get updated rankings"
-echo ""
-echo "═══════════════════════════════════════════════════════════════"
-echo ""
-echo "💡 PRO TIP: The #1 ranked experiment (highest EV/hour) should"
-echo "   be your FIRST action today. Maximum leverage for your time."
-echo ""
-echo "📊 View Top P0 Tasks (if jq installed):"
-echo "   cat DevAge/monetization/_generated/monetization_plan_*.json | jq -r '.experiments_ranked[] | \"[\(.channel)] EV: $\(.ev_per_hour)/hr | Revenue: $\(.expected_revenue)\"'"
-echo ""
-echo "⚠️  SCIENTIFIC NOTE: Current probabilities are optimistic (2-3× industry average)."
-echo "   Use conservative estimates for planning until n≥30 samples collected."
-echo "   See: DevAge/monetization/SCIENTIFIC_VALIDATION_REPORT.md"
-echo ""
-echo "✅ Daily sprint complete. Now execute and log results!"
-echo ""
+I was reviewing ${COMPANY}'s site and noticed ${NOTED_ISSUE} on ${HOMEPAGE_URL}. This kind of issue typically hurts conversion on mobile and Core Web Vitals.
+
+I don't send PDF reports. I run MergeProof: I fix these issues and ship a ready-to-merge PR in 72 hours, covering performance, accessibility, and basic privacy checks.
+
+Would you be open to seeing the before/after data and proposed diff?
+
+– [Your Name]
+Lead Engineer, MergeProof
+MSG
+      ;;
+
+    peer_review)
+      cat << MSG
+Subject: PR help for ${COMPANY}'s frontend performance/a11y
+
+${PROSPECT_NAME},
+
+I was looking at ${COMPANY}'s frontend and noticed ${NOTED_ISSUE}. It's the kind of thing that usually ends up as a "someday" ticket in the backlog.
+
+Instead of adding another ticket, I'd like to clear it.
+
+I run MergeProof: a focused audit delivered as a ready-to-merge PR. I handle Lighthouse CI, a11y fixes, and basic privacy/config cleanup so your team can stay on features.
+
+Would it be helpful if I send you a short writeup and a proposed PR structure?
+
+– [Your Name]
+ScientificDevOps, MergeProof
+MSG
+      ;;
+
+    short_brusque)
+      cat << MSG
+Subject: ${COMPANY} merge request?
+
+${PROSPECT_NAME},
+
+Noticed ${NOTED_ISSUE} on ${HOMEPAGE_URL}.
+
+I fix issues like this and deliver the actual PR within 3 days for a flat fee.
+
+Worth a 5-minute chat?
+
+– [Your Name]
+MergeProof
+MSG
+      ;;
+
+    *)
+      echo "Unknown template: $TEMPLATE" >&2
+      echo "Valid templates: broken_window | peer_review | short_brusque" >&2
+      exit 1
+      ;;
+  esac
+
+  echo ""
+  echo ""
+done

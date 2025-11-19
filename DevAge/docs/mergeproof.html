@@ -16,7 +16,7 @@
             --bg-color: #ffffff;
             --section-bg: #f5f5f7;
             --text-main: #1d1d1f;
-            --text-secondary: #86868b;
+            --text-secondary: #6b6b6f; /* Improved contrast for WCAG AA compliance (was #86868b) */
             --accent-blue: #0071e3;
             --accent-hover: #0077ed;
             --accent-purple: #667eea;
@@ -327,6 +327,22 @@
             gap: 20px;
         }
 
+        #mergeproof-lead-form label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        #mergeproof-lead-form label[style*="display: none"] {
+            position: absolute;
+            left: -10000px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
         #mergeproof-lead-form input,
         #mergeproof-lead-form select,
         #mergeproof-lead-form textarea {
@@ -425,12 +441,14 @@
         </div>
     </nav>
 
+    <main>
     <header class="hero">
         <h1>MergeProof</h1>
         <p class="hero-sub">Design system hardening audits delivered as <strong>ready-to-merge pull requests</strong>.</p>
         <p class="hero-sub" style="font-size: 21px; color: var(--text-secondary); margin-top: 16px;">
             Privacy compliance (CWS/GDPR/CCPA), Core Web Vitals optimization (LCP/CLS/INP), and accessibility fixes (WCAG 2.1 AA).<br>
-            <strong>Delivered in 3 days</strong> with ranked issues, diffs, and merge-ready PRs.
+            <strong>Target delivery: ~3 days for typical scopes</strong> with ranked issues, diffs, and merge-ready PRs.<br>
+            <small style="font-size: 16px; opacity: 0.8;">We run structured audits using scientific methods. For each audit, we capture baseline metrics and deliver a PR with concrete improvements plus a before/after report. We'll scope with you before committing to a timeline.</small>
         </p>
         
         <div class="cta-group">
@@ -442,7 +460,7 @@
     <section class="features-section" id="features">
         <div class="section-header">
             <h2>Powerfully simple.</h2>
-            <p>We deliver ready-to-merge fixes that harden your design system for privacy, performance, and UX.</p>
+            <p>We deliver ready-to-merge fixes that harden your design system for privacy, performance, and UX. We run structured audits using scientific methods and internal guardrails, treating automation as a tool (not an excuse to skip human review).</p>
         </div>
         
         <div class="grid-container">
@@ -499,7 +517,7 @@
             <div class="pricing-card featured">
                 <h3>Standard</h3>
                 <div class="price">$1,500</div>
-                <div class="delivery">3-day delivery</div>
+                <div class="delivery">Target: ~3 days for typical scopes</div>
                 <p style="margin-bottom: 24px; color: var(--text-secondary);">Perfect for planned launches and roadmap improvements</p>
                 <a href="mailto:hello@devage.ai?subject=MergeProof%20Standard%20Audit%20%28%241%2C500%29&body=Hi%2C%0A%0AI%27d%20like%20to%20purchase%20the%20MergeProof%20Standard%20Audit%20%28%241%2C500%2C%203-day%20delivery%29.%0A%0ARepo%3A%20%5BYour%20GitHub%20repo%20URL%5D%0A%0AThanks%21" class="btn btn-primary">Get Started</a>
             </div>
@@ -507,7 +525,7 @@
             <div class="pricing-card">
                 <h3>Rush</h3>
                 <div class="price">$2,500</div>
-                <div class="delivery">24-hour delivery</div>
+                <div class="delivery">Target: ~24 hours for urgent requests</div>
                 <p style="margin-bottom: 24px; color: var(--text-secondary);">Critical issues blocking launch or submission</p>
                 <a href="mailto:hello@devage.ai?subject=MergeProof%20Rush%20Audit%20%28%242%2C500%29&body=Hi%2C%0A%0AI%27d%20like%20to%20purchase%20the%20MergeProof%20Rush%20Audit%20%28%242%2C500%2C%2024-hour%20delivery%29.%0A%0ARepo%3A%20%5BYour%20GitHub%20repo%20URL%5D%0A%0AThanks%21" class="btn btn-primary">Urgent Request</a>
             </div>
@@ -574,18 +592,24 @@
         <div class="lead-form-container">
             <h2>Get Started</h2>
             <form id="mergeproof-lead-form">
-                <input type="text" name="name" placeholder="Your Name" required>
-                <input type="email" name="email" placeholder="Your Email" required>
-                <input type="text" name="company" placeholder="Company" required>
-                <select name="role" required>
+                <label for="name" style="display: none;">Your Name</label>
+                <input type="text" name="name" id="name" placeholder="Your Name" required>
+                <label for="email" style="display: none;">Your Email</label>
+                <input type="email" name="email" id="email" placeholder="Your Email" required>
+                <label for="company" style="display: none;">Company</label>
+                <input type="text" name="company" id="company" placeholder="Company" required>
+                <label for="role">Select Role</label>
+                <select name="role" id="role" required>
                     <option value="">Select Role</option>
                     <option value="CTO">CTO</option>
                     <option value="Lead Dev">Lead Dev</option>
                     <option value="Founder">Founder</option>
                     <option value="Other">Other</option>
                 </select>
-                <input type="url" name="repo_url" placeholder="GitHub Repo URL (optional)">
-                <textarea name="notes" placeholder="Tell us about your project (optional)"></textarea>
+                <label for="repo_url" style="display: none;">GitHub Repo URL (optional)</label>
+                <input type="url" name="repo_url" id="repo_url" placeholder="GitHub Repo URL (optional)">
+                <label for="notes" style="display: none;">Tell us about your project (optional)</label>
+                <textarea name="notes" id="notes" placeholder="Tell us about your project (optional)"></textarea>
                 <button type="submit" class="btn btn-primary">Submit</button>
             </form>
             <div id="form-success" class="form-message form-success">
@@ -596,6 +620,7 @@
             </div>
         </div>
     </section>
+    </main>
 
     <footer>
         <p><strong>MergeProof by DevAge</strong> | Design System Hardening Audits</p>
