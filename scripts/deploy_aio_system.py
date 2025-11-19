@@ -356,7 +356,7 @@ async def main():
             logger.info("AI/O System Ready for Use")
             logger.info("="*60)
             logger.info("\nExample usage:")
-            logger.info("  from aican.io import IOPipeline, IOContext, TextProcessor")
+            logger.info("  from aican.io_agents import IOPipeline, IOContext, TextProcessor")
             logger.info("  pipeline = IOPipeline('MyPipeline')")
             logger.info("  pipeline.add_stage(TextProcessor())")
             logger.info("  result = await pipeline.execute('Hello AI/O!', context)")

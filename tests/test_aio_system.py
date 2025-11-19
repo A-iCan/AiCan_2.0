@@ -588,7 +588,7 @@ class TestProtocols:
     @pytest.mark.asyncio
     async def test_protocol_bridge(self, io_context):
         """Test protocol bridge routing"""
-        from aican.io.protocols import ProtocolBridge
+        from aican.io_agents.protocols import ProtocolBridge
         
         bridge = ProtocolBridge()
         
@@ -823,7 +823,7 @@ async def run_all_tests():
                 if asyncio.iscoroutinefunction(method):
                     # Create fixtures if needed
                     if 'io_context' in method.__code__.co_varnames:
-                        from aican.io.core import IOContext, IOMetadata
+                        from aican.io_agents.core import IOContext, IOMetadata
                         metadata = IOMetadata()
                         context = IOContext(
                             metadata=metadata,

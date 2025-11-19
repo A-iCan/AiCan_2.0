@@ -18,7 +18,7 @@ BUS_PATH = PROJECT_ROOT / "DevAge" / "bus" / "message_bus.jsonl"
 STATE_FILE = PROJECT_ROOT / "aican" / "agents" / "processed_sales.json"
 
 # Import outbox writer for posting triggers
-from aican.agents.io.outbox_writer import post_bus_message
+from aican.io_agents.outbox_writer import post_bus_message
 
 AGENT_ID = "gumroad_sale_listener"
 POLL_INTERVAL = 60  # seconds
