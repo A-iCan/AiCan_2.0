@@ -1,0 +1,38 @@
+# Copy this template to DevAge/agent_platform/manifests/<agent_id>.yaml
+# and fill in all required fields before running the validator.
+id: your_agent_id
+name: Your Agent Name
+version: 1.0.0
+owner: team_or_agent
+category: agent-platform
+status: active
+description: >-
+  One or two sentences that describe what this agent does for AiCan users.
+entrypoint:
+  path: path/to/agent.py
+  class: AgentClassName
+capabilities:
+  - short phrase describing a core skill
+  - ...
+interfaces:
+  inputs:
+    - description of inputs
+  outputs:
+    - description of outputs
+operational_modes:
+  - async
+  - batch
+runtime:
+  python: "3.11"
+  memory_mb: 512
+tests:
+  - name: static analysis
+    command: python -m py_compile path/to/agent.py
+  - name: unit tests
+    command: pytest path/to/tests -k agent
+support:
+  runbook: docs/agents/runbooks/your_agent.md
+  slack_channel: "#agent-support"
+tags:
+  - marketplace
+  - your-tag

@@ -206,3 +206,9 @@ bxs_standalone/
 
 # Git worktrees
 .worktrees/
+
+# Local cache of Team Bus Issue 525
+.team_bus_cache/
+!tests/test_agent_platform_validation.py
+!DevAge/agent_platform/templates/
+!DevAge/agent_platform/templates/agent_manifest_template.yaml
