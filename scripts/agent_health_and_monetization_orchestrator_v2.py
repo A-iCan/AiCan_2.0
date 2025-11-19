@@ -239,10 +239,13 @@ def run_persistent_mode(interval_seconds: int = 3600):
             logger.info("=" * 70)
             logger.info("")
 
-            # Sleep until next iteration
-            time.sleep(interval_seconds)
+            # Sleep until next iteration (with periodic wake-ups to avoid hanging)
+            sleep_elapsed = 0
+            while sleep_elapsed < interval_seconds:
+                time.sleep(min(60, interval_seconds - sleep_elapsed))
+                sleep_elapsed += 60
 
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, SystemExit):
         end_time = datetime.now()
         total_uptime = (end_time - start_time).total_seconds()
 
