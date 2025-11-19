@@ -1,0 +1,110 @@
+# Portfolio Controller for AiCan Dev Platform (DevApp, DevAge, Platform)
+# Single source of truth for all monetizable projects
+# Controls which projects receive active development resources (active: true)
+# Scores are normalized 0-1 (higher EV = better)
+
+# Schema:
+#   - id: Unique project identifier
+#   - name: Human-readable name
+#   - owner: Responsible agent/person (GG, CU1, CU2, etc.)
+#   - stage: Development stage (proto, mvp, beta, live)
+#   - kio: Keep/Integrate/Omit decision
+#   - expected_value_score: 0-1 (revenue potential)
+#   - time_to_cash_score: 0-1 (how quickly it generates revenue)
+#   - risk_score: 0-1 (lower = less risky)
+#   - active: true/false (receives development resources)
+#   - eval_script: Path to evaluation script (if applicable)
+#   - notebook: Path to science notebook (if applicable)
+
+projects:
+  - id: MERGEPROOF
+    name: "MergeProof - Design System Hardening Audits"
+    owner: "GG"
+    stage: "beta"
+    kio: "KEEP"
+    expected_value_score: 0.95  # High: $1.5k-$2.5k per audit
+    time_to_cash_score: 0.85     # High: Productized service, ready to sell
+    risk_score: 0.30              # Moderate: Core logic needs completion
+    active: true                  # P0: Primary revenue source
+    eval_script: "scripts/mergeproof_eval.py"
+    notebook: "DevAge/mergeproof_evals/VALIDATION_NOTEBOOK.md"
+    validation_dataset: "data/mergeproof_eval_v1.yaml"
+    target_revenue: 9000          # $9k target (4-6 audits)
+    ticket_size: 1500             # $1.5k base price
+
+  - id: OFFERSLOTENGINE
+    name: "OfferSlotEngine - Revenue Pipeline Orchestration"
+    owner: "GG"
+    stage: "live"
+    kio: "KEEP"
+    expected_value_score: 0.90    # High: Core monetization infrastructure
+    time_to_cash_score: 0.99      # Immediate: Enables all revenue flows
+    risk_score: 0.10              # Low: Already verified working
+    active: true                  # P1: Critical infrastructure
+    eval_script: null
+    notebook: null
+
+  - id: VALIDATION_INFRASTRUCTURE
+    name: "Validation Infrastructure - Scientific Method"
+    owner: "GG"
+    stage: "live"
+    kio: "KEEP"
+    expected_value_score: 0.85    # High: Enables credibility for sales
+    time_to_cash_score: 0.80      # High: Directly supports MergeProof sales
+    risk_score: 0.15              # Low: Operational and tested
+    active: true                  # P1: Supports primary revenue
+    eval_script: "scripts/audit_wrapper.py"
+    notebook: "DevAge/mergeproof_evals/VALIDATION_NOTEBOOK.md"
+
+  - id: SCIENTIFIC_GATE_CI
+    name: "Scientific Gate CI - Zero Regression Enforcement"
+    owner: "GG"
+    stage: "live"
+    kio: "KEEP"
+    expected_value_score: 0.75    # Medium: Prevents costly regressions
+    time_to_cash_score: 0.70      # Medium: Indirect value (saves time)
+    risk_score: 0.20              # Low: Infrastructure hardening
+    active: true                  # P1: Critical for zero regression
+    eval_script: "scripts/check_monetization_config.py"
+    notebook: null
+
+  - id: AICAN_READ_MVP
+    name: "AiCan Read (Storybook)"
+    owner: "GG"
+    stage: "mvp"
+    kio: "INTEGRATE"
+    expected_value_score: 0.75    # Medium: Lower-ticket B2C
+    time_to_cash_score: 0.50     # Medium: Slower time to cash
+    risk_score: 0.40             # Moderate: Unproven market
+    active: false                # Parked: Focus on high-ticket B2B (MergeProof)
+
+  - id: GENERIC_AGENT_FRAMEWORK
+    name: "Generic Agent Framework"
+    owner: "TU"
+    stage: "proto"
+    kio: "OMIT"
+    expected_value_score: 0.10   # Low: No direct revenue
+    time_to_cash_score: 0.05     # Very low: Research phase
+    risk_score: 0.80             # High: Unproven, complex
+    active: false                # OMIT: Low EV, High Risk
+
+  - id: MULTI_AGENT_ORCHESTRATION_BUS
+    name: "Multi-Agent Orchestration Bus"
+    owner: "TU"
+    stage: "proto"
+    kio: "OMIT"
+    expected_value_score: 0.15   # Low: Infrastructure, not revenue
+    time_to_cash_score: 0.10     # Very low: Long development cycle
+    risk_score: 0.85             # Very high: Overly complex
+    active: false                # OMIT: Freeze/Prune - focus on 2-3 high-EV agents
+
+# Portfolio Summary
+portfolio_metadata:
+  total_projects: 7
+  active_projects: 4
+  total_expected_value: 3.50     # Sum of active project EV scores
+  cash_target: 9000              # $9k target
+  primary_revenue_source: "MERGEPROOF"
+  last_updated: "2025-11-18T16:10:00Z"
+  updated_by: "GG"
+

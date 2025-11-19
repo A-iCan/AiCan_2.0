@@ -1,0 +1,67 @@
+name: AiCan Scientific Gate
+
+on:
+  pull_request:
+    paths:
+      - "scripts/mergeproof_eval.py"
+      - "scripts/verify_claim.py"
+      - "monetization/EXPERIMENTS_MERGEPROOF.yaml"
+      - "coordination/MERGEPROOF_CLAIMS.md"
+      - "data/mergeproof_eval_v1.yaml"
+      - ".github/workflows/aican-scientific-gate.yml"
+      # Add paths to MergeProof core logic when implemented
+      # - "mergeproof/core/**"
+      # - "aican/agents/mergeproof/**"
+
+jobs:
+  mergeproof-validation:
+    runs-on: ubuntu-latest
+    name: MergeProof Validation
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install pyyaml
+
+      # --- GATE 1: Configuration Validation (Monetization Safety) ---
+      - name: 1. Validate Monetization Configs (YAML/JSON Structure Check)
+        run: |
+          python scripts/check_monetization_config.py --all-projects
+
+      # --- GATE 2: Core Claims Verification (0 Regression Mandate) ---
+      - name: 2. Run MergeProof evaluation
+        id: eval
+        run: |
+          python scripts/mergeproof_eval.py \
+            --dataset data/mergeproof_eval_v1.yaml \
+            --output-json monetization/metrics/MERGEPROOF_EVAL_ci.json \
+            --output-md coordination/MERGEPROOF_VALIDATION_ANALYSIS.md
+        continue-on-error: true
+
+      - name: 3. Verify MergeProof claims
+        run: |
+          python scripts/verify_claim.py --product MERGEPROOF \
+            --metrics monetization/metrics/MERGEPROOF_EVAL_ci.json
+
+      # Note: Scientific Pruner check removed - implement separately if needed
+      # - name: 4. Check for Stalled/Negative-EV Projects
+      #   run: |
+      #     python scripts/scientific_pruner_hardened.py --mode check-only
+
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mergeproof-validation-report
+          path: |
+            monetization/metrics/MERGEPROOF_EVAL_ci.json
+            coordination/MERGEPROOF_VALIDATION_ANALYSIS.md
+
