@@ -77,6 +77,20 @@ mergeproof:
       cost_allocation_tag: "TWITTER_TECH"
       test_status: "READY"
 
+    # CREATOR-FOCUSED EXPERIMENTS (P1 Priority - Gumroad Entry Product)
+    - id: GUMROAD_YT_CREATOR_ACCELERATOR
+      channel: "Gumroad – YouTube Creator Accelerator"
+      description: "$29/mo AI-powered lab for YouTube creators. Monthly audit capsules, title/hook generators, thumbnail feedback, prompt packs. Low-friction entry product."
+      product_url: "https://theanhbach.gumroad.com/l/upwzm"
+      time_cost_hours: 3.0
+      expected_leads: 10  # Higher volume, lower touch
+      prob_lead_to_subscribe: 0.08  # 8% conversion (lower barrier than $1200 MergeProof)
+      avg_monthly_revenue: 29  # Monthly recurring
+      ltv_months: 6  # Assumed lifetime value: 6 months average retention
+      avg_deal_revenue: 174  # 29 * 6 = LTV
+      cost_allocation_tag: "GUMROAD_CREATOR"
+      test_status: "ACTIVE"  # Product is live, experiment running
+
     # LOW EV EXPERIMENTS (P2 Priority - for future A/B testing)
     - id: COLD_EMAIL_GENERIC
       channel: "Email – cold outreach"

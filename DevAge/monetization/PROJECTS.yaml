@@ -1,0 +1,26 @@
+projects:
+  - id: MERGEPROOF
+    name: "MergeProof"
+    owner: "GG"
+    stage: "beta"
+    kio: "KEEP"
+    expected_value_score: 0.95
+    time_to_cash_score: 0.90
+    risk_score: 0.30
+    active: true
+    experiment_config: "DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml"
+    eval_script: "scripts/mergeproof_eval.py"
+    notebook: "DevAge/monetization/notebook/SCIENCE_NOTEBOOK_MERGEPROOF.md"
+
+  - id: URGENT_RENT
+    name: "Urgent Rent Products"
+    owner: "TU"
+    stage: "proto"
+    kio: "INTEGRATE"
+    expected_value_score: 0.80
+    time_to_cash_score: 0.95
+    risk_score: 0.40
+    active: true
+    experiment_config: "DevAge/monetization/EXPERIMENTS_URGENT_RENT.yaml"
+    eval_script: "scripts/urgent_rent_eval.py"
+    notebook: "DevAge/monetization/notebook/SCIENCE_NOTEBOOK_URGENT_RENT.md"
