@@ -113,6 +113,31 @@ def repair_agents() -> int:
     return 0
 
 
+def calculate_ev_per_hour(experiment: dict) -> float:
+    """
+    Calculate Expected Value per hour for an experiment.
+
+    Authority: SOP v25.2 § 0.0 Anti-Hallucination Protocol
+    """
+    time_cost = experiment.get('time_cost_hours', 0)
+    if time_cost == 0:
+        return 0.0
+
+    leads = experiment.get('expected_leads', 0)
+
+    # Subscription model (e.g., Gumroad)
+    if 'prob_lead_to_subscriber' in experiment:
+        prob_sub = experiment.get('prob_lead_to_subscriber', 0)
+        revenue = experiment.get('avg_deal_revenue', 0)
+        return (leads * prob_sub * revenue) / time_cost
+
+    # One-time deal model (e.g., HN, LinkedIn)
+    prob_call = experiment.get('prob_lead_to_call', 0)
+    prob_deal = experiment.get('prob_call_to_deal', 0)
+    revenue = experiment.get('avg_deal_revenue', 0)
+    return (leads * prob_call * prob_deal * revenue) / time_cost
+
+
 def run_mergeproof_experiment() -> int:
     """Run MergeProof monetization experiments."""
     logger.info("=" * 70)
@@ -134,15 +159,45 @@ def run_mergeproof_experiment() -> int:
         mergeproof_config = config.get("mergeproof", {})
         experiments = mergeproof_config.get("experiments", [])
 
+        # Get P0 threshold from metadata
+        p0_threshold = config.get("metadata", {}).get("p0_threshold_ev_per_hour", 150.0)
+
         if not experiments:
             logger.warning("⚠️  No experiments found in config")
             return 0
 
         logger.info(f"📊 Found {len(experiments)} experiments in config")
 
-        # Count P0 experiments
-        p0_experiments = [e for e in experiments if e.get("priority") == "P0"]
-        logger.info(f"🎯 {len(p0_experiments)} P0 experiments ready for execution")
+        # ANTI-HALLUCINATION GUARD: Calculate P0 by EV threshold (not priority field)
+        p0_experiments = []
+        for exp in experiments:
+            ev = calculate_ev_per_hour(exp)
+            if ev >= p0_threshold:
+                p0_experiments.append({
+                    'id': exp.get('id'),
+                    'ev': ev,
+                    'status': exp.get('test_status', 'N/A')
+                })
+
+        logger.info(f"🎯 {len(p0_experiments)} P0 experiments (EV ≥ ${p0_threshold}/hr)")
+
+        # Log detailed P0 breakdown
+        if p0_experiments:
+            logger.info("P0 Experiments by EV:")
+            for p0 in p0_experiments:
+                logger.info(f"  ✅ {p0['id']}: ${p0['ev']:.2f}/hr ({p0['status']})")
+
+        # VERIFICATION: Cross-check with anti-hallucination guard
+        try:
+            import sys
+            sys.path.insert(0, str(PROJECT_ROOT))
+            from scripts.anti_hallucination_guard import validate_experiment_detection
+            is_valid, results = validate_experiment_detection(config_path)
+            if not is_valid:
+                logger.warning("⚠️  Anti-hallucination guard detected discrepancies")
+                logger.warning(f"   Using EV-based count: {results['p0_by_ev_threshold']} P0 experiments")
+        except ImportError:
+            logger.info("ℹ️  Anti-hallucination guard not available for cross-validation")
 
         # Generate execution plan
         logger.info("📈 Running monetization sprint engine to generate execution plan...")
