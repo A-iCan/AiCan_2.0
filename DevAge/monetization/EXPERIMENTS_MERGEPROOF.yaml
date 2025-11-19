@@ -21,6 +21,25 @@ mergeproof:
 
   experiments:
     # HIGH EV EXPERIMENTS (P0 Priority)
+    - id: GUMROAD_YT_CREATOR_ACCELERATOR
+      channel: "Gumroad – YouTube Creator Accelerator"
+      description: "$29/mo AI-powered lab for YouTube creators. Monthly prompts, feedback, micro-audits for titles/thumbnails/hooks."
+      offer_url: "https://theanhbach.gumroad.com/l/upwzm"
+      product_name: "YouTube Creator Accelerator – AI Editing & Growth Lab"
+      price_monthly_usd: 29
+      pricing_model: "SUBSCRIPTION"
+      margin_pct: 85  # Digital product, minimal COGS
+      time_cost_hours: 0.5  # Automated after setup
+      expected_leads: 10  # Passive discovery via Gumroad
+      prob_lead_to_subscriber: 0.15  # Cold traffic conversion
+      avg_monthly_revenue: 29
+      ltv_months: 6  # Average subscriber lifetime
+      avg_deal_revenue: 174  # 29 * 6 months
+      cost_allocation_tag: "GUMROAD_YT"
+      test_status: "ACTIVE"  # Live product, ready for traffic
+      product_type: "LOW_TICKET_SUBSCRIPTION"
+      target_audience: "solo_creators"
+
     - id: HN_SHOW_MERGEPROOF
       channel: "Hacker News – Show HN"
       description: "Post Show HN: MergeProof – make your Storybook/PR merges safe in 3 days. Link to landing page and sample audit."

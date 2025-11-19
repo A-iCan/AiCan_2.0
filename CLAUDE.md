@@ -143,12 +143,19 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 
 ---
 
+
+# Operational Source of Truth (SOP)
+
+- **Active SOP:** `docs/SOP_V25_2_PRODUCTION.md` (v25.2 – Production Stabilization & Incremental Enhancement). Treat it as the canonical execution plan; v23 proposals remain archived until v25.2 Phase 3 gates are cleared.
+- **Bus Posting:** Append JSON lines via `/Users/nguythe/DevAge/bus/cc_bus_append.sh` (or role-specific wrapper) after reading `tail -n 5 /Users/nguythe/DevAge/bus/message_bus.jsonl`.
+- **Verification Rule:** Every STATUS/DIRECTIVE requires a verification block (<5 minutes old) per SOP §5.
+
 # AiCan 2.0 Repository Overview
 
 **Project:** Production-ready multi-agent orchestration system
 **Architecture:** Event-driven, async-first with 95+ specialized agents
 **Framework:** FastAPI + LangChain/LangGraph + Custom Orchestrator
-**SOP Version:** v25.1 (Execution Authority Hierarchy)
+**SOP Version:** v25.2 (Production Stabilization & Incremental Enhancement — see `docs/SOP_V25_2_PRODUCTION.md`)
 **Status:** Production-ready with validated accuracy metrics
 **Last Updated:** 2025-11-16
 
