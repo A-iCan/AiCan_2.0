@@ -26,6 +26,7 @@ import json
 import logging
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -163,26 +164,21 @@ def repair_agents() -> int:
     
     # Execute launch script
     try:
-        logger.info(f"🚀 Executing launch script: {found_script}")
-        result = subprocess.run(
-            ["bash", str(found_script)],
-            cwd=PROJECT_ROOT,
-            capture_output=True,
-            text=True,
-            timeout=300
-        )
-        
-        if result.returncode == 0:
-            logger.info("✅ Agent repair/launch successful")
-            logger.info(f"Output: {result.stdout}")
-            return 0
-        else:
-            logger.error(f"❌ Agent repair failed: {result.stderr}")
-            return 1
-            
-    except subprocess.TimeoutExpired:
-        logger.error("❌ Agent repair timed out")
-        return 1
+        logs_dir = PROJECT_ROOT / "logs"
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        log_path = logs_dir / f"agent_repair_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.log"
+        logger.info(f"🚀 Executing launch script asynchronously: {found_script}")
+        logger.info(f"📝 Streaming output to {log_path}")
+        with open(log_path, "w") as log_file:
+            proc = subprocess.Popen(
+                ["bash", str(found_script)],
+                cwd=PROJECT_ROOT,
+                stdout=log_file,
+                stderr=log_file,
+                start_new_session=True,
+            )
+        logger.info(f"✅ Agent repair/launch started (PID {proc.pid}); monitor logs for progress.")
+        return 0
     except Exception as e:
         logger.error(f"❌ Agent repair error: {e}", exc_info=True)
         return 1
