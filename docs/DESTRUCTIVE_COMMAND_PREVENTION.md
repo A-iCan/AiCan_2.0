@@ -45,7 +45,40 @@
 
 **Status:** ✅ DEPLOYED
 
-### Layer 3: Manual Validation Script
+### Layer 3: Scope Validation (NEW - 2025-11-19)
+
+**Location:** `~/.claude/hooks/bash_scope_validator.sh`
+
+**Function:**
+- Validates all bash commands stay within allowed scopes
+- Blocks commands that access entire home directory or sensitive paths
+- Integrated into pre-execution hook (automatic)
+
+**Allowed Scopes:**
+- `/Users/nguythe/AiCan_2.0` (project directory)
+- `/Users/nguythe/DevAge` (DevAge directory)
+- `/tmp` (temporary files)
+- `/var/folders` (system temp)
+
+**Blocks:**
+- `find /Users/nguythe` (entire home directory)
+- `grep -r pattern /Users/nguythe` (excessive scope)
+- `ls /Users/nguythe/Documents` (outside project)
+- Any path outside allowed scopes
+
+**Test Results:**
+```bash
+# All 5 tests passed:
+✅ TEST 1: Blocks find /Users/nguythe
+✅ TEST 2: Allows find /Users/nguythe/AiCan_2.0
+✅ TEST 3: Allows find /tmp
+✅ TEST 4: Blocks grep -r /Users/nguythe
+✅ TEST 5: Allows ls (no path argument)
+```
+
+**Status:** ✅ DEPLOYED & TESTED
+
+### Layer 4: Manual Validation Script
 
 **Location:** `scripts/validate_destructive_commands.sh`
 
@@ -74,6 +107,33 @@
 ---
 
 ## Violation Audit Log
+
+### 2025-11-19T11:13:00Z - Scope Violation (Excessive Filesystem Access)
+
+**Command:** `find /Users/nguythe -type f -name "*mergeproof*" ...`
+
+**Violation Type:** P1 - Excessive Scope
+
+**Issue:** Background process searched ENTIRE home directory instead of project directory
+
+**Impact:**
+- Privacy risk (could expose files from ~/Documents, ~/.ssh, etc.)
+- Performance impact (thousands of unnecessary files scanned)
+- Resource waste (excessive I/O and CPU)
+
+**Action Taken:**
+1. Killed violating background process (451df5)
+2. Created `bash_scope_validator.sh` (scope enforcement hook)
+3. Integrated into `bash_permission_check.sh` (automatic validation)
+4. Tested with 5 scenarios (100% pass rate)
+5. Updated documentation
+
+**Prevention:**
+- All `find`, `grep`, `ls`, `du` commands now validated for scope
+- Only allowed paths: /Users/nguythe/AiCan_2.0, /Users/nguythe/DevAge, /tmp
+- Automatic blocking before execution (pre-hook enforcement)
+
+---
 
 ### 2025-11-19T10:45:08Z - Ultra-Adversarial Report Violation
 
@@ -213,6 +273,7 @@ echo "ls -la" > /tmp/test_safe.txt
 - [x] Audit log established (violation tracking)
 - [x] Safe alternatives documented (this guide)
 - [x] Task agent prompt template created (prevention at source)
+- [x] **SCOPE VALIDATOR DEPLOYED (2025-11-19)** - Prevents excessive filesystem access
 - [ ] Add to CI/CD: Scan all PRs for destructive commands
 - [ ] Add to Team Bus: Notify if violations detected
 - [ ] Add metrics: Track violation frequency
