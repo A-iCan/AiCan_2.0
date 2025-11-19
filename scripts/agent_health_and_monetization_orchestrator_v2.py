@@ -58,22 +58,44 @@ def check_agents() -> int:
     logger.info("AGENT HEALTH CHECK")
     logger.info("=" * 70)
 
-    # Basic health check - verify orchestrator can run
+    # Accurate health check using process inspection
     try:
-        # Check if agent processes are running
-        result = subprocess.run(
-            ["ps", "aux"],
-            capture_output=True,
-            text=True,
-            timeout=10
-        )
+        import psutil
 
-        agent_count = result.stdout.count("python") + result.stdout.count("agent")
-        logger.info(f"✅ Found {agent_count} potential agent processes")
+        # Count actual agent processes, not keyword occurrences
+        agent_processes = []
+        for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+            try:
+                cmdline = ' '.join(proc.info['cmdline'] or [])
+                # Only count actual agent scripts (not grep, framework paths, etc.)
+                if any(keyword in cmdline for keyword in [
+                    'agent_health_and_monetization_orchestrator',
+                    'monetization_agent.py',
+                    'product_agent',
+                    'sales_agent',
+                    'email_agent'
+                ]):
+                    agent_processes.append({
+                        'pid': proc.info['pid'],
+                        'name': proc.info['name'],
+                        'cmdline': cmdline[:100]  # Truncate for logging
+                    })
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
+
+        agent_count = len(agent_processes)
+        logger.info(f"✅ Found {agent_count} actual agent processes")
         logger.info("✅ Agent health check complete")
 
         return 0
 
+    except ImportError:
+        # Fallback if psutil not available
+        logger.warning("⚠️ psutil not installed, using basic check")
+        result = subprocess.run(["ps", "aux"], capture_output=True, text=True, timeout=10)
+        agent_count = result.stdout.count("python") + result.stdout.count("agent")
+        logger.info(f"⚠️ Found {agent_count} potential processes (inaccurate)")
+        return 0
     except Exception as e:
         logger.error(f"❌ Health check failed: {e}")
         return 1
