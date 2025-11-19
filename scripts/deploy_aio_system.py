@@ -20,7 +20,7 @@ from typing import Dict, List, Any, Optional
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Import AI/O system
-from aican.io import (
+from aican.io_agents import (
     IOPipeline, IOContext, IOMetadata, IOType, IODirection,
     TextProcessor, JSONProcessor, TextFormatter, JSONFormatter,
     InputValidator, SecurityValidator, StreamReader, StreamWriter,

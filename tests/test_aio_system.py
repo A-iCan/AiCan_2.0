@@ -18,30 +18,30 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import AI/O components
-from aican.io import (
+from aican.io_agents import (
     # Core
     AIOInterface, InputProcessor, OutputFormatter, StreamHandler,
     IOPipeline, IOContext, IOResult, IOType, IODirection,
     ProcessingMode, IOStatus, IOMetadata,
-    
+
     # Processors
     TextProcessor, JSONProcessor, BinaryProcessor,
     ImageProcessor, AudioProcessor, VideoProcessor,
     MarkdownProcessor, CodeProcessor,
-    
+
     # Formatters
     TextFormatter, JSONFormatter, HTMLFormatter,
     MarkdownFormatter, TableFormatter, ChartFormatter,
     StreamingFormatter,
-    
+
     # Validators
     InputValidator, OutputValidator, SchemaValidator,
     SecurityValidator,
-    
+
     # Streaming
     StreamReader, StreamWriter, AsyncStreamHandler,
     ChunkedProcessor, BufferedStream,
-    
+
     # Protocols
     AIOProtocol, ProtocolAdapter, MCPAdapter, ACPAdapter,
     WebSocketAdapter, HTTPAdapter
