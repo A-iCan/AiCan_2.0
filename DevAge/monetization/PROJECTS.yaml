@@ -43,6 +43,8 @@ projects:
     science_notebook: "DevAge/monetization/science_notebook/2025-11-19.jsonl"
     validation_status: "PENDING_REAL_DATA"
     nnp_score: 0.42
+    notebook: "DevAge/monetization/notebook/SCIENCE_NOTEBOOK_MERGEPROOF.md"
+    claims_spec: "DevAge/coordination/MERGEPROOF_CLAIMS_SPEC.md"
 
   - id: "P002_AGENT_CONTROLLER"
     name: "Agent Controller v1.0 - Persistent Orchestration"
