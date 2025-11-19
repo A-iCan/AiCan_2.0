@@ -99,11 +99,15 @@ portfolio:
       - "psutil health check operational (SATISFIED)"
 
     progress:
-      current_n: 11
+      current_n: 14
       target_n: 30
-      percent_complete: 36.7
-      executions_remaining: 19
-      eta_minutes: 95
+      percent_complete: 46.7
+      executions_remaining: 16
+      eta_minutes: 80
+      mean_interval_seconds: 299.9
+      std_deviation_seconds: 0.95
+      success_rate: 1.0
+      last_updated: "2025-11-19T13:06:00Z"
 
     tasks:
       - id: "P0-002-T1"
