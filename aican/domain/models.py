@@ -179,6 +179,7 @@ class OpportunityRecord:
     stage: str  # Current pipeline stage
     product_sku: Optional[str] = None
     estimated_value_usd: Optional[float] = None
+    actual_cost: Optional[float] = None  # Actual revenue received (for closed_won deals) - E1 metric tracking
     probability: Optional[float] = None  # 0.0–1.0 probability of closing
     notes: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
@@ -226,6 +227,7 @@ class OpportunityRecord:
             "stage": self.stage,
             "product_sku": self.product_sku,
             "estimated_value_usd": self.estimated_value_usd,
+            "actual_cost": self.actual_cost,
             "probability": self.probability,
             "notes": self.notes,
             "metadata": self.metadata,
@@ -243,6 +245,7 @@ class OpportunityRecord:
             stage=data["stage"],
             product_sku=data.get("product_sku"),
             estimated_value_usd=data.get("estimated_value_usd"),
+            actual_cost=data.get("actual_cost"),
             probability=data.get("probability"),
             notes=data.get("notes", ""),
             metadata=data.get("metadata", {}),
@@ -294,6 +297,7 @@ def new_opportunity(
     stage: str = "new",
     product_sku: Optional[str] = None,
     estimated_value_usd: Optional[float] = None,
+    actual_cost: Optional[float] = None,
     probability: Optional[float] = None,
     **metadata
 ) -> OpportunityRecord:
@@ -305,6 +309,7 @@ def new_opportunity(
         stage: Initial pipeline stage (default: "new")
         product_sku: Product identifier
         estimated_value_usd: Estimated deal value in USD
+        actual_cost: Actual revenue received (for closed_won opportunities)
         probability: Close probability (0.0–1.0)
         **metadata: Additional metadata fields
 
@@ -325,6 +330,7 @@ def new_opportunity(
         stage=stage,
         product_sku=product_sku,
         estimated_value_usd=estimated_value_usd,
+        actual_cost=actual_cost,
         probability=probability,
         metadata=metadata,
     )

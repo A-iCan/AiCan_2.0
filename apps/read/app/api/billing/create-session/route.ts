@@ -30,10 +30,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
  */
 const TIER_PRICING = {
   creator: {
-    sku: 'AICAN-YT-CREATOR-PRO',
-    name: 'YouTube Creator Accelerator',
-    monthly_price_usd: 29,
-    annual_price_usd: 290,
+    sku: 'AICAN-STUDIO-CREATOR-BETA',
+    name: 'AiCan Studio Creator Tier - Paid Beta',
+    monthly_price_usd: 19, // P0: Rapid monetization - $19/mo paid beta
+    annual_price_usd: 190,
   },
   pro: {
     sku: 'AICAN-TEAM-AUTONOMY',
