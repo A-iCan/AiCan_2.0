@@ -2,8 +2,8 @@
 """
 List Active Projects - MergeProof CLI Tool
 
-Lists all active projects/repos that MergeProof can audit.
-Useful for debugging and monitoring which projects are being tracked.
+Lists all active projects/prospects that MergeProof can audit.
+Useful for debugging and monitoring which prospects are being tracked.
 
 Usage:
     python3 scripts/list_active_projects.py
@@ -23,16 +23,16 @@ class ProjectLister:
 
     def __init__(self):
         self.project_root = Path(__file__).parent.parent
-        self.projects_file = self.project_root / "DevAge" / "monetization" / "PROJECTS.yaml"
         self.leads_file = self.project_root / "DevAge" / "monetization" / "leads_v1.csv"
+        self.experiments_file = self.project_root / "DevAge" / "monetization" / "EXPERIMENTS_MERGEPROOF.yaml"
 
     def list_projects(self, format_type: str = "table", filter_tier: str = None) -> List[Dict[str, Any]]:
         """
-        List all active projects.
+        List all active projects/prospects.
 
         Args:
             format_type: Output format (table, json, csv)
-            filter_tier: Filter by subscription tier (tier1, tier2, tier3)
+            filter_tier: Filter by subscription tier (tier1, tier2, tier3, pending)
 
         Returns:
             List of project dictionaries
@@ -46,16 +46,20 @@ class ProjectLister:
                     lines = f.readlines()
                     if len(lines) > 1:  # Skip header
                         for idx, line in enumerate(lines[1:], 1):
-                            parts = line.strip().split(',')
-                            if len(parts) >= 5:
+                            parts = [p.strip() for p in line.strip().split(',')]
+                            # CSV format: email,name,company,title,company_size,industry,linkedin_url,last_updated,qualification_status
+                            if len(parts) >= 4:
                                 project = {
                                     "id": f"lead_{idx:03d}",
-                                    "name": f"{parts[0]} {parts[1]} - {parts[3]}",
-                                    "contact": parts[4],
-                                    "company": parts[3],
-                                    "title": parts[2],
+                                    "email": parts[0] if len(parts) > 0 else "unknown@example.com",
+                                    "name": parts[1] if len(parts) > 1 else "Unknown",
+                                    "company": parts[2] if len(parts) > 2 else "Unknown",
+                                    "title": parts[3] if len(parts) > 3 else "Unknown",
+                                    "company_size": parts[4] if len(parts) > 4 else "Unknown",
+                                    "industry": parts[5] if len(parts) > 5 else "Unknown",
                                     "status": "prospect",
                                     "tier": "pending",
+                                    "qualification_status": parts[8] if len(parts) > 8 else "pending",
                                     "created_at": datetime.now().isoformat(),
                                 }
                                 projects.append(project)
@@ -89,28 +93,28 @@ class ProjectLister:
     def _format_table(self, projects: List[Dict[str, Any]]) -> str:
         """Format as ASCII table."""
         lines = []
-        lines.append("=" * 100)
+        lines.append("=" * 120)
         lines.append(
-            f"{'ID':<15} {'Contact':<20} {'Company':<25} {'Title':<20} {'Status':<15} {'Tier':<10}"
+            f"{'ID':<15} {'Name':<25} {'Title':<20} {'Company':<25} {'Email':<30} {'Status':<10} {'Tier':<10}"
         )
-        lines.append("-" * 100)
+        lines.append("-" * 120)
 
         for p in projects:
             lines.append(
-                f"{p['id']:<15} {p['contact']:<20} {p['company']:<25} {p['title']:<20} "
-                f"{p['status']:<15} {p['tier']:<10}"
+                f"{p['id']:<15} {p['name']:<25} {p['title']:<20} {p['company']:<25} "
+                f"{p['email']:<30} {p['status']:<10} {p['tier']:<10}"
             )
 
-        lines.append("=" * 100)
-        lines.append(f"Total: {len(projects)} projects")
+        lines.append("=" * 120)
+        lines.append(f"Total: {len(projects)} prospects")
         return "\n".join(lines)
 
     def _format_csv(self, projects: List[Dict[str, Any]]) -> str:
         """Format as CSV."""
-        lines = ["id,contact,company,title,status,tier,created_at"]
+        lines = ["id,name,title,company,email,status,tier,created_at"]
         for p in projects:
             lines.append(
-                f"{p['id']},{p['contact']},{p['company']},{p['title']},"
+                f"{p['id']},{p['name']},{p['title']},{p['company']},{p['email']},"
                 f"{p['status']},{p['tier']},{p['created_at']}"
             )
         return "\n".join(lines)
@@ -130,7 +134,7 @@ class ProjectLister:
             projects = self.list_projects(format_type=format_type, filter_tier=filter_tier)
 
             if not projects:
-                print("No active projects found.", file=sys.stderr)
+                print("No active prospects found.", file=sys.stderr)
                 return 1
 
             output = self.format_output(projects, format_type=format_type)
@@ -147,7 +151,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="List active projects for MergeProof audits"
+        description="List active prospects for MergeProof outreach"
     )
     parser.add_argument(
         "--format",
