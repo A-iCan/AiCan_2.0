@@ -255,6 +255,29 @@ def main():
         },
     }
     
+    # CRITICAL: Update Science Notebook with this experiment
+    try:
+        import subprocess
+        exp_id = datetime.now(timezone.utc).strftime("%Y-%m-%d") + f"_core_{run_id[-8:]}"
+        model_version = "core_stub" if len(predicted_clusters) == 0 else "core_v0.1"
+        
+        notebook_cmd = [
+            sys.executable,
+            "scripts/update_science_notebook.py",
+            "--experiment-id", exp_id,
+            "--metrics-json", str(args.output_json),
+            "--dataset-id", dataset_id,
+            "--model-version", model_version,
+        ]
+        
+        try:
+            subprocess.run(notebook_cmd, check=False, capture_output=True, timeout=30)
+            print(f"✅ Updated Science Notebook: {exp_id}")
+        except Exception as e:
+            print(f"⚠️  Warning: Failed to update Science Notebook: {e}", file=sys.stderr)
+    except Exception as e:
+        print(f"⚠️  Warning: Science Notebook update failed: {e}", file=sys.stderr)
+    
     # CRITICAL: Log to Agent Journal for persistence and scientific rigor
     if JOURNALING_AVAILABLE:
         try:
