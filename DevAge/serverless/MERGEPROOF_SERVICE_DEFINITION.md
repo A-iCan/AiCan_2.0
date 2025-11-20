@@ -155,8 +155,10 @@ See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing tiers.
 
 **All pricing is experiments-driven:**
 - Pricing tiers are backed by experiments in `EXPERIMENTS_MERGEPROOF.yaml`
-- Only experiments with `status: production` appear in pricing docs
+- Only experiments with `status: PRODUCTION` appear in pricing docs
 - New pricing requires experimental validation before promotion
+
+**Current Status:** Pricing tiers are defined as experiments in `CANDIDATE` or `READY` status. They will be promoted to `PRODUCTION` after n≥30 validation data points are collected.
 
 ---
 
