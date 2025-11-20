@@ -157,9 +157,10 @@ All pricing tiers above are backed by experiments in `EXPERIMENTS_MERGEPROOF.yam
 | CI Bot Starter | $499/mo | $150 | $349 | 70% | $5,988 |
 | CI Bot Professional | $999/mo | $300 | $699 | 70% | $11,988 |
 | CI Bot Enterprise | $1,499/mo | $450 | $1,049 | 70% | $17,988 |
-| Pilot Audit | $3,500 | $1,400 | $2,100 | 60% | N/A |
-| Full Audit | $7,500 | $3,000 | $4,500 | 60% | N/A |
-| Bundle | $12,000 | $4,800 | $7,200 | 60% | N/A |
+| Standard Audit | $4,000 | $1,600 | $2,400 | 60% | N/A |
+| Rush Audit | $8,000 | $3,200 | $4,800 | 60% | N/A |
+| Full Enterprise Audit | $12,000 | $4,800 | $7,200 | 60% | N/A |
+| Bundle | $15,000 | $6,000 | $9,000 | 60% | N/A |
 
 **Minimum Margin:** 40% (all tiers exceed this)  
 **Blended Margin:** ~65% (CI Bot: 70%, Audits: 60%)
@@ -212,10 +213,14 @@ All pricing tiers above are backed by experiments in `EXPERIMENTS_MERGEPROOF.yam
 
 ## Changelog
 
-- **v2.0 (2025-11-20):** Complete refactor per adversarial analysis
+- **v2.1 (2025-11-20):** High-EV pricing model per GG directive
+  - Updated Standard tier: $1,500 → $4,000 (7-day SLA)
+  - Updated Rush tier: $2,500 → $8,000 (48-72h SLA, removed 24h)
   - Removed problematic claims (24h SLA, "ready-to-merge" guarantee, GDPR/CCPA compliance)
-  - Updated pricing tiers to operationally viable levels ($3.5k-$12k)
+  - Replaced "Privacy Compliance" with "Technical Privacy Posture Review"
+  - Updated Enterprise tier: $7.5k-$12k → $12k-$15k
   - Added CI Bot as primary scalable product
   - Wired to Scientific Method framework (experiments-driven)
   - Added explicit "Non-Guarantees" section
+- **v2.0 (2025-11-20):** Complete refactor per adversarial analysis
 - **v1.0 (2025-11-18):** Initial pricing model (subscription-based for agencies)

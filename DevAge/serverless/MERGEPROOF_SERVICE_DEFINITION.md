@@ -290,9 +290,9 @@ Typical response time: <4 hours (business days)
 
 - **v3.0 (2025-11-20):** Complete refactor per adversarial analysis
   - Added explicit "What We Do NOT Do" section
-  - Removed problematic claims (GDPR/CCPA compliance guarantee, "ready-to-merge" guarantee, 24h SLA)
+  - Removed problematic claims (GDPR/CCPA compliance guarantee, removed "ready-to-merge" guarantee, removed 24h SLA)
   - Reframed privacy review as "technical posture assessment"
-  - Reframed PRs as "merge-candidate" (not "ready-to-merge")
+  - Reframed PRs as "merge-candidate" instead of previous guarantee language
   - Wired to Scientific Method framework (experiments-driven)
   - Added Scientific Validation section
 - **v2.0 (2025-11-18):** Rebranded from "Ultra Audit" to "MergeProof"
