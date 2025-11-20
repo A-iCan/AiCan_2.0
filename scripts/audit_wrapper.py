@@ -7,6 +7,7 @@ raw + summary JSON in DevAge/mergeproof_evals/.
 
 import argparse
 import json
+import shutil
 import subprocess
 import time
 import shutil
@@ -22,6 +23,7 @@ def run_lighthouse(url: str, repo_name: str, tag: str) -> None:
     raw_path = EVAL_DIR / f"lh_{repo_name}_{tag}_{timestamp}.json"
     summary_path = EVAL_DIR / f"lh_{repo_name}_{tag}_{timestamp}_summary.json"
 
+    # Use npx as fallback if lighthouse not in PATH
     lighthouse_cmd = ["lighthouse"] if shutil.which("lighthouse") else ["npx", "--yes", "lighthouse"]
     cmd = lighthouse_cmd + [
         url,
