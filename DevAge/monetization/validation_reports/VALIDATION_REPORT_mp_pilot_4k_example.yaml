@@ -1,0 +1,32 @@
+# DevAge/monetization/validation_reports/VALIDATION_REPORT_mp_pilot_4k_example.yaml
+# Example validation report for mp_pilot_4k_email_cto experiment
+# Format: YAML (as recommended in v2 schema)
+
+experiment_id: mp_pilot_4k_email_cto
+period:
+  start: 2025-11-01
+  end: 2025-11-19
+execution:
+  outbound_sent: 40
+  replies: 6
+  meetings_booked: 3
+  proposals_sent: 2
+  deals_closed: 1
+  revenue_closed_usd: 4000
+  internal_hours_spent: 9.5
+derived_metrics:
+  reply_rate: 0.15
+  meeting_rate: 0.075
+  close_rate: 0.025
+  revenue_per_eng_hour: 421.05
+  refund_rate: 0.0
+  avg_delivery_overrun_days: 1
+  client_nps: 9
+status_evaluation:
+  meets_primary_targets: true
+  meets_guardrails: true
+  recommendation: "promote_to_production"
+notes: >
+  Strong signals. Promote to 'production' offer. Consider testing $5k
+  variant with added CI integration to compare revenue_per_eng_hour.
+

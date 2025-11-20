@@ -64,24 +64,35 @@ experiments:
       multichannel: ["linkedin_dm", "email"]
       touches: 4
     metrics:
-      - key: outreach_count
-        target_min: 100
-        min_samples: 30
-      - key: reply_rate
-        target_min: 0.08
-        min_samples: 30
-      - key: call_book_rate
-        target_min: 0.03
-        min_samples: 30
-      - key: close_rate
-        target_min: 0.01
-        min_samples: 30
-      - key: ltv_usd
-        target_min: 4000
-        min_samples: 10
-      - key: payback_months
-        target_max: 4
-        min_samples: 10
+      primary_oec:
+        - name: mrr
+          definition: "Monthly recurring revenue for MergeProof CI Bot"
+      primary:
+        - key: outreach_count
+          target_min: 100
+          min_samples: 30
+        - key: reply_rate
+          target_min: 0.08
+          min_samples: 30
+        - key: call_book_rate
+          target_min: 0.03
+          min_samples: 30
+        - key: close_rate
+          target_min: 0.01
+          min_samples: 30
+        - key: ltv_usd
+          target_min: 4000
+          min_samples: 10
+        - key: payback_months
+          target_max: 4
+          min_samples: 10
+      guardrails:
+        - name: avg_setup_time_hours
+          max: 2
+        - name: monthly_churn_pct
+          max: 5.0
+        - name: client_nps
+          min: 8
     logging:
       report_dir: "DevAge/monetization/validation_reports"
       report_prefix: "VALIDATION_MERGEPROOF_CI_STARTER"
@@ -231,21 +242,29 @@ experiments:
       sequence_template_path: "DevAge/monetization/email_sequence_v1.md"
       multichannel: ["linkedin_dm", "email"]
     metrics:
-      - key: outreach_count
-        target_min: 40
-        min_samples: 30
-      - key: call_book_rate
-        target_min: 0.10
-        min_samples: 30
-      - key: close_rate
-        target_min: 0.05
-        min_samples: 30
-      - key: upsell_to_ci_rate
-        target_min: 0.3
-        min_samples: 10
-      - key: nps_score
-        target_min: 70
-        min_samples: 10
+      primary_oec:
+        - name: revenue_per_eng_hour
+          definition: "Total closed revenue / internal hours spent"
+      primary:
+        - key: outreach_count
+          target_min: 40
+          min_samples: 30
+        - key: call_book_rate
+          target_min: 0.10
+          min_samples: 30
+        - key: close_rate
+          target_min: 0.05
+          min_samples: 30
+        - key: upsell_to_ci_rate
+          target_min: 0.3
+          min_samples: 10
+      guardrails:
+        - name: avg_delivery_overrun_days
+          max: 2
+        - name: refund_rate
+          max: 0.05
+        - name: client_nps
+          min: 8
     logging:
       report_dir: "DevAge/monetization/validation_reports"
       report_prefix: "VALIDATION_MERGEPROOF_AUDIT_PILOT"
