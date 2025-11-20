@@ -1,0 +1,72 @@
+# capabilities/mergeproof_monetization/charter.yaml
+name: mergeproof_monetization
+version: 0.1.0
+
+objective:
+  summary: >
+    Turn MergeProof into a revenue-generating product by running
+    structured, Scientific Method-style monetization experiments.
+  detail: >
+    Encode hypotheses about pricing, packaging, and value messaging
+    for MergeProof. Run outbound experiments, measure outcomes, and
+    prune low-value strategies while preserving zero-regression
+    guarantees for CI and product quality.
+
+interfaces:
+  - id: run_experiment
+    type: cli
+    entrypoint: scripts/mergeproof/run_experiment.py
+    input_schema: capabilities/mergeproof_monetization/interface.json#/RunExperimentRequest
+    output_schema: capabilities/mergeproof_monetization/interface.json#/RunExperimentResult
+  - id: analyze_results
+    type: cli
+    entrypoint: scripts/mergeproof/analyze_results.py
+    input_schema: capabilities/mergeproof_monetization/interface.json#/AnalyzeRequest
+    output_schema: capabilities/mergeproof_monetization/interface.json#/AnalyzeResult
+
+metrics:
+  primary:
+    - id: revenue_per_experiment
+      unit: usd
+      description: Total cash revenue attributable to an experiment.
+    - id: audit_to_retainer_conversion
+      unit: ratio
+      description: Fraction of audit customers that convert to retainers.
+  secondary:
+    - id: calls_booked
+      unit: count
+    - id: demos_run
+      unit: count
+    - id: audits_sold
+      unit: count
+    - id: retainers_sold
+      unit: count
+    - id: cost_per_lead
+      unit: usd
+
+guardrails:
+  - id: no_ci_regression
+    description: >
+      No change associated with MergeProof monetization experiments
+      may reduce existing CI coverage or introduce failing tests on main.
+  - id: pricing_floor
+    description: >
+      Do not offer "full" MergeProof audits below the validated
+      sustainable price floor (configurable in EXPERIMENTS.yaml).
+
+owners:
+  product_owner: CG
+  engineering_owner: CU2
+  data_owner: ScientificPruner
+
+experiment_policy:
+  logging:
+    config_file: experiments/mergeproof/EXPERIMENTS.yaml
+    results_file: experiments/mergeproof/results.jsonl
+  pruning:
+    cadence: weekly
+    criteria:
+      min_leads: 10
+      significance_alpha: 0.10
+      nnp_keep_threshold: 0.70
+
