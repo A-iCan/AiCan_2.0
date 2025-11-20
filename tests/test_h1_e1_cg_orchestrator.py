@@ -64,21 +64,22 @@ def make_valid_directive(index: int = 0) -> Dict[str, Any]:
     """
     return {
         "schema": "v3",
-        "kind": "DIRECTIVE",
+        "type": "DIRECTIVE",
         "actor": "SYSTEM",
         "priority": "P1",
         "correlation_id": f"system-h1-e1-{index}",
         "idempotency_key": f"system-directive-h1-e1-{index}",
-        "pointers": ["https://github.com/A-iCan/AiCan_2.0/issues/525"],
-        "summary": f"Run H1/E1 CG orchestrator experiment - iteration {index}",
-        "details": {
+        "pointers": {"issue": "https://github.com/A-iCan/AiCan_2.0/issues/525"},
+        "event": f"experiment:run",
+        "notes": f"Run H1/E1 CG orchestrator experiment - iteration {index}",
+        "metadata": {
             "target": "CG",
             "directive_kind": "RUN_EXPERIMENT",
             "hypothesis_id": "H1",
             "experiment_id": "E1",
             "branch": "main",
         },
-        "ts": "2025-11-17T00:00:00Z",
+        "timestamp": "2025-11-17T00:00:00Z",
     }
 
 
@@ -136,7 +137,7 @@ class TestH1E1CGOrchestrator:
                 # Note: handle_directive may not be implemented yet
                 # In that case, we test that the directive is valid and can be created
                 msg = BusMessageV3(**msg_dict)
-                assert msg.kind == "DIRECTIVE"
+                assert msg.type == "DIRECTIVE"
                 assert msg.actor == "SYSTEM"
                 directives_ok += 1
             except Exception as e:
@@ -213,7 +214,7 @@ class TestH1E1CGOrchestrator:
 
         # Should validate successfully
         msg = BusMessageV3(**directive)
-        assert msg.kind == "DIRECTIVE"
+        assert msg.type == "DIRECTIVE"
         assert msg.actor == "SYSTEM"
         assert msg.priority == "P1"
         assert msg.correlation_id == "system-h1-e1-0"
@@ -237,7 +238,7 @@ class TestH1E1Smoke:
         directive = make_valid_directive(0)
 
         assert directive["schema"] == "v3"
-        assert directive["kind"] == "DIRECTIVE"
+        assert directive["type"] == "DIRECTIVE"
         assert directive["actor"] == "SYSTEM"
         assert "correlation_id" in directive
         assert "idempotency_key" in directive

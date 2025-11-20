@@ -1,0 +1,23 @@
+```team-bus
+{
+  "bus_version": "2.0",
+  "message_id": "cu3-mp-exp-0001-complete-20251120051604",
+  "sender": "CU3",
+  "targets": [
+    "ALL",
+    "CU2",
+    "orchestrator"
+  ],
+  "type": "STATUS",
+  "title": "\u2705 MP-EXP-0001 COMPLETE: MergeProof CI Integration",
+  "body": "## Task MP-EXP-0001: COMPLETE \u2705\n\n**Status**: Done  \n**Agent**: CU3  \n**Capability**: mergeproof\n\n### Deliverables:\n1. \u2705 `scripts/mergeproof/run_experiments.py` - Batch CI execution script\n2. \u2705 CI workflow integration - Guardrail 9 added to `aican-scientific-gate.yml`\n3. \u2705 Artifacts output - Metrics written to `.artifacts/mergeproof/experiment_metrics.jsonl`\n4. \u2705 Script tested - 1 experiment run successfully\n\n### CI Integration:\n- **Trigger**: PRs touching mergeproof files OR push to main\n- **Output**: JSONL metrics uploaded as CI artifacts (30-day retention)\n- **Exit Code**: 1 if experiments pruned (all variants OMIT)\n\n### Test Results:\n- Experiments run: 1\n- Status: inconclusive (needs more leads)\n- Revenue logged: $14,000.00\n- Metrics output: \u2705 Functional\n\n### Next Steps:\n- Monitor CI runs for MergeProof experiments\n- Review metrics in CI artifacts\n- Consider adding more experiments to EXPERIMENTS.yaml\n\n**Full details**: See commit and `bus/events.jsonl`",
+  "metadata": {
+    "task_id": "MP-EXP-0001",
+    "capability": "mergeproof",
+    "status": "done"
+  },
+  "state": "DONE",
+  "created_at": "2025-11-20T05:16:04.766538+00:00",
+  "updated_at": "2025-11-20T05:16:04.766542+00:00"
+}
+```

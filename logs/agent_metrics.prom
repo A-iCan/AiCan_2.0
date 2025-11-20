@@ -1,9 +1,9 @@
 # HELP aican_memory_percent Memory usage percentage
 # TYPE aican_memory_percent gauge
-aican_memory_percent 71.5
+aican_memory_percent 71.3
 # HELP aican_cpu_percent CPU usage percentage
 # TYPE aican_cpu_percent gauge
-aican_cpu_percent 64.2
+aican_cpu_percent 40.4
 # HELP aican_agent_count Number of running agents
 # TYPE aican_agent_count gauge
 aican_agent_count 2

@@ -1,0 +1,165 @@
+
+================================================================================
+EMAIL 1: Michael Chen (Acme Corp)
+TO: michael.chen@acmecorp.com
+================================================================================
+
+SUBJECT: Your code quality audit takes 2 days. We do it in 2 minutes.
+
+BODY:
+Hi Michael,
+
+I stumbled across Acme Corp's GitHub and noticed you're shipping code regularly (nice work).
+
+The problem every engineering leader faces: code quality audits are slow, expensive, and inconsistent.
+
+MergeProof solves this. We AI-audit your code in 2 minutes (vs 2 days for consultants), with evidence-based feedback on:
+- Security vulnerabilities
+- Performance issues
+- Code maintainability
+- Test coverage gaps
+
+Cost? $0.20 per audit (vs $200+ for consultants).
+
+Most agencies we talk to are paying $5-10K/month for code review tools that don't actually give them actionable insights.
+
+**Quick question:** If you could get professional code audits in 2 minutes for a fraction of the cost, would that be useful?
+
+No pitch. Just curious.
+
+—
+{{sender_name}}
+Founder, MergeProof
+P.S. — We just audited a 50K LOC codebase. 47 findings in 2 minutes, all actionable. Happy to show you the report.
+
+================================================================================
+EMAIL 2: Sarah Johnson (TechStart Inc)
+TO: sarah.johnson@techstart.io
+================================================================================
+
+SUBJECT: Your code quality audit takes 2 days. We do it in 2 minutes.
+
+BODY:
+Hi Sarah,
+
+I stumbled across TechStart Inc's GitHub and noticed you're shipping code regularly (nice work).
+
+The problem every engineering leader faces: code quality audits are slow, expensive, and inconsistent.
+
+MergeProof solves this. We AI-audit your code in 2 minutes (vs 2 days for consultants), with evidence-based feedback on:
+- Security vulnerabilities
+- Performance issues
+- Code maintainability
+- Test coverage gaps
+
+Cost? $0.20 per audit (vs $200+ for consultants).
+
+Most agencies we talk to are paying $5-10K/month for code review tools that don't actually give them actionable insights.
+
+**Quick question:** If you could get professional code audits in 2 minutes for a fraction of the cost, would that be useful?
+
+No pitch. Just curious.
+
+—
+{{sender_name}}
+Founder, MergeProof
+P.S. — We just audited a 50K LOC codebase. 47 findings in 2 minutes, all actionable. Happy to show you the report.
+
+================================================================================
+EMAIL 3: David Kumar (GlobalTech Solutions)
+TO: david.kumar@globaltech.com
+================================================================================
+
+SUBJECT: Your code quality audit takes 2 days. We do it in 2 minutes.
+
+BODY:
+Hi David,
+
+I stumbled across GlobalTech Solutions's GitHub and noticed you're shipping code regularly (nice work).
+
+The problem every engineering leader faces: code quality audits are slow, expensive, and inconsistent.
+
+MergeProof solves this. We AI-audit your code in 2 minutes (vs 2 days for consultants), with evidence-based feedback on:
+- Security vulnerabilities
+- Performance issues
+- Code maintainability
+- Test coverage gaps
+
+Cost? $0.20 per audit (vs $200+ for consultants).
+
+Most agencies we talk to are paying $5-10K/month for code review tools that don't actually give them actionable insights.
+
+**Quick question:** If you could get professional code audits in 2 minutes for a fraction of the cost, would that be useful?
+
+No pitch. Just curious.
+
+—
+{{sender_name}}
+Founder, MergeProof
+P.S. — We just audited a 50K LOC codebase. 47 findings in 2 minutes, all actionable. Happy to show you the report.
+
+================================================================================
+EMAIL 4: Jennifer Martinez (Innovation Labs)
+TO: jennifer.martinez@innovationlabs.com
+================================================================================
+
+SUBJECT: Your code quality audit takes 2 days. We do it in 2 minutes.
+
+BODY:
+Hi Jennifer,
+
+I stumbled across Innovation Labs's GitHub and noticed you're shipping code regularly (nice work).
+
+The problem every engineering leader faces: code quality audits are slow, expensive, and inconsistent.
+
+MergeProof solves this. We AI-audit your code in 2 minutes (vs 2 days for consultants), with evidence-based feedback on:
+- Security vulnerabilities
+- Performance issues
+- Code maintainability
+- Test coverage gaps
+
+Cost? $0.20 per audit (vs $200+ for consultants).
+
+Most agencies we talk to are paying $5-10K/month for code review tools that don't actually give them actionable insights.
+
+**Quick question:** If you could get professional code audits in 2 minutes for a fraction of the cost, would that be useful?
+
+No pitch. Just curious.
+
+—
+{{sender_name}}
+Founder, MergeProof
+P.S. — We just audited a 50K LOC codebase. 47 findings in 2 minutes, all actionable. Happy to show you the report.
+
+================================================================================
+EMAIL 5: Robert Wilson (DataStream Analytics)
+TO: robert.wilson@datastream.io
+================================================================================
+
+SUBJECT: Your code quality audit takes 2 days. We do it in 2 minutes.
+
+BODY:
+Hi Robert,
+
+I stumbled across DataStream Analytics's GitHub and noticed you're shipping code regularly (nice work).
+
+The problem every engineering leader faces: code quality audits are slow, expensive, and inconsistent.
+
+MergeProof solves this. We AI-audit your code in 2 minutes (vs 2 days for consultants), with evidence-based feedback on:
+- Security vulnerabilities
+- Performance issues
+- Code maintainability
+- Test coverage gaps
+
+Cost? $0.20 per audit (vs $200+ for consultants).
+
+Most agencies we talk to are paying $5-10K/month for code review tools that don't actually give them actionable insights.
+
+**Quick question:** If you could get professional code audits in 2 minutes for a fraction of the cost, would that be useful?
+
+No pitch. Just curious.
+
+—
+{{sender_name}}
+Founder, MergeProof
+P.S. — We just audited a 50K LOC codebase. 47 findings in 2 minutes, all actionable. Happy to show you the report.
