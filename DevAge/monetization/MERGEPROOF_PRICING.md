@@ -24,18 +24,18 @@ All pricing tiers below are backed by experiments in `DevAge/monetization/EXPERI
 
 | Tier | Price | Features | Use Case |
 |------|-------|----------|----------|
-| **Starter** | $499/month | 1 repo, automated Lighthouse checks, PR comments, basic dashboard | Small teams, single product |
-| **Professional** | $999/month | 3 repos, advanced metrics, custom thresholds, Slack integration | Growing teams, multiple products |
-| **Enterprise** | $1,499/month | Unlimited repos, API access, dedicated support, custom rules | Large orgs, design system teams |
+| **Starter** | $399/repo/month | Up to 100k LoC, unlimited incremental PR scans, 2 full repo scans/month, findings dashboard, Slack/Teams notifications | Small teams (20-100 engineers), single product |
+| **Growth** | $899/repo/month | Up to 500k LoC, everything in Starter, "deep" scans with more detectors (accessibility, performance, privacy posture), integration with promotion gates | Growing teams (50-200 engineers), multiple products |
+| **Enterprise** | Custom quote (min $50k ACV) | Multi-repo volume discounts, SSO/SCIM, audit logs, custom detectors, dedicated Slack channel, governance features, IP indemnity | Large orgs (200+ engineers), design system teams |
 
 **Deliverables:**
 - Automated Lighthouse CI integration
 - Performance budget enforcement
 - Accessibility regression detection
 - Privacy posture checks (technical only)
-- Merge-candidate PRs (not guaranteed merges)
+- Merge-candidate PRs (pass your CI, final merge decision with your team)
 
-**SLA:** 99.9% uptime, <5min processing time per audit
+**SLA:** 99.9% uptime, <5min processing time per audit, 2 business days for issue triage
 
 ---
 
@@ -140,9 +140,9 @@ All pricing tiers above are backed by experiments in `EXPERIMENTS_MERGEPROOF.yam
 
 | Product | Price | COGS | Margin | % | Annual Value (if applicable) |
 |---------|-------|------|--------|---|------------------------------|
-| CI Bot Starter | $499/mo | $150 | $349 | 70% | $5,988 |
-| CI Bot Professional | $999/mo | $300 | $699 | 70% | $11,988 |
-| CI Bot Enterprise | $1,499/mo | $450 | $1,049 | 70% | $17,988 |
+| CI Bot Starter | $399/repo/mo | $120 | $279 | 70% | $4,788 |
+| CI Bot Growth | $899/repo/mo | $270 | $629 | 70% | $10,788 |
+| CI Bot Enterprise | Custom (min $50k ACV) | Variable | Variable | 60%+ | Variable |
 | Pilot Audit | $3,500 | $1,400 | $2,100 | 60% | N/A |
 | Full Audit | $7,500 | $3,000 | $4,500 | 60% | N/A |
 | Bundle | $12,000 | $4,800 | $7,200 | 60% | N/A |
