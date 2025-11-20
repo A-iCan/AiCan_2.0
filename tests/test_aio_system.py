@@ -823,7 +823,7 @@ async def run_all_tests():
                 if asyncio.iscoroutinefunction(method):
                     # Create fixtures if needed
                     if 'io_context' in method.__code__.co_varnames:
-                        from aican.io_agents.core import IOContext, IOMetadata
+                        from aican.io_agents.core import IOContext, IOMetadata  # Fixed: namespace collision resolved
                         metadata = IOMetadata()
                         context = IOContext(
                             metadata=metadata,
