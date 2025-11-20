@@ -105,7 +105,7 @@ def load_experiments(config_path: Path) -> List[Experiment]:
         exp = Experiment(
             id=str(raw["id"]),
             channel=str(raw["channel"]),
-            description=str(raw["description"]),
+            description=str(raw.get("description", raw.get("hypothesis", ""))),
             time_cost_hours=float(raw["time_cost_hours"]),
             expected_leads=float(raw["expected_leads"]),
             prob_lead_to_call=float(raw["prob_lead_to_call"]),

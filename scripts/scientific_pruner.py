@@ -57,7 +57,7 @@ import subprocess
 import sys
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Tuple, List, Dict, Optional
 
@@ -177,7 +177,7 @@ def write_run_telemetry(run_id: str, stats: Dict, results: List[Dict], soft_mode
     telemetry_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "run_id": run_id,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "soft_mode": soft_mode,
         "policy": {
             "thresholds": POLICY.get("nnp_thresholds", {}),
@@ -250,7 +250,7 @@ def get_nnp_decision(nnp: float, category: str) -> str:
 
 def generate_correlation_id(prefix: str = "pruner") -> str:
     """Generate OpenTelemetry-style correlation ID for traceability"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8]
     return f"{prefix}-{timestamp}-{unique_id}"
 
@@ -285,7 +285,7 @@ def verify_gh_cli() -> bool:
     log(f"GitHub CLI authenticated successfully", "SUCCESS")
     return True
     """Structured logging with timestamp"""
-    timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     prefix = {
         "INFO": "ℹ️",
         "SUCCESS": "✅",
@@ -375,7 +375,7 @@ def assess_hypothesis(branch_name: str, pr_num: int) -> Tuple[bool, str, float, 
 
     failures: List[str] = []
     passes: List[str] = []
-    timestamp = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
     report_lines: List[str] = [
         f"# 🔬 [A]iCan Scientific Method Assessment",
