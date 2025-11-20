@@ -1,0 +1,64 @@
+#!/bin/bash
+# Pre-commit hook: Namespace Collision Guard
+# Purpose: Prevent creation of packages that shadow Python stdlib modules
+# Activated: Automatically on git commit via .git/hooks/pre-commit
+
+set -e
+
+PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+AICAN_PATH="$PROJECT_ROOT/aican"
+
+# List of stdlib modules that MUST NOT be shadowed
+# (packages cannot have these names at aican/ top level)
+STDLIB_MODULES=(
+    "io"
+    "logging"
+    "email"
+    "http"
+    "json"
+    "os"
+    "sys"
+    "time"
+    "datetime"
+    "asyncio"
+    "pathlib"
+    "subprocess"
+    "threading"
+    "multiprocessing"
+    "socket"
+    "ssl"
+    "urllib"
+    "requests"
+)
+
+echo "[GUARD] Running namespace collision detection..."
+
+COLLISIONS_FOUND=0
+COLLISION_LIST=()
+
+# Check if any top-level aican/* package matches stdlib module names
+for module in "${STDLIB_MODULES[@]}"; do
+    if [ -d "$AICAN_PATH/$module" ] && [ -f "$AICAN_PATH/$module/__init__.py" ]; then
+        COLLISIONS_FOUND=$((COLLISIONS_FOUND + 1))
+        COLLISION_LIST+=("$module")
+    fi
+done
+
+if [ $COLLISIONS_FOUND -gt 0 ]; then
+    echo ""
+    echo "❌ GUARD VIOLATION: $COLLISIONS_FOUND namespace collision(s) detected:"
+    for collision in "${COLLISION_LIST[@]}"; do
+        echo "  • aican/$collision/ shadows stdlib.$collision"
+    done
+    echo ""
+    echo "FIX: Rename directories to avoid stdlib shadowing"
+    echo "  Examples:"
+    echo "    aican/io      → aican/io_agents"
+    echo "    aican/logging → aican/logging_agents"
+    echo "    aican/email   → aican/email_agents"
+    echo ""
+    exit 1
+else
+    echo "✅ Namespace check passed (0 collisions)"
+    exit 0
+fi

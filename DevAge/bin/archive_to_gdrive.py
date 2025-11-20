@@ -11,44 +11,45 @@ Requires:
 Install: pip3 install google-auth-oauthlib google-auth-httplib2 google-api-python-client
 """
 
-import io
 import json
 import logging
 import sys
+import io
 import zipfile
-from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from datetime import datetime
+from typing import Optional, List
 
 try:
     from google.auth.transport.requests import Request
-    from google.oauth2.credentials import Credentials as OAuthCredentials
     from google.oauth2.service_account import Credentials
+    from google.oauth2.credentials import Credentials as OAuthCredentials
     from google_auth_oauthlib.flow import InstalledAppFlow
+    from google.auth.transport.requests import Request
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
-
     GOOGLE_LIBS_AVAILABLE = True
 except ImportError:
     GOOGLE_LIBS_AVAILABLE = False
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - [GDRIVE_ARCHIVAL] - %(levelname)s - %(message)s"
+    level=logging.INFO,
+    format='%(asctime)s - [GDRIVE_ARCHIVAL] - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
 # Paths
-CONFIG_FILE = Path("/Users/nguythe/DevAge/config/gdrive/gdrive_config.json")
-TOKENS_DIR = Path("/Users/nguythe/DevAge/config/gdrive/tokens")
-SCIENTIFIC_NOTEBOOK = Path("/Users/nguythe/DevAge/scientific_notebook.db")
-BUS_MESSAGES = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-LOG_DIR = Path("/Users/nguythe/DevAge/logs")
+CONFIG_FILE = Path('/Users/nguythe/DevAge/config/gdrive/gdrive_config.json')
+TOKENS_DIR = Path('/Users/nguythe/DevAge/config/gdrive/tokens')
+SCIENTIFIC_NOTEBOOK = Path('/Users/nguythe/DevAge/scientific_notebook.db')
+BUS_MESSAGES = Path('/Users/nguythe/DevAge/bus/message_bus.jsonl')
+LOG_DIR = Path('/Users/nguythe/DevAge/logs')
 
 
 class GDriveArchiver:
     """Google Drive archival handler"""
 
-    SCOPES = ["https://www.googleapis.com/auth/drive.file"]
+    SCOPES = ['https://www.googleapis.com/auth/drive.file']
 
     def __init__(self):
         """Initialize archiver"""
@@ -61,24 +62,22 @@ class GDriveArchiver:
         """Load configuration"""
         try:
             if CONFIG_FILE.exists():
-                with open(CONFIG_FILE, "r") as f:
+                with open(CONFIG_FILE, 'r') as f:
                     return json.load(f)
         except Exception as e:
             logger.warning(f"Failed to load config: {e}")
-        return {"gdrive_enabled": False}
+        return {'gdrive_enabled': False}
 
     def authenticate(self) -> bool:
         """Authenticate with Google Drive"""
         if not GOOGLE_LIBS_AVAILABLE:
             logger.error("Google libraries not installed. Install with:")
-            logger.error(
-                "  pip3 install google-auth-oauthlib google-auth-httplib2 google-api-python-client"
-            )
+            logger.error("  pip3 install google-auth-oauthlib google-auth-httplib2 google-api-python-client")
             return False
 
         try:
             creds = None
-            token_file = self.tokens_dir / "token.json"
+            token_file = self.tokens_dir / 'token.json'
 
             # Load existing token
             if token_file.exists():
@@ -90,7 +89,7 @@ class GDriveArchiver:
                     creds.refresh(Request())
                 else:
                     # Note: requires credentials.json from Google Cloud Console
-                    credentials_file = self.tokens_dir / "credentials.json"
+                    credentials_file = self.tokens_dir / 'credentials.json'
                     if not credentials_file.exists():
                         logger.error("credentials.json not found. Set up OAuth via:")
                         logger.error("  1. Go to https://console.cloud.google.com")
@@ -99,15 +98,14 @@ class GDriveArchiver:
                         return False
 
                     flow = InstalledAppFlow.from_client_secrets_file(
-                        str(credentials_file), self.SCOPES
-                    )
+                        str(credentials_file), self.SCOPES)
                     creds = flow.run_local_server(port=0)
 
                 # Save token for future use
-                with open(token_file, "w") as f:
+                with open(token_file, 'w') as f:
                     f.write(creds.to_json())
 
-            self.service = build("drive", "v3", credentials=creds)
+            self.service = build('drive', 'v3', credentials=creds)
             logger.info("✅ Authenticated with Google Drive")
             return True
 
@@ -121,68 +119,58 @@ class GDriveArchiver:
             logger.info(f"Creating archive: {archive_name}")
 
             archive_buffer = io.BytesIO()
-            with zipfile.ZipFile(archive_buffer, "w", zipfile.ZIP_DEFLATED) as zipf:
+            with zipfile.ZipFile(archive_buffer, 'w', zipfile.ZIP_DEFLATED) as zipf:
 
                 # Add Scientific Notebook
                 if SCIENTIFIC_NOTEBOOK.exists():
-                    zipf.write(SCIENTIFIC_NOTEBOOK, arcname="scientific_notebook.db")
-                    logger.info(
-                        f"  ✓ Added scientific_notebook.db ({SCIENTIFIC_NOTEBOOK.stat().st_size / 1024 / 1024:.1f}MB)"
-                    )
+                    zipf.write(SCIENTIFIC_NOTEBOOK, arcname='scientific_notebook.db')
+                    logger.info(f"  ✓ Added scientific_notebook.db ({SCIENTIFIC_NOTEBOOK.stat().st_size / 1024 / 1024:.1f}MB)")
 
                 # Add bus messages
                 if BUS_MESSAGES.exists():
-                    zipf.write(BUS_MESSAGES, arcname="message_bus.jsonl")
-                    logger.info(
-                        f"  ✓ Added message_bus.jsonl ({BUS_MESSAGES.stat().st_size / 1024 / 1024:.1f}MB)"
-                    )
+                    zipf.write(BUS_MESSAGES, arcname='message_bus.jsonl')
+                    logger.info(f"  ✓ Added message_bus.jsonl ({BUS_MESSAGES.stat().st_size / 1024 / 1024:.1f}MB)")
 
                 # Add activity logs
                 if LOG_DIR.exists():
-                    for log_file in LOG_DIR.glob("*.log"):
-                        zipf.write(log_file, arcname=f"logs/{log_file.name}")
+                    for log_file in LOG_DIR.glob('*.log'):
+                        zipf.write(log_file, arcname=f'logs/{log_file.name}')
                     logger.info(f"  ✓ Added activity logs")
 
             archive_buffer.seek(0)
-            logger.info(
-                f"Archive created: {archive_name} ({len(archive_buffer.getvalue()) / 1024 / 1024:.1f}MB)"
-            )
+            logger.info(f"Archive created: {archive_name} ({len(archive_buffer.getvalue()) / 1024 / 1024:.1f}MB)")
             return archive_buffer.getvalue()
 
         except Exception as e:
             logger.error(f"Failed to create archive: {e}")
             return None
 
-    def upload_to_gdrive(
-        self, archive_data: bytes, archive_name: str, folder_id: Optional[str] = None
-    ) -> bool:
+    def upload_to_gdrive(self, archive_data: bytes, archive_name: str, folder_id: Optional[str] = None) -> bool:
         """Upload archive to Google Drive"""
         try:
             if not self.service:
                 logger.error("Not authenticated with Google Drive")
                 return False
 
-            folder_id = folder_id or self.config.get("folder_id")
+            folder_id = folder_id or self.config.get('folder_id')
             if not folder_id:
                 logger.error("Google Drive folder ID not configured")
                 return False
 
             # Create file metadata
             file_metadata = {
-                "name": archive_name,
-                "parents": [folder_id],
-                "description": f"Scientific Notebook backup - {datetime.now().isoformat()}",
+                'name': archive_name,
+                'parents': [folder_id],
+                'description': f'Scientific Notebook backup - {datetime.now().isoformat()}'
             }
 
             # Upload
-            media = MediaIoBaseUpload(
-                io.BytesIO(archive_data), mimetype="application/zip", resumable=True
-            )
-            file = (
-                self.service.files()
-                .create(body=file_metadata, media_body=media, fields="id, webViewLink")
-                .execute()
-            )
+            media = MediaIoBaseUpload(io.BytesIO(archive_data), mimetype='application/zip', resumable=True)
+            file = self.service.files().create(
+                body=file_metadata,
+                media_body=media,
+                fields='id, webViewLink'
+            ).execute()
 
             logger.info(f"✅ Uploaded to Google Drive")
             logger.info(f"   File ID: {file.get('id')}")
@@ -199,28 +187,28 @@ class GDriveArchiver:
             if not self.service:
                 return 0
 
-            folder_id = folder_id or self.config.get("folder_id")
+            folder_id = folder_id or self.config.get('folder_id')
             if not folder_id:
                 return 0
 
             from datetime import datetime, timedelta
-
             cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
 
             # Query for old files
             query = f"parents='{folder_id}' and createdTime<'{cutoff_date}' and trashed=false"
-            results = (
-                self.service.files()
-                .list(q=query, spaces="drive", fields="files(id, name, createdTime)", pageSize=10)
-                .execute()
-            )
+            results = self.service.files().list(
+                q=query,
+                spaces='drive',
+                fields='files(id, name, createdTime)',
+                pageSize=10
+            ).execute()
 
-            files = results.get("files", [])
+            files = results.get('files', [])
             deleted_count = 0
 
             for file in files:
                 try:
-                    self.service.files().delete(fileId=file["id"]).execute()
+                    self.service.files().delete(fileId=file['id']).execute()
                     logger.info(f"Deleted old backup: {file['name']}")
                     deleted_count += 1
                 except Exception as e:
@@ -234,7 +222,7 @@ class GDriveArchiver:
 
     def run_archival(self) -> bool:
         """Run complete archival cycle"""
-        if not self.config.get("gdrive_enabled"):
+        if not self.config.get('gdrive_enabled'):
             logger.info("Google Drive archival disabled in config")
             return False
 
@@ -257,7 +245,7 @@ class GDriveArchiver:
             return False
 
         # Cleanup old backups
-        retention_days = self.config.get("retention_days", 90)
+        retention_days = self.config.get('retention_days', 90)
         deleted = self.cleanup_old_backups(days=retention_days)
         if deleted > 0:
             logger.info(f"Cleaned up {deleted} old backups (retention: {retention_days} days)")
@@ -275,5 +263,5 @@ def main():
     return 0 if success else 1
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

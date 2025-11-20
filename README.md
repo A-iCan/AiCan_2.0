@@ -99,25 +99,6 @@ steps = [
 result = await engine.execute_workflow(steps, context)
 ```
 
-## TypeScript Twin Agent
-
-A complete TypeScript implementation of the agent system is available in `ts-llm-notion-agent/`:
-
-```bash
-cd ts-llm-notion-agent
-npm install
-npm run repl        # Interactive terminal agent
-npm run chat "help" # Single chat interaction
-```
-
-The TypeScript twin provides:
-- OpenAI tool-calling with safe shell/Kubernetes/GCloud/Git/Terraform tools
-- Langfuse tracing integration with comprehensive metrics
-- Notion sync with automatic trace linking
-- CLI with repl, chat, save-notion, save-clipboard commands
-
-See [ts-llm-notion-agent/README.md](ts-llm-notion-agent/README.md) for complete documentation.
-
 ## Legacy System Integration
 
 The existing AiCan system remains fully functional:
@@ -174,3 +155,4 @@ AiCan follows **SOP v22: Unified AgentOps Protocol** for multi-agent coordinatio
 **Agent Overlays:**
 - [CC (Claude Code)](./docs/agents/CC.md) - Infrastructure interface
 - [CU (Cursor)](./docs/agents/CU.md) - Development interface
+# Canary test for AiDSM workflow fix

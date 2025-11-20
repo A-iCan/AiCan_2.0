@@ -26,9 +26,7 @@ STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/created_prs.json")
 
 # Configuration (from environment or defaults)
 BRIDGE_URL = os.environ.get("BRIDGE_URL", "http://localhost:3001/agent")
-PRIVATE_KEY_PATH = os.environ.get(
-    "SERVICE_JWT_PRIVATE_KEY_PATH", "/Users/nguythe/DevAge/.secrets/service_jwt_private.pem"
-)
+PRIVATE_KEY_PATH = os.environ.get("SERVICE_JWT_PRIVATE_KEY_PATH", "/Users/nguythe/DevAge/.secrets/service_jwt_private.pem")
 INSTALLATION_ID = os.environ.get("GITHUB_INSTALLATION_ID", "0")
 
 
@@ -37,7 +35,7 @@ def load_created_prs() -> set:
     if not STATE_FILE.exists():
         return set()
     try:
-        with STATE_FILE.open("r") as f:
+        with STATE_FILE.open('r') as f:
             data = json.load(f)
             return set(data.get("created_pr_sale_ids", []))
     except Exception as e:
@@ -49,7 +47,7 @@ def save_created_prs(sale_ids: set) -> None:
     """Save created PR sale IDs to state file."""
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with STATE_FILE.open("w") as f:
+        with STATE_FILE.open('w') as f:
             json.dump({"created_pr_sale_ids": list(sale_ids)}, f, indent=2)
     except Exception as e:
         print(f"❌ Error saving created PRs: {e}", file=sys.stderr)
@@ -62,7 +60,7 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
         return []
 
     try:
-        with BUS_PATH.open("r") as f:
+        with BUS_PATH.open('r') as f:
             lines = f.readlines()
 
         recent_lines = lines[-n:] if len(lines) > n else lines
@@ -87,11 +85,9 @@ def find_pr_create_directives(messages: List[Dict], processed: set) -> List[Dict
 
     for msg in messages:
         # Check if this is a PR_CREATE from Agent B
-        if (
-            msg.get("from") == "dsm_audit_coordinator"
-            and msg.get("to") == AGENT_ID
-            and msg.get("type") == "DIRECTIVE"
-        ):
+        if (msg.get("from") == "dsm_audit_coordinator" and
+            msg.get("to") == AGENT_ID and
+            msg.get("type") == "DIRECTIVE"):
 
             body = msg.get("body", {})
             if body.get("action") == "create_pr":
@@ -107,7 +103,7 @@ def find_pr_create_directives(messages: List[Dict], processed: set) -> List[Dict
 def mint_jwt() -> str:
     """Mint JWT for bridge authentication."""
     try:
-        with open(PRIVATE_KEY_PATH, "r") as f:
+        with open(PRIVATE_KEY_PATH, 'r') as f:
             private_key = f.read()
     except FileNotFoundError:
         raise RuntimeError(f"Private key not found: {PRIVATE_KEY_PATH}")
@@ -119,7 +115,7 @@ def mint_jwt() -> str:
         "aud": "AiCan-Bridge",
         "agent_id": AGENT_ID,
         "iat": now - 10,
-        "exp": now + 300,
+        "exp": now + 300
     }
     return jwt.encode(payload, private_key, algorithm="RS256")
 
@@ -142,10 +138,13 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
             "files": directive.get("files", {}),
             "title": directive.get("title"),
             "body": directive.get("body"),
-            "installation_id": int(INSTALLATION_ID),
+            "installation_id": int(INSTALLATION_ID)
         }
 
-        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json"
+        }
 
         # Call bridge
         print(f"   Bridge URL: {BRIDGE_URL}")
@@ -214,10 +213,10 @@ def run_once() -> int:
                     "pr_number": result.get("pr_number"),
                     "pr_url": result.get("pr_url"),
                     "customer_email": directive.get("customer_email"),
-                    "status": "DELIVERED",
+                    "status": "DELIVERED"
                 },
                 priority="P0",
-                sop="v17.2",
+                sop="v17.2"
             )
 
     # Save updated processed list
@@ -274,3 +273,4 @@ if __name__ == "__main__":
     else:
         print("Usage: python pr_creator_jwt.py [--once|--daemon]")
         sys.exit(1)
+

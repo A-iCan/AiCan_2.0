@@ -28,6 +28,6 @@
       }
     ]
   },
-  "include": ["next-env.d.ts", "index.tsx", "app/**/*", "src/**/*", "lib/**/*", "components/**/*", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "tests/**/*", "**/*.test.ts", "**/*.test.tsx", ".test/**", "*.test.ts", "*.test.tsx", "index.html", "index.css", "vite.config.ts", "playwright.config.ts"]
+  "include": ["next-env.d.ts", "app/**/*", "src/**/*", "lib/**/*", "components/**/*", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "tests/**/*", "**/*.test.ts", "**/*.test.tsx", ".test/**", "*.test.ts", "*.test.tsx", "index.tsx", "index.html", "index.css", "vite.config.ts"]
 }

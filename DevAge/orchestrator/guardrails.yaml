@@ -1,0 +1,259 @@
+# ADSM Orchestrator Guardrails Configuration v1
+# Authority: GG (Lead Strategist)
+# Timestamp: 2025-11-15T09:30:00Z
+
+orchestrator:
+  version: "1.0"
+  authority: "GG (Lead Strategist)"
+  correlation_id: "gg-20251115-orchestrator-launch"
+  mission: "Manage 600-session pool, enforce ADSM (H→E→X→V→S→P→R)"
+
+session_pool:
+  total_capacity: 600
+  phases_supported:
+    - H  # Hypothesis
+    - E  # Experiment
+    - X  # Execution
+    - V  # Validation
+    - S  # Selection
+    - P  # Promotion
+    - R  # Retrospective
+
+  # Resource allocation per phase
+  phase_resources:
+    H:
+      sessions_per_task: 1
+      typical_duration_hours: 2
+      cost_per_session: 50  # dollars
+    E:
+      sessions_per_task: 2
+      typical_duration_hours: 3
+      cost_per_session: 150
+    X:
+      sessions_per_task: 2
+      typical_duration_hours: 6
+      cost_per_session: 300
+    V:
+      sessions_per_task: 1
+      typical_duration_hours: 2
+      cost_per_session: 100
+    S:
+      sessions_per_task: 1
+      typical_duration_hours: 1
+      cost_per_session: 50
+    P:
+      sessions_per_task: 0  # Ops team, not CC sessions
+      typical_duration_hours: 48
+      cost_per_session: 0
+    R:
+      sessions_per_task: 0  # Analytics team, not CC sessions
+      typical_duration_hours: 168
+      cost_per_session: 0
+
+financial_guardrails:
+  # Hard constraints enforced before any code merge
+  margin_floor: 0.40  # 40% gross margin minimum
+  margin_floor_unit: "percentage"
+  margin_floor_critical: true
+  margin_floor_applies_to: ["H60"]  # Sales & Pricing Agent
+
+  # Cost budgets per hypothesis phase
+  cost_budgets:
+    H59_offer_generation:
+      max_cost_per_call: 0.05  # dollars
+      max_cost_per_day: 50
+      applies_to: "H59"
+    H60_quote_generation:
+      max_cost_per_call: 0.15  # dollars
+      max_cost_per_day: 150
+      applies_to: "H60"
+
+  # Discount controls (monetization)
+  max_discount_percentage: 30
+  applies_to: "monetization"
+  rationale: "Protects margin floor while allowing negotiation"
+
+performance_guardrails:
+  # Latency budgets
+  latency:
+    p50_budget_ms: 1000
+    p95_budget_ms: 5000
+    p99_budget_ms: 10000
+
+    applies_to: ["H59", "H60"]
+    critical: true
+    enforcement: "hard"
+
+  # Throughput minimums
+  throughput:
+    h59_min_offers_per_hour: 100
+    h60_min_quotes_per_hour: 50
+    applies_to: ["H59", "H60"]
+
+  # Error rate limits
+  error_rates:
+    max_timeout_percentage: 1.0
+    max_api_error_percentage: 2.0
+    applies_to: ["H59", "H60"]
+
+quality_guardrails:
+  # Experiment requirements
+  sample_size:
+    minimum_for_validation: 30
+    applies_to: ["pilot-experiments", "validation-phase"]
+    enforcement: "hard"
+
+  # Statistical significance
+  significance:
+    p_value_threshold: 0.05
+    applies_to: ["hypothesis-validation", "a-b-tests"]
+    enforcement: "hard"
+
+  # Code quality
+  code_quality:
+    minimum_test_coverage: 0.80
+    applies_to: ["all-phase-x"]
+
+  # Zero regression
+  zero_regression:
+    enforcement: "hard"
+    mechanism: "aidsm_enforcement.yml"
+    enforcement_detail: "All PRs must pass aidsm_enforcement.yml checks before merge"
+
+phase_progression_rules:
+  # Minimum requirements to move between phases
+  h_to_e:
+    requirements:
+      - "Hypothesis defined in H-state Issue"
+      - "Success criteria established"
+      - "Baseline metrics identified"
+      - "Sample size target: n≥30"
+    estimated_time: "2 hours"
+
+  e_to_x:
+    requirements:
+      - "Baseline data collected (n≥30)"
+      - "Control metrics established"
+      - "Ready for implementation"
+      - "Guardrails validated"
+    estimated_time: "3 hours"
+
+  x_to_v:
+    requirements:
+      - "Implementation complete"
+      - "Unit tests pass"
+      - "Code review approved"
+      - "No regression detected"
+    estimated_time: "6 hours"
+
+  v_to_s:
+    requirements:
+      - "Validation data collected (n≥30)"
+      - "Statistical significance achieved (p<0.05)"
+      - "All guardrails enforced"
+      - "Hypothesis verdict: PASS or FAIL"
+    estimated_time: "2 hours"
+
+  s_to_p:
+    requirements:
+      - "Code merged to main"
+      - "Monitoring active"
+      - "Production ready"
+      - "Guardrails enabled"
+    estimated_time: "1 hour"
+
+  p_to_r:
+    requirements:
+      - "Feature live in production"
+      - "Real-world metrics collected"
+      - "Business impact assessed"
+    estimated_time: "48+ hours"
+
+escalation_rules:
+  # When to escalate to GG
+  margin_floor_violation:
+    condition: "margin < 40%"
+    action: "HALT PROMOTION, escalate to GG"
+    severity: "P0_CRITICAL"
+
+  latency_violation:
+    condition: "p95 latency > 5000ms"
+    action: "HALT PROMOTION, escalate to GG"
+    severity: "P0_CRITICAL"
+
+  statistical_insignificance:
+    condition: "p_value >= 0.05"
+    action: "HALT PROMOTION, request iteration"
+    severity: "P1_MAJOR"
+
+  insufficient_sample_size:
+    condition: "n < 30"
+    action: "HALT VALIDATION, request more samples"
+    severity: "P1_MAJOR"
+
+  zero_regression_failure:
+    condition: "aidsm_enforcement.yml check fails"
+    action: "HALT MERGE, escalate to GG"
+    severity: "P0_CRITICAL"
+
+monitoring:
+  # What to monitor during execution
+  metrics_to_track:
+    - "offer_generation_time_ms"
+    - "offer_quality_score"
+    - "quote_margin_percentage"
+    - "customer_acceptance_rate"
+    - "token_cost_per_call"
+    - "error_rate_percentage"
+    - "timeout_rate_percentage"
+
+  collection_frequency: "real-time"
+  aggregation_periods: ["hourly", "daily", "weekly"]
+
+  storage: "BigQuery"
+  schema: "DevAge.metrics"
+  retention_days: 90
+
+bus_coordination:
+  # Team Bus Issue #216 is SSOT
+  ssot_issue: 525
+  ssot_repository: "A-iCan/AiCan_2.0"
+
+  # Labels for tracking phase status
+  required_labels:
+    - "H-state"
+    - "hypothesis-id"
+    - "phase"
+    - "assigned-session"
+
+  status_update_frequency: "hourly"
+  status_posting_channel: "Issue #216 comments"
+
+authorization:
+  authority: "GG (Lead Strategist)"
+  coordination_agent: "CC (Claude Code)"
+
+  who_can:
+    create_h_state_issues: "All team members"
+    dispatch_to_sessions: "Orchestrator Agent only"
+    modify_guardrails: "GG only"
+    escalate_decisions: "CC or GG"
+
+audit:
+  # All decisions must be logged immutably
+  logging_level: "verbose"
+  log_destination: ".github/workflows/orchestrator_audit.log"
+
+  events_to_log:
+    - "BusRead"
+    - "SessionAssignment"
+    - "PhaseProgression"
+    - "GuardrailEnforcement"
+    - "StatusUpdate"
+    - "EscalationEvent"
+
+---
+# End of guardrails configuration
+# Version: 1.0
+# Last updated: 2025-11-15T09:30:00Z
+# Authority: GG (Lead Strategist)

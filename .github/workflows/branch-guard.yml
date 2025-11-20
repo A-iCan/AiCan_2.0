@@ -1,0 +1,124 @@
+name: Branch Guard - Prevent Duplicate Work
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+      - 'fix/**'
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check-duplicate-work:
+    name: Check for Duplicate Work
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0  # Fetch all history for comparison
+
+      - name: Check if branch was previously merged
+        id: check_merged
+        run: |
+          BRANCH_NAME="${GITHUB_REF#refs/heads/}"
+          echo "Checking branch: $BRANCH_NAME"
+
+          # Check if this branch's commits are already in the default branch
+          if git merge-base --is-ancestor HEAD origin/HEAD 2>/dev/null; then
+            echo "::error::This branch has already been merged! All commits are in the default branch."
+            echo "merged=true" >> $GITHUB_OUTPUT
+            exit 1
+          else
+            echo "✓ Branch has unmerged commits"
+            echo "merged=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check for conflicting PRs
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          BASE_REF="${{ github.event.pull_request.base.ref }}"
+          HEAD_REF="${{ github.event.pull_request.head.ref }}"
+
+          echo "Checking for conflicting PRs..."
+
+          # Find any merged PRs from this branch
+          MERGED_PRS=$(gh pr list --state merged --head "$HEAD_REF" --json number,title,mergedAt --jq '.[] | "\(.number): \(.title) (merged: \(.mergedAt))"')
+
+          if [ -n "$MERGED_PRS" ]; then
+            echo "::warning::Found previously merged PR(s) from this branch:"
+            echo "$MERGED_PRS"
+            echo ""
+            echo "This may indicate duplicate work. Please verify that this PR contains NEW work not in the previous PR."
+          fi
+
+      - name: Verify branch naming convention
+        run: |
+          BRANCH_NAME="${GITHUB_REF#refs/heads/}"
+
+          # Claude branches must follow: claude/{description}-{session-id}
+          if [[ "$BRANCH_NAME" =~ ^claude/ ]]; then
+            if [[ ! "$BRANCH_NAME" =~ ^claude/[a-z0-9-]+-[a-zA-Z0-9]{28,}$ ]]; then
+              echo "::error::Claude branch must follow pattern: claude/{description}-{session-id}"
+              echo "Current: $BRANCH_NAME"
+              echo "Session ID should be 28+ alphanumeric characters"
+              exit 1
+            fi
+          fi
+
+          echo "✓ Branch naming convention valid"
+
+  check-work-content:
+    name: Verify Work Content
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Check for meaningful changes
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+
+          # Count changed files
+          CHANGED_FILES=$(git diff --name-only "$BASE".."$HEAD" | wc -l)
+
+          # Count insertions and deletions
+          STATS=$(git diff --shortstat "$BASE".."$HEAD")
+
+          echo "📊 Change Statistics:"
+          echo "Files changed: $CHANGED_FILES"
+          echo "$STATS"
+
+          if [ "$CHANGED_FILES" -eq 0 ]; then
+            echo "::error::No files changed in this PR. This indicates duplicate or already-merged work."
+            exit 1
+          fi
+
+          echo "✓ PR contains meaningful changes"
+
+      - name: Check for critical files
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+
+          # List new files
+          NEW_FILES=$(git diff --name-status "$BASE".."$HEAD" | grep "^A" | cut -f2)
+
+          if [ -n "$NEW_FILES" ]; then
+            echo "📝 New files added:"
+            echo "$NEW_FILES"
+          fi
+
+          # Check for test files
+          TEST_FILES=$(git diff --name-only "$BASE".."$HEAD" | grep -E "(test_|_test\.py|\.spec\.|\.test\.)" || true)
+
+          if [ -z "$TEST_FILES" ]; then
+            echo "::warning::No test files modified. Consider adding tests for new functionality."
+          else
+            echo "✓ Test files included: $TEST_FILES"
+          fi

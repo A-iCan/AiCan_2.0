@@ -1,0 +1,221 @@
+# Cloud Workflows - Jules + AiCan Agent Orchestration
+# Advanced multi-step orchestration for complex agent workflows
+#
+# Capabilities:
+# - Parallel Jules sessions + AiCan agents (H59/H60/H61)
+# - Financial guardrail enforcement
+# - Team Bus coordination
+# - Error handling and rollback
+# - Cost tracking and reporting
+#
+# Deploy:
+# gcloud workflows deploy jules-aican-orchestrator \
+#   --source=google-jules-orchestrator/jules-aican-workflow.yaml \
+#   --location=us-central1 \
+#   --service-account=workflows-sa@gen-lang-client-0749691400.iam.gserviceaccount.com
+
+main:
+  params: [input]
+  steps:
+    # Step 1: Initialize workflow
+    - init:
+        assign:
+          - project_id: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - orchestrator_url: "https://google-jules-orchestrator-[REPLACE-WITH-HASH].run.app"
+          - github_issue: ${default(input.issue_number, null)}
+          - task_type: ${default(input.task_type, "auto")}
+          - correlation_id: ${"workflow-" + string(int(sys.now()))}
+          - max_cost_usd: ${default(input.max_cost_usd, 0.15)}
+          - results: {}
+
+    # Step 2: Check financial eligibility
+    - check_financial_guardrails:
+        call: http.get
+        args:
+          url: ${orchestrator_url + "/financial-status"}
+          auth:
+            type: OIDC
+        result: financial_status
+        next: evaluate_financial_status
+
+    # Step 3: Evaluate financial health
+    - evaluate_financial_status:
+        switch:
+          - condition: ${financial_status.body.subscription_token.is_low_balance}
+            next: escalate_low_balance
+        next: scan_for_tasks
+
+    # Step 4: Escalate if low balance
+    - escalate_low_balance:
+        call: post_to_team_bus
+        args:
+          message: "⚠️ Low subscription token balance detected"
+          metadata:
+            type: "FINANCIAL_WARNING"
+            correlation_id: ${correlation_id}
+            balance_pct: ${financial_status.body.subscription_token.utilization_pct}
+        next: scan_for_tasks
+
+    # Step 5: Scan for pending tasks
+    - scan_for_tasks:
+        call: http.get
+        args:
+          url: ${orchestrator_url + "/status"}
+          auth:
+            type: OIDC
+        result: task_status
+        next: process_tasks
+
+    # Step 6: Process tasks (parallel execution)
+    - process_tasks:
+        switch:
+          - condition: ${github_issue != null}
+            next: execute_single_task
+          - condition: ${len(task_status.body.tasks) > 0}
+            next: execute_multiple_tasks
+        next: finalize
+
+    # Step 7a: Execute single task (manual trigger)
+    - execute_single_task:
+        call: http.post
+        args:
+          url: ${orchestrator_url + "/execute-task/" + string(github_issue)}
+          auth:
+            type: OIDC
+        result: task_result
+        next: track_single_result
+
+    - track_single_result:
+        assign:
+          - results.single_task: ${task_result.body}
+        next: finalize
+
+    # Step 7b: Execute multiple tasks (parallel)
+    - execute_multiple_tasks:
+        parallel:
+          shared: [results]
+          for:
+            value: task
+            in: ${task_status.body.tasks}
+            steps:
+              - execute_task:
+                  try:
+                    steps:
+                      - call_jules:
+                          call: execute_jules_task
+                          args:
+                            orchestrator_url: ${orchestrator_url}
+                            task: ${task}
+                            max_cost: ${max_cost_usd}
+                          result: task_execution_result
+                      - store_result:
+                          assign:
+                            - results[task.task_id]: ${task_execution_result}
+                  except:
+                    as: e
+                    steps:
+                      - log_error:
+                          call: sys.log
+                          args:
+                            text: ${"Task " + task.task_id + " failed: " + e.message}
+                            severity: "ERROR"
+                      - store_error:
+                          assign:
+                            - results[task.task_id]:
+                                status: "error"
+                                error: ${e.message}
+        next: finalize
+
+    # Step 8: Finalize and report
+    - finalize:
+        call: post_to_team_bus
+        args:
+          message: "✅ Workflow completed"
+          metadata:
+            type: "WORKFLOW_COMPLETE"
+            correlation_id: ${correlation_id}
+            tasks_processed: ${len(results)}
+            results: ${results}
+        next: return_results
+
+    # Step 9: Return results
+    - return_results:
+        return:
+          correlation_id: ${correlation_id}
+          status: "completed"
+          tasks_processed: ${len(results)}
+          results: ${results}
+          financial_status: ${financial_status.body}
+
+
+# Subworkflow: Execute Jules Task
+execute_jules_task:
+  params: [orchestrator_url, task, max_cost]
+  steps:
+    - check_cost_limit:
+        switch:
+          - condition: ${task.max_cost_usd > max_cost}
+            next: reject_task
+        next: execute
+
+    - reject_task:
+        return:
+          status: "rejected"
+          reason: "exceeds_cost_limit"
+          task_id: ${task.task_id}
+
+    - execute:
+        try:
+          steps:
+            - call_orchestrator:
+                call: http.post
+                args:
+                  url: ${orchestrator_url + "/execute-task/" + string(task.issue_number)}
+                  auth:
+                    type: OIDC
+                  timeout: 300
+                result: execution_result
+
+            - return_success:
+                return: ${execution_result.body}
+        except:
+          as: e
+          steps:
+            - return_error:
+                return:
+                  status: "error"
+                  error: ${e.message}
+                  task_id: ${task.task_id}
+
+
+# Subworkflow: Post to Team Bus
+post_to_team_bus:
+  params: [message, metadata]
+  steps:
+    - post_comment:
+        try:
+          steps:
+            - call_github_api:
+                call: http.post
+                args:
+                  url: "https://api.github.com/repos/A-iCan/AiCan_2.0/issues/525/comments"
+                  headers:
+                    Authorization: ${"Bearer " + sys.get_env("GITHUB_TOKEN")}
+                    Content-Type: "application/json"
+                  body:
+                    body: ${message + "\n\n```json\n" + json.encode_to_string(metadata) + "\n```"}
+                result: comment_result
+            - return_success:
+                return: ${comment_result}
+        except:
+          as: e
+          steps:
+            - log_failure:
+                call: sys.log
+                args:
+                  text: ${"Failed to post to Team Bus: " + e.message}
+                  severity: "WARNING"
+            - return_error:
+                return:
+                  status: "error"
+                  error: ${e.message}

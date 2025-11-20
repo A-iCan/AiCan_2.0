@@ -7,10 +7,7 @@ Priority:
 2) Else if USAGE_EVENT_FILE is set → append JSONL
 3) Else no-op (safe default)
 """
-import json
-import os
-import sys
-import time
+import json, os, sys, time
 from datetime import datetime
 from typing import Any, Dict, Optional
 
@@ -19,13 +16,11 @@ try:
 except Exception:
     requests = None
 
-
 def _now_iso() -> str:
     try:
         return datetime.utcnow().isoformat() + "Z"
     except Exception:
         return str(time.time())
-
 
 def emit_usage_event(
     agent_id: str,
@@ -60,3 +55,4 @@ def emit_usage_event(
     except Exception:
         # (3) no-op
         sys.stderr.write("[usage-emitter] failed to write usage event; continuing\n")
+

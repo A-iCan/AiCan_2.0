@@ -2,81 +2,14 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-          - alertmanager:9093
-
-rule_files:
-  - "alerts.yml"
-
 scrape_configs:
-  # Agent Manager metrics
-  - job_name: 'agent-manager'
+  - job_name: 'aican-agents'
     static_configs:
-      - targets: ['agent-manager:8000']
-    metrics_path: '/metrics'
+      - targets: ['aican-agents:9090']
+        labels:
+          environment: 'production'
+          service: 'agents'
 
-  # Research Agent metrics
-  - job_name: 'research-agent'
+  - job_name: 'prometheus'
     static_configs:
-      - targets: ['research-agent:8001']
-    metrics_path: '/metrics'
-
-  # Code Agent metrics
-  - job_name: 'code-agent'
-    static_configs:
-      - targets: ['code-agent:8002']
-    metrics_path: '/metrics'
-
-  # Data Agent metrics
-  - job_name: 'data-agent'
-    static_configs:
-      - targets: ['data-agent:8003']
-    metrics_path: '/metrics'
-
-  # Testing Agent metrics
-  - job_name: 'testing-agent'
-    static_configs:
-      - targets: ['testing-agent:8004']
-    metrics_path: '/metrics'
-
-  # Deployment Agent metrics
-  - job_name: 'deployment-agent'
-    static_configs:
-      - targets: ['deployment-agent:8005']
-    metrics_path: '/metrics'
-
-  # Monitoring Agent metrics
-  - job_name: 'monitoring-agent'
-    static_configs:
-      - targets: ['monitoring-agent:8006']
-    metrics_path: '/metrics'
-
-  # Code Generation Agent metrics
-  - job_name: 'code-generation-agent'
-    static_configs:
-      - targets: ['code-generation-agent:8007']
-    metrics_path: '/metrics'
-
-  # Code Analysis Agent metrics
-  - job_name: 'code-analysis-agent'
-    static_configs:
-      - targets: ['code-analysis-agent:8008']
-    metrics_path: '/metrics'
-
-  # Redis exporter
-  - job_name: 'redis'
-    static_configs:
-      - targets: ['redis-exporter:9121']
-
-  # Node exporter for system metrics
-  - job_name: 'node'
-    static_configs:
-      - targets: ['node-exporter:9100']
-  # Pushgateway (agent metrics pushed here)
-  - job_name: 'pushgateway'
-    honor_labels: true
-    static_configs:
-      - targets: ['localhost:9091']
+      - targets: ['localhost:9090']

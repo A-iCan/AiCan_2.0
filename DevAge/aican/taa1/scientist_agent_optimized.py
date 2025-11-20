@@ -25,21 +25,22 @@ import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Any, Optional
 
 # Add parent to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from taa1.scientific_notebook_api import AgentStats, ScientificNotebookAPI
+from taa1.scientific_notebook_api import ScientificNotebookAPI, AgentStats
 
 # Setup logging
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - [SCIENTIST] - %(levelname)s - %(message)s"
+    level=logging.INFO,
+    format='%(asctime)s - [SCIENTIST] - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
 # Bus integration
-BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+BUS_PATH = Path('/Users/nguythe/DevAge/bus/message_bus.jsonl')
 
 
 class ScientistAgentOptimized:
@@ -56,17 +57,17 @@ class ScientistAgentOptimized:
         """Post analysis recommendation to message bus"""
         try:
             message = {
-                "timestamp": datetime.now().isoformat(),
-                "from": self.name,
-                "type": "RECOMMENDATION",
-                "content": recommendation.get("summary", ""),
-                "recommendation": recommendation,
-                "correlation_id": f"scientist_{int(time.time() * 1000)}",
-                "directive": recommendation.get("directive", ""),
+                'timestamp': datetime.now().isoformat(),
+                'from': self.name,
+                'type': 'RECOMMENDATION',
+                'content': recommendation.get('summary', ''),
+                'recommendation': recommendation,
+                'correlation_id': f"scientist_{int(time.time() * 1000)}",
+                'directive': recommendation.get('directive', '')
             }
 
-            with open(BUS_PATH, "a") as f:
-                f.write(json.dumps(message) + "\n")
+            with open(BUS_PATH, 'a') as f:
+                f.write(json.dumps(message) + '\n')
 
             logger.info(f"Posted recommendation: {recommendation.get('title', 'unknown')}")
             return True
@@ -91,7 +92,7 @@ class ScientistAgentOptimized:
             activities = self.api.get_activities(
                 agent_id=agent_id,
                 start_time=(datetime.now() - timedelta(hours=hours)).isoformat(),
-                limit=100,
+                limit=100
             )
 
             if not activities:
@@ -99,46 +100,40 @@ class ScientistAgentOptimized:
 
             # Analyze patterns
             analysis = {
-                "agent_id": agent_id,
-                "analysis_timestamp": datetime.now().isoformat(),
-                "activity_count_24h": len(activities),
-                "total_activities": stats.total_activities,
-                "success_rate": stats.success_rate or 0,
-                "findings": [],
-                "recommendations": [],
+                'agent_id': agent_id,
+                'analysis_timestamp': datetime.now().isoformat(),
+                'activity_count_24h': len(activities),
+                'total_activities': stats.total_activities,
+                'success_rate': stats.success_rate or 0,
+                'findings': [],
+                'recommendations': []
             }
 
             # Check success rate
             if stats.success_rate and stats.success_rate < 95:
-                analysis["findings"].append(
-                    {
-                        "type": "LOW_SUCCESS_RATE",
-                        "severity": "HIGH",
-                        "details": f"Success rate {stats.success_rate:.1f}% below 95% target",
-                        "metric": stats.success_rate,
-                    }
-                )
+                analysis['findings'].append({
+                    'type': 'LOW_SUCCESS_RATE',
+                    'severity': 'HIGH',
+                    'details': f"Success rate {stats.success_rate:.1f}% below 95% target",
+                    'metric': stats.success_rate
+                })
 
-                analysis["recommendations"].append(
-                    {
-                        "priority": "HIGH",
-                        "action": "REVIEW_ERROR_LOGS",
-                        "directive": f"Review {agent_id} error handling and implement retry logic",
-                        "expected_improvement": "Increase success rate to >98%",
-                    }
-                )
+                analysis['recommendations'].append({
+                    'priority': 'HIGH',
+                    'action': 'REVIEW_ERROR_LOGS',
+                    'directive': f"Review {agent_id} error handling and implement retry logic",
+                    'expected_improvement': 'Increase success rate to >98%'
+                })
 
             # Check activity volume consistency
             activities_per_hour = len(activities) / hours
             if activities_per_hour > 0:
-                analysis["findings"].append(
-                    {
-                        "type": "ACTIVITY_VOLUME",
-                        "severity": "INFO",
-                        "details": f"Average {activities_per_hour:.1f} activities/hour",
-                        "metric": activities_per_hour,
-                    }
-                )
+                analysis['findings'].append({
+                    'type': 'ACTIVITY_VOLUME',
+                    'severity': 'INFO',
+                    'details': f"Average {activities_per_hour:.1f} activities/hour",
+                    'metric': activities_per_hour
+                })
 
             # Check for action type diversity
             action_types = {}
@@ -146,14 +141,12 @@ class ScientistAgentOptimized:
                 action_types[activity.action_type] = action_types.get(activity.action_type, 0) + 1
 
             if len(action_types) == 1:
-                analysis["findings"].append(
-                    {
-                        "type": "LOW_ACTION_DIVERSITY",
-                        "severity": "LOW",
-                        "details": f"Only {list(action_types.keys())[0]} action type observed",
-                        "metric": len(action_types),
-                    }
-                )
+                analysis['findings'].append({
+                    'type': 'LOW_ACTION_DIVERSITY',
+                    'severity': 'LOW',
+                    'details': f"Only {list(action_types.keys())[0]} action type observed",
+                    'metric': len(action_types)
+                })
 
             return analysis
 
@@ -167,41 +160,35 @@ class ScientistAgentOptimized:
             health = self.api.get_system_health_metrics()
 
             analysis = {
-                "analysis_timestamp": datetime.now().isoformat(),
-                "health_metrics": health,
-                "system_status": "HEALTHY" if health.get("success_rate", 0) > 95 else "DEGRADED",
-                "findings": [],
-                "recommendations": [],
+                'analysis_timestamp': datetime.now().isoformat(),
+                'health_metrics': health,
+                'system_status': 'HEALTHY' if health.get('success_rate', 0) > 95 else 'DEGRADED',
+                'findings': [],
+                'recommendations': []
             }
 
             # Analyze global metrics
-            if health.get("success_rate", 0) < 95:
-                analysis["findings"].append(
-                    {
-                        "type": "SYSTEM_SUCCESS_RATE_LOW",
-                        "severity": "HIGH",
-                        "metric": health.get("success_rate", 0),
-                    }
-                )
+            if health.get('success_rate', 0) < 95:
+                analysis['findings'].append({
+                    'type': 'SYSTEM_SUCCESS_RATE_LOW',
+                    'severity': 'HIGH',
+                    'metric': health.get('success_rate', 0)
+                })
 
-                analysis["recommendations"].append(
-                    {
-                        "priority": "HIGH",
-                        "action": "SYSTEM_HEALTH_REVIEW",
-                        "directive": "Review system error logs and identify common failure modes",
-                        "expected_improvement": "Increase system success rate to >98%",
-                    }
-                )
+                analysis['recommendations'].append({
+                    'priority': 'HIGH',
+                    'action': 'SYSTEM_HEALTH_REVIEW',
+                    'directive': 'Review system error logs and identify common failure modes',
+                    'expected_improvement': 'Increase system success rate to >98%'
+                })
 
             # Check agent diversity
-            if health.get("active_agents", 0) < 5:
-                analysis["findings"].append(
-                    {
-                        "type": "LOW_AGENT_COUNT",
-                        "severity": "MEDIUM",
-                        "metric": health.get("active_agents", 0),
-                    }
-                )
+            if health.get('active_agents', 0) < 5:
+                analysis['findings'].append({
+                    'type': 'LOW_AGENT_COUNT',
+                    'severity': 'MEDIUM',
+                    'metric': health.get('active_agents', 0)
+                })
 
             return analysis
 
@@ -223,16 +210,14 @@ class ScientistAgentOptimized:
             # Analyze system health
             logger.info("\n1. Analyzing System Health...")
             system_analysis = self.analyze_system_health()
-            if system_analysis["recommendations"]:
-                self.post_recommendation_to_bus(
-                    {
-                        "title": "System Health Analysis",
-                        "summary": f"System status: {system_analysis.get('system_status')}. {len(system_analysis.get('recommendations', []))} recommendations.",
-                        "directive": "SYSTEM_HEALTH_REVIEW",
-                        "findings": system_analysis.get("findings", []),
-                        "recommendations": system_analysis.get("recommendations", []),
-                    }
-                )
+            if system_analysis['recommendations']:
+                self.post_recommendation_to_bus({
+                    'title': 'System Health Analysis',
+                    'summary': f"System status: {system_analysis.get('system_status')}. {len(system_analysis.get('recommendations', []))} recommendations.",
+                    'directive': 'SYSTEM_HEALTH_REVIEW',
+                    'findings': system_analysis.get('findings', []),
+                    'recommendations': system_analysis.get('recommendations', [])
+                })
                 self.analysis_count += 1
 
             # Analyze top agents
@@ -242,23 +227,19 @@ class ScientistAgentOptimized:
                 logger.info(f"   Analyzing {agent_id} ({activity_count} activities)...")
                 analysis = self.analyze_agent_activities(agent_id, hours=24)
 
-                if analysis and analysis.get("recommendations"):
-                    self.post_recommendation_to_bus(
-                        {
-                            "title": f"Analysis: {agent_id}",
-                            "summary": f"{agent_id}: {len(analysis.get('recommendations', []))} recommendations",
-                            "directive": "AGENT_OPTIMIZATION",
-                            "analysis": analysis,
-                        }
-                    )
+                if analysis and analysis.get('recommendations'):
+                    self.post_recommendation_to_bus({
+                        'title': f'Analysis: {agent_id}',
+                        'summary': f"{agent_id}: {len(analysis.get('recommendations', []))} recommendations",
+                        'directive': 'AGENT_OPTIMIZATION',
+                        'analysis': analysis
+                    })
                     self.analysis_count += 1
 
                 # Minimize CPU: yield control
                 await asyncio.sleep(0.1)
 
-            logger.info(
-                f"\n✅ Cycle Complete - Generated {self.analysis_count} total recommendations"
-            )
+            logger.info(f"\n✅ Cycle Complete - Generated {self.analysis_count} total recommendations")
             logger.info("=" * 70 + "\n")
 
             self.cycles_run += 1
@@ -301,8 +282,8 @@ async def main():
     await scientist.run_daemon(interval_seconds=300)  # 5 minutes between cycles
 
 
-if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--daemon":
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--daemon':
         # Run as daemon
         scientist = ScientistAgentOptimized()
         scientist.run_sync(interval_seconds=300)

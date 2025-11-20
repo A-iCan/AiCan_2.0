@@ -1,0 +1,14 @@
+[Unit]
+Description=AiCan TU Delegate Worker
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/Users/nguythe/merge/AiCan_2.0
+ExecStart=/usr/bin/env python3 scripts/tu_delegate_worker.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

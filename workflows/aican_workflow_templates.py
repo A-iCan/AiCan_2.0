@@ -24,19 +24,20 @@ from uuid import uuid4
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 
 class WorkflowTemplateLibrary:
     """Library of pre-built workflow templates"""
-
+    
     def __init__(self):
         self.logger = logging.getLogger(__name__)
         self.templates = {}
         self._initialize_templates()
-
+    
     def _initialize_templates(self):
         """Initialize all workflow templates"""
         # Karaoke processing templates
@@ -44,22 +45,22 @@ class WorkflowTemplateLibrary:
         self.templates["karaoke_enhanced"] = self._create_karaoke_enhanced_template()
         self.templates["vietnamese_karaoke"] = self._create_vietnamese_karaoke_template()
         self.templates["karaoke_batch"] = self._create_karaoke_batch_template()
-
+        
         # System maintenance templates
         self.templates["system_health_check"] = self._create_system_health_check_template()
         self.templates["data_backup"] = self._create_data_backup_template()
         self.templates["log_rotation"] = self._create_log_rotation_template()
-
+        
         # Development templates
         self.templates["code_deployment"] = self._create_code_deployment_template()
         self.templates["testing_pipeline"] = self._create_testing_pipeline_template()
-
+        
         # Data processing templates
         self.templates["data_migration"] = self._create_data_migration_template()
         self.templates["analytics_report"] = self._create_analytics_report_template()
-
+        
         self.logger.info(f"Initialized {len(self.templates)} workflow templates")
-
+    
     def _create_karaoke_basic_template(self) -> Dict[str, Any]:
         """Basic karaoke processing workflow"""
         return {
@@ -76,14 +77,14 @@ class WorkflowTemplateLibrary:
                 "youtube_url": {
                     "type": "string",
                     "required": True,
-                    "description": "YouTube video URL to process",
+                    "description": "YouTube video URL to process"
                 },
                 "quality": {
                     "type": "string",
                     "default": "high",
                     "options": ["low", "medium", "high"],
-                    "description": "Audio quality for processing",
-                },
+                    "description": "Audio quality for processing"
+                }
             },
             "tasks": [
                 {
@@ -93,10 +94,13 @@ class WorkflowTemplateLibrary:
                     "parameters": {
                         "url": "https://www.youtube.com/oembed",
                         "method": "GET",
-                        "params": {"url": "${input.youtube_url}", "format": "json"},
+                        "params": {
+                            "url": "${input.youtube_url}",
+                            "format": "json"
+                        }
                     },
                     "timeout": 30,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "download_audio",
@@ -105,12 +109,12 @@ class WorkflowTemplateLibrary:
                     "parameters": {
                         "youtube_url": "${input.youtube_url}",
                         "quality": "${input.quality}",
-                        "output_format": "wav",
+                        "output_format": "wav"
                     },
                     "dependencies": ["validate_url"],
                     "timeout": 600,
                     "max_retries": 3,
-                    "retry_delay": 10,
+                    "retry_delay": 10
                 },
                 {
                     "id": "separate_audio",
@@ -119,11 +123,11 @@ class WorkflowTemplateLibrary:
                     "parameters": {
                         "input_file": "${download_audio.result.audio_file}",
                         "algorithm": "spleeter",
-                        "stems": 2,
+                        "stems": 2
                     },
                     "dependencies": ["download_audio"],
                     "timeout": 300,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "generate_karaoke",
@@ -132,10 +136,10 @@ class WorkflowTemplateLibrary:
                     "parameters": {
                         "operation": "copy",
                         "source": "${separate_audio.result.instrumental_file}",
-                        "destination": "${download_audio.result.title}_karaoke.wav",
+                        "destination": "${download_audio.result.title}_karaoke.wav"
                     },
                     "dependencies": ["separate_audio"],
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "cleanup_temp",
@@ -143,35 +147,44 @@ class WorkflowTemplateLibrary:
                     "type": "file_operation",
                     "parameters": {
                         "operation": "delete",
-                        "source": "${download_audio.result.temp_dir}",
+                        "source": "${download_audio.result.temp_dir}"
                     },
                     "dependencies": ["generate_karaoke"],
                     "timeout": 30,
-                    "condition": "${input.cleanup_temp:true}",
-                },
+                    "condition": "${input.cleanup_temp:true}"
+                }
             ],
             "triggers": [
-                {"type": "manual", "enabled": True},
+                {
+                    "type": "manual",
+                    "enabled": True
+                },
                 {
                     "type": "api_webhook",
                     "enabled": False,
-                    "parameters": {"endpoint": "/webhook/karaoke-basic"},
-                },
+                    "parameters": {
+                        "endpoint": "/webhook/karaoke-basic"
+                    }
+                }
             ],
             "notifications": {
                 "on_completion": {
                     "webhook": "${config.notification.webhook_url}",
-                    "email": "${config.notification.email}",
+                    "email": "${config.notification.email}"
                 },
                 "on_failure": {
                     "webhook": "${config.notification.error_webhook_url}",
-                    "email": "${config.notification.admin_email}",
-                },
+                    "email": "${config.notification.admin_email}"
+                }
             },
             "tags": ["karaoke", "basic", "youtube", "audio"],
-            "resource_limits": {"memory_gb": 2, "cpu_cores": 2, "disk_gb": 5},
+            "resource_limits": {
+                "memory_gb": 2,
+                "cpu_cores": 2,
+                "disk_gb": 5
+            }
         }
-
+    
     def _create_karaoke_enhanced_template(self) -> Dict[str, Any]:
         """Enhanced karaoke processing with video generation"""
         return {
@@ -188,24 +201,24 @@ class WorkflowTemplateLibrary:
                 "youtube_url": {
                     "type": "string",
                     "required": True,
-                    "description": "YouTube video URL to process",
+                    "description": "YouTube video URL to process"
                 },
                 "quality": {
                     "type": "string",
                     "default": "high",
                     "options": ["low", "medium", "high", "ultra"],
-                    "description": "Processing quality",
+                    "description": "Processing quality"
                 },
                 "include_video": {
                     "type": "boolean",
                     "default": True,
-                    "description": "Generate karaoke video",
+                    "description": "Generate karaoke video"
                 },
                 "sync_lyrics": {
                     "type": "boolean",
                     "default": True,
-                    "description": "Synchronize lyrics with audio",
-                },
+                    "description": "Synchronize lyrics with audio"
+                }
             },
             "tasks": [
                 {
@@ -215,10 +228,13 @@ class WorkflowTemplateLibrary:
                     "parameters": {
                         "url": "https://www.youtube.com/oembed",
                         "method": "GET",
-                        "params": {"url": "${input.youtube_url}", "format": "json"},
+                        "params": {
+                            "url": "${input.youtube_url}",
+                            "format": "json"
+                        }
                     },
                     "timeout": 30,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "download_content",
@@ -228,12 +244,12 @@ class WorkflowTemplateLibrary:
                         "youtube_url": "${input.youtube_url}",
                         "quality": "${input.quality}",
                         "download_video": "${input.include_video}",
-                        "output_format": "wav",
+                        "output_format": "wav"
                     },
                     "dependencies": ["validate_url"],
                     "timeout": 900,
                     "max_retries": 3,
-                    "retry_delay": 15,
+                    "retry_delay": 15
                 },
                 {
                     "id": "get_lyrics",
@@ -244,13 +260,13 @@ class WorkflowTemplateLibrary:
                         "method": "POST",
                         "data": {
                             "title": "${download_content.result.title}",
-                            "artist": "${download_content.result.artist}",
-                        },
+                            "artist": "${download_content.result.artist}"
+                        }
                     },
                     "dependencies": ["download_content"],
                     "timeout": 60,
                     "max_retries": 2,
-                    "condition": "${input.sync_lyrics}",
+                    "condition": "${input.sync_lyrics}"
                 },
                 {
                     "id": "separate_audio",
@@ -260,12 +276,12 @@ class WorkflowTemplateLibrary:
                         "input_file": "${download_content.result.audio_file}",
                         "algorithm": "demucs",
                         "stems": 4,
-                        "quality": "${input.quality}",
+                        "quality": "${input.quality}"
                     },
                     "dependencies": ["download_content"],
                     "timeout": 600,
                     "max_retries": 2,
-                    "retry_delay": 30,
+                    "retry_delay": 30
                 },
                 {
                     "id": "sync_lyrics",
@@ -276,13 +292,13 @@ class WorkflowTemplateLibrary:
                         "task": {
                             "audio_file": "${separate_audio.result.vocals_file}",
                             "lyrics": "${get_lyrics.result.lyrics}",
-                            "algorithm": "forced_alignment",
-                        },
+                            "algorithm": "forced_alignment"
+                        }
                     },
                     "dependencies": ["separate_audio", "get_lyrics"],
                     "timeout": 300,
                     "max_retries": 2,
-                    "condition": "${input.sync_lyrics}",
+                    "condition": "${input.sync_lyrics}"
                 },
                 {
                     "id": "generate_video",
@@ -293,12 +309,12 @@ class WorkflowTemplateLibrary:
                         "lyrics_file": "${sync_lyrics.result.synchronized_lyrics}",
                         "background_video": "${download_content.result.video_file}",
                         "template": "modern_karaoke",
-                        "resolution": "1920x1080",
+                        "resolution": "1920x1080"
                     },
                     "dependencies": ["separate_audio", "sync_lyrics"],
                     "timeout": 900,
                     "max_retries": 2,
-                    "condition": "${input.include_video}",
+                    "condition": "${input.include_video}"
                 },
                 {
                     "id": "quality_check",
@@ -309,12 +325,12 @@ class WorkflowTemplateLibrary:
                         "task": {
                             "audio_file": "${separate_audio.result.instrumental_file}",
                             "video_file": "${generate_video.result.video_file}",
-                            "checks": ["audio_quality", "video_sync", "lyrics_accuracy"],
-                        },
+                            "checks": ["audio_quality", "video_sync", "lyrics_accuracy"]
+                        }
                     },
                     "dependencies": ["generate_video"],
                     "timeout": 180,
-                    "max_retries": 1,
+                    "max_retries": 1
                 },
                 {
                     "id": "package_output",
@@ -325,38 +341,48 @@ class WorkflowTemplateLibrary:
                         "files": [
                             "${separate_audio.result.instrumental_file}",
                             "${generate_video.result.video_file}",
-                            "${sync_lyrics.result.synchronized_lyrics}",
+                            "${sync_lyrics.result.synchronized_lyrics}"
                         ],
-                        "output": "${download_content.result.title}_karaoke_package.zip",
+                        "output": "${download_content.result.title}_karaoke_package.zip"
                     },
                     "dependencies": ["quality_check"],
-                    "timeout": 120,
-                },
+                    "timeout": 120
+                }
             ],
             "triggers": [
-                {"type": "manual", "enabled": True},
+                {
+                    "type": "manual",
+                    "enabled": True
+                },
                 {
                     "type": "api_webhook",
                     "enabled": True,
-                    "parameters": {"endpoint": "/webhook/karaoke-enhanced"},
-                },
+                    "parameters": {
+                        "endpoint": "/webhook/karaoke-enhanced"
+                    }
+                }
             ],
             "notifications": {
                 "on_completion": {
                     "webhook": "${config.notification.webhook_url}",
                     "email": "${config.notification.email}",
-                    "message": "Enhanced karaoke processing completed for: ${download_content.result.title}",
+                    "message": "Enhanced karaoke processing completed for: ${download_content.result.title}"
                 },
                 "on_failure": {
                     "webhook": "${config.notification.error_webhook_url}",
                     "email": "${config.notification.admin_email}",
-                    "alert": True,
-                },
+                    "alert": True
+                }
             },
             "tags": ["karaoke", "enhanced", "video", "lyrics", "ai"],
-            "resource_limits": {"memory_gb": 8, "cpu_cores": 4, "disk_gb": 20, "gpu": 1},
+            "resource_limits": {
+                "memory_gb": 8,
+                "cpu_cores": 4,
+                "disk_gb": 20,
+                "gpu": 1
+            }
         }
-
+    
     def _create_vietnamese_karaoke_template(self) -> Dict[str, Any]:
         """Vietnamese karaoke processing with specialized lyrics handling"""
         return {
@@ -373,24 +399,24 @@ class WorkflowTemplateLibrary:
                 "youtube_url": {
                     "type": "string",
                     "required": True,
-                    "description": "YouTube video URL to process",
+                    "description": "YouTube video URL to process"
                 },
                 "song_title": {
                     "type": "string",
                     "required": False,
-                    "description": "Vietnamese song title",
+                    "description": "Vietnamese song title"
                 },
                 "artist": {
                     "type": "string",
                     "required": False,
-                    "description": "Vietnamese artist name",
+                    "description": "Vietnamese artist name"
                 },
                 "dialect": {
                     "type": "string",
                     "default": "northern",
                     "options": ["northern", "central", "southern"],
-                    "description": "Vietnamese dialect",
-                },
+                    "description": "Vietnamese dialect"
+                }
             },
             "tasks": [
                 {
@@ -400,10 +426,13 @@ class WorkflowTemplateLibrary:
                     "parameters": {
                         "url": "https://www.youtube.com/oembed",
                         "method": "GET",
-                        "params": {"url": "${input.youtube_url}", "format": "json"},
+                        "params": {
+                            "url": "${input.youtube_url}",
+                            "format": "json"
+                        }
                     },
                     "timeout": 30,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "download_audio",
@@ -413,11 +442,11 @@ class WorkflowTemplateLibrary:
                         "youtube_url": "${input.youtube_url}",
                         "quality": "high",
                         "language": "vi",
-                        "output_format": "wav",
+                        "output_format": "wav"
                     },
                     "dependencies": ["validate_url"],
                     "timeout": 600,
-                    "max_retries": 3,
+                    "max_retries": 3
                 },
                 {
                     "id": "get_vietnamese_lyrics",
@@ -427,11 +456,11 @@ class WorkflowTemplateLibrary:
                         "song_title": "${input.song_title || download_audio.result.title}",
                         "artist": "${input.artist || download_audio.result.artist}",
                         "dialect": "${input.dialect}",
-                        "auto_detect": True,
+                        "auto_detect": True
                     },
                     "dependencies": ["download_audio"],
                     "timeout": 120,
-                    "max_retries": 3,
+                    "max_retries": 3
                 },
                 {
                     "id": "correct_lyrics",
@@ -442,12 +471,12 @@ class WorkflowTemplateLibrary:
                         "task": {
                             "lyrics": "${get_vietnamese_lyrics.result.lyrics}",
                             "dialect": "${input.dialect}",
-                            "corrections": ["tone_marks", "spelling", "grammar"],
-                        },
+                            "corrections": ["tone_marks", "spelling", "grammar"]
+                        }
                     },
                     "dependencies": ["get_vietnamese_lyrics"],
                     "timeout": 180,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "separate_audio",
@@ -457,11 +486,11 @@ class WorkflowTemplateLibrary:
                         "input_file": "${download_audio.result.audio_file}",
                         "algorithm": "spleeter",
                         "stems": 2,
-                        "language_hint": "vi",
+                        "language_hint": "vi"
                     },
                     "dependencies": ["download_audio"],
                     "timeout": 400,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "sync_vietnamese_lyrics",
@@ -473,12 +502,12 @@ class WorkflowTemplateLibrary:
                             "audio_file": "${separate_audio.result.vocals_file}",
                             "lyrics": "${correct_lyrics.result.corrected_lyrics}",
                             "language": "vi",
-                            "dialect": "${input.dialect}",
-                        },
+                            "dialect": "${input.dialect}"
+                        }
                     },
                     "dependencies": ["separate_audio", "correct_lyrics"],
                     "timeout": 300,
-                    "max_retries": 2,
+                    "max_retries": 2
                 },
                 {
                     "id": "generate_vietnamese_video",
@@ -489,25 +518,34 @@ class WorkflowTemplateLibrary:
                         "lyrics_file": "${sync_vietnamese_lyrics.result.synchronized_lyrics}",
                         "template": "vietnamese_karaoke",
                         "font": "vietnamese_unicode",
-                        "resolution": "1920x1080",
+                        "resolution": "1920x1080"
                     },
                     "dependencies": ["sync_vietnamese_lyrics"],
                     "timeout": 600,
-                    "max_retries": 2,
-                },
+                    "max_retries": 2
+                }
             ],
             "triggers": [
-                {"type": "manual", "enabled": True},
+                {
+                    "type": "manual",
+                    "enabled": True
+                },
                 {
                     "type": "api_webhook",
                     "enabled": True,
-                    "parameters": {"endpoint": "/webhook/vietnamese-karaoke"},
-                },
+                    "parameters": {
+                        "endpoint": "/webhook/vietnamese-karaoke"
+                    }
+                }
             ],
             "tags": ["karaoke", "vietnamese", "lyrics", "language"],
-            "resource_limits": {"memory_gb": 4, "cpu_cores": 3, "disk_gb": 10},
+            "resource_limits": {
+                "memory_gb": 4,
+                "cpu_cores": 3,
+                "disk_gb": 10
+            }
         }
-
+    
     def _create_karaoke_batch_template(self) -> Dict[str, Any]:
         """Batch processing multiple karaoke videos"""
         return {
@@ -524,21 +562,21 @@ class WorkflowTemplateLibrary:
                 "youtube_urls": {
                     "type": "array",
                     "required": True,
-                    "description": "List of YouTube URLs to process",
+                    "description": "List of YouTube URLs to process"
                 },
                 "quality": {
                     "type": "string",
                     "default": "medium",
                     "options": ["low", "medium", "high"],
-                    "description": "Processing quality",
+                    "description": "Processing quality"
                 },
                 "max_parallel": {
                     "type": "integer",
                     "default": 4,
                     "min": 1,
                     "max": 10,
-                    "description": "Maximum parallel processing",
-                },
+                    "description": "Maximum parallel processing"
+                }
             },
             "tasks": [
                 {
@@ -570,7 +608,7 @@ print(f'Validated {len([r for r in results if r["valid"]])} of {len(urls)} URLs'
 return results
                         """
                     },
-                    "timeout": 300,
+                    "timeout": 300
                 },
                 {
                     "id": "process_batch",
@@ -585,14 +623,14 @@ return results
                             "type": "karaoke_process",
                             "parameters": {
                                 "youtube_url": "${item.url}",
-                                "quality": "${input.quality}",
+                                "quality": "${input.quality}"
                             },
                             "timeout": 1200,
-                            "max_retries": 2,
-                        },
+                            "max_retries": 2
+                        }
                     },
                     "dependencies": ["validate_urls"],
-                    "timeout": 6000,
+                    "timeout": 6000
                 },
                 {
                     "id": "generate_report",
@@ -622,21 +660,30 @@ return report
                         """
                     },
                     "dependencies": ["process_batch"],
-                    "timeout": 60,
-                },
+                    "timeout": 60
+                }
             ],
             "triggers": [
-                {"type": "manual", "enabled": True},
+                {
+                    "type": "manual",
+                    "enabled": True
+                },
                 {
                     "type": "scheduled",
                     "enabled": False,
-                    "parameters": {"cron": "0 2 * * 0"},  # Weekly on Sunday at 2 AM
-                },
+                    "parameters": {
+                        "cron": "0 2 * * 0"  # Weekly on Sunday at 2 AM
+                    }
+                }
             ],
             "tags": ["karaoke", "batch", "parallel", "bulk"],
-            "resource_limits": {"memory_gb": 16, "cpu_cores": 8, "disk_gb": 100},
+            "resource_limits": {
+                "memory_gb": 16,
+                "cpu_cores": 8,
+                "disk_gb": 100
+            }
         }
-
+    
     def _create_system_health_check_template(self) -> Dict[str, Any]:
         """System health monitoring and diagnostics"""
         return {
@@ -654,22 +701,28 @@ return report
                     "id": "check_disk_space",
                     "name": "Check Disk Space",
                     "type": "shell_command",
-                    "parameters": {"command": "df -h"},
-                    "timeout": 30,
+                    "parameters": {
+                        "command": "df -h"
+                    },
+                    "timeout": 30
                 },
                 {
                     "id": "check_memory",
                     "name": "Check Memory Usage",
                     "type": "shell_command",
-                    "parameters": {"command": "free -h"},
-                    "timeout": 30,
+                    "parameters": {
+                        "command": "free -h"
+                    },
+                    "timeout": 30
                 },
                 {
                     "id": "check_cpu",
                     "name": "Check CPU Usage",
                     "type": "shell_command",
-                    "parameters": {"command": "top -bn1 | grep 'Cpu(s)'"},
-                    "timeout": 30,
+                    "parameters": {
+                        "command": "top -bn1 | grep 'Cpu(s)'"
+                    },
+                    "timeout": 30
                 },
                 {
                     "id": "check_services",
@@ -702,7 +755,7 @@ print(f'Service check: {len([s for s in results.values() if s["active"]])}/{len(
 return results
                         """
                     },
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "check_database",
@@ -745,7 +798,7 @@ print(f'Database health: {health["status"]}')
 return health
                         """
                     },
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "generate_health_report",
@@ -797,35 +850,38 @@ print(f'System health: {report["status"]} (score: {score}/100)')
 return report
                         """
                     },
-                    "dependencies": [
-                        "check_disk_space",
-                        "check_memory",
-                        "check_cpu",
-                        "check_services",
-                        "check_database",
-                    ],
-                    "timeout": 120,
-                },
+                    "dependencies": ["check_disk_space", "check_memory", "check_cpu", "check_services", "check_database"],
+                    "timeout": 120
+                }
             ],
             "triggers": [
                 {
                     "type": "scheduled",
                     "enabled": True,
-                    "parameters": {"cron": "*/15 * * * *"},  # Every 15 minutes
+                    "parameters": {
+                        "cron": "*/15 * * * *"  # Every 15 minutes
+                    }
                 },
-                {"type": "manual", "enabled": True},
+                {
+                    "type": "manual",
+                    "enabled": True
+                }
             ],
             "notifications": {
                 "on_completion": {
                     "condition": "${generate_health_report.result.status != 'healthy'}",
                     "webhook": "${config.notification.health_webhook_url}",
-                    "email": "${config.notification.admin_email}",
+                    "email": "${config.notification.admin_email}"
                 }
             },
             "tags": ["system", "health", "monitoring", "maintenance"],
-            "resource_limits": {"memory_gb": 1, "cpu_cores": 1, "disk_gb": 1},
+            "resource_limits": {
+                "memory_gb": 1,
+                "cpu_cores": 1,
+                "disk_gb": 1
+            }
         }
-
+    
     def _create_data_backup_template(self) -> Dict[str, Any]:
         """Data backup and archival workflow"""
         return {
@@ -842,21 +898,23 @@ return report
                     "type": "string",
                     "default": "incremental",
                     "options": ["full", "incremental", "differential"],
-                    "description": "Type of backup to perform",
+                    "description": "Type of backup to perform"
                 },
                 "compression": {
                     "type": "boolean",
                     "default": True,
-                    "description": "Enable compression",
-                },
+                    "description": "Enable compression"
+                }
             },
             "tasks": [
                 {
                     "id": "prepare_backup",
                     "name": "Prepare Backup Environment",
                     "type": "shell_command",
-                    "parameters": {"command": "mkdir -p /tmp/aican_backup_$(date +%Y%m%d_%H%M%S)"},
-                    "timeout": 30,
+                    "parameters": {
+                        "command": "mkdir -p /tmp/aican_backup_$(date +%Y%m%d_%H%M%S)"
+                    },
+                    "timeout": 30
                 },
                 {
                     "id": "backup_database",
@@ -884,7 +942,7 @@ else:
                         """
                     },
                     "dependencies": ["prepare_backup"],
-                    "timeout": 300,
+                    "timeout": 300
                 },
                 {
                     "id": "backup_workflows",
@@ -893,10 +951,10 @@ else:
                     "parameters": {
                         "operation": "copy",
                         "source": "/data/workflows",
-                        "destination": "${prepare_backup.result.stdout.strip()}/workflows",
+                        "destination": "${prepare_backup.result.stdout.strip()}/workflows"
                     },
                     "dependencies": ["prepare_backup"],
-                    "timeout": 600,
+                    "timeout": 600
                 },
                 {
                     "id": "compress_backup",
@@ -907,28 +965,36 @@ else:
                     },
                     "dependencies": ["backup_database", "backup_workflows"],
                     "timeout": 900,
-                    "condition": "${input.compression}",
+                    "condition": "${input.compression}"
                 },
                 {
                     "id": "cleanup_temp",
                     "name": "Cleanup Temporary Files",
                     "type": "shell_command",
-                    "parameters": {"command": "rm -rf ${prepare_backup.result.stdout.strip()}"},
+                    "parameters": {
+                        "command": "rm -rf ${prepare_backup.result.stdout.strip()}"
+                    },
                     "dependencies": ["compress_backup"],
-                    "timeout": 60,
-                },
+                    "timeout": 60
+                }
             ],
             "triggers": [
                 {
                     "type": "scheduled",
                     "enabled": True,
-                    "parameters": {"cron": "0 2 * * *"},  # Daily at 2 AM
+                    "parameters": {
+                        "cron": "0 2 * * *"  # Daily at 2 AM
+                    }
                 }
             ],
             "tags": ["backup", "maintenance", "data"],
-            "resource_limits": {"memory_gb": 2, "cpu_cores": 2, "disk_gb": 50},
+            "resource_limits": {
+                "memory_gb": 2,
+                "cpu_cores": 2,
+                "disk_gb": 50
+            }
         }
-
+    
     def _create_log_rotation_template(self) -> Dict[str, Any]:
         """Log rotation and cleanup"""
         return {
@@ -948,7 +1014,7 @@ else:
                     "parameters": {
                         "command": "find /var/log/aican -name '*.log' -size +100M -exec gzip {} \\;"
                     },
-                    "timeout": 120,
+                    "timeout": 120
                 },
                 {
                     "id": "cleanup_old_logs",
@@ -958,28 +1024,36 @@ else:
                         "command": "find /var/log/aican -name '*.log.gz' -mtime +30 -delete"
                     },
                     "dependencies": ["rotate_application_logs"],
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "report_disk_usage",
                     "name": "Report Disk Usage",
                     "type": "shell_command",
-                    "parameters": {"command": "du -sh /var/log/aican"},
+                    "parameters": {
+                        "command": "du -sh /var/log/aican"
+                    },
                     "dependencies": ["cleanup_old_logs"],
-                    "timeout": 30,
-                },
+                    "timeout": 30
+                }
             ],
             "triggers": [
                 {
                     "type": "scheduled",
                     "enabled": True,
-                    "parameters": {"cron": "0 1 * * *"},  # Daily at 1 AM
+                    "parameters": {
+                        "cron": "0 1 * * *"  # Daily at 1 AM
+                    }
                 }
             ],
             "tags": ["logs", "cleanup", "maintenance"],
-            "resource_limits": {"memory_gb": 1, "cpu_cores": 1, "disk_gb": 1},
+            "resource_limits": {
+                "memory_gb": 1,
+                "cpu_cores": 1,
+                "disk_gb": 1
+            }
         }
-
+    
     def _create_code_deployment_template(self) -> Dict[str, Any]:
         """Code deployment with testing"""
         return {
@@ -995,19 +1069,19 @@ else:
                 "git_branch": {
                     "type": "string",
                     "default": "main",
-                    "description": "Git branch to deploy",
+                    "description": "Git branch to deploy"
                 },
                 "environment": {
                     "type": "string",
                     "default": "staging",
                     "options": ["staging", "production"],
-                    "description": "Deployment environment",
+                    "description": "Deployment environment"
                 },
                 "run_tests": {
                     "type": "boolean",
                     "default": True,
-                    "description": "Run tests before deployment",
-                },
+                    "description": "Run tests before deployment"
+                }
             },
             "tasks": [
                 {
@@ -1017,24 +1091,28 @@ else:
                     "parameters": {
                         "command": "git fetch origin && git checkout ${input.git_branch} && git pull origin ${input.git_branch}"
                     },
-                    "timeout": 120,
+                    "timeout": 120
                 },
                 {
                     "id": "install_dependencies",
                     "name": "Install Dependencies",
                     "type": "shell_command",
-                    "parameters": {"command": "pip install -r requirements.txt"},
+                    "parameters": {
+                        "command": "pip install -r requirements.txt"
+                    },
                     "dependencies": ["checkout_code"],
-                    "timeout": 300,
+                    "timeout": 300
                 },
                 {
                     "id": "run_tests",
                     "name": "Run Test Suite",
                     "type": "shell_command",
-                    "parameters": {"command": "python -m pytest tests/ -v --tb=short"},
+                    "parameters": {
+                        "command": "python -m pytest tests/ -v --tb=short"
+                    },
                     "dependencies": ["install_dependencies"],
                     "timeout": 600,
-                    "condition": "${input.run_tests}",
+                    "condition": "${input.run_tests}"
                 },
                 {
                     "id": "backup_current",
@@ -1044,15 +1122,17 @@ else:
                         "command": "cp -r /opt/aican /opt/aican_backup_$(date +%Y%m%d_%H%M%S)"
                     },
                     "dependencies": ["run_tests"],
-                    "timeout": 120,
+                    "timeout": 120
                 },
                 {
                     "id": "deploy_code",
                     "name": "Deploy New Code",
                     "type": "shell_command",
-                    "parameters": {"command": "rsync -av --exclude='.git' . /opt/aican/"},
+                    "parameters": {
+                        "command": "rsync -av --exclude='.git' . /opt/aican/"
+                    },
                     "dependencies": ["backup_current"],
-                    "timeout": 300,
+                    "timeout": 300
                 },
                 {
                     "id": "restart_services",
@@ -1062,7 +1142,7 @@ else:
                         "command": "systemctl restart aican-workflow aican-api aican-dashboard"
                     },
                     "dependencies": ["deploy_code"],
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "health_check",
@@ -1071,25 +1151,31 @@ else:
                     "parameters": {
                         "url": "http://localhost:8000/health",
                         "method": "GET",
-                        "expected_status": 200,
+                        "expected_status": 200
                     },
                     "dependencies": ["restart_services"],
                     "timeout": 60,
                     "max_retries": 5,
-                    "retry_delay": 10,
-                },
+                    "retry_delay": 10
+                }
             ],
             "triggers": [
                 {
                     "type": "api_webhook",
                     "enabled": True,
-                    "parameters": {"endpoint": "/webhook/deploy"},
+                    "parameters": {
+                        "endpoint": "/webhook/deploy"
+                    }
                 }
             ],
             "tags": ["deployment", "development", "ci/cd"],
-            "resource_limits": {"memory_gb": 4, "cpu_cores": 2, "disk_gb": 10},
+            "resource_limits": {
+                "memory_gb": 4,
+                "cpu_cores": 2,
+                "disk_gb": 10
+            }
         }
-
+    
     def _create_testing_pipeline_template(self) -> Dict[str, Any]:
         """Comprehensive testing pipeline"""
         return {
@@ -1107,15 +1193,15 @@ else:
                     "type": "array",
                     "default": ["unit", "integration", "performance"],
                     "options": ["unit", "integration", "performance", "security"],
-                    "description": "Types of tests to run",
+                    "description": "Types of tests to run"
                 },
                 "coverage_threshold": {
                     "type": "integer",
                     "default": 80,
                     "min": 0,
                     "max": 100,
-                    "description": "Minimum code coverage percentage",
-                },
+                    "description": "Minimum code coverage percentage"
+                }
             },
             "tasks": [
                 {
@@ -1125,7 +1211,7 @@ else:
                     "parameters": {
                         "command": "python -m venv test_env && source test_env/bin/activate && pip install -r requirements.txt -r requirements-test.txt"
                     },
-                    "timeout": 300,
+                    "timeout": 300
                 },
                 {
                     "id": "run_unit_tests",
@@ -1136,7 +1222,7 @@ else:
                     },
                     "dependencies": ["setup_test_env"],
                     "timeout": 600,
-                    "condition": "'unit' in ${input.test_types}",
+                    "condition": "'unit' in ${input.test_types}"
                 },
                 {
                     "id": "run_integration_tests",
@@ -1147,7 +1233,7 @@ else:
                     },
                     "dependencies": ["setup_test_env"],
                     "timeout": 900,
-                    "condition": "'integration' in ${input.test_types}",
+                    "condition": "'integration' in ${input.test_types}"
                 },
                 {
                     "id": "run_performance_tests",
@@ -1158,7 +1244,7 @@ else:
                     },
                     "dependencies": ["setup_test_env"],
                     "timeout": 1200,
-                    "condition": "'performance' in ${input.test_types}",
+                    "condition": "'performance' in ${input.test_types}"
                 },
                 {
                     "id": "check_coverage",
@@ -1196,7 +1282,7 @@ else:
                         """
                     },
                     "dependencies": ["run_unit_tests"],
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "generate_test_report",
@@ -1230,28 +1316,36 @@ return report
                         """
                     },
                     "dependencies": ["check_coverage"],
-                    "timeout": 120,
+                    "timeout": 120
                 },
                 {
                     "id": "cleanup_test_env",
                     "name": "Cleanup Test Environment",
                     "type": "shell_command",
-                    "parameters": {"command": "rm -rf test_env"},
+                    "parameters": {
+                        "command": "rm -rf test_env"
+                    },
                     "dependencies": ["generate_test_report"],
-                    "timeout": 60,
-                },
+                    "timeout": 60
+                }
             ],
             "triggers": [
                 {
                     "type": "api_webhook",
                     "enabled": True,
-                    "parameters": {"endpoint": "/webhook/test"},
+                    "parameters": {
+                        "endpoint": "/webhook/test"
+                    }
                 }
             ],
             "tags": ["testing", "quality", "development"],
-            "resource_limits": {"memory_gb": 6, "cpu_cores": 4, "disk_gb": 5},
+            "resource_limits": {
+                "memory_gb": 6,
+                "cpu_cores": 4,
+                "disk_gb": 5
+            }
         }
-
+    
     def _create_data_migration_template(self) -> Dict[str, Any]:
         """Data migration workflow"""
         return {
@@ -1267,18 +1361,18 @@ return report
                 "source_db": {
                     "type": "string",
                     "required": True,
-                    "description": "Source database connection string",
+                    "description": "Source database connection string"
                 },
                 "target_db": {
                     "type": "string",
                     "required": True,
-                    "description": "Target database connection string",
+                    "description": "Target database connection string"
                 },
                 "batch_size": {
                     "type": "integer",
                     "default": 1000,
-                    "description": "Migration batch size",
-                },
+                    "description": "Migration batch size"
+                }
             },
             "tasks": [
                 {
@@ -1312,7 +1406,7 @@ except Exception as e:
     raise Exception(f'Connection validation failed: {e}')
                         """
                     },
-                    "timeout": 60,
+                    "timeout": 60
                 },
                 {
                     "id": "backup_target",
@@ -1322,7 +1416,7 @@ except Exception as e:
                         "command": "cp ${input.target_db} ${input.target_db}.backup.$(date +%Y%m%d_%H%M%S)"
                     },
                     "dependencies": ["validate_connections"],
-                    "timeout": 300,
+                    "timeout": 300
                 },
                 {
                     "id": "migrate_data",
@@ -1369,7 +1463,7 @@ except Exception as e:
                         """
                     },
                     "dependencies": ["backup_target"],
-                    "timeout": 2400,
+                    "timeout": 2400
                 },
                 {
                     "id": "validate_migration",
@@ -1411,14 +1505,23 @@ with sqlite3.connect(source_db) as source_conn, sqlite3.connect(target_db) as ta
                         """
                     },
                     "dependencies": ["migrate_data"],
-                    "timeout": 300,
-                },
+                    "timeout": 300
+                }
             ],
-            "triggers": [{"type": "manual", "enabled": True}],
+            "triggers": [
+                {
+                    "type": "manual",
+                    "enabled": True
+                }
+            ],
             "tags": ["data", "migration", "database"],
-            "resource_limits": {"memory_gb": 4, "cpu_cores": 2, "disk_gb": 20},
+            "resource_limits": {
+                "memory_gb": 4,
+                "cpu_cores": 2,
+                "disk_gb": 20
+            }
         }
-
+    
     def _create_analytics_report_template(self) -> Dict[str, Any]:
         """Analytics and reporting workflow"""
         return {
@@ -1435,13 +1538,13 @@ with sqlite3.connect(source_db) as source_conn, sqlite3.connect(target_db) as ta
                     "type": "string",
                     "default": "weekly",
                     "options": ["daily", "weekly", "monthly"],
-                    "description": "Report time period",
+                    "description": "Report time period"
                 },
                 "include_charts": {
                     "type": "boolean",
                     "default": True,
-                    "description": "Include visualization charts",
-                },
+                    "description": "Include visualization charts"
+                }
             },
             "tasks": [
                 {
@@ -1506,7 +1609,7 @@ print(f'Collected metrics for {period} period: {executions_started} executions, 
 return metrics
                         """
                     },
-                    "timeout": 120,
+                    "timeout": 120
                 },
                 {
                     "id": "generate_charts",
@@ -1546,7 +1649,7 @@ return charts
                     },
                     "dependencies": ["collect_metrics"],
                     "timeout": 300,
-                    "condition": "${input.include_charts}",
+                    "condition": "${input.include_charts}"
                 },
                 {
                     "id": "generate_report",
@@ -1597,7 +1700,7 @@ return report
                         """
                     },
                     "dependencies": ["collect_metrics", "generate_charts"],
-                    "timeout": 120,
+                    "timeout": 120
                 },
                 {
                     "id": "export_report",
@@ -1606,83 +1709,85 @@ return report
                     "parameters": {
                         "operation": "create",
                         "destination": "/tmp/analytics_report_${input.report_period}_$(date +%Y%m%d).json",
-                        "content": "${generate_report.result}",
+                        "content": "${generate_report.result}"
                     },
                     "dependencies": ["generate_report"],
-                    "timeout": 60,
-                },
+                    "timeout": 60
+                }
             ],
             "triggers": [
                 {
                     "type": "scheduled",
                     "enabled": True,
-                    "parameters": {"cron": "0 9 * * 1"},  # Weekly on Monday at 9 AM
+                    "parameters": {
+                        "cron": "0 9 * * 1"  # Weekly on Monday at 9 AM
+                    }
                 }
             ],
             "notifications": {
                 "on_completion": {
                     "email": "${config.notification.analytics_email}",
                     "subject": "Analytics Report - ${input.report_period}",
-                    "body": "Analytics report generated successfully. Success rate: ${generate_report.result.summary.success_rate_percent}%",
+                    "body": "Analytics report generated successfully. Success rate: ${generate_report.result.summary.success_rate_percent}%"
                 }
             },
             "tags": ["analytics", "reporting", "metrics"],
-            "resource_limits": {"memory_gb": 2, "cpu_cores": 2, "disk_gb": 2},
+            "resource_limits": {
+                "memory_gb": 2,
+                "cpu_cores": 2,
+                "disk_gb": 2
+            }
         }
-
+    
     def get_template(self, template_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow template by ID"""
         return self.templates.get(template_id)
-
+    
     def list_templates(self, category: Optional[str] = None) -> List[Dict[str, Any]]:
         """List all templates, optionally filtered by category"""
         templates = list(self.templates.values())
-
+        
         if category:
             templates = [t for t in templates if t.get("category") == category]
-
+        
         return templates
-
+    
     def get_template_categories(self) -> List[str]:
         """Get all unique template categories"""
         categories = set()
         for template in self.templates.values():
             if "category" in template:
                 categories.add(template["category"])
-
+        
         return sorted(list(categories))
-
-    def create_workflow_from_template(
-        self, template_id: str, parameters: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    
+    def create_workflow_from_template(self, template_id: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
         """Create workflow definition from template with parameters"""
         template = self.get_template(template_id)
         if not template:
             raise ValueError(f"Template {template_id} not found")
-
+        
         # Create a copy of the template
         workflow_def = template.copy()
-
+        
         # Generate unique ID
         workflow_def["id"] = str(uuid4())
         workflow_def["created_at"] = datetime.now()
         workflow_def["updated_at"] = datetime.now()
-
+        
         # Apply parameters
         workflow_def = self._apply_template_parameters(workflow_def, parameters)
-
+        
         return workflow_def
-
-    def _apply_template_parameters(
-        self, workflow_def: Dict[str, Any], parameters: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    
+    def _apply_template_parameters(self, workflow_def: Dict[str, Any], parameters: Dict[str, Any]) -> Dict[str, Any]:
         """Apply parameters to workflow template"""
         import copy
         from datetime import datetime
-
+        
         # Deep copy to avoid modifying original template
         result = copy.deepcopy(workflow_def)
-
+        
         def replace_parameters(obj):
             """Recursively replace parameters in nested structures"""
             if isinstance(obj, dict):
@@ -1702,10 +1807,10 @@ return report
                 return obj
             else:
                 return obj
-
+        
         # Apply parameter replacement recursively
         result = replace_parameters(result)
-
+        
         return result
 
 
@@ -1721,23 +1826,24 @@ def get_template_library() -> WorkflowTemplateLibrary:
 if __name__ == "__main__":
     # Demonstrate template library usage
     library = WorkflowTemplateLibrary()
-
+    
     print(f"Available templates: {len(library.templates)}")
     print(f"Categories: {library.get_template_categories()}")
-
+    
     # Show basic karaoke template
     basic_karaoke = library.get_template("karaoke_basic")
     if basic_karaoke:
-        print("\nBasic Karaoke Template:")
+        print(f"\nBasic Karaoke Template:")
         print(f"  Name: {basic_karaoke['name']}")
         print(f"  Tasks: {len(basic_karaoke['tasks'])}")
         print(f"  Timeout: {basic_karaoke['timeout']} seconds")
-
+    
     # Create workflow from template
     try:
-        workflow = library.create_workflow_from_template(
-            "karaoke_basic", {"youtube_url": "https://youtube.com/watch?v=demo", "quality": "high"}
-        )
+        workflow = library.create_workflow_from_template("karaoke_basic", {
+            "youtube_url": "https://youtube.com/watch?v=demo",
+            "quality": "high"
+        })
         print(f"\nCreated workflow from template: {workflow['id']}")
     except Exception as e:
         print(f"Failed to create workflow from template: {e}")

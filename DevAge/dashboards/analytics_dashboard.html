@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevAge Analytics Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 20px; }
+        .dashboard { max-width: 1400px; margin: 0 auto; }
+        .header { margin-bottom: 30px; }
+        .header h1 { font-size: 32px; margin-bottom: 10px; }
+        .header .subtitle { color: #888; font-size: 14px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .metric-card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 20px; }
+        .metric-card h3 { font-size: 16px; color: #888; margin-bottom: 10px; }
+        .metric-card .value { font-size: 36px; font-weight: bold; margin-bottom: 5px; }
+        .metric-card .label { font-size: 14px; color: #666; }
+        .status-healthy { color: #4ade80; }
+        .status-degraded { color: #fbbf24; }
+        .status-critical { color: #f87171; }
+        .section { margin-bottom: 40px; }
+        .section h2 { font-size: 24px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .data-table { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+        .data-table table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #252525; padding: 12px; text-align: left; font-size: 14px; color: #888; }
+        .data-table td { padding: 12px; border-top: 1px solid #333; font-size: 14px; }
+        .refresh-indicator { position: fixed; top: 20px; right: 20px; background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 10px 15px; font-size: 12px; }
+        .refresh-indicator .dot { display: inline-block; width: 8px; height: 8px; background: #4ade80; border-radius: 50%; margin-right: 8px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>DevAge Analytics Dashboard</h1>
+            <div class="subtitle">Real-time metrics for MergeProof usage, costs, and health</div>
+        </div>
+
+        <div class="refresh-indicator">
+            <span class="dot"></span>
+            <span>Auto-refresh: 60s</span>
+        </div>
+
+        <!-- Usage Analytics Section -->
+        <div class="section">
+            <h2>Usage Analytics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Active Users (24h)</h3>
+                    <div class="value" id="active-users">-</div>
+                    <div class="label">Total unique visitors</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Conversion Rate</h3>
+                    <div class="value" id="conversion-rate">-</div>
+                    <div class="label">Visits → Demos</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Audit Requests</h3>
+                    <div class="value" id="audit-requests">-</div>
+                    <div class="label">Last 24 hours</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Demos Scheduled</h3>
+                    <div class="value" id="demos-scheduled">-</div>
+                    <div class="label">Last 24 hours</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cost Monitoring Section -->
+        <div class="section">
+            <h2>Cost Monitoring</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Total Cost (24h)</h3>
+                    <div class="value" id="total-cost">-</div>
+                    <div class="label">USD</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Active Customers</h3>
+                    <div class="value" id="customer-count">-</div>
+                    <div class="label">With API usage</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Total Tokens</h3>
+                    <div class="value" id="total-tokens">-</div>
+                    <div class="label">Last 24 hours</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Avg Cost/Customer</h3>
+                    <div class="value" id="avg-cost-customer">-</div>
+                    <div class="label">USD per customer</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Monitoring Section -->
+        <div class="section">
+            <h2>Health & SLA</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Uptime</h3>
+                    <div class="value status-healthy" id="uptime-percent">-</div>
+                    <div class="label">Last 24 hours</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Error Rate</h3>
+                    <div class="value status-healthy" id="error-rate">-</div>
+                    <div class="label">Failed requests</div>
+                </div>
+                <div class="metric-card">
+                    <h3>SLA Compliance</h3>
+                    <div class="value status-healthy" id="sla-compliance">-</div>
+                    <div class="label">Target: 99.9% uptime</div>
+                </div>
+                <div class="metric-card">
+                    <h3>System Status</h3>
+                    <div class="value status-healthy" id="system-status">-</div>
+                    <div class="label">Overall health</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load metrics from agent reports
+        async function loadMetrics() {
+            try {
+                // Usage Analytics
+                const usageResponse = await fetch('/DevAge/analytics/usage_analytics_latest.json');
+                if (usageResponse.ok) {
+                    const usage = await usageResponse.json();
+                    document.getElementById('active-users').textContent = usage.usage?.users?.length || 0;
+                    document.getElementById('conversion-rate').textContent = 
+                        ((usage.funnel?.overall_conversion_rate || 0) * 100).toFixed(1) + '%';
+                    document.getElementById('audit-requests').textContent = usage.usage?.audit_requests || 0;
+                    document.getElementById('demos-scheduled').textContent = usage.usage?.demos_scheduled || 0;
+                }
+
+                // Cost Monitoring
+                const costResponse = await fetch('/DevAge/cost_monitoring/cost_monitoring_latest.json');
+                if (costResponse.ok) {
+                    const cost = await costResponse.json();
+                    document.getElementById('total-cost').textContent = '$' + (cost.total_cost_usd || 0).toFixed(2);
+                    document.getElementById('customer-count').textContent = Object.keys(cost.customer_costs || {}).length;
+                    const totalTokens = Object.values(cost.token_usage || {}).reduce((a, b) => a + b, 0);
+                    document.getElementById('total-tokens').textContent = (totalTokens / 1000).toFixed(1) + 'k';
+                    const avgCost = cost.total_cost_usd / Math.max(Object.keys(cost.customer_costs || {}).length, 1);
+                    document.getElementById('avg-cost-customer').textContent = '$' + avgCost.toFixed(2);
+                }
+
+                // Health Monitoring
+                const healthResponse = await fetch('/DevAge/health_monitoring/health_monitoring_latest.json');
+                if (healthResponse.ok) {
+                    const health = await healthResponse.json();
+                    const uptime = health.uptime?.uptime_percent || 0;
+                    document.getElementById('uptime-percent').textContent = uptime.toFixed(2) + '%';
+                    document.getElementById('uptime-percent').className = 'value ' + 
+                        (uptime >= 99.9 ? 'status-healthy' : uptime >= 99 ? 'status-degraded' : 'status-critical');
+                    
+                    const errorRate = health.errors?.error_rate_percent || 0;
+                    document.getElementById('error-rate').textContent = errorRate.toFixed(2) + '%';
+                    document.getElementById('error-rate').className = 'value ' + 
+                        (errorRate <= 0.1 ? 'status-healthy' : errorRate <= 1 ? 'status-degraded' : 'status-critical');
+                    
+                    const sla = health.sla?.compliance_percent || 0;
+                    document.getElementById('sla-compliance').textContent = sla.toFixed(1) + '%';
+                    document.getElementById('sla-compliance').className = 'value ' + 
+                        (sla >= 99 ? 'status-healthy' : sla >= 95 ? 'status-degraded' : 'status-critical');
+                    
+                    const status = health.overall_status || 'unknown';
+                    document.getElementById('system-status').textContent = status.toUpperCase();
+                    document.getElementById('system-status').className = 'value status-' + status;
+                }
+            } catch (error) {
+                console.error('Failed to load metrics:', error);
+            }
+        }
+
+        // Auto-refresh every 60 seconds
+        loadMetrics();
+        setInterval(loadMetrics, 60000);
+    </script>
+</body>
+</html>
+

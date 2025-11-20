@@ -1,0 +1,227 @@
+# DevAge Agent Specification: Lead Scoring Agent (H61)
+# Subscription Token Model - First DevAge Monetized Product
+
+id: LeadScoringAgent-v1
+version: "1.0"
+name: "Lead Score Analyst"
+role: "Proprietary AI lead qualification system"
+owner: "growth-ops-team"
+authority: "GG (Lead Strategist)"
+status: "proposed"
+priority: "P1"
+correlation_id: "gg-20251115-h61-001"
+
+---
+
+## MISSION
+
+Validate that an AI-powered lead scoring agent, using a subscription-based token cost model, can:
+1. Match or exceed human accuracy (≥85%)
+2. Maintain predictable unit economics ($0.15/activation)
+3. Enforce 40% margin floor guardrail
+4. Scale to 600 concurrent sessions
+
+---
+
+## DESCRIPTION
+
+The Lead Scoring Agent is a Gemini Pro-powered system that:
+- Analyzes lead profiles (company, industry, seniority, engagement signals)
+- Generates a proprietary score (0-100) indicating sales readiness
+- Returns actionable insights (why this lead scores high/low)
+- Uses subscription-based token allocation (fixed cost model)
+- Operates within hard guardrails (cost, latency, margin)
+
+---
+
+## COST MODEL (SUBSCRIPTION TOKEN)
+
+**Model Type:** Fixed-cost subscription allocation
+**Activation Cost:** $0.15 per lead assessment
+**Billing:** Subscription tier with pre-allocated token pool
+**Variance:** ZERO (no per-token variation based on input length)
+**Margin Floor:** Enforced at 40% via fixed pricing
+
+**Why Subscription Over Pay-Per-Token:**
+- Enables predictable margin floor enforcement
+- Eliminates cost volatility from input variance
+- Supports financial planning for 600-session scaling
+- Required for 40% margin guardrail to function
+
+---
+
+## CAPABILITIES
+
+### Core Functions
+1. **lead_score(profile_data)** → {score: 0-100, confidence: 0-1, rationale: string}
+2. **batch_score(profiles: List)** → List[{score, confidence, rationale}]
+3. **get_cost_estimate(num_leads)** → fixed_cost = num_leads × $0.15
+
+### Input Specification
+```json
+{
+  "company": "Company Name",
+  "industry": "SaaS/Finance/etc",
+  "employee_count": 50-5000,
+  "annual_revenue": "$10M-$100M",
+  "tech_stack": ["Salesforce", "HubSpot", ...],
+  "engagement_signals": {
+    "website_visits": 5,
+    "email_opens": 3,
+    "demo_requests": 1
+  },
+  "decision_maker_seniority": "C-level/VP/Director"
+}
+```
+
+### Output Specification
+```json
+{
+  "lead_id": "unique_identifier",
+  "score": 87,
+  "confidence": 0.92,
+  "rationale": "Strong company profile, high engagement, VP-level decision maker",
+  "recommendation": "PRIORITY_OUTREACH",
+  "cost_usd": 0.15,
+  "latency_ms": 1234,
+  "subscription_tokens_used": 1
+}
+```
+
+---
+
+## GUARDRAILS
+
+### Hard Constraints (Non-Negotiable)
+- **Activation Cost:** EXACTLY $0.15 (fixed via subscription)
+- **Margin Floor:** Must maintain ≥40% gross margin in pricing
+- **Latency P95:** ≤5000ms (99% of assessments within 5 seconds)
+- **Accuracy Floor:** ≥85% correlation with human analyst scores
+- **Error Rate:** <1% failed assessments (timeouts, errors)
+
+### Soft Constraints (Performance Goals)
+- **P50 Latency:** <1000ms (optimal speed)
+- **Throughput:** ≥360 leads/hour (6 per minute)
+- **False Positive Rate:** <5% (incorrectly high scores)
+- **False Negative Rate:** <10% (incorrectly low scores)
+
+---
+
+## TEAM INTEGRATION (ADSM Bus)
+
+### Listens To (Receives Directives)
+```
+Bus Event: DIRECTIVE/ScoringRequest
+Payload: { lead_profiles: [List], batch_id: string }
+Format: JSON via Team Bus #216
+```
+
+### Emits (Results)
+```
+Bus Event: RESULT/LeadScores
+Payload: { batch_id: string, scores: [List], cost_total_usd: float }
+Format: JSON via Team Bus #216
+```
+
+---
+
+## EXPERIMENT CONFIGURATION
+
+**Hypothesis Test:** DevAge Agent can maintain ≥85% accuracy using subscription model
+**Baseline:** Human lead analyst (50 leads)
+**Variant:** Lead Scoring Agent (50 leads)
+**Success Metric:** Accuracy ≥85%, Cost ≤$0.15/activation, p<0.05
+
+**Experiment Link:** `DevAge/experiments/h61-lead-scoring-subscription.yaml`
+
+---
+
+## ORCHESTRATOR INTEGRATION
+
+This agent will be managed by the **ADSM Orchestrator v1** which:
+1. Detects H61 ready for Phase E (experiment setup)
+2. Automatically dispatches to idle CC session
+3. Monitors Phase E→X→V progression
+4. Enforces all guardrails automatically
+5. Escalates if any guardrail violated
+6. Posts status updates to Team Bus #216
+
+---
+
+## DEPENDENCIES
+
+- **Model:** Google Gemini Pro (subscription token access)
+- **Framework:** DevAge agent framework
+- **Metrics:** BigQuery logging via metrics-collector.py
+- **Validation:** h59-h60-scientific-framework.py (t-test engine)
+- **Orchestration:** ADSM Orchestrator v1 (PR #2078 merged)
+
+---
+
+## MONETIZATION STRATEGY
+
+**Phase 1 (Pilot):** Validate on internal sales leads (n=50)
+**Phase 2 (Soft Launch):** Deploy to growth team (test revenue)
+**Phase 3 (Full Launch):** Enterprise SaaS deployment (scale revenue)
+
+**Pricing Tier:** Fixed $0.15/activation in subscription model
+**Margin Structure:** Supports 40% gross margin floor
+**Cascading Impact:** All future DevAge agents (H62+) adopt subscription model
+
+---
+
+## SUCCESS DEFINITION
+
+✅ **H61 is successful if:**
+1. Accuracy ≥ 85% vs. human analyst (matched/exceeded)
+2. Cost remains exactly $0.15/activation (no variance)
+3. Latency P95 ≤ 5000ms (meets performance guardrail)
+4. Margin floor ≥ 40% maintained in pricing
+5. Statistical significance p < 0.05 achieved
+6. Ready for production scaling to 600 sessions
+
+---
+
+## FAILURE MODES & RECOVERY
+
+| Failure Mode | Probability | Recovery Action |
+|--------------|-------------|-----------------|
+| Accuracy < 85% | Medium | Retrain model, re-run H61 |
+| Cost > $0.15 | Low | Adjust subscription tier, re-test |
+| Latency > 5s | Low | Optimize prompts/model, abort if unfix |
+| Margin violation | Low | Escalate pricing decision to GG |
+
+---
+
+## AUTHORITY & APPROVALS
+
+**Hypothesis Owner:** GG (Lead Strategist)
+**Implementation Owner:** Claude Code (CC)
+**Orchestrator:** ADSM Orchestrator v1 (autonomous execution)
+**Escalation:** GG (if guardrails violated)
+
+---
+
+## VERSIONING & ITERATIONS
+
+- **v1.0:** Initial hypothesis & experiment spec (current)
+- **v1.1:** Post-Phase V results (if iterate needed)
+- **v2.0:** Production deployment (if PASS verdict)
+- **v3.0+:** Enhanced features (based on real-world usage)
+
+---
+
+## REFERENCES
+
+- **Experiment Spec:** `DevAge/experiments/h61-lead-scoring-subscription.yaml`
+- **Orchestrator:** `DevAge/orchestrator/main.py` (PR #2078)
+- **Scientific Framework:** `DevAge/validation/h59-h60-scientific-framework.py`
+- **Team Bus:** GitHub Issue #216 (coordination & updates)
+
+---
+
+**Version:** 1.0
+**Authority:** GG (Lead Strategist)
+**Status:** ADSM Hypothesis (H) - Ready for Orchestrator Dispatch
+**Mission:** First subscription-monetized DevAge agent
+**Correlation ID:** gg-20251115-h61-001

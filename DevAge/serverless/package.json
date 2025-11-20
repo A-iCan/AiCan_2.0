@@ -5,6 +5,20 @@
   "description": "Serverless API endpoints for DevAge platform",
   "engines": {
     "node": ">=18.x"
+  },
+  "scripts": {
+    "dev": "functions-framework --target=api --port=3000",
+    "deploy": "gcloud functions deploy api --runtime nodejs18 --trigger-http --allow-unauthenticated",
+    "verify": "node verify-deployment.mjs"
+  },
+  "dependencies": {
+    "@bxz/engine": "file:../packages/engine",
+    "@google-cloud/functions-framework": "^3.3.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "typescript": "^5.6.3"
   }
 }
 

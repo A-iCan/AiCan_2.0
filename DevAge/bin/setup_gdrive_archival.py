@@ -17,36 +17,36 @@ This script creates:
 
 import json
 import logging
+from pathlib import Path
+from typing import Dict, Any
 import subprocess
 import sys
-from pathlib import Path
-from typing import Any, Dict
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-CONFIG_DIR = Path("/Users/nguythe/DevAge/config/gdrive")
-CONFIG_FILE = CONFIG_DIR / "gdrive_config.json"
-SCRIPT_DIR = Path("/Users/nguythe/DevAge/bin")
+CONFIG_DIR = Path('/Users/nguythe/DevAge/config/gdrive')
+CONFIG_FILE = CONFIG_DIR / 'gdrive_config.json'
+SCRIPT_DIR = Path('/Users/nguythe/DevAge/bin')
 
 
 def create_gdrive_config() -> Dict[str, Any]:
     """Create Google Drive archival configuration"""
     return {
-        "gdrive_enabled": True,
-        "folder_id": None,  # Set via OAuth setup
-        "archive_schedule": "daily",  # or 'weekly'
-        "archive_time": "02:00",  # UTC time
-        "archive_types": {
-            "scientific_notebook": True,
-            "bus_messages": True,
-            "activity_logs": True,
-            "metrics": True,
+        'gdrive_enabled': True,
+        'folder_id': None,  # Set via OAuth setup
+        'archive_schedule': 'daily',  # or 'weekly'
+        'archive_time': '02:00',  # UTC time
+        'archive_types': {
+            'scientific_notebook': True,
+            'bus_messages': True,
+            'activity_logs': True,
+            'metrics': True
         },
-        "compression": "zip",
-        "retention_days": 90,
-        "versioning": True,
-        "notify_on_completion": True,
+        'compression': 'zip',
+        'retention_days': 90,
+        'versioning': True,
+        'notify_on_completion': True
     }
 
 
@@ -329,7 +329,7 @@ def create_gdrive_config_file():
 
     config = create_gdrive_config()
 
-    with open(CONFIG_FILE, "w") as f:
+    with open(CONFIG_FILE, 'w') as f:
         json.dump(config, f, indent=2)
 
     logger.info(f"✅ Created config file: {CONFIG_FILE}")
@@ -396,21 +396,20 @@ def main():
     create_gdrive_config_file()
 
     # Create archival script
-    archival_script = SCRIPT_DIR / "archive_to_gdrive.py"
-    with open(archival_script, "w") as f:
+    archival_script = SCRIPT_DIR / 'archive_to_gdrive.py'
+    with open(archival_script, 'w') as f:
         f.write(create_gdrive_archival_script())
     archival_script.chmod(0o755)
     logger.info(f"✅ Created archival script: {archival_script}")
 
     # Create OAuth setup helper
-    oauth_script = SCRIPT_DIR / "setup_gdrive_oauth.py"
-    with open(oauth_script, "w") as f:
+    oauth_script = SCRIPT_DIR / 'setup_gdrive_oauth.py'
+    with open(oauth_script, 'w') as f:
         f.write(create_setup_oauth_script())
     oauth_script.chmod(0o755)
     logger.info(f"✅ Created OAuth setup helper: {oauth_script}")
 
-    logger.info(
-        """
+    logger.info("""
 ════════════════════════════════════════════════════════════════
 NEXT STEPS:
 ════════════════════════════════════════════════════════════════
@@ -436,11 +435,10 @@ NEXT STEPS:
    python3 /Users/nguythe/DevAge/bin/archive_to_gdrive.py
 
 ════════════════════════════════════════════════════════════════
-"""
-    )
+""")
 
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

@@ -1,0 +1,21 @@
+# experiments/mergeproof/EXPERIMENTS.yaml
+experiments:
+  - id: mergeproof_pricing_v1
+    description: >
+      Test baseline MergeProof audit pricing for B2B customers.
+    active: true
+    variants:
+      - id: premium_audit_4k
+        label: "Premium Audit $4k"
+        price_usd: 4000
+        scope: "Full audit + code fixes + video walkthrough"
+      - id: pilot_audit_1_5k
+        label: "Pilot Audit $1.5k"
+        price_usd: 1500
+        scope: "Limited-scope audit; upsell to retainer"
+    pricing_floor_usd: 1500
+    owner: CG
+    notes: >
+      Reflects adversarial assessment that $1.5k is only sustainable
+      as a constrained pilot, not full-scope premium audit.
+

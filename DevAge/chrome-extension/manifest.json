@@ -19,8 +19,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://ai-can-read.vercel.app/*",
-        "http://localhost:3000/*"
+        "https://gemini.google.com/*"
       ],
       "js": [
         "content_script.js"

@@ -7,22 +7,21 @@ Pattern: Continuous polling daemon (60s interval)
 Part of the Red Team Blocker #2 solution for end-to-end customer journey.
 """
 import json
-import os
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
-# Paths - use environment variables with fallbacks for local development
-BUS_PATH = Path(os.getenv('BUS_PATH', '/Users/nguythe/DevAge/bus/message_bus.jsonl'))
-STATE_FILE = Path(os.getenv('STATE_FILE', '/Users/nguythe/DevAge/aican/agents/processed_sales.json'))
+# Paths - relative to project root
+PROJECT_ROOT = Path(__file__).parent.parent.parent
+BUS_PATH = PROJECT_ROOT / "DevAge" / "bus" / "message_bus.jsonl"
+STATE_FILE = PROJECT_ROOT / "aican" / "agents" / "processed_sales.json"
 
 # Import outbox writer for posting triggers
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from agents.io.outbox_writer import post_bus_message
+from aican.io_agents.outbox_writer import post_bus_message
 
 AGENT_ID = "gumroad_sale_listener"
-POLL_INTERVAL = int(os.getenv('POLL_INTERVAL', 60))  # seconds
+POLL_INTERVAL = 60  # seconds
 
 
 def load_processed_sales() -> set:
@@ -30,7 +29,7 @@ def load_processed_sales() -> set:
     if not STATE_FILE.exists():
         return set()
     try:
-        with STATE_FILE.open("r") as f:
+        with STATE_FILE.open('r') as f:
             data = json.load(f)
             return set(data.get("processed_sale_ids", []))
     except Exception as e:
@@ -42,7 +41,7 @@ def save_processed_sales(sale_ids: set) -> None:
     """Save processed sale IDs to state file."""
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with STATE_FILE.open("w") as f:
+        with STATE_FILE.open('w') as f:
             json.dump({"processed_sale_ids": list(sale_ids)}, f, indent=2)
     except Exception as e:
         print(f"❌ Error saving processed sales: {e}", file=sys.stderr)
@@ -55,7 +54,7 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
         return []
 
     try:
-        with BUS_PATH.open("r") as f:
+        with BUS_PATH.open('r') as f:
             lines = f.readlines()
 
         # Take last N lines
@@ -88,25 +87,28 @@ def find_gumroad_sales(messages: List[Dict], processed: set) -> List[Dict]:
 
                 # Skip if already processed
                 if sale_id and sale_id not in processed:
-                    sales.append(
-                        {
-                            "sale_id": sale_id,
-                            "email": body.get("email"),
-                            "product_id": body.get("product_id"),
-                            "price": body.get("price"),
-                            "repo_url": body.get("repo_url"),
-                            "storybook_url": body.get("storybook_url"),
-                            "timestamp": msg.get("ts"),
-                        }
-                    )
+                    sales.append({
+                        "sale_id": sale_id,
+                        "email": body.get("email"),
+                        "product_id": body.get("product_id"),
+                        "price": body.get("price"),
+                        "repo_url": body.get("repo_url"),
+                        "storybook_url": body.get("storybook_url"),
+                        "timestamp": msg.get("ts")
+                    })
 
     return sales
 
 
 def trigger_audit(sale: Dict) -> bool:
-    """Post AUDIT_TRIGGER message to bus for Agent B."""
+    """Post AUDIT_TRIGGER message to bus for Agent B with Bus v3 compliance."""
     try:
+        # Bus v3 compliant DIRECTIVE structure
         body = {
+            "schema": "v3",
+            "kind": "DIRECTIVE",
+            "from": AGENT_ID,
+            "to": "dsm_audit_coordinator",
             "action": "START_AUDIT",
             "sale_id": sale["sale_id"],
             "repo_url": sale.get("repo_url"),
@@ -114,7 +116,8 @@ def trigger_audit(sale: Dict) -> bool:
             "customer_email": sale.get("email"),
             "product_id": sale.get("product_id"),
             "price": sale.get("price"),
-            "timestamp": sale.get("timestamp"),
+            "actual_cost": sale.get("price"),  # E1 CRITICAL: Track revenue for H0M metrics
+            "timestamp": sale.get("timestamp")
         }
 
         cid = post_bus_message(
@@ -123,7 +126,7 @@ def trigger_audit(sale: Dict) -> bool:
             msg_type="DIRECTIVE",
             body=body,
             priority="P0",
-            sop="v17.2",
+            sop="v25.1"
         )
 
         print(f"✅ Triggered audit for sale {sale['sale_id']}: {cid}")
@@ -193,19 +196,26 @@ def run_daemon():
             count = run_once()
 
             if count > 0:
-                # Post status update to bus
+                # Post Bus v3 compliant TELEMETRY update (E1 requirement)
+                # This enables real-time monitoring of revenue events
                 post_bus_message(
                     from_id=AGENT_ID,
                     to="CC,ALL",
-                    msg_type="STATUS",
+                    msg_type="TELEMETRY",
                     body={
-                        "agent": AGENT_ID,
-                        "cycle": cycle,
-                        "sales_processed": count,
-                        "status": "ACTIVE",
+                        "schema": "v3",
+                        "kind": "TELEMETRY",
+                        "from": AGENT_ID,
+                        "event": {
+                            "action": "SALES_PROCESSED",
+                            "cycle": cycle,
+                            "count": count,
+                            "timestamp": time.strftime('%Y-%m-%dT%H:%M:%SZ'),
+                            "status": "ACTIVE"
+                        }
                     },
                     priority="P1",
-                    sop="v17.2",
+                    sop="v25.1"
                 )
 
             print(f"\n💤 Sleeping for {POLL_INTERVAL}s...")
@@ -236,3 +246,4 @@ if __name__ == "__main__":
     else:
         print("Usage: python gumroad_sale_listener.py [--once|--daemon]")
         sys.exit(1)
+

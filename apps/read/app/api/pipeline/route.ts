@@ -1,52 +1,74 @@
-// apps/read/app/api/pipeline/route.ts
-// POST /api/pipeline - Extension payload intake with P0 parity gate
-// Correlation ID: CORR-20251030-yt-01
+import type { NextRequest } from "next/server";
 
-import { NextRequest, NextResponse } from 'next/server';
+export const runtime = "nodejs"; // orchestrator only (no ffmpeg)
 
-type Slide = { imageDataUri: string; audioDataUri?: string; text?: string };
-type Payload = { title?: string; author?: string; slides: Slide[] };
-
-function bad(msg: string, extra: Record<string, unknown> = {}) {
-  return NextResponse.json({ ok: false, error: msg, ...extra }, { status: 400 });
-}
+const RENDER_SERVICE_URL = process.env.RENDER_SERVICE_URL; // e.g. https://aican-render.run/render
+const EXTRACTOR_URL = process.env.EXTRACTOR_ENDPOINT;      // optional: allow render svc to call this instead
 
 export async function POST(req: NextRequest) {
-  // X-AiCan-Key authentication (per Protocol v0.2)
-  const apiKey = req.headers.get('x-aican-key');
-  if (!apiKey || apiKey.length < 8) {
-    return NextResponse.json(
-      { ok: false, error: 'Missing/invalid X-AiCan-Key' }, 
-      { status: 401 }
-    );
-  }
-
-  let payload: Payload;
   try {
-    payload = await req.json();
-  } catch {
-    return bad('Invalid JSON');
+    const { sourceUrl } = await req.json();
+    if (!sourceUrl) return new Response(JSON.stringify({ error:"sourceUrl required" }), { status:400 });
+
+    // If no render service configured, return helpful error
+    if (!RENDER_SERVICE_URL) {
+      return new Response(JSON.stringify({ 
+        error:"RENDER_SERVICE_URL not configured",
+        note:"Deploy render service (Cloud Run/EC2) and set env var"
+      }), { status:503 });
+    }
+
+    // Forward to Render Service (keeps Vercel light)
+    const r = await fetch(RENDER_SERVICE_URL, {
+      method:"POST",
+      headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ sourceUrl, extractor: EXTRACTOR_URL })
+    });
+
+    const data = await r.json().catch(()=> ({}));
+    if (!r.ok) return new Response(JSON.stringify({ error: data.error || `render ${r.status}` }), { status:502 });
+
+    // P0: Audio parity hard-fail - critical validation
+    // Enforce: audio.length === images.length (prevents sync failures)
+    if (data.manifest) {
+      const { slides } = data.manifest;
+      if (Array.isArray(slides)) {
+        const mismatches = slides.filter((s: any, i: number) => {
+          const hasAudio = !!(s.audio);
+          const hasImage = !!(s.image);
+          if (hasAudio !== hasImage) return true; // Audio without image or vice versa
+          return false;
+        });
+
+        if (mismatches.length > 0) {
+          return new Response(JSON.stringify({
+            error: "AUDIO_PARITY_VIOLATION",
+            message: `${mismatches.length} slides have audio/image mismatch. All slides must have both or neither.`,
+            failed_slides: mismatches.map((s: any, i: number) => ({
+              slide_index: i,
+              has_audio: !!s.audio,
+              has_image: !!s.image
+            })),
+            gate_status: "FAILED"
+          }), { status:400 });
+        }
+      }
+    }
+
+    return new Response(JSON.stringify(data), { status:200 });
+  } catch (e:any) {
+    return new Response(JSON.stringify({ error: e?.message || "pipeline error" }), { status:500 });
   }
-  if (!payload?.slides || !Array.isArray(payload.slides)) return bad('Missing slides');
+}
 
-  const images = payload.slides.filter(s => !!s.imageDataUri).length;
-  const audios = payload.slides.filter(s => !!s.audioDataUri).length;
-
-  // P0 Parity Gate (evidence-first governance per SOP v22)
-  // Rationale: Audio/image mismatch causes video corruption
-  // Action: Hard reject (400) to force extension fix
-  if (images !== audios) {
-    return bad('Parity violation: images !== audio', { images, audios });
-  }
-
-  // Success: Accept payload and return job ID
-  // TODO: Persist manifest, enqueue render job, integrate bandit on publish
-  const jobId = crypto.randomUUID();
-  
-  return NextResponse.json({ 
-    ok: true, 
-    jobId,
-    slidesCount: payload.slides.length,
-    parityCheck: 'PASS'
-  });
+export async function GET() {
+  return new Response(JSON.stringify({
+    status: "ok",
+    service: "AiCan Pipeline API (Orchestrator)",
+    version: "2.0.0",
+    config: {
+      render_service: !!RENDER_SERVICE_URL,
+      extractor: !!EXTRACTOR_URL
+    }
+  }), { status: 200 });
 }

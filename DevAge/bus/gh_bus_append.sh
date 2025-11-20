@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
 # GH (GitHub Copilot) bus append script
-# Usage: ./gh_bus_append.sh '{"from":"GH","to":[...],"type":"...",...}'
+# Usage: /Users/nguythe/DevAge/bus/gh_bus_append.sh '{"from":"GH","to":[...],"type":"...",...}'
 # Per SOP §5 Bus Coordination
 
 set -euo pipefail
 
-# Source shared bus path detection
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/bus_path.sh"
-
+BUS_FILE="/Users/nguythe/DevAge/bus/message_bus.jsonl"
 INPUT="${1:-}"
 
 if [[ -z "$INPUT" ]]; then

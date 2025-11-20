@@ -12,22 +12,22 @@ Enhanced version that:
 Based on harmonized script (commit 2d070813b1) + PR #153 enhancements
 """
 
-import argparse
-import json
 import os
-import statistics
 import sys
+import json
 import time
-from datetime import datetime, timezone
-from typing import Dict, List, Optional
-
+import argparse
 import requests
-
+from datetime import datetime, timezone
+from typing import List, Dict, Optional
+import statistics
 
 def get_headers(token):
     """GitHub API headers with auth"""
-    return {"Accept": "application/vnd.github+json", "Authorization": f"token {token}"}
-
+    return {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"token {token}"
+    }
 
 def retry_with_backoff(func, max_retries=5, base_wait=1):
     """
@@ -45,14 +45,11 @@ def retry_with_backoff(func, max_retries=5, base_wait=1):
             return func()
         except Exception as e:
             if attempt < max_retries - 1:
-                wait_time = base_wait * (2**attempt)
-                print(
-                    f"⚠️  Attempt {attempt + 1} failed, retrying in {wait_time}s...", file=sys.stderr
-                )
+                wait_time = base_wait * (2 ** attempt)
+                print(f"⚠️  Attempt {attempt + 1} failed, retrying in {wait_time}s...", file=sys.stderr)
                 time.sleep(wait_time)
             else:
                 raise
-
 
 def list_prs(repo, token, include_closed=False):
     """Fetch all open (or recently closed) PRs with retry logic"""
@@ -72,24 +69,20 @@ def list_prs(repo, token, include_closed=False):
 
     if len(prs) == 0 and include_closed:
         print("No open PRs. Fetching recent closed PRs for validation...", file=sys.stderr)
-
         def fetch_closed():
             r = requests.get(
                 f"https://api.github.com/repos/{repo}/pulls?state=closed&per_page=20&sort=updated&direction=desc",
                 headers=get_headers(token),
-                timeout=30,
+                timeout=30
             )
             r.raise_for_status()
             return r.json()[:20]
-
         prs = retry_with_backoff(fetch_closed, max_retries=2)
 
     return prs
 
-
 def fetch_pr_files(repo, pr_number, token):
     """Fetch all files changed in a PR with retry logic"""
-
     def fetch():
         files = []
         url = f"https://api.github.com/repos/{repo}/pulls/{pr_number}/files?per_page=100"
@@ -112,28 +105,22 @@ def fetch_pr_files(repo, pr_number, token):
         print(f"Error fetching files for PR #{pr_number}: {e}", file=sys.stderr)
         return None
 
-
 def has_agent_meta(pr):
     """Check for AGENT_META block in PR body"""
-    body = pr.get("body") or ""
+    body = (pr.get("body") or "")
     return "<!--AGENT_META" in body and "-->" in body
-
 
 def is_wip(pr):
     """Check if PR is WIP or draft"""
     title = (pr.get("title") or "").strip().lower()
     labels = [l.get("name", "").lower() for l in pr.get("labels", [])]
-    return (
-        title.startswith("[wip]") or "wip" in labels or "draft" in labels or pr.get("draft", False)
-    )
-
+    return title.startswith("[wip]") or "wip" in labels or "draft" in labels or pr.get("draft", False)
 
 def all_files_in_docs(files):
     """Check if ALL files are within docs/ directory (canary safe zone)"""
     if not files:
         return False
     return all(f.startswith("docs/") or f.startswith("DevAge/docs/") for f in files)
-
 
 def calculate_wilson_ci_95(compliant_count, total_count):
     """
@@ -153,15 +140,14 @@ def calculate_wilson_ci_95(compliant_count, total_count):
 
     denominator = 1 + z**2 / n
     center = (p + z**2 / (2 * n)) / denominator
-    margin = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / denominator
+    margin = z * (p * (1 - p) / n + z**2 / (4 * n**2))**0.5 / denominator
 
     return {
         "low": max(0, center - margin),
         "high": min(1, center + margin),
         "point_estimate": p,
-        "sample_size": total_count,
+        "sample_size": total_count
     }
-
 
 def evaluate_pr(pr, repo, token, enable_wilson=False):
     """
@@ -186,7 +172,7 @@ def evaluate_pr(pr, repo, token, enable_wilson=False):
             "author": pr.get("user", {}).get("login"),
             "decision": "ERROR",
             "reason": "Failed to fetch files (API indexing delay)",
-            "compliant": False,
+            "compliant": False
         }
 
     docs_only = all_files_in_docs(files)
@@ -200,9 +186,7 @@ def evaluate_pr(pr, repo, token, enable_wilson=False):
     if wip:
         reasons.append("WIP/Draft PR")
     if not docs_only:
-        unsafe_files = [
-            f for f in files if not f.startswith("docs/") and not f.startswith("DevAge/docs/")
-        ]
+        unsafe_files = [f for f in files if not f.startswith('docs/') and not f.startswith('DevAge/docs/')]
         reasons.append(f"Non-docs files: {unsafe_files[:3]}")
 
     return {
@@ -215,28 +199,19 @@ def evaluate_pr(pr, repo, token, enable_wilson=False):
         "is_wip": wip,
         "docs_only": docs_only,
         "files_count": len(files),
-        "compliant": eligible,
+        "compliant": eligible
     }
-
 
 def main():
     p = argparse.ArgumentParser(description="Auto-merge dry-run with timing fixes")
-    p.add_argument(
-        "--repo", default=os.environ.get("GITHUB_REPOSITORY"), help="GitHub repository (owner/name)"
-    )
-    p.add_argument("--out", default="auto_merge_results.json", help="Output file for results")
-    p.add_argument(
-        "--include-closed",
-        action="store_true",
-        default=True,
-        help="Include recently closed PRs in evaluation",
-    )
-    p.add_argument(
-        "--enable-wilson",
-        action="store_true",
-        default=False,
-        help="Enable Wilson 95% CI calculation (SOP v17.2)",
-    )
+    p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"),
+                   help="GitHub repository (owner/name)")
+    p.add_argument("--out", default="auto_merge_results.json",
+                   help="Output file for results")
+    p.add_argument("--include-closed", action="store_true", default=True,
+                   help="Include recently closed PRs in evaluation")
+    p.add_argument("--enable-wilson", action="store_true", default=False,
+                   help="Enable Wilson 95% CI calculation (SOP v17.2)")
     args = p.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
@@ -258,9 +233,8 @@ def main():
     print(f"Found {len(prs)} PR(s) to evaluate")
     print()
 
-    evaluations = [
-        evaluate_pr(pr, args.repo, token, enable_wilson=args.enable_wilson) for pr in prs
-    ]
+    evaluations = [evaluate_pr(pr, args.repo, token, enable_wilson=args.enable_wilson)
+                   for pr in prs]
 
     passed = [r for r in evaluations if r["decision"] == "PASS"]
     rejected = [r for r in evaluations if r["decision"] == "REJECT"]
@@ -274,14 +248,14 @@ def main():
         wilson_ci = calculate_wilson_ci_95(compliant, total)
 
     results = {
-        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "generated_at": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
         "sop": "v17.2",
         "repository": args.repo,
         "criteria": ["has_agent_meta", "not_wip", "docs_only"],
         "timing_fixes": {
             "retry_logic": "exponential backoff (5 attempts max)",
             "indexing_delay": "0.5s per file request + backoff",
-            "max_wait": "16 seconds between retries",
+            "max_wait": "16 seconds between retries"
         },
         "evaluated_count": len(evaluations),
         "results": evaluations,
@@ -290,8 +264,8 @@ def main():
             "rejected_count": len(rejected),
             "error_count": len(errors),
             "evaluated_count": len(evaluations),
-            "note": "HARMONIZED with timing fixes + optional Wilson CI",
-        },
+            "note": "HARMONIZED with timing fixes + optional Wilson CI"
+        }
     }
 
     if wilson_ci:
@@ -300,7 +274,7 @@ def main():
             "lower_bound": f"{wilson_ci['low']:.1%}",
             "upper_bound": f"{wilson_ci['high']:.1%}",
             "point_estimate": f"{wilson_ci['point_estimate']:.1%}",
-            "interpretation": "95% confidence that auto-merge safety rate is within bounds",
+            "interpretation": "95% confidence that auto-merge safety rate is within bounds"
         }
 
     with open(args.out, "w") as f:
@@ -313,12 +287,9 @@ def main():
     print(f"   Errors:    {len(errors)} (API/indexing issues)")
 
     if wilson_ci:
-        print(
-            f"   SVC Metric: {wilson_ci['point_estimate']:.1%} (95% CI: {wilson_ci['low']:.1%}–{wilson_ci['high']:.1%})"
-        )
+        print(f"   SVC Metric: {wilson_ci['point_estimate']:.1%} (95% CI: {wilson_ci['low']:.1%}–{wilson_ci['high']:.1%})")
 
     sys.exit(0)
-
 
 if __name__ == "__main__":
     main()

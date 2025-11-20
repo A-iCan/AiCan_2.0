@@ -38,55 +38,52 @@ CANDIDATES = {
         "value": 75,
         "cost": 10,
         "test_pass": 18,
-        "test_total": 20,
+        "test_total": 20
     },
     "CRYPTO": {
         "desc": "HMAC hard-fail prevents unauthorized dispatch",
         "value": 90,
         "cost": 3,
         "test_pass": 3,
-        "test_total": 3,
+        "test_total": 3
     },
     "GATES": {
         "desc": "P0/P1/P2 staged quality gates catch issues early",
         "value": 60,
         "cost": 50,
         "test_pass": 2,
-        "test_total": 3,
+        "test_total": 3
     },
     "NOOP": {
         "desc": "v14 baseline (control group)",
         "value": 50,
         "cost": 1,
         "test_pass": 10,
-        "test_total": 10,
+        "test_total": 10
     },
     "HYBRID": {
         "desc": "LOCKING + CRYPTO (best of both)",
         "value": 85,
         "cost": 13,
         "test_pass": 15,
-        "test_total": 16,
-    },
+        "test_total": 16
+    }
 }
-
 
 # Colors
 class Colors:
-    RED = "\033[0;31m"
-    GREEN = "\033[0;32m"
-    YELLOW = "\033[1;33m"
-    BLUE = "\033[0;34m"
-    BOLD = "\033[1m"
-    NC = "\033[0m"
-
+    RED = '\033[0;31m'
+    GREEN = '\033[0;32m'
+    YELLOW = '\033[1;33m'
+    BLUE = '\033[0;34m'
+    BOLD = '\033[1m'
+    NC = '\033[0m'
 
 def calculate_svc(value: float, cost: float, reliability: float) -> float:
     """Calculate SVC = (value / cost) × reliability"""
     if cost == 0:
         cost = 0.01
     return (value / cost) * reliability
-
 
 def determine_outcome(svc: float) -> str:
     """Determine KEEP/INTEGRATE/OMIT based on SVC"""
@@ -97,68 +94,65 @@ def determine_outcome(svc: float) -> str:
     else:
         return "OMIT"
 
-
 def run_experiment(candidate_name: str, demo: bool = False) -> Dict:
     """Run experiment for a candidate"""
     if candidate_name not in CANDIDATES:
         raise ValueError(f"Unknown candidate: {candidate_name}")
-
+    
     cand = CANDIDATES[candidate_name]
     exp_id = f"exp-{candidate_name.lower()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     exp_dir = OUTCOME_DIR / exp_id
     exp_dir.mkdir(parents=True, exist_ok=True)
-
+    
     print(f"{Colors.BLUE}[H₀M]{Colors.NC} Starting experiment: {exp_id}")
     print(f"{Colors.BLUE}[H₀M]{Colors.NC} Candidate: {candidate_name} - {cand['desc']}")
-
+    
     # Simulate testing
     if demo:
         time.sleep(0.5)
-
+    
     # Calculate success rate
-    success_rate = cand["test_pass"] / cand["test_total"]
-
+    success_rate = cand['test_pass'] / cand['test_total']
+    
     # Calculate SVC
-    svc = calculate_svc(cand["value"], cand["cost"], success_rate)
-
+    svc = calculate_svc(cand['value'], cand['cost'], success_rate)
+    
     # Determine outcome
     outcome = determine_outcome(svc)
-
+    
     # Create metadata
     metadata = {
         "experiment_id": exp_id,
         "candidate": candidate_name,
-        "description": cand["desc"],
+        "description": cand['desc'],
         "start_time": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "tests": {
-            "passed": cand["test_pass"],
-            "total": cand["test_total"],
-            "success_rate": success_rate,
+            "passed": cand['test_pass'],
+            "total": cand['test_total'],
+            "success_rate": success_rate
         },
         "svc_components": {
-            "value": cand["value"],
-            "cost": cand["cost"],
-            "reliability": success_rate,
+            "value": cand['value'],
+            "cost": cand['cost'],
+            "reliability": success_rate
         },
         "svc_score": round(svc, 2),
         "outcome": outcome,
-        "status": "COMPLETE",
+        "status": "COMPLETE"
     }
-
+    
     # Save metadata
     with open(exp_dir / "metadata.json", "w") as f:
         json.dump(metadata, f, indent=2)
-
+    
     # Save outcome lock (timestamped)
     outcome_file = OUTCOME_DIR / f"outcome_{candidate_name.lower()}_{int(time.time())}.json"
     with open(outcome_file, "w") as f:
         json.dump(metadata, f, indent=2)
-
-    print(
-        f"{Colors.BLUE}[H₀M]{Colors.NC} Tests: {cand['test_pass']}/{cand['test_total']} passed ({success_rate:.2%})"
-    )
+    
+    print(f"{Colors.BLUE}[H₀M]{Colors.NC} Tests: {cand['test_pass']}/{cand['test_total']} passed ({success_rate:.2%})")
     print(f"{Colors.BLUE}[H₀M]{Colors.NC} SVC: {svc:.2f}")
-
+    
     # Color-code outcome
     if outcome == "KEEP":
         print(f"{Colors.GREEN}✅ Outcome: KEEP{Colors.NC} (deploy, strengthen, scale)")
@@ -166,12 +160,11 @@ def run_experiment(candidate_name: str, demo: bool = False) -> Dict:
         print(f"{Colors.YELLOW}⚠️  Outcome: INTEGRATE{Colors.NC} (adapt, test, merge)")
     else:
         print(f"{Colors.RED}❌ Outcome: OMIT{Colors.NC} (prune, document)")
-
+    
     print(f"{Colors.BLUE}[H₀M]{Colors.NC} Outcome saved: {outcome_file.name}")
     print("")
-
+    
     return metadata
-
 
 def run_demo():
     """Run complete H₀M demo with all phases"""
@@ -183,7 +176,7 @@ def run_demo():
     print("Metaphor: Neural network training (test many, keep what works)")
     print("Goal: Exponential pace with ZERO regression")
     print("")
-
+    
     # PHASE 1: GENERATE
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("PHASE 1: GENERATE Candidates")
@@ -194,18 +187,18 @@ def run_demo():
         print(f"  {i}. {name:8} - {info['desc']}")
     print("")
     time.sleep(1)
-
+    
     # PHASE 2: TEST
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("PHASE 2: TEST Candidates (Parallel Execution)")
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("")
-
+    
     results = []
     for candidate in CANDIDATES.keys():
         result = run_experiment(candidate, demo=True)
         results.append(result)
-
+    
     # PHASE 3: OUTCOME
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("PHASE 3: OUTCOME (SVC Scoring & Decision)")
@@ -216,16 +209,16 @@ def run_demo():
     print("  0.40-0.69: INTEGRATE (adapt, test, merge)")
     print("  < 0.40: OMIT (prune, document)")
     print("")
-
+    
     keeps = []
     integrates = []
     omits = []
-
-    for r in sorted(results, key=lambda x: x["svc_score"], reverse=True):
-        outcome = r["outcome"]
-        svc = r["svc_score"]
-        name = r["candidate"]
-
+    
+    for r in sorted(results, key=lambda x: x['svc_score'], reverse=True):
+        outcome = r['outcome']
+        svc = r['svc_score']
+        name = r['candidate']
+        
         if outcome == "KEEP":
             print(f"  {Colors.GREEN}✅ {name}: SVC={svc:.2f} → KEEP{Colors.NC}")
             keeps.append(name)
@@ -235,33 +228,33 @@ def run_demo():
         else:
             print(f"  {Colors.RED}❌ {name}: SVC={svc:.2f} → OMIT{Colors.NC}")
             omits.append(name)
-
+    
     print("")
-
+    
     # PHASE 4: LEARN
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("PHASE 4: LEARN (Deploy Decisions)")
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("")
-
+    
     if keeps:
         print(f"{Colors.GREEN}✅ DEPLOY to Production:{Colors.NC}")
         for k in keeps:
             print(f"   → {k} (deploy immediately, strengthen, scale)")
         print("")
-
+    
     if integrates:
         print(f"{Colors.YELLOW}⚠️  INTEGRATE with Refinement:{Colors.NC}")
         for i in integrates:
             print(f"   → {i} (adapt parameters, retest, merge carefully)")
         print("")
-
+    
     if omits:
         print(f"{Colors.RED}❌ PRUNE Anti-Patterns:{Colors.NC}")
         for o in omits:
             print(f"   → {o} (document lessons, try different approach)")
         print("")
-
+    
     # Post to bus
     bus_msg = {
         "from": "H0M_FRAMEWORK",
@@ -275,16 +268,20 @@ def run_demo():
             "action": "EXPERIMENT_CYCLE_COMPLETE",
             "framework": "GENERATE → TEST → OUTCOME → LEARN",
             "candidates_tested": 5,
-            "outcomes": {"KEEP": keeps, "INTEGRATE": integrates, "OMIT": omits},
-            "svc_scores": {r["candidate"]: r["svc_score"] for r in results},
+            "outcomes": {
+                "KEEP": keeps,
+                "INTEGRATE": integrates,
+                "OMIT": omits
+            },
+            "svc_scores": {r['candidate']: r['svc_score'] for r in results},
             "zero_regression": "AUTO_ROLLBACK enabled",
-            "status": "DEMO_COMPLETE",
-        },
+            "status": "DEMO_COMPLETE"
+        }
     }
-
+    
     with open(BUS_FILE, "a") as f:
         f.write(json.dumps(bus_msg, ensure_ascii=False) + "\n")
-
+    
     # Final summary
     print("═══════════════════════════════════════════════════════════════════")
     print(f"{Colors.BOLD}H₀M FRAMEWORK: READY FOR PRODUCTION{Colors.NC}")
@@ -323,19 +320,18 @@ def run_demo():
     print(f"{Colors.GREEN}Status: Ready for exponential pace with 0% regression! 🚀{Colors.NC}")
     print("")
 
-
 def main():
     parser = argparse.ArgumentParser(description="H₀M Rapid Experimentation Framework")
     parser.add_argument("--candidate", choices=list(CANDIDATES.keys()), help="Run single candidate")
     parser.add_argument("--all", action="store_true", help="Run all candidates")
     parser.add_argument("--demo", action="store_true", help="Run complete demo")
     parser.add_argument("--parallel", type=int, default=3, help="Max parallel experiments")
-
+    
     args = parser.parse_args()
-
+    
     # Create directories
     OUTCOME_DIR.mkdir(parents=True, exist_ok=True)
-
+    
     if args.demo or (not args.candidate and not args.all):
         # Run demo
         run_demo()
@@ -347,9 +343,9 @@ def main():
         print(f"{Colors.BLUE}[H₀M]{Colors.NC} Running all candidates...")
         for candidate in CANDIDATES.keys():
             run_experiment(candidate, demo=True)
-
+    
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
+

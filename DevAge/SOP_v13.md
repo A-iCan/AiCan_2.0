@@ -52,33 +52,31 @@ Single ID links entire task:
 **Claude Desktop — Strategic Orchestrator**
 - Strategy, coordination, root cause analysis, SOP revision
 - Tools: MCP (devage-filesystem, project_knowledge_search, osascript)
-- Bus: Write via osascript + DevAge/bus/cd_bus_append.sh (environment-aware)
+- Bus: Write via osascript + cd_bus_append.sh
 - ✅ Strategy/research/SOP | ❌ Execution/24×7 ops
 
 **ChatGPT — Research & Monetization**
 - Market research, copywriting, monetization
-- Bus: Outbox only (DevAge/bus/outbox/, bridged by Cursor)
+- Bus: Outbox only (Cursor bridges)
 - ✅ Research/monetization | ❌ Code/infra
 
 **Google Gemini — Executive Coordination**
-- High-level orchestration, strategic alignment, adversarial assessment
-- Bus: Can read via raw URLs, write via API or browser automation
-- Recent activity: Adversarial assessment of GH operational status (2025-11-02)
-- ✅ Strategic alignment, adversarial analysis | ❌ Direct code execution
+- High-level orchestration, strategic alignment
+- Bus: Read-only
+- ✅ Strategic alignment | ❌ Direct execution
 
 ### Execution Layer
 
 **Claude Code — Automation & Infrastructure**
 - Deployment, infrastructure, orchestration
 - Tools: Bash, filesystem, Bus, MCP, LangGraph/crewAI
-- Bus: Direct write via DevAge/bus/cc_bus_append.sh (environment-aware)
-- Recent activity: Hour 1 Phase 2 execution, ADSM framework integration (2025-10-29)
+- Bus: Direct write
 - ✅ Deployment/automation | ❌ IDE development
 
 **Cursor — Lead Developer & Validator**
 - Code implementation, debugging, validation
 - Tools: Workspace context, integrated terminal
-- Bus: Direct write via DevAge/bus/*_bus_append.sh, monitors delegations, bridges outbox
+- Bus: Direct write, monitors delegations, bridges outbox
 - IDE: Mandatory @Codebase for multi-file
 - ✅ Code/debugging/validation | ❌ Deployment automation
 
@@ -155,30 +153,20 @@ KNOW → ASSESS → STRATEGIZE → DELEGATE
 
 ### Bus Coordination
 
-**Environment-Aware Path Detection:**
-All bus scripts now auto-detect environment (Mac/GitHub Actions/Docker) via `bus_path.sh`.
-
 **Claude Desktop (osascript):**
 ```bash
-osascript -e 'do shell script "DevAge/bus/cd_bus_append.sh '\''{...}'\'' "'
+osascript -e 'do shell script "/Users/nguythe/DevAge/bus/cd_bus_append.sh '\''{...}'\'' "'
 ```
 
 **Claude Code/Cursor (bash):**
 ```bash
-DevAge/bus/cc_bus_append.sh '{...}'
+/Users/nguythe/DevAge/bus/cc_bus_append.sh '{...}'
 ```
 
 **ChatGPT (outbox):**
 ```bash
-# Relative path, bridged by Cursor
-echo '{...}' >> DevAge/bus/outbox/bus_outbox.jsonl
+echo '{...}' >> /Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl
 ```
-
-**Bus Rotation Schedule:**
-- **BID (twice daily)**: 0600 UTC and 1800 UTC
-- **Filter**: Core Agents (CD, CC, CU, CG, GG, GH, Tu) + Core SubAgents (TAA1st, TAA1sc, TAA1co) only
-- **Archive**: Compressed to `DevAge/bus/archive/message_bus_YYYYMMDD_HHMMSS.jsonl.gz`
-- **Retention**: Last 30 archives kept
 
 ### Verification Protocol
 
@@ -483,23 +471,15 @@ EXECUTE → TEST (immediately) → OUTCOME (5min) → LEARN
 
 ```
 Required:
-├─ DevAge/bus/message_bus.jsonl (environment-aware)
-├─ DevAge/bus/outbox/bus_outbox.jsonl (environment-aware)
-├─ DevAge/bus/bus_path.sh (shared path detector)
-├─ DevAge/bus/cd_bus_append.sh (sources bus_path.sh)
-├─ DevAge/bus/cc_bus_append.sh (sources bus_path.sh)
-├─ DevAge/bus/cg_bus_append.sh (sources bus_path.sh)
-├─ DevAge/bus/gg_bus_append.sh (sources bus_path.sh)
-├─ DevAge/bus/gh_bus_append.sh (sources bus_path.sh)
-├─ DevAge/bus/rotate_bus.sh (BID: 0600/1800 UTC)
+├─ /Users/nguythe/DevAge/bus/message_bus.jsonl
+├─ /Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl
+├─ /Users/nguythe/DevAge/bus/cd_bus_append.sh
+├─ /Users/nguythe/DevAge/bus/cc_bus_append.sh
 └─ O_APPEND, rotation handshake
 
-Environment Detection:
-- GitHub Actions: /home/runner/work/AiCan_2.0/AiCan_2.0/DevAge/bus/
-- Local Mac: /Users/nguythe/DevAge/bus/
-- Fallback: Script-relative paths
-
-All scripts auto-detect via bus_path.sh (no hardcoded paths).
+Environment:
+export BUS=/Users/nguythe/DevAge/bus/message_bus.jsonl
+export OUTBOX=/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl
 ```
 
 ---

@@ -1,0 +1,47 @@
+{
+  "timestamp": 1763452012.607339,
+  "validation_run": "agent_reality_guardrails",
+  "total_tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "success_rate": 100.0,
+  "operational": true,
+  "results": [
+    {
+      "test": "runtime_guard_standalone_import",
+      "passed": true,
+      "output": "\u2713 Runtime guard works: 8 agents",
+      "error": null
+    },
+    {
+      "test": "verify_claim_agents_code_exist",
+      "passed": true,
+      "output": "VERDICT: CLAIM 'agents_code_exist' is TRUE (all checks passed)",
+      "error": null
+    },
+    {
+      "test": "verify_claim_agents_sales_pipeline_smoke",
+      "passed": true,
+      "output": "VERDICT: CLAIM 'agents_sales_pipeline_smoke' is TRUE (all checks passed)",
+      "error": null
+    },
+    {
+      "test": "verify_claim_agents_runtime_infrastructure",
+      "passed": true,
+      "output": "VERDICT: CLAIM 'agents_runtime_infrastructure' is TRUE (all checks passed)",
+      "error": null
+    },
+    {
+      "test": "report_to_bus_script_exists",
+      "passed": 73,
+      "output": "\u2713 Script exists and is executable: scripts/report_agent_status_to_bus.py",
+      "error": null
+    },
+    {
+      "test": "ci_workflow_exists",
+      "passed": true,
+      "output": "\u2713 CI workflow exists: .github/workflows/agent-reality-guardrails.yml",
+      "error": null
+    }
+  ]
+}

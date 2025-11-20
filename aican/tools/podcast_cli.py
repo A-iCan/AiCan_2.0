@@ -69,7 +69,7 @@ def generate_podcast(
         target_lufs=target_lufs,
         create_submission_guide=submission_guide,
         feed_url=feed_url,
-        contact_email=contact_email,
+        contact_email=contact_email
     )
 
     params["production_config"] = production_config.__dict__
@@ -186,9 +186,7 @@ def generate_podcast(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Generate AI Daily podcast episode with production capabilities"
-    )
+    parser = argparse.ArgumentParser(description="Generate AI Daily podcast episode with production capabilities")
     parser.add_argument("--topic", default="AI and healthcare")
     parser.add_argument(
         "--persist", action="store_true", help="Persist feed files (feed.xml, feed.json)"
@@ -208,24 +206,14 @@ def main() -> None:
     parser.add_argument("--tts", action="store_true", help="Use local TTS for audio if available")
 
     # New production arguments
-    parser.add_argument(
-        "--elevenlabs", action="store_true", help="Use ElevenLabs TTS for high-quality audio"
-    )
-    parser.add_argument(
-        "--elevenlabs-api-key", help="ElevenLabs API key (or use ELEVENLABS_API_KEY env var)"
-    )
+    parser.add_argument("--elevenlabs", action="store_true", help="Use ElevenLabs TTS for high-quality audio")
+    parser.add_argument("--elevenlabs-api-key", help="ElevenLabs API key (or use ELEVENLABS_API_KEY env var)")
     parser.add_argument("--voice-id", help="ElevenLabs voice ID (uses default if not provided)")
-    parser.add_argument(
-        "--artwork", action="store_true", help="Generate podcast cover art and episode thumbnails"
-    )
-    parser.add_argument(
-        "--submission-guide", action="store_true", help="Create platform submission guide"
-    )
+    parser.add_argument("--artwork", action="store_true", help="Generate podcast cover art and episode thumbnails")
+    parser.add_argument("--submission-guide", action="store_true", help="Create platform submission guide")
     parser.add_argument("--feed-url", help="RSS feed URL for submission guide")
     parser.add_argument("--contact-email", help="Contact email for platform verification")
-    parser.add_argument(
-        "--target-lufs", type=float, default=-16.0, help="Target LUFS for audio normalization"
-    )
+    parser.add_argument("--target-lufs", type=float, default=-16.0, help="Target LUFS for audio normalization")
 
     args = parser.parse_args()
 

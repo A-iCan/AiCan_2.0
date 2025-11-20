@@ -1,0 +1,19 @@
+{
+  "experiment_id": "MP-2025-11-20-final-baseline-n5",
+  "date": "2025-11-20",
+  "type": "baseline_audit",
+  "methodology": "Multi-Run Median Protocol (N=5)",
+  "target_url": "https://mergeproof-landing-b2kgttvo6q-uc.a.run.app/",
+  "repo_name": "mergeproof_landing_real_v1",
+  "status": "complete",
+  "raw_data_path": "DevAge/mergeproof_evals/",
+  "summary": {
+    "performance_median": 100,
+    "accessibility_median": 94.0,
+    "best_practices_median": 96.0,
+    "seo_median": 100,
+    "n_runs": 5,
+    "timestamp_range": "1763600534-1763600605"
+  },
+  "notes": "Final baseline audit using Multi-Run Median Protocol. Real measured data replaces all synthetic claims."
+}

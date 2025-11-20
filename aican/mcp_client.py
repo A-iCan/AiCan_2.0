@@ -13,7 +13,7 @@ Usage:
     Instead of:
         from anthropic import Anthropic
         client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-
+    
     Use:
         from aican.mcp_client import get_anthropic_client
         client = get_anthropic_client()  # Budget-controlled MCP routing
@@ -26,9 +26,7 @@ import json
 # Import standard library logging before local imports to avoid name collision
 import logging
 import os
-import sys
 import threading
-import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -92,9 +90,9 @@ class BudgetTracker:
             log_dir.mkdir(parents=True, exist_ok=True)
 
             handler = logging.FileHandler(log_dir / f"api_usage_{datetime.now():%Y%m%d}.log")
-            handler.setFormatter(
-                logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-            )
+            handler.setFormatter(logging.Formatter(
+                '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+            ))
             logger.addHandler(handler)
             logger.setLevel(logging.INFO)
 
@@ -135,7 +133,7 @@ class BudgetTracker:
     def check_budget(self, estimated_tokens: int = 4000) -> tuple[bool, str]:
         """
         Check if request is within budget
-
+        
         Returns:
             (allowed, reason) - allowed is True if request can proceed
         """
@@ -146,23 +144,17 @@ class BudgetTracker:
             estimated_cost = self.calculate_cost(
                 "claude-3-5-sonnet-20241022",
                 estimated_tokens // 2,  # Assume 50/50 split
-                estimated_tokens // 2,
+                estimated_tokens // 2
             )
 
             # Check hourly limit
             if self.config.enable_hard_limits:
                 if self.hourly_usage.total_cost_usd + estimated_cost > self.config.hourly_limit_usd:
-                    return (
-                        False,
-                        f"Hourly budget limit reached: ${self.hourly_usage.total_cost_usd:.2f} / ${self.config.hourly_limit_usd:.2f}",
-                    )
+                    return False, f"Hourly budget limit reached: ${self.hourly_usage.total_cost_usd:.2f} / ${self.config.hourly_limit_usd:.2f}"
 
                 # Check daily limit
                 if self.daily_usage.total_cost_usd + estimated_cost > self.config.daily_limit_usd:
-                    return (
-                        False,
-                        f"Daily budget limit reached: ${self.daily_usage.total_cost_usd:.2f} / ${self.config.daily_limit_usd:.2f}",
-                    )
+                    return False, f"Daily budget limit reached: ${self.daily_usage.total_cost_usd:.2f} / ${self.config.daily_limit_usd:.2f}"
 
             # Check warning threshold
             hourly_pct = self.hourly_usage.total_cost_usd / self.config.hourly_limit_usd
@@ -259,7 +251,7 @@ class BudgetControlledAnthropicClient:
     def __init__(self, api_key: Optional[str] = None, budget_config: Optional[BudgetConfig] = None):
         """
         Initialize budget-controlled Anthropic client
-
+        
         Args:
             api_key: Anthropic API key (defaults to ANTHROPIC_API_KEY env var)
             budget_config: Budget configuration (defaults to conservative limits)
@@ -280,13 +272,13 @@ class BudgetControlledAnthropicClient:
         if not self._client_initialized:
             try:
                 from anthropic import Anthropic
-
                 self._client = Anthropic(api_key=self.api_key)
                 self._client_initialized = True
                 logger.info("Anthropic client initialized with budget controls")
             except ImportError:
                 logger.error(
-                    "anthropic package not installed. " "Install with: pip install anthropic"
+                    "anthropic package not installed. "
+                    "Install with: pip install anthropic"
                 )
                 raise
         return self._client
@@ -315,7 +307,7 @@ class BudgetControlledMessages:
     def create(self, **kwargs):
         """
         Create a message with budget controls
-
+        
         All standard Anthropic API parameters are supported.
         Budget checks happen before the API call.
         """
@@ -373,19 +365,19 @@ _global_lock = threading.Lock()
 def get_anthropic_client(
     api_key: Optional[str] = None,
     budget_config: Optional[BudgetConfig] = None,
-    force_new: bool = False,
+    force_new: bool = False
 ) -> BudgetControlledAnthropicClient:
     """
     Get budget-controlled Anthropic client (singleton by default)
-
+    
     Args:
         api_key: Anthropic API key (defaults to ANTHROPIC_API_KEY env var)
         budget_config: Budget configuration (defaults to conservative limits)
         force_new: Force creation of new client instead of using singleton
-
+    
     Returns:
         BudgetControlledAnthropicClient instance
-
+    
     Example:
         # Basic usage
         client = get_anthropic_client()
@@ -394,10 +386,10 @@ def get_anthropic_client(
             max_tokens=1024,
             messages=[{"role": "user", "content": "Hello!"}]
         )
-
+        
         # With custom budget
         from aican.mcp_client import get_anthropic_client, BudgetConfig
-
+        
         budget = BudgetConfig(
             daily_limit_usd=50.0,
             hourly_limit_usd=10.0
@@ -410,7 +402,8 @@ def get_anthropic_client(
         with _global_lock:
             if force_new or _global_client is None:
                 _global_client = BudgetControlledAnthropicClient(
-                    api_key=api_key, budget_config=budget_config
+                    api_key=api_key,
+                    budget_config=budget_config
                 )
 
     return _global_client
@@ -433,7 +426,7 @@ def reset_budgets():
 def create_anthropic_client(api_key: Optional[str] = None) -> BudgetControlledAnthropicClient:
     """
     Create Anthropic client with default budget controls
-
+    
     This is an alias for get_anthropic_client() for backward compatibility
     """
     return get_anthropic_client(api_key=api_key)

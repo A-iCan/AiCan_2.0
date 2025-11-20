@@ -5,25 +5,17 @@ Unifies functionality from multiple code generation agents for maximum efficienc
 """
 
 import ast
-import asyncio
 import logging
-import time
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from datetime import datetime
 from enum import Enum
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Union
+from typing import Any, Dict, List, Optional
 
 from aican.agents.base import AgentContext, AgentResponse, BaseAgent, Message
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 logger = logging.getLogger(__name__)
 
-
 class CodeLanguage(Enum):
     """Supported programming languages"""
-
     PYTHON = "python"
     JAVASCRIPT = "javascript"
     TYPESCRIPT = "typescript"
@@ -32,10 +24,8 @@ class CodeLanguage(Enum):
     JAVA = "java"
     CPP = "cpp"
 
-
 class CodeType(Enum):
     """Types of code that can be generated"""
-
     API = "api"
     ALGORITHM = "algorithm"
     CLASS = "class"
@@ -45,11 +35,9 @@ class CodeType(Enum):
     DOCUMENTATION = "documentation"
     CONFIGURATION = "configuration"
 
-
 @dataclass
 class CodeGenerationRequest:
     """Request for code generation"""
-
     description: str
     language: CodeLanguage
     code_type: CodeType
@@ -59,11 +47,9 @@ class CodeGenerationRequest:
     tests_required: bool = True
     documentation_required: bool = True
 
-
 @dataclass
 class CodeAnalysisResult:
     """Result of code analysis"""
-
     complexity_score: float
     quality_score: float
     security_issues: List[str]
@@ -71,11 +57,9 @@ class CodeAnalysisResult:
     suggestions: List[str]
     maintainability_score: float
 
-
 @dataclass
 class GeneratedCode:
     """Generated code with metadata"""
-
     code: str
     language: CodeLanguage
     code_type: CodeType
@@ -84,7 +68,6 @@ class GeneratedCode:
     dependencies: List[str] = None
     analysis: Optional[CodeAnalysisResult] = None
     confidence_score: float = 0.0
-
 
 class CodeAnalyzer:
     """Advanced code analysis system"""
@@ -119,7 +102,7 @@ class CodeAnalyzer:
                 security_issues=security_issues,
                 performance_issues=performance_issues,
                 suggestions=suggestions,
-                maintainability_score=maintainability_score,
+                maintainability_score=maintainability_score
             )
         except SyntaxError:
             return CodeAnalysisResult(
@@ -128,23 +111,23 @@ class CodeAnalyzer:
                 security_issues=["Syntax error in code"],
                 performance_issues=[],
                 suggestions=["Fix syntax errors"],
-                maintainability_score=0.0,
+                maintainability_score=0.0
             )
 
     def _analyze_javascript(self, code: str) -> CodeAnalysisResult:
         """Analyze JavaScript code"""
         # Simplified analysis for JavaScript
-        complexity_score = min(100.0, len(code.split("\n")) * 2)
-        quality_score = 75.0 if "function" in code or "const" in code else 50.0
+        complexity_score = min(100.0, len(code.split('\n')) * 2)
+        quality_score = 75.0 if 'function' in code or 'const' in code else 50.0
 
         security_issues = []
-        if "eval(" in code:
+        if 'eval(' in code:
             security_issues.append("Use of eval() is dangerous")
-        if "innerHTML" in code:
+        if 'innerHTML' in code:
             security_issues.append("innerHTML can lead to XSS vulnerabilities")
 
         performance_issues = []
-        if code.count("for") > 5:
+        if code.count('for') > 5:
             performance_issues.append("Multiple nested loops detected")
 
         return CodeAnalysisResult(
@@ -153,37 +136,37 @@ class CodeAnalyzer:
             security_issues=security_issues,
             performance_issues=performance_issues,
             suggestions=["Consider using modern ES6+ features"],
-            maintainability_score=70.0,
+            maintainability_score=70.0
         )
 
     def _analyze_typescript(self, code: str) -> CodeAnalysisResult:
         """Analyze TypeScript code"""
         # Enhanced analysis for TypeScript
-        has_types = ":" in code and ("string" in code or "number" in code or "boolean" in code)
-        has_interfaces = "interface" in code
+        has_types = ':' in code and ('string' in code or 'number' in code or 'boolean' in code)
+        has_interfaces = 'interface' in code
 
         quality_score = 80.0 if has_types else 60.0
         if has_interfaces:
             quality_score += 10.0
 
         return CodeAnalysisResult(
-            complexity_score=min(80.0, len(code.split("\n")) * 1.5),
+            complexity_score=min(80.0, len(code.split('\n')) * 1.5),
             quality_score=min(100.0, quality_score),
             security_issues=[],
             performance_issues=[],
             suggestions=["Use strict TypeScript settings"] if not has_types else [],
-            maintainability_score=85.0 if has_types else 65.0,
+            maintainability_score=85.0 if has_types else 65.0
         )
 
     def _analyze_generic(self, code: str) -> CodeAnalysisResult:
         """Generic code analysis fallback"""
         return CodeAnalysisResult(
-            complexity_score=len(code.split("\n")),
+            complexity_score=len(code.split('\n')),
             quality_score=50.0,
             security_issues=[],
             performance_issues=[],
             suggestions=["Language-specific analysis not available"],
-            maintainability_score=50.0,
+            maintainability_score=50.0
         )
 
     def _calculate_complexity(self, tree: ast.AST) -> float:
@@ -201,7 +184,7 @@ class CodeAnalyzer:
         score = 100.0
 
         # Deduct for long lines
-        lines = code.split("\n")
+        lines = code.split('\n')
         long_lines = sum(1 for line in lines if len(line) > 100)
         score -= long_lines * 2
 
@@ -211,7 +194,7 @@ class CodeAnalyzer:
         score -= undocumented * 5
 
         # Bonus for type hints
-        if any("typing" in line for line in lines):
+        if any('typing' in line for line in lines):
             score += 10
 
         return max(0.0, min(100.0, score))
@@ -221,11 +204,11 @@ class CodeAnalyzer:
         issues = []
 
         dangerous_patterns = [
-            ("exec(", "Use of exec() is dangerous"),
-            ("eval(", "Use of eval() is dangerous"),
-            ("__import__(", "Dynamic imports can be dangerous"),
-            ("input(", "Consider validating user input"),
-            ("pickle.load", "Pickle deserialization can be unsafe"),
+            ('exec(', 'Use of exec() is dangerous'),
+            ('eval(', 'Use of eval() is dangerous'),
+            ('__import__(', 'Dynamic imports can be dangerous'),
+            ('input(', 'Consider validating user input'),
+            ('pickle.load', 'Pickle deserialization can be unsafe'),
         ]
 
         for pattern, message in dangerous_patterns:
@@ -239,13 +222,13 @@ class CodeAnalyzer:
         issues = []
 
         # Check for nested loops
-        for_count = code.count("for ")
-        while_count = code.count("while ")
+        for_count = code.count('for ')
+        while_count = code.count('while ')
         if for_count + while_count > 3:
             issues.append("Multiple loops detected - consider optimization")
 
         # Check for repeated operations
-        if code.count("append(") > 10:
+        if code.count('append(') > 10:
             issues.append("Many list appends - consider list comprehension or preallocated list")
 
         return issues
@@ -256,7 +239,7 @@ class CodeAnalyzer:
 
         # Suggest type hints
         functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-        if functions and not any("typing" in code or "->" in code):
+        if functions and not any('typing' in code or '->' in code):
             suggestions.append("Add type hints for better code documentation")
 
         # Suggest docstrings
@@ -282,13 +265,12 @@ class CodeAnalyzer:
                 score -= 5
 
         # Bonus for good practices
-        if "logging" in code:
+        if 'logging' in code:
             score += 5
-        if "typing" in code:
+        if 'typing' in code:
             score += 10
 
         return max(0.0, min(100.0, score))
-
 
 class CodeGenerator:
     """Advanced code generation system"""
@@ -377,7 +359,7 @@ if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
 '''
 
-        tests = """import pytest
+        tests = '''import pytest
 from fastapi.testclient import TestClient
 from main import app
 
@@ -393,9 +375,9 @@ def test_process_request():
     response = client.post("/process", json=test_data)
     assert response.status_code == 200
     assert response.json()["success"] is True
-"""
+'''
 
-        documentation = f"""# {request.description}
+        documentation = f'''# {request.description}
 
 ## API Documentation
 
@@ -420,7 +402,7 @@ data = {{"data": {{"key": "value"}}}}
 response = requests.post("http://localhost:8000/process", json=data)
 print(response.json())
 ```
-"""
+'''
 
         return GeneratedCode(
             code=code,
@@ -429,7 +411,7 @@ print(response.json())
             tests=tests if request.tests_required else None,
             documentation=documentation if request.documentation_required else None,
             dependencies=["fastapi", "pydantic", "uvicorn"],
-            confidence_score=0.9,
+            confidence_score=0.9
         )
 
     def _generate_python_class(self, request: CodeGenerationRequest) -> GeneratedCode:
@@ -536,7 +518,7 @@ class {class_name}:
         self._initialized = False
 '''
 
-        tests = f"""import pytest
+        tests = f'''import pytest
 from unittest.mock import AsyncMock, MagicMock
 from {class_name.lower()} import {class_name}, {class_name}Config
 
@@ -559,7 +541,7 @@ def test_{class_name.lower()}_status():
     status = instance.get_status()
     assert "initialized" in status
     assert "config" in status
-"""
+'''
 
         return GeneratedCode(
             code=code,
@@ -568,7 +550,7 @@ def test_{class_name.lower()}_status():
             tests=tests if request.tests_required else None,
             documentation=f"# {class_name}\n\n{request.description}\n\nA production-ready class implementation.",
             dependencies=["dataclasses", "typing", "logging"],
-            confidence_score=0.85,
+            confidence_score=0.85
         )
 
     def _generate_python_function(self, request: CodeGenerationRequest) -> GeneratedCode:
@@ -650,7 +632,7 @@ def _process_list_data(data: List[Any], options: Dict[str, Any]) -> Dict[str, An
     }}
 '''
 
-        tests = f"""import pytest
+        tests = f'''import pytest
 from {function_name} import {function_name}
 
 def test_{function_name}_with_dict():
@@ -674,7 +656,7 @@ def test_{function_name}_with_none():
 def test_{function_name}_with_invalid_type():
     with pytest.raises(TypeError):
         {function_name}("invalid")
-"""
+'''
 
         return GeneratedCode(
             code=code,
@@ -683,7 +665,7 @@ def test_{function_name}_with_invalid_type():
             tests=tests if request.tests_required else None,
             documentation=f"# {function_name}\n\n{request.description}",
             dependencies=["typing", "logging"],
-            confidence_score=0.88,
+            confidence_score=0.88
         )
 
     def _generate_python_test(self, request: CodeGenerationRequest) -> GeneratedCode:
@@ -771,7 +753,7 @@ def test_with_fixture(sample_data):
             tests=None,  # This is already a test
             documentation=f"# Test Suite for {test_name}\n\n{request.description}",
             dependencies=["pytest", "asyncio", "unittest.mock"],
-            confidence_score=0.92,
+            confidence_score=0.92
         )
 
     def _generate_python_generic(self, request: CodeGenerationRequest) -> GeneratedCode:
@@ -811,12 +793,12 @@ if __name__ == "__main__":
             tests='import pytest\nfrom main import main\n\ndef test_main():\n    result = main()\n    assert result["status"] == "completed"',
             documentation=f"# Generic Implementation\n\n{request.description}",
             dependencies=["logging", "typing"],
-            confidence_score=0.7,
+            confidence_score=0.7
         )
 
     def _generate_javascript(self, request: CodeGenerationRequest) -> GeneratedCode:
         """Generate JavaScript code"""
-        code = f"""/**
+        code = f'''/**
  * {request.description}
  */
 
@@ -853,9 +835,9 @@ class GeneratedClass {{
 }}
 
 module.exports = GeneratedClass;
-"""
+'''
 
-        tests = f"""const GeneratedClass = require('./main');
+        tests = f'''const GeneratedClass = require('./main');
 
 describe('GeneratedClass', () => {{
     let instance;
@@ -880,7 +862,7 @@ describe('GeneratedClass', () => {{
         await expect(instance.process(null)).rejects.toThrow('Data is required');
     }});
 }});
-"""
+'''
 
         return GeneratedCode(
             code=code,
@@ -889,12 +871,12 @@ describe('GeneratedClass', () => {{
             tests=tests if request.tests_required else None,
             documentation=f"# {request.description}\n\nJavaScript implementation with async support.",
             dependencies=[],
-            confidence_score=0.8,
+            confidence_score=0.8
         )
 
     def _generate_typescript(self, request: CodeGenerationRequest) -> GeneratedCode:
         """Generate TypeScript code"""
-        code = f"""/**
+        code = f'''/**
  * {request.description}
  */
 
@@ -952,21 +934,21 @@ class GeneratedClass {{
 }}
 
 export default GeneratedClass;
-"""
+'''
 
         return GeneratedCode(
             code=code,
             language=request.language,
             code_type=request.code_type,
-            tests="// TypeScript tests would go here",
+            tests='// TypeScript tests would go here',
             documentation=f"# {request.description}\n\nTypeScript implementation with full type safety.",
             dependencies=[],
-            confidence_score=0.85,
+            confidence_score=0.85
         )
 
     def _generate_generic(self, request: CodeGenerationRequest) -> GeneratedCode:
         """Generic code generation fallback"""
-        code = f"""/*
+        code = f'''/*
  * {request.description}
  * Generated code for {request.language.value}
  */
@@ -974,10 +956,13 @@ export default GeneratedClass;
 // Implementation would go here
 // Language: {request.language.value}
 // Type: {request.code_type.value}
-"""
+'''
 
         return GeneratedCode(
-            code=code, language=request.language, code_type=request.code_type, confidence_score=0.5
+            code=code,
+            language=request.language,
+            code_type=request.code_type,
+            confidence_score=0.5
         )
 
     def _extract_class_name(self, description: str) -> str:
@@ -985,38 +970,37 @@ export default GeneratedClass;
         # Simple extraction logic
         words = description.split()
         for word in words:
-            if word.endswith("er") or word.endswith("or") or "class" in word.lower():
-                return word.replace("class", "").replace("Class", "").title() + "Processor"
-        return "GeneratedClass"
+            if word.endswith('er') or word.endswith('or') or 'class' in word.lower():
+                return word.replace('class', '').replace('Class', '').title() + 'Processor'
+        return 'GeneratedClass'
 
     def _extract_function_name(self, description: str) -> str:
         """Extract function name from description"""
         # Simple extraction logic
         words = description.lower().split()
-        action_words = ["process", "analyze", "generate", "create", "build", "handle"]
+        action_words = ['process', 'analyze', 'generate', 'create', 'build', 'handle']
 
         for word in words:
             if word in action_words:
                 return f"{word}_data"
 
-        return "process_data"
+        return 'process_data'
 
     def _extract_test_name(self, description: str) -> str:
         """Extract test name from description"""
         words = description.split()
         for word in words:
-            if any(term in word.lower() for term in ["test", "spec", "check"]):
-                return word.title().replace("test", "").replace("Test", "")
-        return "GeneratedTest"
-
+            if any(term in word.lower() for term in ['test', 'spec', 'check']):
+                return word.title().replace('test', '').replace('Test', '')
+        return 'GeneratedTest'
 
 class ConsolidatedCodeAgent(BaseAgent):
     """
     Consolidated Code Generation Agent
-
+    
     Combines functionality from:
     - enhanced_production_code_agent
-    - production_code_agent
+    - production_code_agent  
     - simple_code_agent
     - code_agent_expert
     """
@@ -1035,8 +1019,8 @@ class ConsolidatedCodeAgent(BaseAgent):
                 "security_analysis",
                 "performance_analysis",
                 "refactoring",
-                "multi_language_support",
-            ],
+                "multi_language_support"
+            ]
         )
 
         self.code_analyzer = CodeAnalyzer()
@@ -1045,7 +1029,7 @@ class ConsolidatedCodeAgent(BaseAgent):
             "requests_processed": 0,
             "code_generated_lines": 0,
             "languages_supported": len(CodeLanguage),
-            "average_confidence": 0.0,
+            "average_confidence": 0.0
         }
 
     async def execute(
@@ -1065,23 +1049,27 @@ class ConsolidatedCodeAgent(BaseAgent):
             # Analyze generated code
             if generated_code.code:
                 analysis = self.code_analyzer.analyze_code(
-                    generated_code.code, generated_code.language
+                    generated_code.code,
+                    generated_code.language
                 )
                 generated_code.analysis = analysis
 
             # Update metrics
             self.metrics["requests_processed"] += 1
-            self.metrics["code_generated_lines"] += len(generated_code.code.split("\n"))
+            self.metrics["code_generated_lines"] += len(generated_code.code.split('\n'))
             self.metrics["average_confidence"] = (
-                self.metrics["average_confidence"] * (self.metrics["requests_processed"] - 1)
-                + generated_code.confidence_score
-            ) / self.metrics["requests_processed"]
+                (self.metrics["average_confidence"] * (self.metrics["requests_processed"] - 1) +
+                 generated_code.confidence_score) / self.metrics["requests_processed"]
+            )
 
             # Create response
             response_content = self._format_response(generated_code)
 
             return AgentResponse(
-                message=Message(content=response_content, role="assistant"),
+                message=Message(
+                    content=response_content,
+                    role="assistant"
+                ),
                 completed=True,
                 metadata={
                     "code_type": generated_code.code_type.value,
@@ -1089,18 +1077,19 @@ class ConsolidatedCodeAgent(BaseAgent):
                     "confidence_score": generated_code.confidence_score,
                     "has_tests": generated_code.tests is not None,
                     "has_docs": generated_code.documentation is not None,
-                    "analysis": (
-                        generated_code.analysis.__dict__ if generated_code.analysis else None
-                    ),
-                },
+                    "analysis": generated_code.analysis.__dict__ if generated_code.analysis else None
+                }
             )
 
         except Exception as e:
             logger.error(f"Code generation failed: {e}")
             return AgentResponse(
-                message=Message(content=f"Code generation failed: {str(e)}", role="assistant"),
+                message=Message(
+                    content=f"Code generation failed: {str(e)}",
+                    role="assistant"
+                ),
                 completed=True,
-                metadata={"error": str(e)},
+                metadata={"error": str(e)}
             )
 
     def validate_input(
@@ -1116,16 +1105,8 @@ class ConsolidatedCodeAgent(BaseAgent):
 
         # Must contain some indication of what to generate
         required_keywords = [
-            "generate",
-            "create",
-            "build",
-            "write",
-            "implement",
-            "code",
-            "function",
-            "class",
-            "api",
-            "test",
+            "generate", "create", "build", "write", "implement",
+            "code", "function", "class", "api", "test"
         ]
 
         return any(keyword in content.lower() for keyword in required_keywords)
@@ -1170,12 +1151,12 @@ class ConsolidatedCodeAgent(BaseAgent):
         if "requirements:" in content.lower():
             # Extract requirements section
             req_section = content.lower().split("requirements:")[1].split("constraints:")[0]
-            requirements = [r.strip() for r in req_section.split("\n") if r.strip()]
+            requirements = [r.strip() for r in req_section.split('\n') if r.strip()]
 
         if "constraints:" in content.lower():
             # Extract constraints section
             const_section = content.lower().split("constraints:")[1]
-            constraints = [c.strip() for c in const_section.split("\n") if c.strip()]
+            constraints = [c.strip() for c in const_section.split('\n') if c.strip()]
 
         # Determine if tests and docs are needed
         tests_required = "test" in content.lower() or "testing" in content.lower()
@@ -1188,7 +1169,7 @@ class ConsolidatedCodeAgent(BaseAgent):
             requirements=requirements,
             constraints=constraints,
             tests_required=tests_required,
-            documentation_required=docs_required,
+            documentation_required=docs_required
         )
 
     def _format_response(self, generated_code: GeneratedCode) -> str:
@@ -1256,15 +1237,13 @@ class ConsolidatedCodeAgent(BaseAgent):
         return {
             **self.metrics,
             "supported_languages": [lang.value for lang in CodeLanguage],
-            "supported_code_types": [ct.value for ct in CodeType],
+            "supported_code_types": [ct.value for ct in CodeType]
         }
-
 
 # Factory function for creating the consolidated agent
 def create_consolidated_code_agent() -> ConsolidatedCodeAgent:
     """Create a new instance of the consolidated code agent"""
     return ConsolidatedCodeAgent()
-
 
 if __name__ == "__main__":
     # Example usage

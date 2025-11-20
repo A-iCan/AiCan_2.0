@@ -9,7 +9,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 from urllib.parse import urlparse
 
 
@@ -30,7 +30,7 @@ class PlatformSubmissionManager:
 
     def validate_email(self) -> bool:
         """Validate email format."""
-        pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
         return bool(re.match(pattern, self.contact_email))
 
     def get_apple_podcasts_requirements(self) -> Dict[str, Any]:
@@ -47,25 +47,25 @@ class PlatformSubmissionManager:
                         "<itunes:category>",
                         "<itunes:image>",
                         "<itunes:owner>",
-                        "<itunes:explicit>",
-                    ],
+                        "<itunes:explicit>"
+                    ]
                 },
                 "artwork": {
                     "format": "PNG or JPEG",
                     "size": "1400x1400 to 3000x3000 pixels",
                     "aspect_ratio": "1:1 (square)",
-                    "color_space": "RGB",
+                    "color_space": "RGB"
                 },
                 "audio": {
                     "format": "MP3, M4A, or WAV",
                     "max_file_size": "250 MB per episode",
-                    "recommended_bitrate": "128-192 kbps for MP3",
+                    "recommended_bitrate": "128-192 kbps for MP3"
                 },
                 "content": {
                     "minimum_episodes": 1,
                     "language": "Must be specified in RSS feed",
-                    "explicit_content": "Must be properly tagged",
-                },
+                    "explicit_content": "Must be properly tagged"
+                }
             },
             "submission_steps": [
                 "1. Ensure RSS feed meets iTunes requirements",
@@ -74,12 +74,12 @@ class PlatformSubmissionManager:
                 "4. Click 'Add a Show' and enter RSS feed URL",
                 "5. Verify show information and artwork",
                 "6. Submit for review",
-                "7. Wait for Apple approval (can take 1-5 business days)",
+                "7. Wait for Apple approval (can take 1-5 business days)"
             ],
             "testing": {
                 "url": "Add a Show by URL in Apple Podcasts app",
-                "description": "Test your RSS feed before submission",
-            },
+                "description": "Test your RSS feed before submission"
+            }
         }
 
     def get_spotify_requirements(self) -> Dict[str, Any]:
@@ -94,19 +94,19 @@ class PlatformSubmissionManager:
                         "<title>",
                         "<description>",
                         "<language>",
-                        "<item> tags for episodes",
-                    ],
+                        "<item> tags for episodes"
+                    ]
                 },
                 "artwork": {
                     "format": "JPEG or PNG",
                     "size": "Minimum 300x300, recommended 3000x3000 pixels",
-                    "aspect_ratio": "1:1 (square)",
+                    "aspect_ratio": "1:1 (square)"
                 },
                 "audio": {
                     "format": "MP3, M4A, WAV, or FLAC",
                     "max_file_size": "200 MB per episode",
-                    "recommended_bitrate": "96-320 kbps",
-                },
+                    "recommended_bitrate": "96-320 kbps"
+                }
             },
             "submission_steps": [
                 "1. Sign in to Spotify for Podcasters",
@@ -114,12 +114,12 @@ class PlatformSubmissionManager:
                 "3. Enter your RSS feed URL",
                 "4. Enter verification code sent to feed email",
                 "5. Customize your podcast page",
-                "6. Publish (usually live within hours)",
+                "6. Publish (usually live within hours)"
             ],
             "verification": {
                 "method": "Email verification code",
-                "requirement": "RSS feed must contain <itunes:email> tag",
-            },
+                "requirement": "RSS feed must contain <itunes:email> tag"
+            }
         }
 
     def get_youtube_requirements(self) -> Dict[str, Any]:
@@ -130,21 +130,21 @@ class PlatformSubmissionManager:
             "requirements": {
                 "rss_feed": {
                     "description": "Valid RSS 2.0 feed",
-                    "note": "YouTube will ingest from RSS and create video versions",
+                    "note": "YouTube will ingest from RSS and create video versions"
                 },
                 "artwork": {
                     "format": "PNG or JPEG",
                     "size": "Minimum 1400x1400 pixels",
-                    "aspect_ratio": "1:1 (square)",
+                    "aspect_ratio": "1:1 (square)"
                 },
                 "audio": {
                     "format": "MP3, M4A, WAV",
-                    "quality": "High quality recommended for video conversion",
+                    "quality": "High quality recommended for video conversion"
                 },
                 "channel": {
                     "requirement": "YouTube channel with Advanced Features enabled",
-                    "verification": "Phone number verification may be required",
-                },
+                    "verification": "Phone number verification may be required"
+                }
             },
             "submission_steps": [
                 "1. Ensure YouTube channel has Advanced Features enabled",
@@ -153,9 +153,9 @@ class PlatformSubmissionManager:
                 "4. Click 'New podcast' and 'Submit RSS feed'",
                 "5. Enter RSS feed URL and submit",
                 "6. Wait for ingestion (can take 24-48 hours)",
-                "7. Publish episodes from Podcasts tab in YouTube Studio",
+                "7. Publish episodes from Podcasts tab in YouTube Studio"
             ],
-            "note": "YouTube converts audio to video format automatically",
+            "note": "YouTube converts audio to video format automatically"
         }
 
     def generate_submission_checklist(self, platforms: List[str] = None) -> Dict[str, Any]:
@@ -170,15 +170,15 @@ class PlatformSubmissionManager:
                 "✓ Cover art meets platform requirements (3000x3000px)",
                 "✓ Audio files are properly hosted and accessible",
                 "✓ All metadata is complete and accurate",
-                "✓ Contact email is accessible for verification",
+                "✓ Contact email is accessible for verification"
             ],
-            "platforms": {},
+            "platforms": {}
         }
 
         platform_methods = {
             "apple": self.get_apple_podcasts_requirements,
             "spotify": self.get_spotify_requirements,
-            "youtube": self.get_youtube_requirements,
+            "youtube": self.get_youtube_requirements
         }
 
         for platform in platforms:
@@ -193,7 +193,7 @@ class PlatformSubmissionManager:
             "valid": True,
             "warnings": [],
             "errors": [],
-            "platform_compatibility": {},
+            "platform_compatibility": {}
         }
 
         # Basic RSS validation
@@ -205,28 +205,18 @@ class PlatformSubmissionManager:
 
         # iTunes-specific validation for Apple Podcasts
         itunes_elements = [
-            "<itunes:author>",
-            "<itunes:summary>",
-            "<itunes:category>",
-            "<itunes:image>",
-            "<itunes:owner>",
-            "<itunes:explicit>",
+            "<itunes:author>", "<itunes:summary>", "<itunes:category>",
+            "<itunes:image>", "<itunes:owner>", "<itunes:explicit>"
         ]
         apple_compatible = True
         for element in itunes_elements:
             if element not in rss_content:
-                validation_results["warnings"].append(
-                    f"Apple Podcasts: Missing recommended {element}"
-                )
+                validation_results["warnings"].append(f"Apple Podcasts: Missing recommended {element}")
                 apple_compatible = False
 
         validation_results["platform_compatibility"]["apple"] = apple_compatible
-        validation_results["platform_compatibility"]["spotify"] = (
-            len(validation_results["errors"]) == 0
-        )
-        validation_results["platform_compatibility"]["youtube"] = (
-            len(validation_results["errors"]) == 0
-        )
+        validation_results["platform_compatibility"]["spotify"] = len(validation_results["errors"]) == 0
+        validation_results["platform_compatibility"]["youtube"] = len(validation_results["errors"]) == 0
 
         return validation_results
 
@@ -240,13 +230,13 @@ class PlatformSubmissionManager:
             "contact_email": self.contact_email,
             "validation": {
                 "feed_url_valid": self.validate_feed_url(),
-                "email_valid": self.validate_email(),
+                "email_valid": self.validate_email()
             },
             "submission_checklist": self.generate_submission_checklist(),
             "platform_requirements": {
                 "apple_podcasts": self.get_apple_podcasts_requirements(),
                 "spotify": self.get_spotify_requirements(),
-                "youtube_music": self.get_youtube_requirements(),
+                "youtube_music": self.get_youtube_requirements()
             },
             "next_steps": [
                 "1. Verify RSS feed meets all platform requirements",
@@ -254,8 +244,8 @@ class PlatformSubmissionManager:
                 "3. Submit to Apple Podcasts Connect",
                 "4. Claim podcast on Spotify for Podcasters",
                 "5. Submit RSS to YouTube Studio",
-                "6. Monitor submission status on each platform",
-            ],
+                "6. Monitor submission status on each platform"
+            ]
         }
 
         report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -264,9 +254,7 @@ class PlatformSubmissionManager:
         return str(report_path)
 
 
-def create_platform_submission_guide(
-    outdir: str, feed_url: str, contact_email: str
-) -> Tuple[str, Dict[str, Any]]:
+def create_platform_submission_guide(outdir: str, feed_url: str, contact_email: str) -> Tuple[str, Dict[str, Any]]:
     """Create a comprehensive platform submission guide."""
     manager = PlatformSubmissionManager(feed_url, contact_email)
 
@@ -363,7 +351,7 @@ For technical issues with this feed, contact: {contact_email}
         "submission_report": report_path,
         "guide": str(guide_path),
         "feed_url": feed_url,
-        "contact_email": contact_email,
+        "contact_email": contact_email
     }
 
 
@@ -375,7 +363,7 @@ def validate_feed_for_submission(feed_url: str, contact_email: str) -> Dict[str,
         "feed_url_valid": manager.validate_feed_url(),
         "email_valid": manager.validate_email(),
         "ready_for_submission": False,
-        "issues": [],
+        "issues": []
     }
 
     if not validation["feed_url_valid"]:
@@ -387,18 +375,17 @@ def validate_feed_for_submission(feed_url: str, contact_email: str) -> Dict[str,
     # Try to fetch and validate RSS content (simplified check)
     try:
         import urllib.request
-
         with urllib.request.urlopen(feed_url, timeout=10) as response:
-            rss_content = response.read().decode("utf-8")
+            rss_content = response.read().decode('utf-8')
             rss_validation = manager.validate_rss_for_platforms(rss_content)
             validation.update(rss_validation)
     except Exception as e:
         validation["issues"].append(f"Could not fetch RSS feed: {e}")
 
     validation["ready_for_submission"] = (
-        validation["feed_url_valid"]
-        and validation["email_valid"]
-        and len(validation["issues"]) == 0
+        validation["feed_url_valid"] and
+        validation["email_valid"] and
+        len(validation["issues"]) == 0
     )
 
     return validation

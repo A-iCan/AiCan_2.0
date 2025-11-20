@@ -1,21 +1,27 @@
-.vercel
+# Dependencies
+node_modules
+.pnp
+.pnp.js
 
-# Bus rotation archives & bridge state
-/bus/archive/
-/bus/bridge/.offset
-*.jsonl.gz
+# Build Artifacts
+dist
+.dist
+.build
 
-# Allow bridge inbox JSON files (override parent gitignore)
-!/bridge/inbox/*.json
-!/schemas/*.json
-!/config/*.yml
-!/package.json
-!/samples/*.json
-!/scripts/*.js
+# Environment
+.env
+.env.*
+!.env.example
 
-# Local serverless/host artifacts
-/.vercel/
-/serverless/.vercel/
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# macOS & editor noise
+# OS / Editor
 .DS_Store
+.idea
+.vscode
+coverage
+

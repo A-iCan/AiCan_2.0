@@ -29,7 +29,6 @@ def _have_pyttsx3() -> bool:
 def _have_elevenlabs() -> bool:
     try:
         import elevenlabs  # noqa: F401
-
         return True
     except Exception:
         return False
@@ -38,7 +37,6 @@ def _have_elevenlabs() -> bool:
 def _have_pydub() -> bool:
     try:
         import pydub  # noqa: F401
-
         return True
     except Exception:
         return False
@@ -140,7 +138,7 @@ def generate_elevenlabs_audio(
     sample_rate: int = 16000,
 ) -> Tuple[str, int]:
     """Generate audio using ElevenLabs API.
-
+    
     Args:
         text: Text to synthesize
         outdir: Output directory
@@ -148,7 +146,7 @@ def generate_elevenlabs_audio(
         voice_id: ElevenLabs voice ID (uses default if None)
         api_key: ElevenLabs API key (uses env var ELEVENLABS_API_KEY if None)
         sample_rate: Sample rate for output audio
-
+        
     Returns:
         Tuple of (file_path, file_size_bytes)
     """
@@ -183,8 +181,11 @@ def generate_elevenlabs_audio(
             text=text,
             voice=voice_id,
             voice_settings=VoiceSettings(
-                stability=0.75, similarity_boost=0.75, style=0.0, use_speaker_boost=True
-            ),
+                stability=0.75,
+                similarity_boost=0.75,
+                style=0.0,
+                use_speaker_boost=True
+            )
         )
 
         # Save audio to file
@@ -207,17 +208,17 @@ def normalize_audio_lufs(
     output_path: str,
     target_lufs: float = -16.0,
     true_peak_limit: float = -1.0,
-    is_stereo: bool = True,
+    is_stereo: bool = True
 ) -> Tuple[str, int]:
     """Normalize audio to podcast standards using LUFS.
-
+    
     Args:
         input_path: Path to input audio file
         output_path: Path to output normalized audio file
         target_lufs: Target LUFS level (-16 for stereo, -19 for mono)
         true_peak_limit: True peak limit in dBTP
         is_stereo: Whether audio is stereo (affects LUFS target)
-
+        
     Returns:
         Tuple of (output_path, file_size_bytes)
     """
@@ -227,7 +228,6 @@ def normalize_audio_lufs(
         return output_path, Path(output_path).stat().st_size
 
     try:
-        import ffmpeg
         from pydub import AudioSegment
         from pydub.effects import normalize
 
@@ -264,15 +264,17 @@ def normalize_audio_lufs(
 
 
 def convert_to_mp3(
-    input_wav_path: str, output_mp3_path: str, bitrate: str = "128k"
+    input_wav_path: str,
+    output_mp3_path: str,
+    bitrate: str = "128k"
 ) -> Tuple[str, int]:
     """Convert WAV to MP3 with specified bitrate.
-
+    
     Args:
         input_wav_path: Path to input WAV file
         output_mp3_path: Path to output MP3 file
         bitrate: MP3 bitrate (e.g., "128k", "192k")
-
+        
     Returns:
         Tuple of (output_path, file_size_bytes)
     """
@@ -305,14 +307,14 @@ def create_podcast_episode_audio(
     target_duration_seconds: int = 480,  # 8 minutes
 ) -> Tuple[str, int]:
     """Create a complete podcast episode audio from script sections.
-
+    
     Args:
         script_sections: List of script sections with 'id' and 'text' keys
         outdir: Output directory
         episode_id: Episode identifier for filename
         voice_settings: Voice settings for different sections
         target_duration_seconds: Target duration in seconds (default 8 minutes)
-
+        
     Returns:
         Tuple of (final_audio_path, file_size_bytes)
     """
@@ -321,9 +323,7 @@ def create_podcast_episode_audio(
 
     if not _have_pydub():
         # Fallback to placeholder
-        return generate_placeholder_wav(
-            outdir, f"{episode_id}.wav", duration_seconds=target_duration_seconds
-        )
+        return generate_placeholder_wav(outdir, f"{episode_id}.wav", duration_seconds=target_duration_seconds)
 
     try:
         from pydub import AudioSegment
@@ -343,7 +343,10 @@ def create_podcast_episode_audio(
             # Generate audio for this section
             section_filename = f"{episode_id}_{section_id}.wav"
             section_path, _ = generate_elevenlabs_audio(
-                section_text, str(p / "temp"), section_filename, voice_id=default_voice
+                section_text,
+                str(p / "temp"),
+                section_filename,
+                voice_id=default_voice
             )
 
             # Load and add to combined audio
@@ -374,12 +377,14 @@ def create_podcast_episode_audio(
         # Normalize to podcast standards
         normalized_path = str(p / f"{episode_id}_normalized.wav")
         normalized_path, size = normalize_audio_lufs(
-            final_path, normalized_path, target_lufs=-16.0, is_stereo=True
+            final_path,
+            normalized_path,
+            target_lufs=-16.0,
+            is_stereo=True
         )
 
         # Clean up temp files
         import shutil
-
         temp_dir = p / "temp"
         if temp_dir.exists():
             shutil.rmtree(temp_dir)
@@ -388,6 +393,4 @@ def create_podcast_episode_audio(
 
     except Exception as e:
         print(f"Episode audio creation failed: {e}")
-        return generate_placeholder_wav(
-            outdir, f"{episode_id}.wav", duration_seconds=target_duration_seconds
-        )
+        return generate_placeholder_wav(outdir, f"{episode_id}.wav", duration_seconds=target_duration_seconds)

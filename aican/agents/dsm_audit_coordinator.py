@@ -7,8 +7,6 @@ Pattern: Event-driven (triggered by Agent A)
 Part of the Red Team Blocker #2 solution for end-to-end customer journey.
 """
 import json
-import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -19,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from agents.io.outbox_writer import post_bus_message
 
 AGENT_ID = "dsm_audit_coordinator"
-BUS_PATH = Path(os.getenv('BUS_PATH', '/Users/nguythe/DevAge/bus/message_bus.jsonl'))
-STATE_FILE = Path(os.getenv('STATE_FILE', '/Users/nguythe/DevAge/aican/agents/processed_audits.json'))
+BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_audits.json")
 
 
 def load_processed_audits() -> set:
@@ -28,7 +26,7 @@ def load_processed_audits() -> set:
     if not STATE_FILE.exists():
         return set()
     try:
-        with STATE_FILE.open("r") as f:
+        with STATE_FILE.open('r') as f:
             data = json.load(f)
             return set(data.get("processed_audit_ids", []))
     except Exception as e:
@@ -40,7 +38,7 @@ def save_processed_audits(audit_ids: set) -> None:
     """Save processed audit IDs to state file."""
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with STATE_FILE.open("w") as f:
+        with STATE_FILE.open('w') as f:
             json.dump({"processed_audit_ids": list(audit_ids)}, f, indent=2)
     except Exception as e:
         print(f"❌ Error saving processed audits: {e}", file=sys.stderr)
@@ -53,7 +51,7 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
         return []
 
     try:
-        with BUS_PATH.open("r") as f:
+        with BUS_PATH.open('r') as f:
             lines = f.readlines()
 
         recent_lines = lines[-n:] if len(lines) > n else lines
@@ -78,11 +76,9 @@ def find_audit_triggers(messages: List[Dict], processed: set) -> List[Dict]:
 
     for msg in messages:
         # Check if this is an AUDIT_TRIGGER from Agent A
-        if (
-            msg.get("from") == "gumroad_sale_listener"
-            and msg.get("to") == AGENT_ID
-            and msg.get("type") == "DIRECTIVE"
-        ):
+        if (msg.get("from") == "gumroad_sale_listener" and
+            msg.get("to") == AGENT_ID and
+            msg.get("type") == "DIRECTIVE"):
 
             body = msg.get("body", {})
             if body.get("action") == "START_AUDIT":
@@ -90,18 +86,16 @@ def find_audit_triggers(messages: List[Dict], processed: set) -> List[Dict]:
 
                 # Skip if already processed
                 if sale_id and sale_id not in processed:
-                    triggers.append(
-                        {
-                            "sale_id": sale_id,
-                            "repo_url": body.get("repo_url"),
-                            "storybook_url": body.get("storybook_url"),
-                            "customer_email": body.get("customer_email"),
-                            "product_id": body.get("product_id"),
-                            "price": body.get("price"),
-                            "timestamp": msg.get("ts"),
-                            "correlation_id": msg.get("correlation_id"),
-                        }
-                    )
+                    triggers.append({
+                        "sale_id": sale_id,
+                        "repo_url": body.get("repo_url"),
+                        "storybook_url": body.get("storybook_url"),
+                        "customer_email": body.get("customer_email"),
+                        "product_id": body.get("product_id"),
+                        "price": body.get("price"),
+                        "timestamp": msg.get("ts"),
+                        "correlation_id": msg.get("correlation_id")
+                    })
 
     return triggers
 
@@ -109,12 +103,12 @@ def find_audit_triggers(messages: List[Dict], processed: set) -> List[Dict]:
 def run_dsm_audit(trigger: Dict) -> Optional[Dict]:
     """
     Run DSM audit and generate PR payload.
-
+    
     For MVP/Red Team validation, this is a simplified stub that:
     1. Simulates audit execution
     2. Generates basic PR payload
     3. Returns structured results
-
+    
     In production, this would:
     - Clone the repo
     - Run Lighthouse CI
@@ -134,16 +128,16 @@ def run_dsm_audit(trigger: Dict) -> Optional[Dict]:
         "performance": {
             "lcp": "Identified LCP optimization opportunities",
             "cls": "Found layout shift issues",
-            "improvements": ["Add font-display:swap", "Explicit image dimensions"],
+            "improvements": ["Add font-display:swap", "Explicit image dimensions"]
         },
         "privacy": {
             "trackers": "Identified 2 third-party trackers",
-            "improvements": ["Remove GA tracker", "Add privacy policy link"],
+            "improvements": ["Remove GA tracker", "Add privacy policy link"]
         },
         "accessibility": {
             "issues": "Found 3 a11y issues",
-            "improvements": ["Add ARIA labels", "Improve color contrast"],
-        },
+            "improvements": ["Add ARIA labels", "Improve color contrast"]
+        }
     }
 
     # Generate PR content
@@ -200,7 +194,7 @@ git revert <commit-hash>
     # Generate minimal file changes (for Red Team validation)
     files = {
         "docs/MERGEPROOF_AUDIT.md": f"# MergeProof Audit\n\nAudit completed on {timestamp}\n\nSale ID: {trigger['sale_id']}\n",
-        ".github/workflows/performance.yml": "# Placeholder for performance CI\n",
+        ".github/workflows/performance.yml": "# Placeholder for performance CI\n"
     }
 
     pr_payload = {
@@ -212,7 +206,7 @@ git revert <commit-hash>
         "body": pr_body,
         "sale_id": trigger["sale_id"],
         "customer_email": trigger.get("customer_email"),
-        "audit_results": audit_results,
+        "audit_results": audit_results
     }
 
     print(f"✅ Audit complete. PR payload prepared.")
@@ -228,7 +222,7 @@ def trigger_pr_creation(pr_payload: Dict) -> bool:
             msg_type="DIRECTIVE",
             body=pr_payload,
             priority="P0",
-            sop="v17.2",
+            sop="v17.2"
         )
 
         print(f"✅ Posted PR_CREATE directive: {cid}")
@@ -284,10 +278,10 @@ def run_once() -> int:
                     "action": "AUDIT_COMPLETE",
                     "sale_id": trigger["sale_id"],
                     "pr_branch": pr_payload["branch"],
-                    "status": "PR_PAYLOAD_READY",
+                    "status": "PR_PAYLOAD_READY"
                 },
                 priority="P0",
-                sop="v17.2",
+                sop="v17.2"
             )
 
     # Save updated processed list
@@ -343,3 +337,4 @@ if __name__ == "__main__":
     else:
         print("Usage: python dsm_audit_coordinator.py [--once|--daemon]")
         sys.exit(1)
+

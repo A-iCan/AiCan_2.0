@@ -12,16 +12,13 @@ import logging
 import os
 import re
 import shutil
-import subprocess
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple, Union
+from typing import Dict, List, Optional, Set
 
 
 class ShellType(Enum):
     """Detected shell types"""
-
     BASH = "bash"
     ZSH = "zsh"
     FISH = "fish"
@@ -33,7 +30,6 @@ class ShellType(Enum):
 
 class CommandType(Enum):
     """Types of commands detected"""
-
     BUILTIN = auto()
     EXECUTABLE = auto()
     ALIAS = auto()
@@ -45,7 +41,6 @@ class CommandType(Enum):
 @dataclass
 class CommandInfo:
     """Information about a detected command"""
-
     name: str
     command_type: CommandType
     path: Optional[str] = None
@@ -62,7 +57,6 @@ class CommandInfo:
 @dataclass
 class ShellEnvironment:
     """Information about the shell environment"""
-
     shell_type: ShellType
     shell_path: str
     shell_version: Optional[str] = None
@@ -84,323 +78,90 @@ class EnhancedCommandDetector:
         # Enhanced command classifications
         self.builtin_commands = {
             # Bash/sh builtins
-            "bash": {
-                "cd",
-                "pwd",
-                "echo",
-                "export",
-                "set",
-                "unset",
-                "alias",
-                "history",
-                "jobs",
-                "fg",
-                "bg",
-                "type",
-                "which",
-                "command",
-                "builtin",
-                "source",
-                ".",
-                "exec",
-                "eval",
-                "test",
-                "[",
-                "true",
-                "false",
-                ":",
-                "exit",
-                "return",
-                "break",
-                "continue",
-                "shift",
-                "getopts",
-                "read",
-                "printf",
-                "declare",
-                "local",
-                "readonly",
-                "typeset",
-                "let",
-                "times",
-                "trap",
-                "wait",
-                "kill",
-                "suspend",
-                "disown",
-                "help",
-                "bind",
-                "complete",
-                "compgen",
-                "dirs",
-                "popd",
-                "pushd",
-                "shopt",
-                "umask",
-                "ulimit",
-            },
+            "bash": {"cd", "pwd", "echo", "export", "set", "unset", "alias", "history",
+                    "jobs", "fg", "bg", "type", "which", "command", "builtin", "source", ".",
+                    "exec", "eval", "test", "[", "true", "false", ":", "exit", "return",
+                    "break", "continue", "shift", "getopts", "read", "printf", "declare",
+                    "local", "readonly", "typeset", "let", "times", "trap", "wait", "kill",
+                    "suspend", "disown", "help", "bind", "complete", "compgen", "dirs",
+                    "popd", "pushd", "shopt", "umask", "ulimit"},
+
             # PowerShell cmdlets
-            "powershell": {
-                "Get-Command",
-                "Get-Help",
-                "Get-Location",
-                "Set-Location",
-                "Get-ChildItem",
-                "New-Item",
-                "Remove-Item",
-                "Copy-Item",
-                "Move-Item",
-                "Get-Content",
-                "Set-Content",
-                "Add-Content",
-                "Clear-Content",
-                "Get-Process",
-                "Start-Process",
-                "Stop-Process",
-                "Get-Service",
-                "Start-Service",
-                "Stop-Service",
-                "Restart-Service",
-                "Get-Module",
-                "Import-Module",
-                "Export-Module",
-                "Get-Variable",
-                "Set-Variable",
-                "New-Variable",
-                "Remove-Variable",
-                "Write-Host",
-                "Write-Output",
-            },
+            "powershell": {"Get-Command", "Get-Help", "Get-Location", "Set-Location",
+                          "Get-ChildItem", "New-Item", "Remove-Item", "Copy-Item", "Move-Item",
+                          "Get-Content", "Set-Content", "Add-Content", "Clear-Content",
+                          "Get-Process", "Start-Process", "Stop-Process", "Get-Service",
+                          "Start-Service", "Stop-Service", "Restart-Service", "Get-Module",
+                          "Import-Module", "Export-Module", "Get-Variable", "Set-Variable",
+                          "New-Variable", "Remove-Variable", "Write-Host", "Write-Output"},
+
             # Windows CMD
-            "cmd": {
-                "cd",
-                "dir",
-                "copy",
-                "move",
-                "del",
-                "md",
-                "rd",
-                "type",
-                "echo",
-                "set",
-                "path",
-                "cls",
-                "exit",
-                "help",
-                "vol",
-                "ver",
-                "date",
-                "time",
-                "title",
-                "color",
-                "prompt",
-                "doskey",
-                "assoc",
-                "ftype",
-                "start",
-                "call",
-                "goto",
-                "if",
-                "for",
-                "rem",
-                "pause",
-                "break",
-            },
+            "cmd": {"cd", "dir", "copy", "move", "del", "md", "rd", "type", "echo", "set",
+                   "path", "cls", "exit", "help", "vol", "ver", "date", "time", "title",
+                   "color", "prompt", "doskey", "assoc", "ftype", "start", "call", "goto",
+                   "if", "for", "rem", "pause", "break"}
         }
 
         # Extended dangerous commands
         self.dangerous_commands = {
             # File system destructive
-            "rm",
-            "rmdir",
-            "del",
-            "rd",
-            "erase",
-            "format",
-            "fdisk",
-            "mkfs",
-            "mkfs.ext4",
-            "parted",
-            "gparted",
-            "cfdisk",
-            "sfdisk",
-            "wipefs",
-            "dd",
-            "shred",
-            "srm",
+            "rm", "rmdir", "del", "rd", "erase", "format", "fdisk", "mkfs", "mkfs.ext4",
+            "parted", "gparted", "cfdisk", "sfdisk", "wipefs", "dd", "shred", "srm",
+
             # System modification
-            "sudo",
-            "su",
-            "doas",
-            "runas",
-            "chmod",
-            "chown",
-            "chgrp",
-            "chattr",
-            "setfacl",
-            "passwd",
-            "usermod",
-            "useradd",
-            "userdel",
-            "groupadd",
-            "groupdel",
-            "mount",
-            "umount",
-            "swapon",
-            "swapoff",
-            "modprobe",
-            "rmmod",
-            "insmod",
-            "depmod",
+            "sudo", "su", "doas", "runas", "chmod", "chown", "chgrp", "chattr", "setfacl",
+            "passwd", "usermod", "useradd", "userdel", "groupadd", "groupdel", "mount",
+            "umount", "swapon", "swapoff", "modprobe", "rmmod", "insmod", "depmod",
+
             # Network/remote access
-            "ssh",
-            "scp",
-            "rsync",
-            "wget",
-            "curl",
-            "nc",
-            "netcat",
-            "ncat",
-            "socat",
-            "telnet",
-            "ftp",
-            "sftp",
-            "rcp",
-            "scp",
-            "rsh",
-            "rlogin",
+            "ssh", "scp", "rsync", "wget", "curl", "nc", "netcat", "ncat", "socat",
+            "telnet", "ftp", "sftp", "rcp", "scp", "rsh", "rlogin",
+
             # Package management (potentially dangerous)
-            "apt-get",
-            "yum",
-            "dnf",
-            "pacman",
-            "zypper",
-            "emerge",
-            "portage",
-            "brew",
-            "pip",
-            "npm",
-            "gem",
-            "cargo",
-            "go",
-            "composer",
+            "apt-get", "yum", "dnf", "pacman", "zypper", "emerge", "portage", "brew",
+            "pip", "npm", "gem", "cargo", "go", "composer",
+
             # Compilation/execution
-            "gcc",
-            "g++",
-            "clang",
-            "make",
-            "cmake",
-            "ninja",
-            "meson",
-            "python",
-            "python3",
-            "node",
-            "ruby",
-            "perl",
-            "php",
-            "java",
-            "javac",
-            "rustc",
-            "dotnet",
+            "gcc", "g++", "clang", "make", "cmake", "ninja", "meson", "python", "python3",
+            "node", "ruby", "perl", "php", "java", "javac", "rustc", "dotnet"
         }
 
         # Safe commands that are generally okay
         self.safe_commands = {
             # File viewing/listing
-            "cat",
-            "less",
-            "more",
-            "head",
-            "tail",
-            "ls",
-            "dir",
-            "find",
-            "locate",
-            "which",
-            "whereis",
-            "type",
-            "file",
-            "stat",
-            "du",
-            "df",
-            "tree",
-            "pwd",
+            "cat", "less", "more", "head", "tail", "ls", "dir", "find", "locate",
+            "which", "whereis", "type", "file", "stat", "du", "df", "tree", "pwd",
+
             # Text processing
-            "grep",
-            "egrep",
-            "fgrep",
-            "awk",
-            "sed",
-            "sort",
-            "uniq",
-            "wc",
-            "cut",
-            "tr",
-            "paste",
-            "join",
-            "split",
-            "csplit",
-            "expand",
-            "unexpand",
-            "fold",
-            "fmt",
+            "grep", "egrep", "fgrep", "awk", "sed", "sort", "uniq", "wc", "cut", "tr",
+            "paste", "join", "split", "csplit", "expand", "unexpand", "fold", "fmt",
+
             # Archive operations (read-only)
-            "tar",
-            "gzip",
-            "gunzip",
-            "zip",
-            "unzip",
-            "7z",
-            "rar",
-            "unrar",
+            "tar", "gzip", "gunzip", "zip", "unzip", "7z", "rar", "unrar",
+
             # System information
-            "ps",
-            "top",
-            "htop",
-            "uptime",
-            "who",
-            "w",
-            "id",
-            "groups",
-            "whoami",
-            "uname",
-            "lscpu",
-            "lsmem",
-            "lsblk",
-            "lsusb",
-            "lspci",
-            "dmesg",
-            "journalctl",
+            "ps", "top", "htop", "uptime", "who", "w", "id", "groups", "whoami",
+            "uname", "lscpu", "lsmem", "lsblk", "lsusb", "lspci", "dmesg", "journalctl",
+
             # Network information (read-only)
-            "ping",
-            "traceroute",
-            "nslookup",
-            "dig",
-            "host",
-            "ip",
-            "ifconfig",
-            "netstat",
-            "ss",
-            "arp",
-            "route",
+            "ping", "traceroute", "nslookup", "dig", "host", "ip", "ifconfig", "netstat",
+            "ss", "arp", "route",
+
             # Version control (read operations)
-            "git",
-            "svn",
-            "hg",
-            "bzr",
+            "git", "svn", "hg", "bzr"
         }
 
         # Command patterns for better detection
         self.command_patterns = {
-            "pipe": re.compile(r"\|"),
-            "redirect": re.compile(r"[<>]"),
-            "background": re.compile(r"&\s*$"),
-            "command_substitution": re.compile(r"\$\(.*?\)|`.*?`"),
-            "variable_expansion": re.compile(r"\$\{.*?\}|\$\w+"),
-            "glob": re.compile(r"[*?]|\[.*?\]"),
-            "brace_expansion": re.compile(r"\{.*,.*\}"),
-            "process_substitution": re.compile(r"<\(.*?\)|>\(.*?\)"),
-            "arithmetic": re.compile(r"\$\(\(.*?\)\)"),
+            "pipe": re.compile(r'\|'),
+            "redirect": re.compile(r'[<>]'),
+            "background": re.compile(r'&\s*$'),
+            "command_substitution": re.compile(r'\$\(.*?\)|`.*?`'),
+            "variable_expansion": re.compile(r'\$\{.*?\}|\$\w+'),
+            "glob": re.compile(r'[*?]|\[.*?\]'),
+            "brace_expansion": re.compile(r'\{.*,.*\}'),
+            "process_substitution": re.compile(r'<\(.*?\)|>\(.*?\)'),
+            "arithmetic": re.compile(r'\$\(\(.*?\)\)'),
         }
 
     async def detect_shell_environment(self) -> ShellEnvironment:
@@ -434,7 +195,7 @@ class EnhancedCommandDetector:
             available_commands=available_commands,
             aliases=aliases,
             functions=functions,
-            builtins=builtins,
+            builtins=builtins
         )
 
         self.logger.info(f"Detected shell environment: {shell_type.value} at {shell_path}")
@@ -462,7 +223,9 @@ class EnhancedCommandDetector:
         try:
             # Check if we're in PowerShell
             result = await asyncio.create_subprocess_shell(
-                "Get-Host", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                "Get-Host",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE
             )
             if result.returncode == 0:
                 return ShellType.POWERSHELL
@@ -483,7 +246,7 @@ class EnhancedCommandDetector:
             ShellType.FISH: "fish",
             ShellType.POWERSHELL: "pwsh",
             ShellType.CMD: "cmd",
-            ShellType.SH: "sh",
+            ShellType.SH: "sh"
         }
 
         shell_name = shell_names.get(shell_type, "bash")
@@ -495,22 +258,19 @@ class EnhancedCommandDetector:
         try:
             if shell_type == ShellType.BASH:
                 result = await asyncio.create_subprocess_exec(
-                    shell_path,
-                    "--version",
+                    shell_path, "--version",
                     stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE
                 )
                 stdout, _ = await result.communicate()
                 if result.returncode == 0:
-                    return stdout.decode().split("\n")[0]
+                    return stdout.decode().split('\n')[0]
 
             elif shell_type == ShellType.POWERSHELL:
                 result = await asyncio.create_subprocess_exec(
-                    shell_path,
-                    "-Command",
-                    "$PSVersionTable.PSVersion",
+                    shell_path, "-Command", "$PSVersionTable.PSVersion",
                     stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE
                 )
                 stdout, _ = await result.communicate()
                 if result.returncode == 0:
@@ -539,7 +299,7 @@ class EnhancedCommandDetector:
                                 command_type=CommandType.EXECUTABLE,
                                 path=full_path,
                                 available=True,
-                                security_level=self._assess_command_security(entry),
+                                security_level=self._assess_command_security(entry)
                             )
             except (PermissionError, OSError):
                 continue
@@ -553,12 +313,14 @@ class EnhancedCommandDetector:
         try:
             if shell_type in [ShellType.BASH, ShellType.ZSH, ShellType.SH]:
                 result = await asyncio.create_subprocess_shell(
-                    "alias", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    "alias",
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE
                 )
                 stdout, _ = await result.communicate()
                 if result.returncode == 0:
-                    for line in stdout.decode().split("\n"):
-                        if "=" in line:
+                    for line in stdout.decode().split('\n'):
+                        if '=' in line:
                             # Parse alias format: alias name='command'
                             match = re.match(r"alias\s+([^=]+)='([^']*)'", line)
                             if match:
@@ -575,12 +337,14 @@ class EnhancedCommandDetector:
         try:
             if shell_type in [ShellType.BASH, ShellType.ZSH]:
                 result = await asyncio.create_subprocess_shell(
-                    "declare -F", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    "declare -F",
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE
                 )
                 stdout, _ = await result.communicate()
                 if result.returncode == 0:
-                    for line in stdout.decode().split("\n"):
-                        if line.startswith("declare -f "):
+                    for line in stdout.decode().split('\n'):
+                        if line.startswith('declare -f '):
                             func_name = line.split()[-1]
                             functions.add(func_name)
         except Exception as e:
@@ -601,11 +365,13 @@ class EnhancedCommandDetector:
         try:
             if shell_type in [ShellType.BASH, ShellType.ZSH]:
                 result = await asyncio.create_subprocess_shell(
-                    "compgen -b", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    "compgen -b",
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE
                 )
                 stdout, _ = await result.communicate()
                 if result.returncode == 0:
-                    for line in stdout.decode().split("\n"):
+                    for line in stdout.decode().split('\n'):
                         if line.strip():
                             builtins.add(line.strip())
         except Exception as e:
@@ -641,7 +407,7 @@ class EnhancedCommandDetector:
             "missing_commands": [],
             "suggestions": [],
             "patterns": self._detect_patterns(command_line),
-            "requires_approval": False,
+            "requires_approval": False
         }
 
         for cmd_info in parsed:
@@ -667,7 +433,7 @@ class EnhancedCommandDetector:
         commands = []
 
         # Split by pipes, semicolons, and && / ||
-        parts = re.split(r"[|;&]|\&\&|\|\|", command_line)
+        parts = re.split(r'[|;&]|\&\&|\|\|', command_line)
 
         for part in parts:
             part = part.strip()
@@ -677,7 +443,11 @@ class EnhancedCommandDetector:
             # Extract command and arguments
             tokens = part.split()
             if tokens:
-                commands.append({"command": tokens[0], "args": tokens[1:], "full_text": part})
+                commands.append({
+                    "command": tokens[0],
+                    "args": tokens[1:],
+                    "full_text": part
+                })
 
         return commands
 
@@ -711,13 +481,13 @@ class EnhancedCommandDetector:
     def _has_dangerous_patterns(self, command_line: str) -> bool:
         """Check for dangerous command patterns"""
         dangerous_patterns = [
-            r"rm\s+.*-r.*/",  # Recursive remove
-            r">\s*/dev/",  # Writing to device files
-            r"chmod\s+777",  # Overly permissive permissions
-            r"curl.*\|\s*sh",  # Pipe to shell
-            r"wget.*\|\s*sh",  # Pipe to shell
-            r"eval\s+\$",  # Dynamic evaluation
-            r":\(\)\{.*\}",  # Fork bomb pattern
+            r'rm\s+.*-r.*/',  # Recursive remove
+            r'>\s*/dev/',      # Writing to device files
+            r'chmod\s+777',    # Overly permissive permissions
+            r'curl.*\|\s*sh',  # Pipe to shell
+            r'wget.*\|\s*sh',  # Pipe to shell
+            r'eval\s+\$',      # Dynamic evaluation
+            r':\(\)\{.*\}',    # Fork bomb pattern
         ]
 
         return any(re.search(pattern, command_line) for pattern in dangerous_patterns)
@@ -737,12 +507,10 @@ class EnhancedCommandDetector:
         if not self.shell_env:
             return False
 
-        return (
-            command in self.shell_env.available_commands
-            or command in self.shell_env.aliases
-            or command in self.shell_env.functions
-            or command in self.shell_env.builtins
-        )
+        return (command in self.shell_env.available_commands or
+                command in self.shell_env.aliases or
+                command in self.shell_env.functions or
+                command in self.shell_env.builtins)
 
     def _get_command_details(self, command: str) -> CommandInfo:
         """Get detailed information about a command"""
@@ -759,12 +527,16 @@ class EnhancedCommandDetector:
                 name=command,
                 command_type=CommandType.ALIAS,
                 description=f"Alias for: {self.shell_env.aliases[command]}",
-                available=True,
+                available=True
             )
 
         # Check functions
         if command in self.shell_env.functions:
-            return CommandInfo(name=command, command_type=CommandType.FUNCTION, available=True)
+            return CommandInfo(
+                name=command,
+                command_type=CommandType.FUNCTION,
+                available=True
+            )
 
         # Check builtins
         if command in self.shell_env.builtins:
@@ -772,7 +544,7 @@ class EnhancedCommandDetector:
                 name=command,
                 command_type=CommandType.BUILTIN,
                 available=True,
-                security_level="safe",
+                security_level="safe"
             )
 
         return CommandInfo(name=command, command_type=CommandType.NOT_FOUND)
@@ -800,7 +572,7 @@ class EnhancedCommandDetector:
             "mkdir": ["md"],
             "md": ["mkdir"],
             "rmdir": ["rd"],
-            "rd": ["rmdir"],
+            "rd": ["rmdir"]
         }
 
         if command in alternatives:
@@ -837,7 +609,9 @@ class EnhancedCommandDetector:
         try:
             # Try --help first
             result = await asyncio.create_subprocess_shell(
-                f"{command} --help", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                f"{command} --help",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE
             )
             stdout, stderr = await result.communicate()
 
@@ -846,7 +620,9 @@ class EnhancedCommandDetector:
 
             # Try -h
             result = await asyncio.create_subprocess_shell(
-                f"{command} -h", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                f"{command} -h",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE
             )
             stdout, stderr = await result.communicate()
 
@@ -855,7 +631,9 @@ class EnhancedCommandDetector:
 
             # Try man page
             result = await asyncio.create_subprocess_shell(
-                f"man {command}", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                f"man {command}",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE
             )
             stdout, stderr = await result.communicate()
 
@@ -882,8 +660,9 @@ class EnhancedCommandDetector:
             "builtin_count": len(self.shell_env.builtins),
             "path_directories": len(self.shell_env.path_dirs),
             "dangerous_commands_available": [
-                cmd for cmd in self.dangerous_commands if self._is_command_available(cmd)
-            ],
+                cmd for cmd in self.dangerous_commands
+                if self._is_command_available(cmd)
+            ]
         }
 
 

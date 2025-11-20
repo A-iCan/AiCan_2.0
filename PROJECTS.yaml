@@ -1,0 +1,367 @@
+# Agent Controller v1.0 - Portfolio Orchestration System
+# Authority: SOP v25.2 § Autonomous Agent Operations
+# Created: 2025-11-19T12:52:00Z
+# Purpose: Define multi-agent portfolio with priorities, dependencies, and execution control
+
+version: "1.0"
+metadata:
+  controller_version: "1.0.0"
+  sop_version: "25.2"
+  created_at: "2025-11-19T12:52:00Z"
+  last_updated: "2025-11-19T13:46:00Z"
+  authority: "CC1 (Claude Code)"
+  execution_mode: "autonomous"
+  coordination_protocol: "Team Bus v3.0 (Issue #525)"
+
+# Global Execution Settings
+global_settings:
+  max_concurrent_projects: 3
+  default_timeout_minutes: 60
+  retry_strategy: "exponential_backoff"
+  max_retries: 3
+  health_check_interval_seconds: 300  # 5 minutes (aligned with cron)
+  enable_cross_validation: true
+  anti_hallucination_guards: true
+
+# Portfolio Definition
+portfolio:
+  # P0: Revenue Generation (Highest Priority)
+  - id: "P0-001"
+    name: "MergeProof Revenue Execution"
+    priority: "P0"
+    status: "READY"
+    owner: "CU1"
+    description: "Execute 6 P0 outbound marketing experiments (EV: $180-$720/hr)"
+
+    dependencies:
+      - "Orchestrator v2 operational (SATISFIED)"
+      - "Anti-hallucination guards deployed (SATISFIED)"
+      - "Experiment config validated (SATISFIED)"
+
+    tasks:
+      - id: "P0-001-T1"
+        name: "HN Show HN Post (GUMROAD_YT_CREATOR_ACCELERATOR)"
+        ev_per_hour: 522.0
+        status: "READY"
+        estimated_hours: 0.5
+
+      - id: "P0-001-T2"
+        name: "HN Show HN Post (MergeProof Landing)"
+        ev_per_hour: 567.0
+        status: "READY"
+        estimated_hours: 2.0
+
+      - id: "P0-001-T3"
+        name: "LinkedIn Warm DMs"
+        ev_per_hour: 720.0
+        status: "READY"
+        estimated_hours: 1.5
+
+      - id: "P0-001-T4"
+        name: "Warm Email Proof"
+        ev_per_hour: 500.0
+        status: "READY"
+        estimated_hours: 2.0
+
+      - id: "P0-001-T5"
+        name: "Reddit /r/webdev MergeProof"
+        ev_per_hour: 288.0
+        status: "READY"
+        estimated_hours: 1.5
+
+      - id: "P0-001-T6"
+        name: "Twitter/X Tech Thread"
+        ev_per_hour: 180.0
+        status: "READY"
+        estimated_hours: 1.0
+
+    success_criteria:
+      - "At least 3/6 experiments executed within 48 hours"
+      - "Lead generation confirmed (n ≥ 10 total leads)"
+      - "Revenue tracking operational"
+      - "No hallucinated success claims (guard verification required)"
+
+    delegation_ready: true
+    delegate_to: "CU1"
+    delegation_context: "All experiments READY status. Config path: DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml"
+
+  # P0: Statistical Validation (Critical for Claims)
+  - id: "P0-002"
+    name: "Cron Orchestrator Statistical Validation"
+    priority: "P0"
+    status: "IN_PROGRESS"
+    owner: "CC1"
+    description: "Achieve n≥30 cron executions for p<0.05 validation"
+
+    dependencies:
+      - "Cron orchestrator deployed (SATISFIED)"
+      - "Absolute path configuration (SATISFIED)"
+      - "psutil health check operational (SATISFIED)"
+
+    progress:
+      current_n: 22
+      target_n: 30
+      percent_complete: 73.3
+      executions_remaining: 8
+      eta_minutes: 40
+      mean_interval_seconds: 300.0
+      std_deviation_seconds: 0.95
+      success_rate: 1.00
+      first_execution: "2025-11-19T04:00:01Z"
+      last_execution: "2025-11-19T05:45:00Z"
+
+    tasks:
+      - id: "P0-002-T1"
+        name: "Monitor cron executions to n=30"
+        status: "IN_PROGRESS"
+        automated: true
+
+      - id: "P0-002-T2"
+        name: "Calculate statistical significance (p-value)"
+        status: "PENDING"
+        trigger: "n >= 30"
+
+      - id: "P0-002-T3"
+        name: "Update system NNP based on validation"
+        status: "PENDING"
+        trigger: "T2 complete"
+
+    success_criteria:
+      - "n ≥ 30 cron executions"
+      - "Success rate ≥ 95%"
+      - "Mean interval 300s ± 5s"
+      - "p-value < 0.05"
+
+    delegation_ready: false  # Automated monitoring only
+    auto_complete: true
+
+  # P1: Infrastructure Optimization
+  - id: "P1-001"
+    name: "Infrastructure Cleanup & Optimization"
+    priority: "P1"
+    status: "READY"
+    owner: "CU3"
+    description: "Prune 40+ unused launchd daemons, optimize resource usage"
+
+    dependencies:
+      - "Audit script available (SATISFIED)"
+      - "57 launchd daemons identified (SATISFIED)"
+
+    tasks:
+      - id: "P1-001-T1"
+        name: "Run launchd daemon audit"
+        status: "READY"
+        command: "./scripts/audit_launchd_daemons.sh"
+
+      - id: "P1-001-T2"
+        name: "Disable unused daemons (40+ candidates)"
+        status: "PENDING"
+        estimated_hours: 1.0
+
+      - id: "P1-001-T3"
+        name: "Verify resource usage reduction"
+        status: "PENDING"
+        trigger: "T2 complete"
+
+    success_criteria:
+      - "Active daemons reduced from 57 to ≤20"
+      - "Zero production impact"
+      - "Resource usage reduced by ≥30%"
+
+    delegation_ready: true
+    delegate_to: "CU3"
+
+  # P1: Alerting & Monitoring
+  - id: "P1-002"
+    name: "Production Alerting Integration"
+    priority: "P1"
+    status: "READY"
+    owner: "CU3"
+    description: "Deploy cron failure alerting to Discord/Slack webhooks"
+
+    dependencies:
+      - "Alerting script available (SATISFIED)"
+      - "Webhook endpoints configured (PENDING)"
+
+    tasks:
+      - id: "P1-002-T1"
+        name: "Configure Discord webhook endpoint"
+        status: "PENDING"
+        estimated_hours: 0.5
+
+      - id: "P1-002-T2"
+        name: "Test alert delivery"
+        status: "PENDING"
+        trigger: "T1 complete"
+
+      - id: "P1-002-T3"
+        name: "Deploy to production"
+        status: "PENDING"
+        trigger: "T2 success"
+
+    success_criteria:
+      - "Alert delivery confirmed (test)"
+      - "Failure detection <7 minutes"
+      - "Zero false positives in 24-hour period"
+
+    delegation_ready: false  # Requires webhook config first
+
+  # P2: Testing & Quality
+  - id: "P2-001"
+    name: "Anti-Hallucination Guard Testing"
+    priority: "P2"
+    status: "READY"
+    owner: "TAA1"
+    description: "Add pytest tests for anti_hallucination_guard.py"
+
+    dependencies:
+      - "Guard script deployed (SATISFIED)"
+      - "pytest framework available (SATISFIED)"
+
+    tasks:
+      - id: "P2-001-T1"
+        name: "Write unit tests for EV calculation"
+        status: "READY"
+        estimated_hours: 2.0
+
+      - id: "P2-001-T2"
+        name: "Write integration tests for cross-validation"
+        status: "PENDING"
+        estimated_hours: 2.0
+
+      - id: "P2-001-T3"
+        name: "Test edge cases (zero EV, missing fields, etc.)"
+        status: "PENDING"
+        estimated_hours: 1.0
+
+    success_criteria:
+      - "Test coverage ≥80% for guard script"
+      - "All edge cases documented"
+      - "CI/CD integration complete"
+
+    delegation_ready: true
+    delegate_to: "TAA1"
+
+  # P2: Experiment Validation
+  - id: "P2-002"
+    name: "MergeProof Experiment Trial Data Collection"
+    priority: "P2"
+    status: "PENDING"
+    owner: "CU1"
+    description: "Execute experiments with real data, collect n≥30 per experiment"
+
+    dependencies:
+      - "P0-001 complete (at least 3/6 experiments executed)"
+
+    tasks:
+      - id: "P2-002-T1"
+        name: "Collect trial data (n≥30 per experiment)"
+        status: "PENDING"
+        estimated_hours: 40.0  # 6 experiments × ~7 hours each
+
+      - id: "P2-002-T2"
+        name: "Calculate actual conversion rates"
+        status: "PENDING"
+        trigger: "T1 complete"
+
+      - id: "P2-002-T3"
+        name: "Recalculate EVs based on actual data"
+        status: "PENDING"
+        trigger: "T2 complete"
+
+      - id: "P2-002-T4"
+        name: "Update EXPERIMENTS_MERGEPROOF.yaml with validated EVs"
+        status: "PENDING"
+        trigger: "T3 complete"
+
+    success_criteria:
+      - "n ≥ 30 trials per experiment"
+      - "Actual vs predicted EV variance ≤20%"
+      - "Statistical significance (p < 0.05)"
+
+    delegation_ready: false  # Blocked on P0-001
+
+# Execution Control
+execution:
+  # Priority-based scheduling
+  scheduling:
+    strategy: "priority_weighted"
+    weights:
+      P0: 10
+      P1: 5
+      P2: 1
+
+    # Execute P0 projects immediately, P1 within 24h, P2 within 72h
+    time_limits:
+      P0: "immediate"
+      P1: "24h"
+      P2: "72h"
+
+  # Resource allocation
+  resources:
+    max_parallel_tasks: 5
+    max_cpu_percent: 80
+    max_memory_mb: 4096
+
+  # Health monitoring
+  health_checks:
+    enabled: true
+    interval_seconds: 300
+    alert_on_failure: true
+    retry_on_failure: true
+
+# Anti-Hallucination Guardrails
+guardrails:
+  verification_required:
+    - "All EV calculations must be independently verified"
+    - "All success claims must include <5min verification block"
+    - "All deployments must be re-tested end-to-end after merge"
+    - "Statistical claims require n≥30 and p<0.05"
+
+  prohibited_claims:
+    - "100% operational (without 100% test pass rate)"
+    - "All agents autonomous (without process verification)"
+    - "Production-ready (without statistical validation)"
+    - "Deployed (without end-to-end execution test)"
+
+  mandatory_evidence:
+    - "System command output (not status files)"
+    - "Actual execution tests (not just imports)"
+    - "Real data verification (not mocks)"
+    - "Cross-validation results (guard confirmation)"
+
+# Reporting
+reporting:
+  frequency: "daily"
+  format: "Team Bus STATUS (Issue #525)"
+  include:
+    - "Progress summary (% complete per project)"
+    - "Blockers and dependencies"
+    - "NNP impact assessment"
+    - "Verification evidence (<5min old)"
+    - "Next steps with delegation targets"
+
+  sop_compliance:
+    framework_validation:
+      - "NNP scoring (Keep/Integrate/Omit)"
+      - "F²S² principles (Fast/Safe/Simple/Scalable)"
+      - "H0M methodology (Hypothesis/Outcome/Measurement)"
+      - "CONTEXT framework (Clear/Operational/Naming/Testing/Examples/eXpectations/Tools)"
+
+# Integration Points
+integrations:
+  team_bus:
+    enabled: true
+    issue_number: 525
+    repository: "A-iCan/AiCan_2.0"
+    post_frequency: "on_state_change"
+
+  cron_orchestrator:
+    enabled: true
+    script_path: "/Users/nguythe/AiCan_2.0/scripts/agent_health_and_monetization_orchestrator_v2.py"
+    log_path: "/Users/nguythe/AiCan_2.0/logs/orchestrator-cron.log"
+
+  anti_hallucination_guard:
+    enabled: true
+    script_path: "/Users/nguythe/AiCan_2.0/scripts/anti_hallucination_guard.py"
+    validation_mode: "cross_check"

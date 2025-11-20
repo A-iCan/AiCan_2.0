@@ -1,0 +1,14 @@
+# Social Media Agent Dependencies
+
+# Core dependencies
+anthropic>=0.18.0
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# Optional but recommended
+python-dotenv>=1.0.0
+gunicorn>=21.2.0
+
+# Development dependencies (optional)
+pytest>=7.4.0
+requests>=2.31.0

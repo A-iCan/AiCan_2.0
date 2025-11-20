@@ -6,11 +6,11 @@ import time
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Optional
 
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
+from tenacity import retry, stop_after_attempt, wait_exponential_jitter, retry_if_exception_type
 
 from memory.base_new import CheckpointStore, IdempotencyStore
-from observability.logging import get_logger
 from observability.metrics import STEP_LATENCY
+from observability.logging import get_logger
 
 log = get_logger(component="engine")
 

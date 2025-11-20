@@ -70,16 +70,12 @@ def build_rss_feed(episodes: List[Dict[str, Any]], feed_info: Dict[str, Any]) ->
     language = escape(str(feed_info.get("language", "en-US")))
 
     # iTunes podcast-specific tags
-    itunes_subtitle = escape(
-        str(feed_info.get("itunes_subtitle", "Car Talk-style medical education"))
-    )
+    itunes_subtitle = escape(str(feed_info.get("itunes_subtitle", "Car Talk-style medical education")))
     itunes_author = escape(str(feed_info.get("itunes_author", "AI/O Team")))
     itunes_summary = escape(str(feed_info.get("itunes_summary", description)))
     itunes_owner_name = escape(str(feed_info.get("itunes_owner_name", "AI/O Team")))
     itunes_owner_email = escape(str(feed_info.get("itunes_owner_email", "podcast@aican.ai")))
-    itunes_image = escape(
-        str(feed_info.get("itunes_image", "https://aican.ai/assets/podcast-cover-3000.png"))
-    )
+    itunes_image = escape(str(feed_info.get("itunes_image", "https://aican.ai/assets/podcast-cover-3000.png")))
     itunes_category = escape(str(feed_info.get("itunes_category", "Education")))
     itunes_subcategory = escape(str(feed_info.get("itunes_subcategory", "Courses")))
     itunes_explicit = "clean" if not feed_info.get("explicit", False) else "yes"

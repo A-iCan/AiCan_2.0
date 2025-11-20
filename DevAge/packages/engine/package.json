@@ -1,0 +1,63 @@
+{
+  "name": "@bxz/engine",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    },
+    "./cards": {
+      "types": "./dist/cards.d.ts",
+      "default": "./dist/cards.js"
+    },
+    "./rank5": {
+      "types": "./dist/rank5.d.ts",
+      "default": "./dist/rank5.js"
+    },
+    "./rank3": {
+      "types": "./dist/rank3.d.ts",
+      "default": "./dist/rank3.js"
+    },
+    "./specials": {
+      "types": "./dist/specials.d.ts",
+      "default": "./dist/specials.js"
+    },
+    "./legality": {
+      "types": "./dist/legality.d.ts",
+      "default": "./dist/legality.js"
+    },
+    "./royalties": {
+      "types": "./dist/royalties.d.ts",
+      "default": "./dist/royalties.js"
+    },
+    "./score": {
+      "types": "./dist/score.d.ts",
+      "default": "./dist/score.js"
+    },
+    "./enumerate": {
+      "types": "./dist/enumerate.d.ts",
+      "default": "./dist/enumerate.js"
+    },
+    "./ev": {
+      "types": "./dist/ev.d.ts",
+      "default": "./dist/ev.js"
+    },
+    "./config": {
+      "types": "./dist/royalties.d.ts",
+      "default": "./dist/royalties.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^1.6.0"
+  }
+}
+

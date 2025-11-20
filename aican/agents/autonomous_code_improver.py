@@ -33,9 +33,13 @@ from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType, Tu
 from aican.evaluation.agent_eval_system import AgentEvaluationSystem
 from aican.monitoring.metrics_collector import get_metrics_collector
 
-# Import the existing code quality scorer
-sys.path.append("/Users/nguythe")
-from code_quality_scorer import CodeQualityScorer
+# Import the existing code quality scorer (optional)
+try:
+    sys.path.append("/Users/nguythe")
+    from code_quality_scorer import CodeQualityScorer
+except (ImportError, ModuleNotFoundError):
+    # Fallback: code quality scorer not available
+    CodeQualityScorer = None
 
 logger = logging.getLogger(__name__)
 
@@ -936,8 +940,6 @@ if __name__ == "__main__":
 
 # Auto-added outbox smoke call (idempotent)
 try:
-    post_bus_message(
-        "CG", "CU,ALL", "STATUS", {"status": "agent-start", "note": "auto-added outbox writer"}
-    )
+    post_bus_message("CG","CU,ALL","STATUS",{"status":"agent-start","note":"auto-added outbox writer"})
 except Exception as _e:
     print("outbox write failed:", _e)

@@ -1,0 +1,149 @@
+name: H58 Automerge Promotion Gate
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'  # Run every 2 hours
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  evaluate-h58:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install --quiet google-cloud-bigquery scipy numpy
+
+      - name: Configure GCP authentication
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Run H58 evaluation
+        id: evaluation
+        run: python3 DevAge/eval/h58_evaluation_runner.py
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+
+      - name: Parse evaluation result
+        id: parse_result
+        run: |
+          # The evaluation runner outputs JSON to stdout
+          # Capture and parse the result
+          EVAL_OUTPUT=$(cat /tmp/h58_eval_result.json 2>/dev/null || echo '{}')
+
+          # Extract decision: PASS or FAIL
+          DECISION=$(echo "$EVAL_OUTPUT" | python3 -c "import sys, json; data=json.load(sys.stdin); print(data.get('promotion_decision', 'UNKNOWN'))" 2>/dev/null || echo "UNKNOWN")
+          echo "promotion_decision=$DECISION" >> $GITHUB_OUTPUT
+
+          # Extract metrics for summary
+          RELATIVE_IMPROVEMENT=$(echo "$EVAL_OUTPUT" | python3 -c "import sys, json; data=json.load(sys.stdin); print(data.get('metrics', {}).get('relative_improvement', 0))" 2>/dev/null || echo "0")
+          P_VALUE=$(echo "$EVAL_OUTPUT" | python3 -c "import sys, json; data=json.load(sys.stdin); print(data.get('metrics', {}).get('p_value', 1))" 2>/dev/null || echo "1")
+          SAMPLE_SIZE=$(echo "$EVAL_OUTPUT" | python3 -c "import sys, json; data=json.load(sys.stdin); print(data.get('sample_size', 0))" 2>/dev/null || echo "0")
+
+          echo "relative_improvement=$RELATIVE_IMPROVEMENT" >> $GITHUB_OUTPUT
+          echo "p_value=$P_VALUE" >> $GITHUB_OUTPUT
+          echo "sample_size=$SAMPLE_SIZE" >> $GITHUB_OUTPUT
+
+      - name: Find H58 PR
+        id: find_pr
+        run: |
+          # Look for open PR with h58 tag
+          PR_NUMBER=$(gh pr list --state open --search "label:h58" --json number --jq '.[0].number' || echo "")
+          if [ -z "$PR_NUMBER" ]; then
+            echo "No open H58 PR found. Skipping merge gate."
+            echo "pr_number=" >> $GITHUB_OUTPUT
+          else
+            echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Automerge on promotion gate pass
+        if: steps.parse_result.outputs.promotion_decision == 'PASS' && steps.find_pr.outputs.pr_number != ''
+        run: |
+          PR_NUMBER=${{ steps.find_pr.outputs.pr_number }}
+
+          # Add success label
+          gh pr edit "$PR_NUMBER" --add-label "adsm-promoted,h58-production"
+
+          # Merge with squash
+          gh pr merge "$PR_NUMBER" --squash --auto --delete-branch
+
+          echo "✅ H58 PR #$PR_NUMBER merged - promotion gate PASSED"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Block merge on promotion gate fail
+        if: steps.parse_result.outputs.promotion_decision == 'FAIL' && steps.find_pr.outputs.pr_number != ''
+        run: |
+          PR_NUMBER=${{ steps.find_pr.outputs.pr_number }}
+
+          # Add failure label
+          gh pr edit "$PR_NUMBER" --add-label "adsm-regression-blocked"
+
+          # Post blocking comment
+          gh pr comment "$PR_NUMBER" --body "🛑 **H58 Promotion Gate: BLOCKED**
+
+**Evaluation Results:**
+- Relative Improvement: ${{ steps.parse_result.outputs.relative_improvement }}%
+- P-Value: ${{ steps.parse_result.outputs.p_value }}
+- Sample Size: ${{ steps.parse_result.outputs.sample_size }}/50
+
+**Rejection Reason:** Metrics do not meet promotion criteria. Minimum requirements:
+- Relative improvement ≥ 5%
+- P-value < 0.05
+- Sample size ≥ 50
+- All guardrails passed (latency ≤5000ms, cost ≤\$0.05, regression ≤1%)
+
+**Next Steps:** Investigate performance metrics and iterate on implementation."
+
+          echo "❌ H58 PR #$PR_NUMBER - promotion gate FAILED"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post evaluation status to Issue
+        if: always()
+        run: |
+          PR_NUMBER=${{ steps.find_pr.outputs.pr_number }}
+          DECISION=${{ steps.parse_result.outputs.promotion_decision }}
+          IMPROVEMENT=${{ steps.parse_result.outputs.relative_improvement }}
+          P_VALUE=${{ steps.parse_result.outputs.p_value }}
+          SAMPLES=${{ steps.parse_result.outputs.sample_size }}
+
+          # Post to Issue #216 (Team Bus)
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          gh issue comment 216 --body "**[H58 Evaluation]** \`$TIMESTAMP\`
+
+Status: **$DECISION**
+- Improvement: ${IMPROVEMENT}% (target: ≥5%)
+- P-value: ${P_VALUE} (target: <0.05)
+- Samples collected: ${SAMPLES}/50
+
+If PASS: PR #${PR_NUMBER} will be auto-merged.
+If FAIL: Review metrics and iterate.
+
+See \`.github/workflows/h58-automerge-gate.yml\` for full logic."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summary
+        run: |
+          echo "## H58 Automerge Gate Execution" >> $GITHUB_STEP_SUMMARY
+          echo "**Promotion Decision:** ${{ steps.parse_result.outputs.promotion_decision }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Relative Improvement:** ${{ steps.parse_result.outputs.relative_improvement }}% (target: ≥5%)" >> $GITHUB_STEP_SUMMARY
+          echo "**P-Value:** ${{ steps.parse_result.outputs.p_value }} (target: <0.05)" >> $GITHUB_STEP_SUMMARY
+          echo "**Sample Count:** ${{ steps.parse_result.outputs.sample_size }}/50" >> $GITHUB_STEP_SUMMARY

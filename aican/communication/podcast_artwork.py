@@ -5,7 +5,6 @@ Follows Apple Podcasts artwork requirements.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -13,7 +12,6 @@ from typing import Any, Dict, Optional, Tuple
 def _have_pillow() -> bool:
     try:
         from PIL import Image  # noqa: F401
-
         return True
     except Exception:
         return False
@@ -26,10 +24,10 @@ def create_podcast_cover_art(
     filename: str = "podcast-cover-3000.png",
     background_color: str = "#1a365d",
     text_color: str = "#ffffff",
-    accent_color: str = "#3182ce",
+    accent_color: str = "#3182ce"
 ) -> Tuple[str, int]:
     """Create a 3000x3000px podcast cover art image.
-
+    
     Args:
         outdir: Output directory
         title: Main title text
@@ -38,7 +36,7 @@ def create_podcast_cover_art(
         background_color: Background color (hex)
         text_color: Text color (hex)
         accent_color: Accent color (hex)
-
+        
     Returns:
         Tuple of (file_path, file_size_bytes)
     """
@@ -63,12 +61,8 @@ def create_podcast_cover_art(
         # Try to use system fonts, fallback to default
         try:
             # Large font for title
-            title_font = ImageFont.truetype(
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 300
-            )
-            subtitle_font = ImageFont.truetype(
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 150
-            )
+            title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 300)
+            subtitle_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 150)
         except:
             try:
                 # Try alternative system font
@@ -101,61 +95,45 @@ def create_podcast_cover_art(
             center_x - circle_radius,
             center_y - circle_radius,
             center_x + circle_radius,
-            center_y + circle_radius,
+            center_y + circle_radius
         ]
         draw.ellipse(circle_bbox, fill=accent_color, outline=None)
 
         # Smaller accent circles
-        for i, (x_offset, y_offset, radius) in enumerate(
-            [(-400, -600, 150), (500, -400, 100), (-600, 400, 120), (600, 500, 80)]
-        ):
+        for i, (x_offset, y_offset, radius) in enumerate([
+            (-400, -600, 150),
+            (500, -400, 100),
+            (-600, 400, 120),
+            (600, 500, 80)
+        ]):
             opacity_color = accent_color + "80"  # Add transparency
             try:
                 # Create a temporary image with transparency
                 temp_img = Image.new("RGBA", size, (0, 0, 0, 0))
                 temp_draw = ImageDraw.Draw(temp_img)
-                temp_draw.ellipse(
-                    [
-                        center_x + x_offset - radius,
-                        center_y + y_offset - radius,
-                        center_x + x_offset + radius,
-                        center_y + y_offset + radius,
-                    ],
-                    fill=(
-                        int(accent_color[1:3], 16),
-                        int(accent_color[3:5], 16),
-                        int(accent_color[5:7], 16),
-                        128,
-                    ),
-                )
+                temp_draw.ellipse([
+                    center_x + x_offset - radius,
+                    center_y + y_offset - radius,
+                    center_x + x_offset + radius,
+                    center_y + y_offset + radius
+                ], fill=(int(accent_color[1:3], 16), int(accent_color[3:5], 16), int(accent_color[5:7], 16), 128))
                 image = Image.alpha_composite(image.convert("RGBA"), temp_img).convert("RGB")
             except:
                 # Fallback to solid circles
-                draw.ellipse(
-                    [
-                        center_x + x_offset - radius,
-                        center_y + y_offset - radius,
-                        center_x + x_offset + radius,
-                        center_y + y_offset + radius,
-                    ],
-                    fill=accent_color,
-                )
+                draw.ellipse([
+                    center_x + x_offset - radius,
+                    center_y + y_offset - radius,
+                    center_x + x_offset + radius,
+                    center_y + y_offset + radius
+                ], fill=accent_color)
 
         # Draw text with shadow effect
         shadow_offset = 5
         # Shadow
-        draw.text(
-            (title_x + shadow_offset, title_y + shadow_offset),
-            title,
-            fill="#000000",
-            font=title_font,
-        )
-        draw.text(
-            (subtitle_x + shadow_offset, subtitle_y + shadow_offset),
-            subtitle,
-            fill="#000000",
-            font=subtitle_font,
-        )
+        draw.text((title_x + shadow_offset, title_y + shadow_offset), title,
+                 fill="#000000", font=title_font)
+        draw.text((subtitle_x + shadow_offset, subtitle_y + shadow_offset), subtitle,
+                 fill="#000000", font=subtitle_font)
         # Main text
         draw.text((title_x, title_y), title, fill=text_color, font=title_font)
         draw.text((subtitle_x, subtitle_y), subtitle, fill=text_color, font=subtitle_font)
@@ -180,10 +158,10 @@ def create_episode_thumbnail(
     episode_number: Optional[int] = None,
     filename: str = "episode-thumbnail.png",
     base_cover_path: Optional[str] = None,
-    size: Tuple[int, int] = (1400, 1400),
+    size: Tuple[int, int] = (1400, 1400)
 ) -> Tuple[str, int]:
     """Create an episode-specific thumbnail based on the main cover art.
-
+    
     Args:
         outdir: Output directory
         episode_title: Episode title to overlay
@@ -191,7 +169,7 @@ def create_episode_thumbnail(
         filename: Output filename
         base_cover_path: Path to base cover art (if None, creates new)
         size: Output size (default 1400x1400 for Apple Podcasts)
-
+        
     Returns:
         Tuple of (file_path, file_size_bytes)
     """
@@ -222,11 +200,10 @@ def create_episode_thumbnail(
                 radius = 200 + i * 100
                 opacity = 255 - i * 30
                 color = f"#{int(0x31 + i * 10):02x}{int(0x82 + i * 5):02x}{int(0xce - i * 20):02x}"
-                draw.ellipse(
-                    [center_x - radius, center_y - radius, center_x + radius, center_y + radius],
-                    outline=color,
-                    width=3,
-                )
+                draw.ellipse([
+                    center_x - radius, center_y - radius,
+                    center_x + radius, center_y + radius
+                ], outline=color, width=3)
 
         # Add episode-specific overlay
         overlay = Image.new("RGBA", size, (0, 0, 0, 0))
@@ -234,13 +211,14 @@ def create_episode_thumbnail(
 
         # Semi-transparent overlay at bottom for text
         overlay_height = size[1] // 3
-        overlay_draw.rectangle([0, size[1] - overlay_height, size[0], size[1]], fill=(0, 0, 0, 180))
+        overlay_draw.rectangle([
+            0, size[1] - overlay_height,
+            size[0], size[1]
+        ], fill=(0, 0, 0, 180))
 
         # Load font
         try:
-            title_font = ImageFont.truetype(
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 80
-            )
+            title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 80)
             number_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 60)
         except:
             title_font = ImageFont.load_default()
@@ -294,7 +272,7 @@ def create_episode_thumbnail(
 
 def get_artwork_specs() -> Dict[str, Any]:
     """Get Apple Podcasts artwork specifications.
-
+    
     Returns:
         Dictionary with artwork requirements
     """
@@ -313,12 +291,12 @@ def get_artwork_specs() -> Dict[str, Any]:
                 "72 DPI or higher",
                 "PNG or JPEG format",
                 "RGB color space",
-                "Readable at small sizes",
-            ],
+                "Readable at small sizes"
+            ]
         },
         "episode_art": {
             "size": (1400, 1400),
             "format": ["PNG", "JPEG"],
-            "note": "Episode-specific artwork is optional but recommended",
-        },
+            "note": "Episode-specific artwork is optional but recommended"
+        }
     }

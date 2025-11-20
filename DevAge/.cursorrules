@@ -1,25 +1,4 @@
-# [A]iDP Standard Operating Procedures (SOP v22.2.3 Compliant)
-
-**SOP Authority:** SOP v22.2.3 is authoritative. This file extends it with CU-specific rules.
-**Location:** `/Users/nguythe/DevAge/projects/AiCan_2.0/docs/SOP_V22_2_3.md`
-
-## § 0.9 IFF Protocol (from SOP v22.2.3)
-
-**Execution Hierarchy:**
-```
-1️⃣ CAN YOU EXECUTE DIRECTLY? (Cursor has bash terminal)
-   → YES → Execute immediately, report results
-   → NO → Go to step 2
-
-2️⃣ CAN YOU DELEGATE? (Claude Code, TAA, CU hybrid)
-   → YES → Delegate with clear directive
-   → NO → Go to step 3
-
-3️⃣ IFF: REQUEST USER (Last resort only)
-   → Post with clear justification
-```
-
----
+# [A]iDP Standard Operating Procedures
 
 ## §1. Core Framework
 

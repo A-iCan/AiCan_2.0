@@ -85,7 +85,7 @@ jobs:
           cat /tmp/directive.json
           
           rm -f bus/outbox/bus_outbox.jsonl
-          printf '%s\n' "$(cat /tmp/directive.json)" >> bus/outbox/bus_outbox.jsonl
+          cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
           
           if [ ! -s bus/outbox/bus_outbox.jsonl ]; then
             echo "❌ FATAL: Write failed"
