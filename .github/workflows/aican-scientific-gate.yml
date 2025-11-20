@@ -149,6 +149,40 @@ jobs:
             echo "⚠️  MergeProof experiment harness not found (may be expected for non-MergeProof PRs)"
           fi
 
+      - name: 🔍 Guardrail 10 - MergeProof Claims Audit
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 10: MergeProof Claims Audit"
+          if [ -f "scripts/validate_mergeproof_claims.py" ] && [ -f "scripts/mergeproof_eval.py" ]; then
+            echo "Validating MergeProof claims against Lighthouse data..."
+            
+            # Check for baseline/after pairs
+            if [ -d "DevAge/mergeproof_evals" ]; then
+              python3 scripts/validate_mergeproof_claims.py || {
+                echo "❌ MergeProof claims validation failed: Missing baseline/after pairs for improvement claims"
+                exit 1
+              }
+              
+              # Run guardrail evaluation
+              python3 scripts/mergeproof_eval.py || {
+                echo "❌ MergeProof guardrail evaluation failed: Regressions or guardrail violations detected"
+                exit 1
+              }
+              
+              echo "✅ MergeProof claims validated"
+            else
+              echo "⚠️  DevAge/mergeproof_evals/ not found (may be expected for non-MergeProof PRs)"
+            fi
+          else
+            echo "⚠️  MergeProof claims audit scripts not found, skipping"
+          fi
+
       - name: 📦 Upload MergeProof Metrics
         if: always()
         uses: actions/upload-artifact@v4
