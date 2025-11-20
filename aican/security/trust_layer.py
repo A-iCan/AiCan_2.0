@@ -447,3 +447,12 @@ def create_trust_layer(environment: str = "production") -> EinsteinTrustLayer:
             enable_pii_detection=False,  # Disable for dev speed
             enable_prompt_injection_detection=False,
         )
+
+
+class TrustLayer(EinsteinTrustLayer):
+    """Backward-compatible alias for legacy imports.
+
+    The rest of the codebase expects `TrustLayer`, so we simply extend
+    the EinsteinTrustLayer implementation.
+    """
+    pass
