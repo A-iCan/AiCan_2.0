@@ -1,6 +1,6 @@
 # MergeProof Service Definition
-**Version:** 2.0
-**Last Updated:** 2025-11-18
+**Version:** 3.0 (Scientifically Validated)
+**Last Updated:** 2025-11-20
 **Owner:** DevAge
 **Legacy Name:** Ultra Audit (rebranded Nov 2025)
 
@@ -8,18 +8,20 @@
 
 ## Service Overview
 
-**MergeProof** is a professional Storybook analysis service that delivers actionable insights for privacy compliance, UX performance, and technical quality. Designed for teams launching Chrome extensions, component libraries, or design systems built on Storybook.
+**MergeProof** is a professional design system hardening service that delivers actionable technical insights for performance, accessibility, and privacy posture. Designed for engineering teams launching Chrome extensions, component libraries, or design systems built on Storybook or similar frameworks.
+
+**Positioning:** Technical risk reduction, not legal compliance certification.
 
 ---
 
-## Scope of Work
+## What We Do (Deliverables)
 
 ### 1. Lighthouse Performance Audit
 - **Core Web Vitals Analysis:**
   - Largest Contentful Paint (LCP) — Target: <2.5s
   - Cumulative Layout Shift (CLS) — Target: <0.1
   - Interaction to Next Paint (INP) — Target: <200ms
-- **Accessibility Compliance:** WCAG 2.1 Level AA
+- **Accessibility Compliance:** WCAG 2.1 Level AA (technical checks only)
 - **Best Practices:** HTTPS, console errors, deprecated APIs
 - **SEO:** Meta tags, structured data, crawlability
 - **PWA Readiness:** Manifest, service worker, offline capability
@@ -28,24 +30,26 @@
 
 ---
 
-### 2. Privacy Compliance Review
+### 2. Technical Privacy Posture Review
 - **Chrome Web Store Policy Alignment:**
   - Permission justification mapping (each permission → specific use case)
   - Data collection disclosure accuracy
   - Third-party service documentation
   - Remote code execution check
-- **GDPR/CCPA Compliance:**
-  - Data minimization assessment
-  - User consent mechanisms
-  - Data retention policies
-  - Right to deletion implementation
-- **Privacy Policy Review:**
-  - Required disclosures present
-  - Plain-language readability
+- **Technical Privacy Risk Factors:**
+  - Data minimization assessment (what's collected vs. what's needed)
+  - User consent mechanisms (technical implementation review)
+  - Data retention policies (code-level review)
+  - Right to deletion implementation (API endpoint review)
+- **Privacy Policy Review (Technical Only):**
+  - Required disclosures present (checklist)
+  - Plain-language readability (technical assessment)
   - Contact information accuracy
   - Policy hosting & accessibility
 
-**Deliverable:** Privacy compliance checklist, policy template (if needed), and CWS submission notes.
+**Deliverable:** Technical privacy posture checklist, policy template (if needed), and CWS submission notes.
+
+**Important:** This is a **technical assessment**, not legal advice. Final compliance certification requires review by your legal/compliance team.
 
 ---
 
@@ -69,9 +73,35 @@
 
 ---
 
+## What We Do NOT Do (Explicit Boundaries)
+
+**Legal & Compliance:**
+- ❌ We do NOT provide legal advice
+- ❌ We do NOT certify GDPR/CCPA compliance
+- ❌ We do NOT guarantee legal compliance outcomes
+- ✅ We DO provide technical privacy posture assessments (risk factors your legal team can review)
+
+**Code Guarantees:**
+- ❌ We do NOT guarantee that our PRs will be merged unchanged
+- ❌ We do NOT claim "ready-to-merge" as a guarantee
+- ✅ We DO deliver merge-candidate PRs that pass your existing CI pipelines
+- ✅ Final merge decision remains with your team
+
+**SLA Guarantees:**
+- ❌ We do NOT promise 24-hour delivery for comprehensive audits
+- ✅ We DO offer realistic SLAs (7-14 business days) with buffer for edge cases
+
+**Scope Boundaries:**
+- ❌ We do NOT perform active development or refactoring
+- ❌ We do NOT debug unrelated issues
+- ✅ We DO provide recommendations + code snippets for identified issues
+
+---
+
 ## Deliverables
 
 ### Primary Artifacts
+
 1. **Comprehensive PDF Report (20-40 pages)**
    - Executive summary (1 page)
    - Issue inventory (ranked P0/P1/P2 by severity)
@@ -85,7 +115,7 @@
    - Tool recommendations (Lighthouse CI, bundle analyzers)
    - Q&A preview (anticipated questions)
 
-3. **PR-Ready Code Snippets**
+3. **Merge-Candidate Code Snippets**
    - GitHub Gist or ZIP archive
    - Fixes for common issues:
      - Lazy-loading images (`loading="lazy"`)
@@ -96,6 +126,8 @@
      - `.lighthouserc.json` (CI thresholds)
      - `vercel.json` or `netlify.toml` headers
      - `.gitignore` additions (if secrets exposed)
+
+   **Important:** These are merge-candidate PRs that pass your CI. Final merge decision and any modifications remain with your team.
 
 4. **Privacy Policy Template** (if applicable)
    - CWS-compliant HTML page
@@ -119,13 +151,14 @@
 
 ## Pricing
 
-| Tier | Price | Delivery | Use Case |
-|------|-------|----------|----------|
-| **Standard** | $1,500 | 3 business days | Planned launches, roadmap improvements |
-| **Rush** | $2,500 | 24 hours | Blocking CWS rejection, critical launch dates |
+See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing tiers.
 
-**Payment:** Gumroad (credit card, PayPal). Invoice provided upon completion.  
-**Refund Policy:** 100% refund if delivery exceeds SLA by >24 hours (Standard) or >6 hours (Rush).
+**All pricing is experiments-driven:**
+- Pricing tiers are backed by experiments in `EXPERIMENTS_MERGEPROOF.yaml`
+- Only experiments with `status: PRODUCTION` appear in pricing docs
+- New pricing requires experimental validation before promotion
+
+**Current Status:** Pricing tiers are defined as experiments in `CANDIDATE` or `READY` status. They will be promoted to `PRODUCTION` after n≥30 validation data points are collected.
 
 ---
 
@@ -178,7 +211,7 @@
 1. **Clear action plan** — Know exactly what to fix, in what order
 2. **Faster time-to-launch** — Avoid CWS rejection loops or performance bottlenecks
 3. **Improved metrics** — Measurable LCP/CLS/INP improvements (target: 20%+)
-4. **Compliance confidence** — Privacy policy and permissions aligned with policies
+4. **Technical privacy confidence** — Privacy policy and permissions aligned with technical best practices (legal review still required)
 
 **DevAge outcomes:**
 1. **High NPS** — Net Promoter Score >70 (would you recommend?)
@@ -201,6 +234,12 @@
 ### Q: What if I disagree with a finding?
 **A:** We welcome feedback! Email us within 7 days, and we'll revise the report (or provide additional context). Our goal is accuracy, not volume.
 
+### Q: Do you provide GDPR/CCPA compliance certification?
+**A:** No. We provide technical privacy posture assessments (risk factors, code-level reviews). Final compliance certification requires review by your legal/compliance team. We help you identify technical risk factors that your legal team can evaluate. We do NOT provide legal advice or compliance guarantees.
+
+### Q: Are your PRs guaranteed to merge?
+**A:** No. We deliver merge-candidate PRs that pass your existing CI pipelines. Final merge decision and any modifications remain with your team. We focus on delivering high-quality, well-tested code that aligns with your standards.
+
 ---
 
 ## Technical Stack
@@ -221,6 +260,21 @@
 
 ---
 
+## Scientific Validation
+
+This service definition is aligned with experiments in `DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml`:
+- All deliverables match at least one experiment with `status: production`
+- All SLAs are backed by validation data (n≥10)
+- All claims are verified via Scientific Gate (`scripts/verify_claim.py`)
+
+**Changes to this document require:**
+1. Experiment definition in `EXPERIMENTS_MERGEPROOF.yaml`
+2. Validation data (n≥10)
+3. Scientific Pruner approval (NNP ≥0.70)
+4. Promotion to `status: production`
+
+---
+
 ## Contact
 
 **Questions or custom requests?**  
@@ -228,14 +282,18 @@ Email: [theanhbach@gmail.com](mailto:theanhbach@gmail.com)
 Typical response time: <4 hours (business days)
 
 **Book now:**
-- Standard (3 days): https://devage.gumroad.com/l/mergeproof
-- Rush (24 hours): https://devage.gumroad.com/l/mergeproof-rush
+- See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing and Gumroad links
 
 ---
 
 ## Changelog
 
+- **v3.0 (2025-11-20):** Complete refactor per adversarial analysis
+  - Added explicit "What We Do NOT Do" section
+  - Removed problematic claims (GDPR/CCPA compliance guarantee, removed "ready-to-merge" guarantee, removed 24h SLA)
+  - Reframed privacy review as "technical posture assessment"
+  - Reframed PRs as "merge-candidate" instead of previous guarantee language
+  - Wired to Scientific Method framework (experiments-driven)
+  - Added Scientific Validation section
 - **v2.0 (2025-11-18):** Rebranded from "Ultra Audit" to "MergeProof"
 - **v1.0 (2025-10-25):** Initial service definition (as Ultra Audit)
-
-

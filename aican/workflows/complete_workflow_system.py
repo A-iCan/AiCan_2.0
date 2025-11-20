@@ -24,7 +24,7 @@ from aican.agents.specialized_workflow_agents import (
     WorkflowMonitoringAgent,
 )
 from aican.communication.protocol_layer import ProtocolBasedCommunicationLayer
-from aican.integration.tu_agent_integration import TuAgentIntegrationOrchestrator
+from aican.integrations.tu_agent_integration import TuAgentIntegrationOrchestrator
 from aican.memory.hybrid_memory_system import HybridMemorySystem
 from aican.monitoring.metrics_exporter import MetricsExporter
 from aican.optimization.error_recovery import ErrorRecoverySystem
