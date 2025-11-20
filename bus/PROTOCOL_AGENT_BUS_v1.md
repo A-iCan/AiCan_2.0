@@ -2,6 +2,7 @@
 
 **Status**: Active  
 **Replaces**: Issue #525 Team Bus (locked at 2,500 comments)  
+**Note**: Main bus is Issue #2398 (verified 2025-11-20)  
 **Purpose**: Typed, scalable coordination for interface-based agents
 
 ---
@@ -247,15 +248,23 @@ Events from MergeProof experiments can be logged to both:
 
 ---
 
-## Migration from Issue #525
+## Migration from Issue-Based Bus
 
-**Status**: Issue #525 is locked (2,500+ comments, GitHub disabled new comments)
+**Status**: 
+- Issue #525 is locked (2,500+ comments, GitHub disabled new comments)
+- Issue #2398 is the active main bus (verified 2025-11-20)
 
 **Migration Path**:
 1. ✅ Agent Bus v1 implemented (this protocol)
 2. 🔄 Agents migrate to Preflight → Execute → Postflight loop
 3. 🔄 Issue #525 becomes read-only historical reference
-4. 🔄 New coordination happens via `bus/ledger.json` + `bus/events.jsonl`
+4. 🔄 Issue #2398 remains active for human coordination
+5. 🔄 New agent coordination happens via `bus/ledger.json` + `bus/events.jsonl`
+
+**Integration with Existing Bus Infrastructure**:
+- Existing `DevAge/bus/message_bus.jsonl` continues for agent-to-agent messaging
+- Agent Bus v1 (`bus/ledger.json`) handles task coordination
+- Both systems can coexist: message_bus for events, ledger for tasks
 
 ---
 
