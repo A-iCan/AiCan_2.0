@@ -38,6 +38,22 @@
             overflow-x: hidden;
         }
 
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 16px;
+            padding: 8px 16px;
+            background: #000;
+            color: #fff;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: top 0.2s ease;
+        }
+
+        .skip-link:focus {
+            top: 16px;
+        }
+
         /* --- NAVIGATION (Glassmorphism) --- */
         nav {
             position: fixed;
@@ -414,7 +430,8 @@
     </style>
 </head>
 <body>
-    <nav>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <nav role="navigation" aria-label="Primary">
         <div class="nav-content">
             <a href="#" class="logo">MergeProof</a>
             <div class="nav-links">
@@ -425,6 +442,7 @@
         </div>
     </nav>
 
+    <main id="main-content" tabindex="-1">
     <header class="hero">
         <h1>MergeProof</h1>
         <p class="hero-sub">Design system hardening audits delivered as <strong>ready-to-merge pull requests</strong>.</p>

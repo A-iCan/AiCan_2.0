@@ -9,6 +9,7 @@ import argparse
 import json
 import subprocess
 import time
+import shutil
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,11 +22,11 @@ def run_lighthouse(url: str, repo_name: str, tag: str) -> None:
     raw_path = EVAL_DIR / f"lh_{repo_name}_{tag}_{timestamp}.json"
     summary_path = EVAL_DIR / f"lh_{repo_name}_{tag}_{timestamp}_summary.json"
 
-    cmd = [
-        "lighthouse",
+    lighthouse_cmd = ["lighthouse"] if shutil.which("lighthouse") else ["npx", "--yes", "lighthouse"]
+    cmd = lighthouse_cmd + [
         url,
         "--quiet",
-        "--chrome-flags=--headless",
+        "--chrome-flags=--headless --disable-gpu --no-sandbox",
         "--output=json",
         f"--output-path={raw_path}",
     ]
