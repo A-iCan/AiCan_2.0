@@ -133,6 +133,31 @@ jobs:
             echo "⚠️ validate_workflow.py not found, skipping"
           fi
 
+      - name: 💰 Guardrail 9 - MergeProof Experiment Harness
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'experiments/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'capabilities/mergeproof_monetization/') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 9: MergeProof Experiment Harness"
+          if [ -f "scripts/mergeproof/run_experiments.py" ] && [ -f "experiments/mergeproof/EXPERIMENTS.yaml" ]; then
+            echo "Running MergeProof experiments..."
+            python3 scripts/mergeproof/run_experiments.py || exit 1
+            echo "✅ MergeProof experiments completed"
+          else
+            echo "⚠️  MergeProof experiment harness not found (may be expected for non-MergeProof PRs)"
+          fi
+
+      - name: 📦 Upload MergeProof Metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mergeproof-experiment-metrics
+          path: .artifacts/mergeproof/experiment_metrics.jsonl
+          retention-days: 30
+        continue-on-error: true
+
       - name: Fetch base branch for diff
         if: ${{ github.event_name == 'pull_request' }}
         run: git fetch origin ${{ github.base_ref }} --depth=1
