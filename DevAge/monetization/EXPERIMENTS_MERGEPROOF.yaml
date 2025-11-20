@@ -1,112 +1,301 @@
 # DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml
-# Purpose: Rapidly land high-value MergeProof clients (formerly Ultra Audit)
+# Purpose: Rapidly land high-value MergeProof clients via scientifically validated experiments
 # Framework: Multi-Armed Bandit with Thompson Sampling (Microsoft Research)
 # Inspired by: Salesforce Agentforce Testing Center, Google Vertex AI Rapid Eval, AWS Bedrock AgentCore
+# Schema: v2.0 (Normalized per adversarial analysis)
 
 metadata:
-  version: "1.0.0"
-  last_updated: "2025-11-18"
+  version: "2.0.0"
+  last_updated: "2025-11-20"
   framework: "Multi-Armed Bandit (Thompson Sampling)"
   optimization_metric: "EV_per_hour"
   p0_threshold_ev_per_hour: 150.0  # Minimum EV/hour for P0 priority
+  schema_version: "2.0"  # Normalized schema per adversarial analysis
 
-mergeproof:
-  avg_deal_revenue: 1200  # Average revenue per closed deal (baseline)
+# Experiment Schema (Required Fields)
+# - id: Unique experiment identifier
+# - hypothesis: Clear, testable hypothesis
+# - target_segment: Who this targets (role, company_size)
+# - offer: What we're selling (type, price, scope, sla, includes)
+# - constraints: Technical limits (max_loc, tech_stack)
+# - channel: How we reach them (type, template)
+# - success_metrics: What success looks like (metric, target)
+# - logging: Where data goes (sink, evaluator_script)
+# - status: ACTIVE | READY | CANDIDATE | PRODUCTION | PRUNED
 
-  # Enterprise Best Practices (2025):
-  # - Salesforce: Parallel testing, consumption-based pricing
-  # - Google Vertex AI: Automated A/B testing, rapid evaluation
-  # - AWS Bedrock: Cost allocation tags, real-time experimentation
-  # - Microsoft: Thompson Sampling for exploration-exploitation balance
+experiments:
+  # ============================================
+  # CONTINUOUS MERGEPROOF CI BOT (SaaS - High EV)
+  # ============================================
 
-  experiments:
-    # HIGH EV EXPERIMENTS (P0 Priority)
-    - id: GUMROAD_YT_CREATOR_ACCELERATOR
-      channel: "Gumroad – YouTube Creator Accelerator"
-      description: "$29/mo AI-powered lab for YouTube creators. Monthly prompts, feedback, micro-audits for titles/thumbnails/hooks."
-      offer_url: "https://theanhbach.gumroad.com/l/upwzm"
-      product_name: "YouTube Creator Accelerator – AI Editing & Growth Lab"
-      price_monthly_usd: 29
-      pricing_model: "SUBSCRIPTION"
-      margin_pct: 85  # Digital product, minimal COGS
+  - id: mp_ci_bot_starter_499
+    hypothesis: >
+      A $499/month CI Bot subscription targeting small teams (5-20 engineers)
+      will convert at >= 5% on cold email outreach to VPs of Engineering,
+      with LTV >$5,000 and churn <5% monthly.
+    target_segment:
+      role: "VP of Engineering / CTO"
+      company_size: "5-20 engineers"
+      use_case: "Single product, basic CI integration"
+    offer:
+      type: "subscription_saas"
+      price_usd: 499
+      billing: "monthly"
+      scope: "single_repo"
+      sla: "99.9% uptime, <5min processing"
+      includes:
+        - "automated_lighthouse_ci"
+        - "performance_budget_enforcement"
+        - "accessibility_regression_detection"
+        - "privacy_posture_checks_technical"
+        - "merge_candidate_prs"
+        - "basic_dashboard"
+    constraints:
+      max_repos: 1
+      tech_stack: ["react", "nextjs", "vue", "angular"]
+    channel:
+      type: "outbound_email"
+      template: "email_sequence_v1"
+      multichannel: ["linkedin_dm", "email"]
+    success_metrics:
+      - metric: "reply_rate"
+        target: 0.05
+        min_samples: 30
+      - metric: "call_book_rate"
+        target: 0.02
+        min_samples: 30
+      - metric: "close_rate"
+        target: 0.01
+        min_samples: 30
+      - metric: "ltv_usd"
+        target: 5000
+        min_samples: 10
+      - metric: "monthly_churn_pct"
+        target: 5.0
+        max_value: true
+        min_samples: 10
+    logging:
+      sink: "DevAge/monetization/validation_reports/"
+      evaluator_script: "scripts/monetization_sprint.py"
+    cost_tracking:
       time_cost_hours: 0.5  # Automated after setup
-      expected_leads: 10  # Passive discovery via Gumroad
-      prob_lead_to_subscriber: 0.15  # Cold traffic conversion
-      avg_monthly_revenue: 29
-      ltv_months: 6  # Average subscriber lifetime
-      avg_deal_revenue: 174  # 29 * 6 months
-      cost_allocation_tag: "GUMROAD_YT"
-      test_status: "ACTIVE"  # Live product, ready for traffic
-      product_type: "LOW_TICKET_SUBSCRIPTION"
-      target_audience: "solo_creators"
+      cogs_usd: 150  # Infrastructure + support
+      margin_pct: 70
+    status: "CANDIDATE"  # Requires n≥30 validation
+    created: "2025-11-20"
 
-    - id: HN_SHOW_MERGEPROOF
-      channel: "Hacker News – Show HN"
-      description: "Post Show HN: MergeProof – make your Storybook/PR merges safe in 3 days. Link to landing page and sample audit."
-      time_cost_hours: 2.0
-      expected_leads: 6
-      prob_lead_to_call: 0.35
-      prob_call_to_deal: 0.45
-      avg_deal_revenue: 1200
-      cost_allocation_tag: "HN_OUTREACH"  # AWS Bedrock pattern
-      test_status: "READY"  # Salesforce Testing Center pattern
+  - id: mp_ci_bot_professional_999
+    hypothesis: >
+      A $999/month CI Bot subscription targeting growing teams (20-75 engineers)
+      will convert at >= 5% on warm LinkedIn intros, with LTV >$10,000.
+    target_segment:
+      role: "VP of Engineering / CTO"
+      company_size: "20-75 engineers"
+      use_case: "Multiple products, advanced metrics"
+    offer:
+      type: "subscription_saas"
+      price_usd: 999
+      billing: "monthly"
+      scope: "three_repos"
+      sla: "99.9% uptime, <5min processing"
+      includes:
+        - "automated_lighthouse_ci"
+        - "advanced_metrics"
+        - "custom_thresholds"
+        - "slack_integration"
+        - "merge_candidate_prs"
+        - "advanced_dashboard"
+    constraints:
+      max_repos: 3
+      tech_stack: ["react", "nextjs", "vue", "angular"]
+    channel:
+      type: "linkedin_warm"
+      template: "linkedin_dm_warm_v1"
+    success_metrics:
+      - metric: "reply_rate"
+        target: 0.05
+        min_samples: 30
+      - metric: "close_rate"
+        target: 0.01
+        min_samples: 30
+      - metric: "ltv_usd"
+        target: 10000
+        min_samples: 10
+    logging:
+      sink: "DevAge/monetization/validation_reports/"
+      evaluator_script: "scripts/monetization_sprint.py"
+    cost_tracking:
+      time_cost_hours: 0.5
+      cogs_usd: 300
+      margin_pct: 70
+    status: "CANDIDATE"
+    created: "2025-11-20"
 
-    - id: LINKEDIN_DMS_WARM
-      channel: "LinkedIn DMs – warm contacts"
-      description: "Direct messages to existing contacts/prospects running Storybooks, offering a discounted first audit."
-      time_cost_hours: 1.5
-      expected_leads: 3
-      prob_lead_to_call: 0.6
-      prob_call_to_deal: 0.6
-      avg_deal_revenue: 1000  # Discounted EV
-      cost_allocation_tag: "LINKEDIN_WARM"
-      test_status: "READY"
+  # ============================================
+  # ONE-OFF HARDENING AUDITS (High-Ticket)
+  # ============================================
 
-    - id: WARM_EMAIL_PROOF
-      channel: "Email – warm leads with proof"
-      description: "Targeted emails to companies whose public Storybook has visible issues (with 1–2 concrete issues as proof)."
-      time_cost_hours: 2.0
-      expected_leads: 4
-      prob_lead_to_call: 0.5
-      prob_call_to_deal: 0.5
-      avg_deal_revenue: 1000
-      cost_allocation_tag: "EMAIL_WARM_PROOF"
-      test_status: "READY"
+  - id: mp_pilot_audit_4k_email_cto
+    hypothesis: >
+      A $4,000 "Pilot Hardening Audit" framed as risk-reduction for upcoming launch
+      will convert at >= 5% on cold email to CTOs (20-200 engineers),
+      with positive unit economics (margin >= 60%).
+    target_segment:
+      role: "CTO / Head of Engineering"
+      company_size: "20-200 engineers"
+      use_case: "Upcoming launch, risk reduction"
+    offer:
+      type: "one_off_audit"
+      price_usd: 4000
+      scope: "single_app_single_ds"
+      sla_days: 7
+      includes:
+        - "lighthouse_performance_audit"
+        - "accessibility_audit_technical"
+        - "design_system_consistency_review"
+        - "1_merge_candidate_pr"
+        - "1_video_walkthrough"
+    constraints:
+      max_loc: 100000
+      tech_stack: ["react", "nextjs", "typescript"]
+    channel:
+      type: "outbound_email"
+      template: "email_sequence_v1"
+      multichannel: ["linkedin_dm", "email"]
+    success_metrics:
+      - metric: "reply_rate"
+        target: 0.05
+        min_samples: 30
+      - metric: "call_book_rate"
+        target: 0.02
+        min_samples: 30
+      - metric: "close_rate"
+        target: 0.01
+        min_samples: 30
+      - metric: "margin_pct"
+        target: 60.0
+        min_samples: 5
+    logging:
+      sink: "DevAge/monetization/validation_reports/"
+      evaluator_script: "scripts/monetization_sprint.py"
+    cost_tracking:
+      time_cost_hours: 12  # 1.5 days of work
+      cogs_usd: 1800  # 12 hours * $150/hour
+      margin_pct: 55  # ($4000 - $1800) / $4000 = 55%
+    status: "READY"  # Ready to test, not yet validated
+    created: "2025-11-20"
 
-    # MEDIUM EV EXPERIMENTS (P1 Priority)
-    - id: REDDIT_WEBDEV_MERGEPROOF
-      channel: "Reddit – r/webdev"
-      description: "Long-form post about real Storybook issues seen, with a CTA for 3-day MergeProof slot."
-      time_cost_hours: 1.5
-      expected_leads: 3
-      prob_lead_to_call: 0.3
-      prob_call_to_deal: 0.4
-      avg_deal_revenue: 1200
-      cost_allocation_tag: "REDDIT_WEBDEV"
-      test_status: "READY"
+  - id: mp_full_audit_7500_warm_intro
+    hypothesis: >
+      A $7,500 "Full Enterprise Hardening Audit" will convert at >= 10% on warm intros,
+      with positive unit economics (margin >= 60%).
+    target_segment:
+      role: "CTO / VP of Engineering"
+      company_size: "50-200 engineers"
+      use_case: "Multi-repo, comprehensive audit"
+    offer:
+      type: "one_off_audit"
+      price_usd: 7500
+      scope: "multi_repo_comprehensive"
+      sla_days: 14
+      includes:
+        - "comprehensive_lighthouse_audit"
+        - "deep_accessibility_audit"
+        - "privacy_posture_assessment_technical"
+        - "performance_profiling_cdp"
+        - "3_5_merge_candidate_prs"
+        - "video_walkthrough"
+        - "live_qa_session"
+        - "30_day_email_support"
+    constraints:
+      max_loc: 500000
+      tech_stack: ["react", "vue", "angular", "nextjs"]
+    channel:
+      type: "warm_intro"
+      template: "warm_intro_email_v1"
+    success_metrics:
+      - metric: "reply_rate"
+        target: 0.10
+        min_samples: 20
+      - metric: "close_rate"
+        target: 0.05
+        min_samples: 20
+      - metric: "margin_pct"
+        target: 60.0
+        min_samples: 5
+    logging:
+      sink: "DevAge/monetization/validation_reports/"
+      evaluator_script: "scripts/monetization_sprint.py"
+    cost_tracking:
+      time_cost_hours: 30  # 3.75 days of work
+      cogs_usd: 4500  # 30 hours * $150/hour
+      margin_pct: 40  # ($7500 - $4500) / $7500 = 40%
+    status: "READY"
+    created: "2025-11-20"
 
-    - id: TWITTER_X_TECH_THREAD
-      channel: "Twitter/X – tech thread"
-      description: "Thread about common Storybook gotchas with MergeProof CTA."
-      time_cost_hours: 1.0
-      expected_leads: 2
-      prob_lead_to_call: 0.25
-      prob_call_to_deal: 0.3
-      avg_deal_revenue: 1200
-      cost_allocation_tag: "TWITTER_TECH"
-      test_status: "READY"
+  - id: mp_bundle_audit_plus_3mo_12k
+    hypothesis: >
+      A $12,000 bundle (Full Audit + 3 months CI Bot) will convert at >= 15% on warm intros,
+      with positive unit economics (margin >= 60%).
+    target_segment:
+      role: "CTO / VP of Engineering"
+      company_size: "50-200 engineers"
+      use_case: "Comprehensive solution, ongoing support"
+    offer:
+      type: "bundle"
+      price_usd: 12000
+      includes:
+        - "full_enterprise_audit"
+        - "3_months_ci_bot_professional"
+        - "priority_onboarding"
+        - "dedicated_support"
+    channel:
+      type: "warm_intro"
+      template: "bundle_offer_email_v1"
+    success_metrics:
+      - metric: "reply_rate"
+        target: 0.15
+        min_samples: 20
+      - metric: "close_rate"
+        target: 0.08
+        min_samples: 20
+      - metric: "margin_pct"
+        target: 60.0
+        min_samples: 5
+    logging:
+      sink: "DevAge/monetization/validation_reports/"
+      evaluator_script: "scripts/monetization_sprint.py"
+    cost_tracking:
+      time_cost_hours: 35  # Audit (30h) + onboarding (5h)
+      cogs_usd: 5250  # 35 hours * $150/hour
+      margin_pct: 56  # ($12000 - $5250) / $12000 = 56%
+    status: "READY"
+    created: "2025-11-20"
 
-    # LOW EV EXPERIMENTS (P2 Priority - for future A/B testing)
-    - id: COLD_EMAIL_GENERIC
-      channel: "Email – cold outreach"
-      description: "Generic cold email to SaaS companies (low conversion expected)."
-      time_cost_hours: 2.5
-      expected_leads: 5
-      prob_lead_to_call: 0.15
-      prob_call_to_deal: 0.2
-      avg_deal_revenue: 1200
-      cost_allocation_tag: "EMAIL_COLD"
-      test_status: "PENDING"  # Requires A/B testing first
+  # ============================================
+  # LEGACY EXPERIMENTS (For Reference)
+  # ============================================
+
+  - id: GUMROAD_YT_CREATOR_ACCELERATOR
+    channel: "Gumroad – YouTube Creator Accelerator"
+    description: "$29/mo AI-powered lab for YouTube creators. Monthly prompts, feedback, micro-audits for titles/thumbnails/hooks."
+    offer_url: "https://theanhbach.gumroad.com/l/upwzm"
+    product_name: "YouTube Creator Accelerator – AI Editing & Growth Lab"
+    price_monthly_usd: 29
+    pricing_model: "SUBSCRIPTION"
+    margin_pct: 85
+    time_cost_hours: 0.5
+    expected_leads: 10
+    prob_lead_to_subscriber: 0.15
+    avg_monthly_revenue: 29
+    ltv_months: 6
+    avg_deal_revenue: 174
+    cost_allocation_tag: "GUMROAD_YT"
+    test_status: "ACTIVE"
+    product_type: "LOW_TICKET_SUBSCRIPTION"
+    target_audience: "solo_creators"
+    status: "ACTIVE"  # Legacy field, keep for compatibility
+    created: "2025-11-18"
 
 # Thompson Sampling Configuration (Microsoft Research pattern)
 thompson_sampling:
@@ -131,6 +320,13 @@ cost_tracking:
 
 # KIO Framework Integration
 kio_thresholds:
-  keep_nnp: 0.70  # NNP ≥ 0.70 → KEEP
-  integrate_nnp: 0.40  # NNP 0.40-0.69 → INTEGRATE
-  # NNP < 0.40 → OMIT
+  keep_nnp: 0.70  # NNP ≥ 0.70 → KEEP (promote to PRODUCTION)
+  integrate_nnp: 0.40  # NNP 0.40-0.69 → INTEGRATE (keep as CANDIDATE)
+  # NNP < 0.40 → OMIT (mark as PRUNED)
+
+# Status Definitions
+# - ACTIVE: Currently running, collecting data
+# - READY: Defined but not yet executed (waiting for resources)
+# - CANDIDATE: Early results promising, needs more data (n < min_samples)
+# - PRODUCTION: Validated (n ≥ min_samples, NNP ≥ 0.70), appears in pricing docs
+# - PRUNED: Failed validation (NNP < 0.40), removed from active experiments

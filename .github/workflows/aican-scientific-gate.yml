@@ -111,6 +111,19 @@ jobs:
             echo "⚠️  Monetization config not found (may be expected for non-monetization PRs)"
           fi
 
+      - name: 🔬 Guardrail 7b - Monetization Claims Verification
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof')
+        run: |
+          echo "🛡️ Guardrail 7b: Monetization Claims Verification"
+          if [ -f "scripts/verify_claim.py" ]; then
+            python3 scripts/verify_claim.py --strict || exit 1
+          else
+            echo "⚠️  verify_claim.py not found, skipping monetization claims check"
+          fi
+
       - name: 🔬 Guardrail 8 - Workflow Validation
         run: |
           if [ -f workflows/validate_workflow.py ]; then
