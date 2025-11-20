@@ -234,8 +234,8 @@ See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing tiers.
 ### Q: What if I disagree with a finding?
 **A:** We welcome feedback! Email us within 7 days, and we'll revise the report (or provide additional context). Our goal is accuracy, not volume.
 
-### Q: Do you guarantee GDPR/CCPA compliance?
-**A:** No. We provide technical privacy posture assessments (risk factors, code-level reviews). Final compliance certification requires review by your legal/compliance team. We help you identify technical risk factors that your legal team can evaluate.
+### Q: Do you provide GDPR/CCPA compliance certification?
+**A:** No. We provide technical privacy posture assessments (risk factors, code-level reviews). Final compliance certification requires review by your legal/compliance team. We help you identify technical risk factors that your legal team can evaluate. We do NOT provide legal advice or compliance guarantees.
 
 ### Q: Are your PRs guaranteed to merge?
 **A:** No. We deliver merge-candidate PRs that pass your existing CI pipelines. Final merge decision and any modifications remain with your team. We focus on delivering high-quality, well-tested code that aligns with your standards.
@@ -292,7 +292,7 @@ Typical response time: <4 hours (business days)
   - Added explicit "What We Do NOT Do" section
   - Removed problematic claims (GDPR/CCPA compliance guarantee, "ready-to-merge" guarantee, 24h SLA)
   - Reframed privacy review as "technical posture assessment"
-  - Reframed PRs as "merge-candidate" not "ready-to-merge"
+  - Reframed PRs as "merge-candidate" (not "ready-to-merge")
   - Wired to Scientific Method framework (experiments-driven)
   - Added Scientific Validation section
 - **v2.0 (2025-11-18):** Rebranded from "Ultra Audit" to "MergeProof"

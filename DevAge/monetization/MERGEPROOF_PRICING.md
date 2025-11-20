@@ -43,13 +43,14 @@ All pricing tiers below are backed by experiments in `DevAge/monetization/EXPERI
 
 **Positioning:** Deep-dive manual audit with strategic recommendations
 
-#### Pilot Hardening Audit: $3,500-$4,000
+#### Standard Hardening Audit: $4,000
 
 **Scope:**
 - Single application or design system
 - Lighthouse performance audit (5 URLs)
 - Accessibility review (WCAG 2.1 Level AA technical checks)
 - Design system consistency review
+- Technical privacy posture review (risk factors, not legal advice)
 - 1 merge-candidate PR (passes your CI, final merge decision with your team)
 - 1 video walkthrough (10-15 minutes)
 
@@ -67,7 +68,20 @@ All pricing tiers below are backed by experiments in `DevAge/monetization/EXPERI
 
 ---
 
-#### Full Enterprise Hardening Audit: $7,500-$12,000
+#### Rush Hardening Audit: $8,000
+
+**Scope:**
+- Single application or design system (same as Standard)
+- Lighthouse performance audit (5 URLs)
+- Accessibility review (WCAG 2.1 Level AA technical checks)
+- Design system consistency review
+- Technical privacy posture review (risk factors, not legal advice)
+- 1 merge-candidate PR (passes your CI, final merge decision with your team)
+- 1 video walkthrough (10-15 minutes)
+
+**SLA:** 48-72 hours (2-3 business days)
+
+#### Full Enterprise Hardening Audit: $12,000-$15,000
 
 **Scope:**
 - Multi-repo analysis (up to 3 repos)
@@ -79,7 +93,7 @@ All pricing tiers below are backed by experiments in `DevAge/monetization/EXPERI
 - Video walkthrough + live Q&A session
 - 30-day email support
 
-**SLA:** 14 business days (Priority: 7 business days for +$2,000)
+**SLA:** 14 business days (Priority: 7 business days for +$3,000)
 
 **Constraints:**
 - Max 500k LOC total
