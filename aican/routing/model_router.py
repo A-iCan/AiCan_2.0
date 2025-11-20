@@ -159,12 +159,14 @@ class ModelRouter:
             constraints: Optional constraints
 
         Returns:
-            Model response with metadata
+            Model response with metadata including cost tracking
 
         Raises:
             NoViableModelException: No models meet requirements
             ModelTimeoutException: All models timed out
         """
+        import time
+
         constraints = constraints or ModelConstraints()
         candidates = self._get_viable_candidates(capability, constraints)
 
@@ -178,6 +180,8 @@ class ModelRouter:
         last_error = None
         for model_id, quality_score in candidates:
             try:
+                start_time = time.time()
+
                 logger.info(
                     f"Routing to {model_id} (quality={quality_score}) "
                     f"for {capability.value}"
@@ -189,6 +193,12 @@ class ModelRouter:
                     timeout=constraints.timeout_seconds
                 )
 
+                # Calculate cost and latency
+                latency_ms = (time.time() - start_time) * 1000
+                estimated_tokens = self._estimate_tokens(prompt + result)
+                cost_per_1k = self._get_model_cost(model_id)
+                estimated_cost = (estimated_tokens / 1000) * cost_per_1k
+
                 # Update success metrics
                 self._update_metrics(model_id, success=True)
 
@@ -196,7 +206,10 @@ class ModelRouter:
                     "model_id": model_id,
                     "response": result,
                     "quality_score": quality_score,
-                    "capability": capability.value
+                    "capability": capability.value,
+                    "cost_usd": estimated_cost,
+                    "latency_ms": latency_ms,
+                    "tokens_used": estimated_tokens
                 }
 
             except ModelTimeoutException as e:
@@ -220,6 +233,15 @@ class ModelRouter:
             f"All models failed for {capability.value}. "
             f"Last error: {last_error}"
         )
+
+    def _estimate_tokens(self, text: str) -> int:
+        """Estimate token count (4 chars ≈ 1 token)."""
+        return len(text) // 4
+
+    def _get_model_cost(self, model_id: str) -> float:
+        """Get cost per 1K tokens for model."""
+        # Use CostOptimizedRouter's cost database
+        return CostOptimizedRouter.MODEL_COSTS.get(model_id, 0.015)
 
     def _get_viable_candidates(
         self,
@@ -302,10 +324,12 @@ class ModelRouter:
         model_id: str,
         prompt: str
     ) -> str:
-        """Call actual model API.
+        """Call actual model API with real integrations.
 
-        This is a placeholder that should be replaced with actual
-        API integrations for Anthropic, OpenAI, Google, etc.
+        Supports:
+        - Anthropic (Claude models)
+        - OpenAI (GPT models)
+        - Google (Gemini models)
 
         Args:
             model_id: Model to call
@@ -313,10 +337,91 @@ class ModelRouter:
 
         Returns:
             Model response
+
+        Raises:
+            ModelException: On API error
         """
-        # Placeholder implementation
-        await asyncio.sleep(0.1)  # Simulate API call
-        return f"Response from {model_id}"
+        import os
+
+        try:
+            # Anthropic (Claude) models
+            if "claude" in model_id.lower():
+                api_key = os.getenv("ANTHROPIC_API_KEY")
+                if not api_key:
+                    logger.warning(f"ANTHROPIC_API_KEY not set, using placeholder for {model_id}")
+                    await asyncio.sleep(0.1)
+                    return f"[PLACEHOLDER] Response from {model_id}"
+
+                try:
+                    import anthropic
+                except ImportError:
+                    logger.warning(f"anthropic package not installed, using placeholder for {model_id}")
+                    await asyncio.sleep(0.1)
+                    return f"[PLACEHOLDER] Response from {model_id} (package not installed)"
+
+                client = anthropic.AsyncAnthropic(api_key=api_key)
+                response = await client.messages.create(
+                    model=model_id,
+                    max_tokens=1024,
+                    messages=[{"role": "user", "content": prompt}]
+                )
+                return response.content[0].text
+
+            # OpenAI (GPT) models
+            elif "gpt" in model_id.lower():
+                api_key = os.getenv("OPENAI_API_KEY")
+                if not api_key:
+                    logger.warning(f"OPENAI_API_KEY not set, using placeholder for {model_id}")
+                    await asyncio.sleep(0.1)
+                    return f"[PLACEHOLDER] Response from {model_id}"
+
+                try:
+                    import openai
+                except ImportError:
+                    logger.warning(f"openai package not installed, using placeholder for {model_id}")
+                    await asyncio.sleep(0.1)
+                    return f"[PLACEHOLDER] Response from {model_id} (package not installed)"
+
+                client = openai.AsyncOpenAI(api_key=api_key)
+                response = await client.chat.completions.create(
+                    model=model_id,
+                    messages=[{"role": "user", "content": prompt}],
+                    max_tokens=1024
+                )
+                return response.choices[0].message.content
+
+            # Google (Gemini) models
+            elif "gemini" in model_id.lower():
+                api_key = os.getenv("GOOGLE_API_KEY")
+                if not api_key:
+                    logger.warning(f"GOOGLE_API_KEY not set, using placeholder for {model_id}")
+                    await asyncio.sleep(0.1)
+                    return f"[PLACEHOLDER] Response from {model_id}"
+
+                try:
+                    import google.generativeai as genai
+                except ImportError:
+                    logger.warning(f"google-generativeai package not installed, using placeholder for {model_id}")
+                    await asyncio.sleep(0.1)
+                    return f"[PLACEHOLDER] Response from {model_id} (package not installed)"
+
+                genai.configure(api_key=api_key)
+                model = genai.GenerativeModel(model_id)
+                response = await asyncio.to_thread(
+                    model.generate_content,
+                    prompt
+                )
+                return response.text
+
+            # CodeLlama or other models - placeholder
+            else:
+                logger.warning(f"Model {model_id} not supported, using placeholder")
+                await asyncio.sleep(0.1)
+                return f"[PLACEHOLDER] Response from {model_id}"
+
+        except Exception as e:
+            logger.error(f"API call failed for {model_id}: {e}")
+            raise ModelException(f"API error for {model_id}: {str(e)}")
 
     def _is_model_healthy(self, model_id: str) -> bool:
         """Check if model is healthy and available.

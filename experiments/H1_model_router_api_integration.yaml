@@ -1,0 +1,109 @@
+---
+experiment_id: H1
+title: "Model Router Real API Integration"
+status: IN_PROGRESS
+created: 2025-11-20T00:00:00Z
+priority: P0
+
+hypothesis:
+  statement: "Integrating real API clients (Anthropic, OpenAI, Google) into Model Router will enable production-ready multi-model failover with 99.9% uptime and <2s P95 latency"
+
+  current_state:
+    - Placeholder _call_model_api() method
+    - 0% functional API calls
+    - No cost tracking per request
+    - No real failover testing
+
+  target_state:
+    - Full Anthropic SDK integration (claude-sonnet-4.5, claude-opus-4, claude-haiku-4)
+    - Full OpenAI SDK integration (gpt-4-turbo, gpt-4o-mini)
+    - Full Google SDK integration (gemini-1.5-pro, gemini-1.5-flash)
+    - Cost tracking per request
+    - Automatic failover on errors
+    - 99.9% uptime with 3-model failover chain
+
+outcomes:
+  expected:
+    - "100% functional model routing (vs 0% baseline)"
+    - "P95 latency < 2s per request"
+    - "Cost tracking accuracy > 95%"
+    - "Failover success rate > 99%"
+    - "Zero regressions in existing functionality"
+
+  measurements:
+    - metric: "API call success rate"
+      baseline: "0% (placeholder)"
+      target: "100%"
+      sample_size: 100
+
+    - metric: "P95 latency"
+      baseline: "N/A"
+      target: "<2000ms"
+      sample_size: 100
+
+    - metric: "Cost tracking accuracy"
+      baseline: "0%"
+      target: ">95%"
+      sample_size: 100
+
+    - metric: "Failover success rate"
+      baseline: "N/A"
+      target: ">99%"
+      sample_size: 50
+
+    - metric: "Regression test pass rate"
+      baseline: "100%"
+      target: "100%"
+      sample_size: "all tests"
+
+validation:
+  statistical_significance: "p < 0.05"
+  confidence_level: "95%"
+  minimum_sample_size: 100
+
+kio_decision:
+  expected: "INTEGRATE - Add real API clients to existing Model Router (NNP 0.88 -> 0.95+)"
+
+guardrails:
+  zero_regression:
+    - "All existing tests must pass"
+    - "No breaking changes to Model Router interface"
+    - "Backward compatibility maintained"
+    - "Error handling comprehensive"
+
+  safety_gates:
+    - "API keys secured via environment variables"
+    - "Rate limiting respected"
+    - "Timeout enforcement (30s default)"
+    - "Cost monitoring active"
+
+implementation_plan:
+  phase_1:
+    - "Install required SDKs (anthropic, openai, google-generativeai)"
+    - "Create API client wrapper classes"
+    - "Implement _call_model_api() with real integrations"
+
+  phase_2:
+    - "Add cost tracking per request"
+    - "Implement comprehensive error handling"
+    - "Add retry logic with exponential backoff"
+
+  phase_3:
+    - "Create test suite (n >= 100 requests)"
+    - "Run baseline measurements"
+    - "Execute validation tests"
+
+  phase_4:
+    - "Create PR with statistical evidence"
+    - "Run CI/CD validation gates"
+    - "Auto-merge if all gates pass"
+
+references:
+  - "docs/ENTERPRISE_AI_ARCHITECTURE_ASSESSMENT_2025.md"
+  - "aican/routing/model_router.py"
+  - "tests/test_model_router.py"
+
+nnp_impact:
+  current_nnp: 0.88
+  target_nnp: 0.95
+  rationale: "Completing API integration removes primary negative evidence (placeholder implementation)"
