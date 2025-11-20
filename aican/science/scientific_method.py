@@ -64,6 +64,101 @@ from aican.science.statistical_validation import (
 
 
 # ============================================================================
+# Core Enums and Types
+# ============================================================================
+
+class KIODecision(str, Enum):
+    """KIO decision based on NNP score."""
+    KEEP = "KEEP"  # NNP ≥ 0.70 - Deploy to production
+    INTEGRATE = "INTEGRATE"  # NNP 0.40-0.69 - Conditional use
+    OMIT = "OMIT"  # NNP < 0.40 - Rollback, archive
+
+
+@dataclass
+class Hypothesis:
+    """Simple hypothesis definition (mission-aligned)."""
+    id: str                # e.g., "H1"
+    description: str       # Main hypothesis statement
+    null_hypothesis: str   # H0
+    alternative: str       # H1
+
+
+@dataclass
+class MetricSpec:
+    """
+    Specification for a single metric.
+
+    Supports both APIs:
+    - Legacy: baseline, target, direction, weight
+    - Mission-aligned: name, target_direction, threshold, baseline (optional)
+    """
+    name: str
+
+    # Mission-aligned API (primary)
+    target_direction: Optional[str] = None  # "higher_better" or "lower_better"
+    threshold: Optional[float] = None       # minimal improvement threshold
+
+    # Legacy API (backward compatibility)
+    baseline: Optional[float] = None
+    target: Optional[float] = None
+    direction: Optional[str] = None  # "higher_is_better" or "lower_is_better"
+    weight: float = 1.0  # Weight for NNP calculation
+
+    def __post_init__(self):
+        """Normalize field names for compatibility."""
+        # If using legacy 'direction', map to 'target_direction'
+        if self.direction and not self.target_direction:
+            self.target_direction = self.direction.replace("_is_", "_")
+
+        # If using legacy API without target_direction, set it
+        if not self.target_direction and self.direction:
+            self.target_direction = self.direction
+
+        # Default to higher_better if not specified
+        if not self.target_direction:
+            self.target_direction = "higher_better"
+
+
+@dataclass
+class Experiment:
+    """Simple experiment definition (mission-aligned)."""
+    id: str                        # e.g., "H1-E1"
+    hypothesis: Hypothesis
+    metrics: List[MetricSpec]
+    n_required: int = 30           # Recommended default
+    risk_level: str = "low"        # "low" | "medium" | "high"
+
+
+@dataclass
+class ExperimentResult:
+    """Complete experiment result with KIO decision."""
+    experiment_id: str
+    hypothesis: str
+    status: ExperimentStatus
+    decision: KIODecision
+    nnp: float  # Net New Positive score
+    metrics: Dict[str, Any]
+    statistical_validation: Optional[ValidationResult]
+    reason: str
+    recommendation: str
+    timestamp: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert to dictionary for JSON serialization."""
+        d = asdict(self)
+        d['status'] = self.status.value if isinstance(self.status, ExperimentStatus) else self.status
+        d['decision'] = self.decision.value if isinstance(self.decision, KIODecision) else self.decision
+        if self.statistical_validation:
+            d['statistical_validation'] = {
+                'accepted': self.statistical_validation.accepted,
+                'p_value': self.statistical_validation.p_value,
+                'effect_size': self.statistical_validation.effect_size,
+                'reason': self.statistical_validation.reason
+            }
+        return d
+
+
+# ============================================================================
 # Simplified API (Mission-aligned helpers)
 # ============================================================================
 
@@ -240,99 +335,8 @@ def record_experiment_simple(
 
 
 # ============================================================================
-# Simplified Data Classes (Mission-aligned)
+# ScientificMethod Class (Main API)
 # ============================================================================
-
-
-@dataclass
-class Hypothesis:
-    """Simple hypothesis definition (mission-aligned)."""
-    id: str                # e.g., "H1"
-    description: str       # Main hypothesis statement
-    null_hypothesis: str   # H0
-    alternative: str       # H1
-
-
-@dataclass
-class Experiment:
-    """Simple experiment definition (mission-aligned)."""
-    id: str                        # e.g., "H1-E1"
-    hypothesis: Hypothesis
-    metrics: List[MetricSpec]
-    n_required: int = 30           # Recommended default
-    risk_level: str = "low"        # "low" | "medium" | "high"
-
-
-class KIODecision(str, Enum):
-    """KIO decision based on NNP score."""
-    KEEP = "KEEP"  # NNP ≥ 0.70 - Deploy to production
-    INTEGRATE = "INTEGRATE"  # NNP 0.40-0.69 - Conditional use
-    OMIT = "OMIT"  # NNP < 0.40 - Rollback, archive
-
-
-@dataclass
-class MetricSpec:
-    """
-    Specification for a single metric.
-
-    Supports both APIs:
-    - Legacy: baseline, target, direction, weight
-    - Mission-aligned: name, target_direction, threshold, baseline (optional)
-    """
-    name: str
-
-    # Mission-aligned API (primary)
-    target_direction: Optional[str] = None  # "higher_better" or "lower_better"
-    threshold: Optional[float] = None       # minimal improvement threshold
-
-    # Legacy API (backward compatibility)
-    baseline: Optional[float] = None
-    target: Optional[float] = None
-    direction: Optional[str] = None  # "higher_is_better" or "lower_is_better"
-    weight: float = 1.0  # Weight for NNP calculation
-
-    def __post_init__(self):
-        """Normalize field names for compatibility."""
-        # If using legacy 'direction', map to 'target_direction'
-        if self.direction and not self.target_direction:
-            self.target_direction = self.direction.replace("_is_", "_")
-
-        # If using legacy API without target_direction, set it
-        if not self.target_direction and self.direction:
-            self.target_direction = self.direction
-
-        # Default to higher_better if not specified
-        if not self.target_direction:
-            self.target_direction = "higher_better"
-
-
-@dataclass
-class ExperimentResult:
-    """Complete experiment result with KIO decision."""
-    experiment_id: str
-    hypothesis: str
-    status: ExperimentStatus
-    decision: KIODecision
-    nnp: float  # Net New Positive score
-    metrics: Dict[str, Any]
-    statistical_validation: Optional[ValidationResult]
-    reason: str
-    recommendation: str
-    timestamp: str
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
-        d = asdict(self)
-        d['status'] = self.status.value if isinstance(self.status, ExperimentStatus) else self.status
-        d['decision'] = self.decision.value if isinstance(self.decision, KIODecision) else self.decision
-        if self.statistical_validation:
-            d['statistical_validation'] = {
-                'accepted': self.statistical_validation.accepted,
-                'p_value': self.statistical_validation.p_value,
-                'effect_size': self.statistical_validation.effect_size,
-                'reason': self.statistical_validation.reason
-            }
-        return d
 
 
 class ScientificMethod:
