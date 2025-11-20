@@ -1,8 +1,9 @@
 # MergeProof Service Definition
-**Version:** 3.1 (Beta - In Scientific Validation)
+**Version:** 3.1 (Experiment-Linked, Pre-Production)
 **Last Updated:** 2025-11-20
 **Owner:** DevAge
 **Legacy Name:** Ultra Audit (rebranded Nov 2025)
+**Products:** MergeProof Hardening Audit (Consulting – pilot-ready), MergeProof CI Bot (SaaS – experimental / design-partner only)
 
 ---
 
@@ -264,30 +265,25 @@ See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing tiers.
 
 ---
 
-## Scientific Validation Status
+## Scientific Validation
 
-**Current Status:** ⚠️ **BETA - IN SCIENTIFIC VALIDATION**
+This service definition is wired into the experiments in `DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml` and the AiCan Scientific Gate, but **MergeProof-specific experiments are currently pre-validation**.
 
-This service definition is aligned with experiments in `DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml`:
-- All deliverables match at least one experiment (currently `status: idea` or `running`)
-- SLAs are **under active validation**; current experiments are in `idea`/`running` phase
-- Claims are **being verified** via Scientific Gate (`scripts/verify_claim.py`); full validation pending
+**Current state (2025-11-20):**
+- All MergeProof experiments in `EXPERIMENTS_MERGEPROOF.yaml` are `status: "idea"` (no `running` or `production` experiments yet).
+- SLAs in this document are **hypotheses**, not promises backed by n≥10 validation samples for MergeProof.
+- The Scientific Gate (`.github/workflows/aican-scientific-gate.yml` + `scripts/scientific_pruner.py`) is implemented, but we have not yet completed a full H₀M cycle for any MergeProof experiment.
 
-**Current Experiment Status:**
-- MergeProof audit experiments: `status: "idea"` (pilot-ready, awaiting customer validation)
-- MergeProof CI Bot experiments: `status: "idea"` (experimental, not production-ready)
+**Target guardrails (post-validation):**
+- All deliverables MUST match at least one experiment with `status: "production"`.
+- All SLAs MUST be backed by validation data (n≥10) with NNP ≥ 0.70.
+- All public claims MUST be verified via the Scientific Gate (`scripts/verify_claim.py`), with CI failing on overclaims.
 
-**Validation Requirements for Production Promotion:**
-1. Experiment definition in `EXPERIMENTS_MERGEPROOF.yaml` ✅ (complete)
-2. Validation data (n≥10 for SLAs, n≥30 for pricing) ⚠️ (in progress)
-3. Scientific Pruner approval (NNP ≥0.70) ⚠️ (pending sufficient data)
-4. Promotion to `status: production` ⚠️ (pending above requirements)
-
-**What This Means:**
-- Service infrastructure is **operationally ready** for carefully framed beta pilots
-- Pricing and SLAs are **experimentally defined** but not yet scientifically validated
-- External marketing should position as **"beta / expert manual audit"** or **"in scientific validation"**
-- Do NOT claim "scientifically validated" or precision/recall guarantees until experiments reach `status: production`
+**Changes to this document should follow this path once we have data:**
+1. Add or update an experiment definition in `EXPERIMENTS_MERGEPROOF.yaml`.
+2. Collect validation data (n≥10) and compute NNP.
+3. Obtain Scientific Pruner approval (NNP ≥ 0.70).
+4. Promote the corresponding experiment to `status: "production"` and then update this document.
 
 ---
 

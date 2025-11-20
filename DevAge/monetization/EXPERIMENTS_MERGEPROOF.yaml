@@ -3,6 +3,10 @@
 # Framework: Multi-Armed Bandit with Thompson Sampling (Microsoft Research)
 # Inspired by: AWS CodeGuru, GitHub Copilot, Salesforce Agentforce, Microsoft CoreAI
 # Schema: v2.1 (Industry-aligned per adversarial analysis)
+#
+# NOTE (2025-11-20): All MergeProof experiments below are currently in status "idea"
+# with no validated field data yet. This file describes the experimental plan and CI
+# gating rules, not completed or production-ready experiments.
 
 metadata:
   version: "2.1.0"
@@ -14,8 +18,11 @@ metadata:
   owner: "MergeProof Monetization Squad"
   notes: >
     All MergeProof pricing and external claims MUST correspond
-    to at least one experiment below with status in {running, production}.
-    CI gate should fail PRs that introduce new claims not represented here.
+    to at least one experiment below. Only experiments with status in
+    {running, production} may appear in long-lived pricing/marketing docs;
+    `idea`/`candidate` experiments may only appear in clearly-labelled
+    experimental outreach. CI gate should fail PRs that introduce new
+    claims not represented here.
 
 # Experiment Schema (Required Fields)
 # - id: Unique experiment identifier
