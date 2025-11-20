@@ -31,7 +31,7 @@ class TeamBusClient:
     """
     
     TEAM_BUS_REPO = "A-iCan/AiCan_2.0"
-    TEAM_BUS_ISSUE = 525
+    TEAM_BUS_ISSUE = 525  # Primary bus (Issue #216 is legacy, support both)
     
     def __init__(
         self,
@@ -50,9 +50,16 @@ class TeamBusClient:
         self.state_file.parent.mkdir(parents=True, exist_ok=True)
         
         if GITHUB_AVAILABLE and github_token:
-            self.github = Github(github_token)
-            self.repo = self.github.get_repo(self.TEAM_BUS_REPO)
-            self.issue = self.repo.get_issue(self.TEAM_BUS_ISSUE)
+            try:
+                self.github = Github(github_token)
+                self.repo = self.github.get_repo(self.TEAM_BUS_REPO)
+                self.issue = self.repo.get_issue(self.TEAM_BUS_ISSUE)
+            except Exception as e:
+                print(f"WARNING: Failed to initialize GitHub client: {e}")
+                print("Falling back to gh CLI mode")
+                self.github = None
+                self.repo = None
+                self.issue = None
         else:
             self.github = None
             self.repo = None
@@ -119,8 +126,8 @@ class TeamBusClient:
             List of BusMessage objects that are actionable for this agent
         """
         if not self.issue:
-            print("WARNING: GitHub not available, returning empty list")
-            return []
+            # Fallback to gh CLI if PyGithub not available
+            return self._fetch_via_gh_cli(agent_id, since_ts)
         
         # Use provided since_ts or load from state
         if since_ts is None:
@@ -246,4 +253,67 @@ class TeamBusClient:
             if entry.get("by") == agent_id and entry.get("action") in ("ACK", "CLAIMED"):
                 return True
         return False
+    
+    def _fetch_via_gh_cli(self, agent_id: str, since_ts: Optional[str] = None) -> List[BusMessage]:
+        """
+        Fallback: Fetch messages via gh CLI (like existing github_bus_bridge.py).
+        
+        This provides compatibility when PyGithub is not available.
+        """
+        import subprocess
+        import json as json_lib
+        
+        messages: List[BusMessage] = []
+        
+        try:
+            # Use gh CLI to fetch comments
+            result = subprocess.run(
+                [
+                    'gh', 'issue', 'view', str(self.TEAM_BUS_ISSUE),
+                    '-R', self.TEAM_BUS_REPO,
+                    '--json', 'comments'
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30
+            )
+            
+            if result.returncode != 0:
+                print(f"WARNING: gh CLI failed: {result.stderr}")
+                return []
+            
+            issue_data = json_lib.loads(result.stdout)
+            comments = issue_data.get('comments', [])
+            
+            # Filter by timestamp if provided
+            if since_ts:
+                since_dt = datetime.fromisoformat(since_ts.replace("Z", "+00:00"))
+                comments = [
+                    c for c in comments
+                    if datetime.fromisoformat(c['createdAt'].replace("Z", "+00:00")) > since_dt
+                ]
+            
+            # Extract bus messages
+            seen_message_ids = set()
+            for comment in comments:
+                fences = self._extract_bus_fences(comment.get('body', ''))
+                for fence in fences:
+                    msg = self._parse_bus_message(fence)
+                    if msg and msg.message_id not in seen_message_ids:
+                        seen_message_ids.add(msg.message_id)
+                        if msg.is_actionable_for(agent_id):
+                            messages.append(msg)
+            
+            # Update last seen timestamp
+            if comments:
+                latest_ts = max(
+                    datetime.fromisoformat(c['createdAt'].replace("Z", "+00:00"))
+                    for c in comments
+                ).isoformat().replace("+00:00", "Z")
+                self._update_last_seen(agent_id, latest_ts)
+        
+        except Exception as e:
+            print(f"WARNING: Failed to fetch via gh CLI: {e}")
+        
+        return messages
 

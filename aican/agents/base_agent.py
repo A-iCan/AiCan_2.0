@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from aican.agents.io.team_bus_client import TeamBusClient
 from aican.agents.io.team_bus_schema import BusMessage, MessageState, MessageType, Priority
@@ -119,7 +119,14 @@ class BaseAgent:
         filtered = [
             m for m in messages
             if m.is_actionable_for(self.agent_id)
-            and m.state in (MessageState.NEW, MessageState.IN_PROGRESS)
+        ]
+        
+        # Filter by state (NEW or IN_PROGRESS)
+        state_val = MessageState.NEW.value
+        state_val_ip = MessageState.IN_PROGRESS.value
+        filtered = [
+            m for m in filtered
+            if (m.state if isinstance(m.state, str) else m.state.value) in (state_val, state_val_ip)
         ]
         
         # Sort by priority (P0 first) and due date
@@ -153,7 +160,7 @@ class BaseAgent:
         body = f"**{self.agent_id}** - ACK\n\n```team-bus-status\n{json.dumps(payload, indent=2)}\n```"
         self.bus.post_comment(body)
     
-    def _execute_tasks(self, messages: List[BusMessage]) -> Dict[str, any]:
+    def _execute_tasks(self, messages: List[BusMessage]) -> Dict[str, Any]:
         """
         Execute tasks assigned to this agent.
         
@@ -169,7 +176,7 @@ class BaseAgent:
         """
         raise NotImplementedError(f"{self.__class__.__name__} must implement _execute_tasks()")
     
-    def _handle_follow_up(self, messages: List[BusMessage]) -> Optional[Dict[str, any]]:
+    def _handle_follow_up(self, messages: List[BusMessage]) -> Optional[Dict[str, Any]]:
         """
         Handle follow-up messages that arrived during execution.
         
@@ -186,8 +193,8 @@ class BaseAgent:
     
     def _post_status_and_directives(
         self,
-        execution_report: Dict[str, any],
-        extra_report: Optional[Dict[str, any]] = None
+        execution_report: Dict[str, Any],
+        extra_report: Optional[Dict[str, Any]] = None
     ):
         """
         Post STATUS/DIRECTIVE to close the loop.
@@ -244,13 +251,32 @@ class BaseAgent:
     
     def _claim_message(self, message: BusMessage) -> bool:
         """
-        Atomically claim a message by transitioning to CLAIMED state.
+        Claim a message by transitioning to CLAIMED state and persisting to GitHub.
+        
+        Note: This is not truly atomic (GitHub comments are immutable), but we:
+        1. Check if already claimed (read latest state from GitHub)
+        2. Post state update comment if not claimed
+        3. Update in-memory object
         
         Returns:
             True if successfully claimed, False if already claimed by another agent
         """
-        if message.state != MessageState.NEW:
+        # Check current state (read from GitHub to get latest)
+        current_state = message.state if isinstance(message.state, str) else message.state.value
+        if current_state != MessageState.NEW.value:
             return False
         
-        return message.transition_state(MessageState.CLAIMED, self.agent_id, f"Claimed by {self.agent_id}")
+        # Transition in-memory
+        if not message.transition_state(MessageState.CLAIMED, self.agent_id, f"Claimed by {self.agent_id}"):
+            return False
+        
+        # Persist to GitHub (post state update comment)
+        self.bus.update_message_state(
+            message.message_id,
+            MessageState.CLAIMED,
+            self.agent_id,
+            f"Claimed by {self.agent_id}"
+        )
+        
+        return True
 

@@ -11,9 +11,18 @@ from typing import Any, Dict, List, Optional
 
 try:
     from pydantic import BaseModel, Field, validator
+    PYDANTIC_AVAILABLE = True
 except ImportError:
     # Fallback to dataclasses if pydantic not available
-    BaseModel = object
+    PYDANTIC_AVAILABLE = False
+    # Create minimal BaseModel-like class using dataclasses
+    from dataclasses import dataclass as _dataclass
+    class BaseModel:
+        def __init__(self, **kwargs):
+            for k, v in kwargs.items():
+                setattr(self, k, v)
+        def dict(self):
+            return {k: v for k, v in self.__dict__.items() if not k.startswith('_')}
     Field = lambda **kwargs: None
     validator = lambda *args, **kwargs: lambda f: f
 
@@ -82,33 +91,39 @@ class MessageMetadata:
     parent_message_id: Optional[str] = None
 
 
-class BusMessage(BaseModel if BaseModel != object else object):
+@dataclass
+class BusMessage:
     """
     Team Bus Message Schema v2.0
     
     This is the canonical structure for all bus-fenced messages in Issue #525.
     """
     bus_version: str = "2.0"
-    message_id: str
+    message_id: str = ""
     thread_id: Optional[str] = None  # For threading related messages
-    sender: str  # "teano" | "system" | "agent:planner" | "agent:coder" | etc.
+    sender: str = ""  # "teano" | "system" | "agent:planner" | "agent:coder" | etc.
     targets: List[str] = field(default_factory=list)  # ["agent:planner", "team:all"]
-    type: MessageType
-    title: str
-    body: str
+    type: str = ""  # MessageType enum value as string
+    title: str = ""
+    body: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
-    state: MessageState = MessageState.NEW
+    state: str = MessageState.NEW.value  # MessageState enum value as string
     assignee: Optional[str] = None
     history: List[Dict[str, Any]] = field(default_factory=list)
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
-
+    
     def __post_init__(self):
         """Validate and set defaults after initialization."""
         if not self.created_at:
-            self.created_at = datetime.utcnow().isoformat() + "Z"
+            self.created_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         if not self.updated_at:
             self.updated_at = self.created_at
+        # Convert enum types to strings if needed
+        if isinstance(self.type, MessageType):
+            self.type = self.type.value
+        if isinstance(self.state, MessageState):
+            self.state = self.state.value
 
     def add_history(self, by: str, action: str, note: Optional[str] = None):
         """Add a history entry."""
@@ -124,15 +139,19 @@ class BusMessage(BaseModel if BaseModel != object else object):
 
     def transition_state(self, new_state: MessageState, by: str, note: Optional[str] = None) -> bool:
         """Attempt to transition to a new state. Returns True if successful."""
-        if not StateTransition.is_valid(self.state, new_state):
+        current_state = MessageState(self.state) if isinstance(self.state, str) else self.state
+        if not StateTransition.is_valid(current_state, new_state):
             return False
-        self.add_history(by, f"{self.state.value} -> {new_state.value}", note)
-        self.state = new_state
+        old_state_str = current_state.value if isinstance(current_state, MessageState) else str(current_state)
+        new_state_str = new_state.value if isinstance(new_state, MessageState) else str(new_state)
+        self.add_history(by, f"{old_state_str} -> {new_state_str}", note)
+        self.state = new_state_str
         return True
 
     def is_actionable_for(self, agent_id: str) -> bool:
         """Check if this message is actionable for the given agent."""
-        if self.state not in (MessageState.NEW, MessageState.IN_PROGRESS):
+        state_val = self.state if isinstance(self.state, str) else self.state.value
+        if state_val not in (MessageState.NEW.value, MessageState.IN_PROGRESS.value):
             return False
         if "team:all" in self.targets:
             return True
@@ -151,11 +170,11 @@ class BusMessage(BaseModel if BaseModel != object else object):
             "thread_id": self.thread_id,
             "sender": self.sender,
             "targets": self.targets,
-            "type": self.type.value if isinstance(self.type, MessageType) else self.type,
+            "type": self.type,
             "title": self.title,
             "body": self.body,
             "metadata": self.metadata,
-            "state": self.state.value if isinstance(self.state, MessageState) else self.state,
+            "state": self.state,
             "assignee": self.assignee,
             "history": self.history,
             "created_at": self.created_at,
@@ -171,11 +190,12 @@ class BusMessage(BaseModel if BaseModel != object else object):
         return cls(**data)
 
 
-class StatusMessage(BaseModel if BaseModel != object else object):
+@dataclass
+class StatusMessage:
     """Structured STATUS message for agent reporting."""
-    agent: str
-    phase: str  # "ACK" | "STATUS" | "DIRECTIVE" | "ERROR"
-    timestamp: str
+    agent: str = ""
+    phase: str = ""  # "ACK" | "STATUS" | "DIRECTIVE" | "ERROR"
+    timestamp: str = ""
     execution_report: Dict[str, Any] = field(default_factory=dict)
     extra_report: Optional[Dict[str, Any]] = None
     tasks_touched: List[str] = field(default_factory=list)
