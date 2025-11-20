@@ -85,6 +85,59 @@ class Experiment:
         }
 
 
+def get_sprint_value(raw: Dict[str, Any], field: str, default: Any = None) -> Any:
+    """Return sprint-specific override or raw fallback."""
+    sprint = raw.get("sprint", {})
+    if field in sprint:
+        return sprint[field]
+    return raw.get(field, default)
+
+
+def extract_metric_target(raw: Dict[str, Any], metric_key: str, default: Optional[float] = None) -> Optional[float]:
+    """Search metrics definitions for a given key and return its target."""
+    metrics = raw.get("metrics")
+    
+    def search(entries: List[Dict[str, Any]]) -> Optional[float]:
+        for entry in entries:
+            if entry.get("key") == metric_key:
+                if "target_min" in entry:
+                    return entry["target_min"]
+                if "target_max" in entry:
+                    return entry["target_max"]
+        return None
+    
+    if isinstance(metrics, list):
+        found = search(metrics)
+        if found is not None:
+            return found
+    elif isinstance(metrics, dict):
+        for section in metrics.values():
+            if isinstance(section, list):
+                found = search(section)
+                if found is not None:
+                    return found
+    return default
+
+
+def derive_avg_deal_revenue(raw: Dict[str, Any]) -> float:
+    """Estimate average deal revenue from offer data or fallbacks."""
+    offer = raw.get("offer", {})
+    if "price_usd_flat" in offer:
+        return float(offer["price_usd_flat"])
+    if "price_usd_per_repo_per_month" in offer:
+        return float(offer["price_usd_per_repo_per_month"])
+    return float(raw.get("avg_deal_revenue", 1200.0))
+
+
+def derive_channel(raw: Dict[str, Any]) -> str:
+    channel_def = raw.get("channel")
+    if isinstance(channel_def, dict):
+        return str(channel_def.get("type", raw.get("product", "unknown")))
+    if channel_def:
+        return str(channel_def)
+    return "unknown"
+
+
 def load_config(config_path: Path) -> Dict[str, Any]:
     """Load YAML configuration file."""
     if not config_path.exists():
@@ -97,21 +150,41 @@ def load_config(config_path: Path) -> Dict[str, Any]:
 def load_experiments(config_path: Path) -> List[Experiment]:
     """Load experiments from YAML configuration."""
     data = load_config(config_path)
-    experiments_data = data.get("mergeproof", {}).get("experiments", [])
+    experiments_data = data.get("mergeproof", {}).get("experiments")
+    if not experiments_data:
+        experiments_data = data.get("experiments", [])
     
     experiments: List[Experiment] = []
     for raw in experiments_data:
+        time_cost_hours = float(get_sprint_value(raw, "time_cost_hours", raw.get("cost_tracking", {}).get("time_cost_hours", 1.0)))
+        expected_leads = float(get_sprint_value(raw, "expected_leads", extract_metric_target(raw, "outreach_count", 10.0)))
+        prob_lead_to_call = float(get_sprint_value(
+            raw,
+            "prob_lead_to_call",
+            extract_metric_target(raw, "call_book_rate", extract_metric_target(raw, "reply_rate", 0.1)),
+        ))
+        prob_call_to_deal = float(get_sprint_value(
+            raw,
+            "prob_call_to_deal",
+            extract_metric_target(raw, "close_rate", 0.05),
+        ))
+        avg_deal_revenue = float(get_sprint_value(raw, "avg_deal_revenue", derive_avg_deal_revenue(raw)))
+        description = str(get_sprint_value(raw, "description", raw.get("hypothesis", raw.get("id", "MergeProof experiment")))).strip()
+        channel = derive_channel(raw)
+        cost_allocation_tag = str(get_sprint_value(raw, "cost_allocation_tag", raw.get("product", "MERGEPROOF")))
+        test_status = str(get_sprint_value(raw, "test_status", raw.get("status", "READY")))
+
         exp = Experiment(
             id=str(raw["id"]),
-            channel=str(raw["channel"]),
-            description=str(raw["description"]),
-            time_cost_hours=float(raw["time_cost_hours"]),
-            expected_leads=float(raw["expected_leads"]),
-            prob_lead_to_call=float(raw["prob_lead_to_call"]),
-            prob_call_to_deal=float(raw["prob_call_to_deal"]),
-            avg_deal_revenue=float(raw.get("avg_deal_revenue", 1200.0)),
-            cost_allocation_tag=str(raw.get("cost_allocation_tag", "UNTAGGED")),
-            test_status=str(raw.get("test_status", "READY")),
+            channel=channel,
+            description=description,
+            time_cost_hours=max(0.1, time_cost_hours),
+            expected_leads=max(1.0, expected_leads),
+            prob_lead_to_call=max(0.0, min(1.0, prob_lead_to_call)),
+            prob_call_to_deal=max(0.0, min(1.0, prob_call_to_deal)),
+            avg_deal_revenue=max(1.0, avg_deal_revenue),
+            cost_allocation_tag=cost_allocation_tag,
+            test_status=test_status,
         )
         experiments.append(exp)
     

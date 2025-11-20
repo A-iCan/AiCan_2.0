@@ -3,6 +3,34 @@ name: "[A]iCan Scientific Gate"
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  scientific-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
+          if [ -f "requirements-dev.txt" ]; then pip install -r requirements-dev.txt; fi
+
+      - name: Run pytest
+        run: |
+          pytest
+name: "[A]iCan Scientific Gate"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -123,6 +151,32 @@ jobs:
           else
             echo "⚠️  verify_claim.py not found, skipping monetization claims check"
           fi
+
+      - name: 💸 Guardrail 7c - Revenue Engine Manual Suite
+        run: |
+          echo "🛡️ Guardrail 7c: Revenue Engine manual validation"
+          if [ -f "manual_test_runner.py" ]; then
+            python3 manual_test_runner.py || {
+              echo "❌ Revenue Engine manual suite failed"
+              exit 1
+            }
+          else
+            echo "❌ manual_test_runner.py not found - cannot verify monetization guardrail"
+            exit 1
+          fi
+
+      - name: 💰 Guardrail 7d - MergeProof Monetization Scientific Gate
+        run: |
+          echo "🛡️ Guardrail 7d: MergeProof monetization scientific gate"
+          python3 scripts/mergeproof_monetization_gate.py \
+            --config DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml \
+            --metrics DevAge/monetization/logs/mergeproof_experiments.jsonl \
+            --output-json DevAge/monetization/logs/mergeproof_experiments_summary.json
+
+      - name: 🧬 Dev Scientific Method Harness
+        run: |
+          echo "🧬 Running Dev Scientific Method harness"
+          python3 scripts/dev_scientific_method_harness.py --mode=ci
 
       - name: 🔬 Guardrail 8 - Workflow Validation
         run: |

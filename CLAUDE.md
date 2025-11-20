@@ -153,7 +153,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 # AiCan 2.0 Repository Overview
 
 **Project:** Production-ready multi-agent orchestration system
-**Architecture:** Event-driven, async-first with 95+ specialized agents
+**Architecture:** Event-driven, async-first with production APIs and agent infrastructure (2 autonomous agents running: Team Bus Responder + OfferSlotEngine API)
 **Framework:** FastAPI + LangChain/LangGraph + Custom Orchestrator
 **SOP Version:** v25.2 (Production Stabilization & Incremental Enhancement — see `docs/SOP_V25_2_PRODUCTION.md`)
 **Status:** Production-ready with validated accuracy metrics
@@ -168,7 +168,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 ```
 /home/user/AiCan_2.0/
 ├── aican/                      # Main package (40+ subdirectories)
-│   ├── agents/                 # 95+ agent implementations
+│   ├── agents/                 # Agent infrastructure (2 production agents: Team Bus Responder, OfferSlotEngine)
 │   ├── orchestrator/           # Workflow orchestration engine
 │   ├── workflows/              # 14+ workflow templates
 │   ├── bus/                    # Team Bus coordination protocol
@@ -188,7 +188,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 └── CLAUDE.md                  # This file
 ```
 
-## 1.2 Agent Architecture (95+ Agents)
+## 1.2 Agent Architecture (Production Status)
 
 ### Base Classes
 - `BaseAgent` (abstract) - Core agent interface

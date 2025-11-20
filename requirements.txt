@@ -17,6 +17,8 @@ anthropic>=0.25.0
 google-cloud-secret-manager>=2.20
 cryptography>=42.0.0
 PyYAML>=6.0
+python-jose[cryptography]==3.3.0
+pyjwt>=2.10.1
 
 # Development dependencies
 pytest>=8.2

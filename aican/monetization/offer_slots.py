@@ -18,9 +18,12 @@ Date: 2025-11-15
 import json
 import hashlib
 import random
-from typing import Dict, Optional, List, Any
+from typing import Dict, Optional, List, Any, TYPE_CHECKING
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+if TYPE_CHECKING:  # pragma: no cover
+    from aican.monetization.offer_slot_mergeproof_bridge import MergeProofOfferBridge
 
 
 class OfferSlotEngine:
@@ -43,12 +46,20 @@ class OfferSlotEngine:
             engine.track_impression(offer["slot_id"], offer["variant_id"], "user_123")
     """
 
-    def __init__(self, config_path: str = "config/offer_slots.json"):
+    def __init__(
+        self,
+        config_path: str = "config/offer_slots.json",
+        *,
+        experiment_bridge: Optional["MergeProofOfferBridge"] = None,
+        slot_experiment_map: Optional[Dict[str, str]] = None,
+    ):
         """
         Initialize the engine by loading offer slot configuration.
 
         Args:
             config_path: Path to offer_slots.json config file
+            experiment_bridge: Optional monetization logger bridge
+            slot_experiment_map: Optional mapping slot -> experiment id
         """
         config_file = Path(config_path)
         if not config_file.exists():
@@ -66,6 +77,17 @@ class OfferSlotEngine:
         self.slots = {slot["id"]: slot for slot in self.config["offer_slots"]}
         self.global_settings = self.config.get("global_settings", {})
         self.experimentation = self.config.get("experimentation", {})
+
+        self._experiment_bridge = experiment_bridge
+        if self._experiment_bridge is None:
+            try:
+                from aican.monetization.offer_slot_mergeproof_bridge import MergeProofOfferBridge  # noqa: WPS433
+
+                self._experiment_bridge = MergeProofOfferBridge(
+                    slot_experiment_map=slot_experiment_map
+                )
+            except Exception:
+                self._experiment_bridge = None
 
         # TODO: Connect to analytics/database for tracking
         self._user_displays = {}  # In-memory tracking (replace with DB)
@@ -318,6 +340,13 @@ class OfferSlotEngine:
         })
 
         print(f"[IMPRESSION] slot={slot_id}, variant={variant_id}, user={user_id}, time={timestamp}")
+        if self._experiment_bridge:
+            self._experiment_bridge.log_offer_shown(
+                slot_id=slot_id,
+                variant_id=variant_id,
+                user_id=user_id,
+                properties={"phase": "impression"},
+            )
 
     def track_click(self, slot_id: str, variant_id: str, user_id: str) -> None:
         """
@@ -332,6 +361,12 @@ class OfferSlotEngine:
         print(f"[CLICK] slot={slot_id}, variant={variant_id}, user={user_id}, time={timestamp}")
 
         # TODO: Send to analytics system
+        if self._experiment_bridge:
+            self._experiment_bridge.log_offer_clicked(
+                slot_id=slot_id,
+                variant_id=variant_id,
+                user_id=user_id,
+            )
 
     def track_dismiss(self, slot_id: str, variant_id: str, user_id: str) -> None:
         """
@@ -379,6 +414,14 @@ class OfferSlotEngine:
         )
 
         # TODO: Send to analytics system with attribution
+        if self._experiment_bridge:
+            self._experiment_bridge.log_offer_converted(
+                slot_id=slot_id,
+                variant_id=variant_id,
+                user_id=user_id,
+                revenue=revenue,
+                conversion_event=conversion_event,
+            )
 
     def _get_user_display_count(self, slot_id: str, user_id: str) -> int:
         """Get number of times slot was shown to user."""
