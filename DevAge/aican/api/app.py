@@ -200,6 +200,56 @@ def tu_approvals() -> Dict[str, Any]:
 	return {"approvals": list(_tu_approvals_log)}
 
 
+# ===== MergeProof Lead Ingestion =====
+
+class MergeProofLeadRequest(BaseModel):
+	name: str
+	email: str
+	company: str
+	role: str
+	repo_url: Optional[str] = None
+	notes: Optional[str] = None
+	timestamp: Optional[str] = None
+
+
+@app.post("/api/leads/mergeproof")
+def mergeproof_lead(request: MergeProofLeadRequest) -> Dict[str, Any]:
+	"""
+	Ingest lead from MergeProof contact form.
+
+	Accepts lead information from the MergeProof landing page form
+	and enqueues it for processing through the lead scoring pipeline.
+	"""
+	if not request.email:
+		return {"status": "FAILED", "error": "email required"}, 422
+
+	try:
+		# Enqueue the lead with full payload
+		payload = {
+			"name": request.name,
+			"email": request.email,
+			"company": request.company,
+			"role": request.role,
+			"repo_url": request.repo_url,
+			"notes": request.notes,
+			"timestamp": request.timestamp or _json.dumps({"timestamp": ""}),
+			"source": "mergeproof_form"
+		}
+		enqueue_lead(email=request.email, payload=_json.dumps(payload))
+		return {
+			"success": True,
+			"status": "ENQUEUED",
+			"email": request.email,
+			"message": "Lead enqueued for processing"
+		}
+	except Exception as e:
+		return {
+			"success": False,
+			"status": "FAILED",
+			"error": str(e)
+		}
+
+
 # ===== Gumroad Webhook (ingest and enqueue leads) =====
 
 @app.post("/api/webhooks/gumroad")
