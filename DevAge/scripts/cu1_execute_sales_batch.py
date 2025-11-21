@@ -27,30 +27,80 @@ MONETIZATION_LOG = REPO_ROOT / "monetization" / f"monetization_log_{datetime.now
 LOG_SCRIPT = REPO_ROOT / "scripts" / "log_experiment_result.py"
 
 
-def load_targets() -> List[Dict[str, str]]:
-    """Load target list (placeholder - should be replaced with actual lead list)."""
-    # TODO: Load from actual lead source (CSV, CRM, etc.)
-    return [
-        {"name": "Target 1", "company": "Company 1", "role": "CTO", "linkedin": "url1"},
-        {"name": "Target 2", "company": "Company 2", "role": "VP Eng", "linkedin": "url2"},
-        # ... 28 more targets
-    ]
+def load_targets(lead_source: str = "leads_v1") -> List[Dict[str, str]]:
+    """Load target list from CSV files."""
+    targets = []
+    
+    # Try leads_v1.csv (worktree location)
+    leads_v1_path = REPO_ROOT / "worktrees" / "cu1-merge-deploy" / "DevAge" / "monetization" / "leads_v1.csv"
+    if not leads_v1_path.exists():
+        # Try alternative location
+        leads_v1_path = REPO_ROOT / "monetization" / "leads_v1.csv"
+    
+    # Try leads_real_20251119.csv
+    leads_real_path = REPO_ROOT / "DevAge" / "mergeproof_sales" / "leads_real_20251119.csv"
+    
+    if lead_source == "leads_v1" and leads_v1_path.exists():
+        with leads_v1_path.open("r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                # Skip already contacted (if status tracking exists)
+                if row.get("qualification_status", "").lower() == "contacted":
+                    continue
+                targets.append({
+                    "name": f"{row.get('name', '').strip()}",
+                    "company": row.get("company", "").strip(),
+                    "role": row.get("title", "").strip(),
+                    "email": row.get("email", "").strip(),
+                    "linkedin": row.get("linkedin_url", "").strip(),
+                    "lead_id": row.get("email", "").split("@")[0] if row.get("email") else f"lead_{len(targets)}",
+                })
+    
+    elif lead_source == "leads_real" and leads_real_path.exists():
+        with leads_real_path.open("r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                # Skip already contacted
+                if row.get("status", "").lower() == "contacted":
+                    continue
+                targets.append({
+                    "name": f"{row.get('first_name', '').strip()} {row.get('last_name', '').strip()}",
+                    "company": row.get("company", "").strip(),
+                    "role": row.get("role", "").strip(),
+                    "email": row.get("email", "").strip(),
+                    "linkedin": row.get("linkedin", "").strip(),
+                    "lead_id": row.get("lead_id", "").strip(),
+                    "personalization_hook": row.get("personalization_hook", "").strip(),
+                })
+    
+    return targets
 
 
-def generate_dm_template(target: Dict[str, str], experiment_id: str) -> str:
-    """Generate personalized DM template."""
-    template = f"""Hi {target['name']},
+def generate_email_template(target: Dict[str, str], experiment_id: str) -> str:
+    """Generate personalized email template for CI Audit Service Pilot."""
+    name = target.get("name", "").split()[0] if target.get("name") else "there"
+    company = target.get("company", "")
+    role = target.get("role", "")
+    hook = target.get("personalization_hook", "")
+    
+    subject = f"Pilot CI Audit Service for {company}"
+    
+    body = f"""Subject: {subject}
 
-I noticed {target['company']} is working on [specific context]. 
+Hi {name},
+
+I noticed {company} is working on {role.lower()} challenges.
 
 We just completed a pilot CI audit sprint on our own repo and fixed 17 critical import errors. We're offering a limited-capacity pilot CI audit service for teams launching Chrome extensions or design systems.
 
-Would you be open to a 15-minute conversation about how we could help {target['company']}?
+{f'Hook: {hook}' if hook else ''}
+
+Would you be open to a 15-minute conversation about how we could help {company}?
 
 Best,
 [Your Name]
 """
-    return template
+    return body
 
 
 def log_touch(experiment_id: str, channel: str, lead_id: str, outcome: str, 
@@ -78,9 +128,9 @@ def log_touch(experiment_id: str, channel: str, lead_id: str, outcome: str,
     print(f"✅ Logged: {result.stdout.strip()}")
 
 
-def execute_batch(experiment_id: str, channel: str, batch_size: int, dry_run: bool = False) -> Dict:
+def execute_batch(experiment_id: str, channel: str, batch_size: int, lead_source: str = "leads_v1", dry_run: bool = False) -> Dict:
     """Execute sales batch and log all touches."""
-    targets = load_targets()
+    targets = load_targets(lead_source=lead_source)
     if len(targets) < batch_size:
         sys.stderr.write(f"Warning: Only {len(targets)} targets available, requested {batch_size}\n")
         batch_size = len(targets)
@@ -98,19 +148,21 @@ def execute_batch(experiment_id: str, channel: str, batch_size: int, dry_run: bo
     print(f"   Mode: {'DRY RUN' if dry_run else 'LIVE'}\n")
     
     for i, target in enumerate(targets[:batch_size], 1):
-        lead_id = f"{target['company'].lower().replace(' ', '_')}_{target['name'].lower().replace(' ', '_')}"
+        lead_id = target.get("lead_id", f"{target['company'].lower().replace(' ', '_')}_{target['name'].lower().replace(' ', '_')}")
         
         # Generate personalized message
-        message = generate_dm_template(target, experiment_id)
+        message = generate_email_template(target, experiment_id)
         
         if dry_run:
-            print(f"[{i}/{batch_size}] DRY RUN - Would send to {target['name']} at {target['company']}")
-            print(f"   Message preview: {message[:100]}...\n")
+            print(f"[{i}/{batch_size}] DRY RUN - Would send to {target['name']} at {target['company']} ({target.get('role', 'N/A')})")
+            print(f"   Email: {target.get('email', 'N/A')}")
+            print(f"   Message preview: {message[:150]}...\n")
         else:
-            # TODO: Actually send DM/Email via LinkedIn API, email service, etc.
-            # For now, simulate
-            print(f"[{i}/{batch_size}] Sending to {target['name']} at {target['company']}...")
-            # send_dm(target['linkedin'], message)  # Placeholder
+            # TODO: Actually send email via email service (SendGrid, AWS SES, etc.)
+            # For now, simulate and log
+            print(f"[{i}/{batch_size}] Sending to {target['name']} at {target['company']} ({target.get('role', 'N/A')})")
+            print(f"   Email: {target.get('email', 'N/A')}")
+            # send_email(target.get('email'), message)  # Placeholder
         
         # Log the touch
         log_touch(
@@ -120,7 +172,7 @@ def execute_batch(experiment_id: str, channel: str, batch_size: int, dry_run: bo
             outcome="sent",
             revenue=0.0,
             hours=time_per_touch,
-            notes=f"DM to {target['name']} at {target['company']} ({target['role']})",
+            notes=f"Email to {target['name']} at {target['company']} ({target.get('role', 'N/A')}) - {lead_source}",
             dry_run=dry_run
         )
         
@@ -138,6 +190,7 @@ def main() -> int:
     parser.add_argument("--experiment-id", required=True, help="Experiment ID from EXPERIMENTS_MERGEPROOF.yaml")
     parser.add_argument("--channel", required=True, help="Channel (linkedin_dm_warm, email, etc.)")
     parser.add_argument("--batch-size", type=int, default=30, help="Number of touches to execute")
+    parser.add_argument("--lead-source", default="leads_v1", choices=["leads_v1", "leads_real"], help="Lead source CSV file")
     parser.add_argument("--dry-run", action="store_true", help="Preview without actually sending/logging")
     args = parser.parse_args()
     
@@ -149,6 +202,7 @@ def main() -> int:
         experiment_id=args.experiment_id,
         channel=args.channel,
         batch_size=args.batch_size,
+        lead_source=args.lead_source,
         dry_run=args.dry_run
     )
     

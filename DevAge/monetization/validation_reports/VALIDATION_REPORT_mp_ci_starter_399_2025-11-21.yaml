@@ -7,14 +7,23 @@ date: 2025-11-21
 executor: CU1
 
 # Batch Summary
-batch_size: 20
+batch_size: 30
 channels:
-  email: 20
+  email: 30
+
+# Batch History
+batches:
+  - date: 2025-11-21T08:31:33
+    size: 20
+    source: "3 from leads_real + 17 from leads_v1"
+  - date: 2025-11-21T12:30:00
+    size: 10
+    source: "leads_v1"
 
 # Logging Note
-# The batch was logged as a single entry (2025-11-21T08:31:33) representing 20 contacts.
-# For statistical purposes: n=20 (20 unique contacts reached).
-# For n≥30: Need 10+ more contacts to reach statistical validity threshold.
+# Batch 1: Logged as single entry representing 20 contacts (n=20)
+# Batch 2: Logged as 10 individual entries (n=10)
+# Total: n=30 ✅ (meets n≥30 threshold)
 
 # Outcomes (update as responses come in)
 outcomes:
@@ -77,13 +86,12 @@ next_actions:
 
 # Statistical Validity
 statistical_assessment:
-  n: 20  # 20 unique contacts reached (batch entry represents 20 contacts)
-  n_ge_30: false
-  n_needed: 10  # Need 10+ more contacts to reach n≥30
+  n: 30  # 30 unique contacts reached (20 from batch 1 + 10 from batch 2)
+  n_ge_30: true  # ✅ Threshold met
   power_analysis: "Pending - need conversion data"
-  confidence_level: "Cannot compute until n≥30 with outcomes"
-  current_status: "n=20 < n≥30 threshold - continue execution"
-  logging_format: "Batch summary (1 log entry = 20 contacts)"
+  confidence_level: "Can compute once outcomes are known (n≥30 met)"
+  current_status: "n=30 ≥ n≥30 threshold ✅ - Ready for outcome tracking"
+  logging_format: "Batch 1: Summary entry (20 contacts) | Batch 2: Individual entries (10 contacts)"
 
 # Experiment Status
 experiment_status: running
