@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-Scientific gate for MergeProof monetization experiments.
-
-This script operationalizes the monetization guardrail described in the Deep
-Analysis and validation docs by reading experiment definitions plus aggregated
-metrics, computing Wilson-bounded ratios, and exiting non-zero if any live,
-CI-blocking experiment violates its configured thresholds.
-"""
+"""Scientific gate for MergeProof monetization experiments."""
 
 from __future__ import annotations
 
@@ -25,15 +18,8 @@ except Exception:  # pragma: no cover
     yaml = None
 
 
-# ---------------------------------------------------------------------------
-# Data models
-# ---------------------------------------------------------------------------
-
-
 @dataclass
 class RatioMetricConfig:
-    """Configuration for ratio metrics computed from two numeric fields."""
-
     numerator: str
     denominator: str
     min: Optional[float] = None
@@ -42,8 +28,6 @@ class RatioMetricConfig:
 
 @dataclass
 class ValueMetricConfig:
-    """Configuration for guardrail metrics that rely on single numeric fields."""
-
     field: str
     min: Optional[float] = None
     max: Optional[float] = None
@@ -51,8 +35,6 @@ class ValueMetricConfig:
 
 @dataclass
 class EVModelConfig:
-    """Configuration for optional expected value calculations."""
-
     leads_field: str = "n_visits"
     paid_field: str = "n_paid"
     price_per_sale: float = 0.0
@@ -61,8 +43,6 @@ class EVModelConfig:
 
 @dataclass
 class ExperimentConfig:
-    """Definition of a MergeProof experiment and its guardrail rules."""
-
     id: str
     name: str
     hypothesis: str
@@ -77,8 +57,6 @@ class ExperimentConfig:
 
 @dataclass
 class ExperimentResult:
-    """Outcome of evaluating a single experiment."""
-
     experiment_id: str
     name: str
     hypothesis: str
@@ -91,38 +69,28 @@ class ExperimentResult:
     ev_estimate_per_100_leads: Optional[float] = None
 
 
-# ---------------------------------------------------------------------------
-# Loaders
-# ---------------------------------------------------------------------------
-
-
 def load_experiments_config(path: Path) -> Dict[str, ExperimentConfig]:
-    """Load MergeProof experiment definitions."""
-
     if not path.exists():
         raise FileNotFoundError(f"Experiment config file not found: {path}")
 
     text = path.read_text(encoding="utf-8")
-    if path.suffix.lower() in {".yaml", ".yml"}:
+    if path.suffix.lower() in {".yml", ".yaml"}:
         if yaml is None:
-            raise RuntimeError(
-                "PyYAML is required to read YAML experiment configs; install with `pip install PyYAML`."
-            )
+            raise RuntimeError("PyYAML required to parse YAML configs")
         raw = yaml.safe_load(text)
     else:
         raw = json.loads(text)
 
     if not isinstance(raw, dict) or "experiments" not in raw:
-        raise ValueError("Experiment config must contain an 'experiments' list.")
+        raise ValueError("Experiment config must contain an 'experiments' list")
 
     experiments: Dict[str, ExperimentConfig] = {}
     for exp in raw["experiments"]:
         if not isinstance(exp, dict):
-            raise ValueError("Each experiment entry must be an object.")
-
+            continue
         exp_id = str(exp.get("id"))
         if not exp_id or exp_id == "None":
-            raise ValueError("Experiment entry missing required field 'id'.")
+            raise ValueError("Experiment entry missing id")
 
         name = str(exp.get("name") or exp_id)
         hypothesis = str(exp.get("hypothesis") or "")
@@ -202,7 +170,7 @@ def load_experiments_config(path: Path) -> Dict[str, ExperimentConfig]:
         if exp.get("ev_model") is not None:
             raw_ev = exp["ev_model"]
             if not isinstance(raw_ev, dict):
-                raise ValueError("ev_model must be an object when provided.")
+                raise ValueError("ev_model must be an object")
             ev_model_cfg = EVModelConfig(
                 leads_field=str(raw_ev.get("leads_field", "n_visits")),
                 paid_field=str(raw_ev.get("paid_field", "n_paid")),
@@ -227,11 +195,8 @@ def load_experiments_config(path: Path) -> Dict[str, ExperimentConfig]:
 
 
 def load_metrics(path: Path) -> List[Dict[str, Any]]:
-    """Load aggregated metrics records from JSON or JSONL."""
-
     if not path.exists():
         return []
-
     records: List[Dict[str, Any]] = []
     if path.suffix.lower() in {".jsonl", ".ndjson"}:
         with path.open("r", encoding="utf-8") as handle:
@@ -241,48 +206,31 @@ def load_metrics(path: Path) -> List[Dict[str, Any]]:
                     continue
                 records.append(json.loads(stripped))
     else:
-        text = path.read_text(encoding="utf-8")
-        raw = json.loads(text)
+        raw = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(raw, list):
             records.extend(obj for obj in raw if isinstance(obj, dict))
         elif isinstance(raw, dict):
             records.append(raw)
-        else:
-            raise ValueError("Metrics JSON must be an object or list.")
-
     return records
 
 
-# ---------------------------------------------------------------------------
-# Aggregation and statistics
-# ---------------------------------------------------------------------------
-
-
 def aggregate_metrics(records: List[Dict[str, Any]]) -> Dict[str, Dict[str, float]]:
-    """Aggregate numeric fields by experiment identifier via summation."""
-
     aggregates: Dict[str, Dict[str, float]] = {}
     for record in records:
         exp_id = record.get("experiment_id")
         if not exp_id:
             continue
-
         bucket = aggregates.setdefault(str(exp_id), {})
         for key, value in record.items():
-            if key == "experiment_id":
+            if key == "experiment_id" or not isinstance(value, (int, float)):
                 continue
-            if isinstance(value, (int, float)):
-                bucket[key] = bucket.get(key, 0.0) + float(value)
-
+            bucket[key] = bucket.get(key, 0.0) + float(value)
     return aggregates
 
 
 def wilson_interval(successes: int, trials: int, confidence: float = 0.95) -> Tuple[float, float]:
-    """Compute the Wilson score interval for a binomial proportion."""
-
     if trials <= 0:
         return 0.0, 0.0
-
     z = 1.96 if confidence == 0.95 else 1.96
     p_hat = successes / trials
     denom = 1 + z**2 / trials
@@ -293,18 +241,11 @@ def wilson_interval(successes: int, trials: int, confidence: float = 0.95) -> Tu
     return max(0.0, lower), min(1.0, upper)
 
 
-# ---------------------------------------------------------------------------
-# Evaluation helpers
-# ---------------------------------------------------------------------------
-
-
 def evaluate_experiment(
     config: ExperimentConfig,
     aggregate: Optional[Dict[str, float]],
     use_confidence_bounds: bool = True,
 ) -> ExperimentResult:
-    """Evaluate a single experiment against its guardrails."""
-
     if config.stage not in {"live", "active", "running"}:
         return ExperimentResult(
             experiment_id=config.id,
@@ -340,8 +281,7 @@ def evaluate_experiment(
     if samples < config.min_samples:
         result_status = "INCONCLUSIVE"
         reasons.append(
-            f"min_samples not met: {samples} < {config.min_samples} "
-            f"(field='{config.min_samples_field}')"
+            f"min_samples not met: {samples} < {config.min_samples} (field='{config.min_samples_field}')"
         )
 
     for metric_name, metric_cfg in config.metrics.items():
@@ -352,198 +292,103 @@ def evaluate_experiment(
             ci_lower, ci_upper = wilson_interval(int(numerator), int(denominator))
         else:
             ci_lower = ci_upper = value
-
-        metric_status = "OK"
-        metric_reasons: List[str] = []
-        if metric_cfg.min is not None and ci_lower < metric_cfg.min and samples >= config.min_samples:
-            metric_status = "FAIL"
-            metric_reasons.append(f"lower CI {ci_lower:.4f} < min {metric_cfg.min:.4f}")
-        if metric_cfg.max is not None and ci_upper > metric_cfg.max and samples >= config.min_samples:
-            metric_status = "FAIL"
-            metric_reasons.append(f"upper CI {ci_upper:.4f} > max {metric_cfg.max:.4f}")
-        if metric_status == "FAIL" and result_status == "PASS":
-            result_status = "FAIL"
-        if metric_reasons:
-            reasons.append(f"[metric {metric_name}] " + "; ".join(metric_reasons))
-
         metrics_out[metric_name] = {
-            "numerator_field": metric_cfg.numerator,
-            "denominator_field": metric_cfg.denominator,
-            "numerator": numerator,
-            "denominator": denominator,
             "value": value,
             "ci_lower": ci_lower,
             "ci_upper": ci_upper,
             "min": metric_cfg.min,
             "max": metric_cfg.max,
-            "status": metric_status,
         }
+        if metric_cfg.min is not None and ci_lower < metric_cfg.min:
+            result_status = "FAIL"
+            reasons.append(f"{metric_name} ci_lower {ci_lower:.3f} < min {metric_cfg.min}")
+        if metric_cfg.max is not None and ci_upper > metric_cfg.max:
+            result_status = "FAIL"
+            reasons.append(f"{metric_name} ci_upper {ci_upper:.3f} > max {metric_cfg.max}")
 
     for guardrail_name, guardrail_cfg in config.guardrails.items():
         value = float(aggregate.get(guardrail_cfg.field, 0.0))
-        guardrail_status = "OK"
-        guardrail_reasons: List[str] = []
-        if guardrail_cfg.min is not None and value < guardrail_cfg.min and samples >= config.min_samples:
-            guardrail_status = "FAIL"
-            guardrail_reasons.append(f"value {value:.4f} < min {guardrail_cfg.min:.4f}")
-        if guardrail_cfg.max is not None and value > guardrail_cfg.max and samples >= config.min_samples:
-            guardrail_status = "FAIL"
-            guardrail_reasons.append(f"value {value:.4f} > max {guardrail_cfg.max:.4f}")
-        if guardrail_status == "FAIL" and result_status == "PASS":
-            result_status = "FAIL"
-        if guardrail_reasons:
-            reasons.append(f"[guardrail {guardrail_name}] " + "; ".join(guardrail_reasons))
-
         guardrails_out[guardrail_name] = {
-            "field": guardrail_cfg.field,
             "value": value,
             "min": guardrail_cfg.min,
             "max": guardrail_cfg.max,
-            "status": guardrail_status,
         }
+        if guardrail_cfg.min is not None and value < guardrail_cfg.min:
+            result_status = "FAIL"
+            reasons.append(f"{guardrail_name} value {value:.3f} < min {guardrail_cfg.min}")
+        if guardrail_cfg.max is not None and value > guardrail_cfg.max:
+            result_status = "FAIL"
+            reasons.append(f"{guardrail_name} value {value:.3f} > max {guardrail_cfg.max}")
 
-    ev_estimate = None
-    if config.ev_model is not None:
-        leads = float(aggregate.get(config.ev_model.leads_field, 0.0))
-        paid = float(aggregate.get(config.ev_model.paid_field, 0.0))
-        conversion_rate = paid / leads if leads else 0.0
-        price = config.ev_model.price_per_sale
-        revshare = config.ev_model.revshare_rate
-        ev_per_lead = price * conversion_rate + price * revshare * conversion_rate
-        ev_estimate = ev_per_lead * 100.0
+    ev_estimate: Optional[float] = None
+    if config.ev_model:
+        leads = aggregate.get(config.ev_model.leads_field, 0.0)
+        paid = aggregate.get(config.ev_model.paid_field, 0.0)
+        if leads:
+            conversion = paid / leads
+        else:
+            conversion = 0.0
+        ev_estimate = conversion * config.ev_model.price_per_sale * (1 - config.ev_model.revshare_rate)
 
-    reason_str = "; ".join(reasons) if reasons else "All criteria satisfied."
     return ExperimentResult(
         experiment_id=config.id,
         name=config.name,
         hypothesis=config.hypothesis,
         stage=config.stage,
         status=result_status,
-        reason=reason_str,
+        reason="; ".join(reasons) if reasons else "OK",
         samples=samples,
         metrics=metrics_out,
         guardrails=guardrails_out,
-        ev_estimate_per_100_leads=ev_estimate,
+        ev_estimate_per_100_leads=(ev_estimate * 100) if ev_estimate is not None else None,
     )
 
 
-def evaluate_all(
-    configs: Dict[str, ExperimentConfig],
-    aggregates: Dict[str, Dict[str, float]],
-    use_confidence_bounds: bool,
-) -> List[ExperimentResult]:
-    """Evaluate every configured experiment."""
-
+def run_gate(config_path: Path, metrics_path: Path, output_path: Optional[Path], use_confidence_bounds: bool = True) -> int:
+    experiments = load_experiments_config(config_path)
+    aggregates = aggregate_metrics(load_metrics(metrics_path))
     results: List[ExperimentResult] = []
-    for exp_id, config in configs.items():
-        results.append(evaluate_experiment(config, aggregates.get(exp_id), use_confidence_bounds))
-    results.sort(key=lambda item: item.experiment_id)
-    return results
 
+    failing = False
+    for exp in experiments.values():
+        aggregate = aggregates.get(exp.id)
+        result = evaluate_experiment(exp, aggregate, use_confidence_bounds)
+        results.append(result)
+        if result.status == "FAIL" and exp.ci_blocking:
+            failing = True
 
-# ---------------------------------------------------------------------------
-# CLI helpers
-# ---------------------------------------------------------------------------
-
-
-def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    """Parse command line arguments."""
-
-    parser = argparse.ArgumentParser(
-        description="MergeProof monetization guardrail for Scientific Gate CI."
-    )
-    parser.add_argument(
-        "--config",
-        type=Path,
-        default=Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml"),
-        help="Path to MergeProof experiments config (YAML or JSON).",
-    )
-    parser.add_argument(
-        "--metrics",
-        type=Path,
-        default=Path("DevAge/monetization/logs/mergeproof_experiments.jsonl"),
-        help="Path to aggregated experiment metrics (JSON or JSONL).",
-    )
-    parser.add_argument(
-        "--output-json",
-        type=Path,
-        default=Path("DevAge/monetization/logs/mergeproof_experiments_summary.json"),
-        help="Path to write JSON summary output for dashboards.",
-    )
-    parser.add_argument(
-        "--no-confidence-bounds",
-        action="store_true",
-        help="Use point estimates only instead of Wilson intervals.",
-    )
-    return parser.parse_args(argv)
-
-
-def print_human_table(results: List[ExperimentResult]) -> None:
-    """Print a compact summary table for human review."""
-
-    header = (
-        f"{'ID':20}  {'STAGE':8}  {'STATUS':12}  {'SAMPLES':8}  {'EV/100':12}  REASON"
-    )
+    header = f"{'ID':<22} {'STAGE':<9} {'STATUS':<12} {'SAMPLES':>8} {'EV/100':>10}        REASON"
     print(header)
     print("-" * len(header))
     for result in results:
-        ev_str = (
-            f"{result.ev_estimate_per_100_leads:,.2f}"
-            if result.ev_estimate_per_100_leads is not None
-            else "-"
-        )
-        reason = result.reason
-        if len(reason) > 120:
-            reason = reason[:117] + "..."
+        ev_str = "-" if result.ev_estimate_per_100_leads is None else f"{result.ev_estimate_per_100_leads:>10.2f}"
         print(
-            f"{result.experiment_id:20}  {result.stage:8}  {result.status:12}  "
-            f"{result.samples:8d}  {ev_str:12}  {reason}"
+            f"{result.experiment_id:<22} {result.stage:<9} {result.status:<12} "
+            f"{result.samples:>8} {ev_str}        {result.reason}"
         )
+
+    if output_path:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            json.dumps([dataclasses.asdict(result) for result in results], indent=2)
+        )
+
+    return 1 if failing else 0
+
+
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="MergeProof monetization scientific gate")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--metrics", type=Path, required=True)
+    parser.add_argument("--output-json", type=Path)
+    parser.add_argument("--no-confidence", action="store_true")
+    return parser.parse_args(argv)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Entry point for CLI execution."""
-
     args = parse_args(argv)
-    try:
-        configs = load_experiments_config(args.config)
-    except Exception as exc:
-        print(f"[ERROR] Failed to load experiments config: {exc}", file=sys.stderr)
-        return 2
-
-    try:
-        records = load_metrics(args.metrics)
-    except Exception as exc:
-        print(f"[ERROR] Failed to load metrics: {exc}", file=sys.stderr)
-        return 2
-
-    aggregates = aggregate_metrics(records)
-    use_confidence = not args.no_confidence_bounds
-    results = evaluate_all(configs, aggregates, use_confidence)
-    print_human_table(results)
-
-    summary = {"results": [dataclasses.asdict(result) for result in results]}
-    try:
-        args.output_json.parent.mkdir(parents=True, exist_ok=True)
-        args.output_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    except Exception as exc:  # pragma: no cover - best effort
-        print(f"[WARN] Failed to write JSON summary: {exc}", file=sys.stderr)
-
-    exit_code = 0
-    for result in results:
-        config = configs.get(result.experiment_id)
-        if not config:
-            continue
-        if not config.ci_blocking:
-            continue
-        if config.stage not in {"live", "active", "running"}:
-            continue
-        if result.status == "FAIL":
-            exit_code = 1
-            break
-    return exit_code
+    return run_gate(args.config, args.metrics, args.output_json, use_confidence_bounds=not args.no_confidence)
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     raise SystemExit(main())
-

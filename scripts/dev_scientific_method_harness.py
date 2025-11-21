@@ -61,8 +61,7 @@ def _run_module(module_name: str, description: str, *, required: bool) -> bool:
     if entrypoint is None:
         sys.argv = argv_backup
         LOG.warning("%s has no run()/main(); executing as CLI", module_name)
-        import subprocess as _subprocess, sys as _sys
-        proc = _subprocess.run([_sys.executable, str(script_path)], check=False)
+        proc = subprocess.run([sys.executable, str(script_path)], check=False)
         return proc.returncode == 0
 
     LOG.info("Running %s...", description)
@@ -144,7 +143,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--include-tests",
         action="store_true",
-        help="Run pytest -q before pruner (opt-in)",
+        help="Run pytest -q before pruner (opt-in to avoid legacy coverage gates)",
     )
     return parser.parse_args(argv)
 
@@ -161,8 +160,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     success = True
     if args.include_tests:
-        tests_ok = _run_pytest()
-        success &= tests_ok
+        pytest_ok = _run_pytest()
+        success &= pytest_ok
 
     if run_pruner:
         pruner_ok = _run_scientific_pruner()

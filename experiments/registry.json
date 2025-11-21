@@ -28,15 +28,85 @@
             "regression_failures": 0.0
           },
           "notes": "Improvements: [('cg_directive_success_rate', 1.0), ('regression_failures', -0.0)], n=30",
-          "updated_at": "2025-11-20T07:42:52.719231Z"
+          "updated_at": "2025-11-20T22:03:32.193940Z"
         }
       },
       "created_at": "2025-11-20T07:42:36.592742Z"
+    },
+    {
+      "hypothesis_id": "H2",
+      "experiment_id": "E1",
+      "description": "Tier-1 Agent Pack productionization improves NNP from 0.28 to >=0.70",
+      "target_surface": "Platform",
+      "status": "KEEP",
+      "metrics": {
+        "before": {
+          "tier1_agent_import_success_rate": 0.0,
+          "tier1_template_coverage": 0.0,
+          "tier1_overall_nnp": 0.28
+        },
+        "after": {
+          "tier1_agent_import_success_rate": 1.0,
+          "tier1_template_coverage": 1.0,
+          "tier1_overall_nnp": 0.8925000000000001
+        },
+        "outcome": {
+          "decision": "KEEP",
+          "metrics_before": {
+            "tier1_agent_import_success_rate": 0.0,
+            "tier1_template_coverage": 0.0,
+            "tier1_overall_nnp": 0.28
+          },
+          "metrics_after": {
+            "tier1_agent_import_success_rate": 1.0,
+            "tier1_template_coverage": 1.0,
+            "tier1_overall_nnp": 0.8925000000000001
+          },
+          "notes": "Baseline NNP: 0.280, Variant NNP: 0.893",
+          "updated_at": "2025-11-20T22:03:32.891218Z"
+        }
+      },
+      "created_at": "2025-11-20T21:34:12.781848Z"
+    },
+    {
+      "hypothesis_id": "H3",
+      "experiment_id": "E1",
+      "description": "Email product agents can run basic workflows with NNP >=0.70",
+      "target_surface": "Platform",
+      "status": "KEEP",
+      "metrics": {
+        "before": {
+          "email_e2e_success_rate": 0.0,
+          "email_security_incidents": 0.0,
+          "email_import_success_rate": 0.0
+        },
+        "after": {
+          "email_e2e_success_rate": 1.0,
+          "email_security_incidents": 0.0,
+          "email_import_success_rate": 1.0
+        },
+        "outcome": {
+          "decision": "KEEP",
+          "metrics_before": {
+            "email_e2e_success_rate": 0.0,
+            "email_security_incidents": 0.0,
+            "email_import_success_rate": 0.0
+          },
+          "metrics_after": {
+            "email_e2e_success_rate": 1.0,
+            "email_security_incidents": 0.0,
+            "email_import_success_rate": 1.0
+          },
+          "notes": "E2E: 10/10, Imports: 3/3, Security incidents: 0",
+          "updated_at": "2025-11-20T22:03:32.987678Z"
+        }
+      },
+      "created_at": "2025-11-20T21:34:12.809931Z"
     }
   ],
   "metadata": {
     "created_at": "2025-11-20T07:42:36.592734Z",
-    "last_updated": "2025-11-20T07:42:52.719244Z",
+    "last_updated": "2025-11-20T22:03:32.987682Z",
     "version": "1.0.0"
   }
 }
