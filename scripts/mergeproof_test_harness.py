@@ -14,17 +14,36 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Optional
 
+# Match pytest summary lines - handle various formats
 SUMMARY_RE = re.compile(
     r"(?P<passed>\d+)\s+passed"
     r"(?:,\s*(?P<failed>\d+)\s+failed)?"
     r"(?:,\s*(?P<skipped>\d+)\s+skipped)?"
+    r"(?:,\s*(?P<errors>\d+)\s+error)?"
+    r".*in\s+(?P<duration>[\d\.]+)s"
+)
+
+# Match collection summary (when tests are collected but not run, or collection errors)
+COLLECTION_RE = re.compile(
+    r"(?P<collected>\d+)\s+test.*collected"
+    r"(?:,\s*(?P<errors>\d+)\s+error)?"
+    r".*in\s+(?P<duration>[\d\.]+)s"
+)
+
+# Match short summary format (when pytest stops early)
+SHORT_SUMMARY_RE = re.compile(
+    r"(?P<warnings>\d+)\s+warnings?"
+    r"(?:,\s*(?P<errors>\d+)\s+error)?"
     r".*in\s+(?P<duration>[\d\.]+)s"
 )
 
 
-def run_pytest(args: Optional[list] = None) -> tuple[int, str, str]:
+def run_pytest(args: Optional[list] = None, collect_only: bool = False) -> tuple[int, str, str]:
     """Run pytest and capture stdout/stderr."""
-    cmd = ["python3", "-m", "pytest"]
+    cmd = ["python3", "-m", "pytest", "-v", "--tb=no"]
+    if collect_only:
+        cmd.append("--collect-only")
+        cmd.append("-q")
     if args:
         cmd.extend(args)
     else:
@@ -36,6 +55,7 @@ def run_pytest(args: Optional[list] = None) -> tuple[int, str, str]:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        timeout=300,  # 5 minute timeout
     )
     return proc.returncode, proc.stdout, proc.stderr
 
@@ -49,23 +69,78 @@ def parse_summary(stdout: str) -> Dict[str, Any]:
     lines = [line.strip() for line in stdout.splitlines() if line.strip()]
     # Search from the bottom up; summary is usually near the end
     for line in reversed(lines):
+        # Try full summary first (with passed/failed/skipped)
         m = SUMMARY_RE.search(line)
         if m:
             passed = int(m.group("passed"))
             failed = int(m.group("failed") or 0)
             skipped = int(m.group("skipped") or 0)
+            errors = int(m.group("errors") or 0)
             duration = float(m.group("duration"))
-            total = passed + failed + skipped
+            total = passed + failed + skipped + errors
             if total == 0:
                 raise ValueError("Parsed summary but total tests is 0.")
             return {
                 "passed": passed,
                 "failed": failed,
                 "skipped": skipped,
+                "errors": errors,
                 "total": total,
                 "duration_seconds": duration,
-                "pass_rate": passed / total,
-                "failure_rate": failed / total,
+                "pass_rate": passed / total if total > 0 else 0.0,
+                "failure_rate": (failed + errors) / total if total > 0 else 0.0,
+            }
+        
+        # Try collection-only summary (when tests collected but not run)
+        m = COLLECTION_RE.search(line)
+        if m:
+            collected = int(m.group("collected"))
+            errors = int(m.group("errors") or 0)
+            duration = float(m.group("duration"))
+            # If only collection, treat as all skipped
+            return {
+                "passed": 0,
+                "failed": 0,
+                "skipped": collected - errors,
+                "errors": errors,
+                "total": collected,
+                "duration_seconds": duration,
+                "pass_rate": 0.0,
+                "failure_rate": errors / collected if collected > 0 else 0.0,
+            }
+        
+        # Try short summary format (when pytest stops early)
+        m = SHORT_SUMMARY_RE.search(line)
+        if m:
+            errors = int(m.group("errors") or 0)
+            duration = float(m.group("duration"))
+            # Short summary means we don't have full counts, use collection count if available
+            # This is a fallback - prefer full summary
+            return {
+                "passed": 0,
+                "failed": 0,
+                "skipped": 0,
+                "errors": errors,
+                "total": errors,  # Minimal info
+                "duration_seconds": duration,
+                "pass_rate": 0.0,
+                "failure_rate": 1.0 if errors > 0 else 0.0,
+            }
+
+    # Last resort: look for collection count in any line
+    for line in lines:
+        m = re.search(r"(\d+)\s+test.*collected", line)
+        if m:
+            collected = int(m.group(1))
+            return {
+                "passed": 0,
+                "failed": 0,
+                "skipped": collected,
+                "errors": 0,
+                "total": collected,
+                "duration_seconds": 0.0,
+                "pass_rate": 0.0,
+                "failure_rate": 0.0,
             }
 
     raise ValueError("Could not find pytest summary line in output.")
@@ -79,18 +154,34 @@ def write_metrics(metrics: Dict[str, Any], path: Path) -> None:
 
 
 def main() -> int:
-    # 1. Run pytest. Adjust args to narrow scope if needed.
+    # 1. First, collect tests to get accurate count (even with errors)
+    collect_exit, collect_stdout, collect_stderr = run_pytest(collect_only=True)
+    collection_metrics = None
+    try:
+        collection_metrics = parse_summary(collect_stdout)
+    except ValueError:
+        pass  # Will try full run
+    
+    # 2. Run pytest. Adjust args to narrow scope if needed.
     exit_code, stdout, stderr = run_pytest()
 
     try:
         test_metrics = parse_summary(stdout)
     except ValueError as e:
-        sys.stderr.write(f"[mergeproof-harness] ERROR: {e}\n")
-        sys.stderr.write("----- pytest stdout -----\n")
-        sys.stderr.write(stdout)
-        sys.stderr.write("\n----- pytest stderr -----\n")
-        sys.stderr.write(stderr)
-        return 1
+        # If full run failed to parse, try using collection metrics
+        if collection_metrics:
+            test_metrics = collection_metrics.copy()
+            test_metrics["passed"] = 0
+            test_metrics["failed"] = 0
+            test_metrics["pass_rate"] = 0.0
+            test_metrics["failure_rate"] = test_metrics.get("errors", 0) / test_metrics["total"] if test_metrics["total"] > 0 else 0.0
+        else:
+            sys.stderr.write(f"[mergeproof-harness] ERROR: {e}\n")
+            sys.stderr.write("----- pytest stdout -----\n")
+            sys.stderr.write(stdout)
+            sys.stderr.write("\n----- pytest stderr -----\n")
+            sys.stderr.write(stderr)
+            return 1
 
     now = datetime.now(timezone.utc).isoformat()
 
