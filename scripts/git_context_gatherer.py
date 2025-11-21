@@ -50,15 +50,40 @@ def validate_git_path(path_str: str) -> Tuple[bool, Optional[str]]:
     Validate a path for git operations.
     
     Returns: (is_valid, error_message)
+    
+    Guards against common errors:
+    - Paths ending in .git or containing .git/ (not valid diff targets)
+    - Submodules (require special handling)
+    - Git repositories themselves
     """
+    if not path_str or not isinstance(path_str, str):
+        return False, f"Invalid path: must be non-empty string, got {type(path_str)}"
+    
+    path_str = path_str.strip()
+    if not path_str:
+        return False, "Empty path string"
+    
     # Guard 1: Check for .git in path (common error source)
-    if "/.git" in path_str or path_str.endswith(".git"):
-        return False, f"Path contains .git: '{path_str}' is not a valid git diff target"
+    # This catches: "aicanfly/.git", ".git", "path/.git/", etc.
+    if "/.git" in path_str or path_str.endswith("/.git") or path_str == ".git":
+        return False, f"Path contains .git: '{path_str}' is not a valid git diff target (use parent directory instead)"
+    
+    # Guard 1b: Check if path ends with just ".git" (without slash)
+    if path_str.endswith(".git") and path_str != ".git":
+        # Check if it's likely a directory name ending in .git (e.g., "some.git")
+        # vs a file extension (e.g., "file.git")
+        path = Path(path_str)
+        if path.exists() and path.is_dir():
+            # Directory ending in .git - could be problematic
+            return False, f"Path ends with .git: '{path_str}' - use explicit path or check if it's a git repository"
     
     # Guard 2: Check if path exists
     path = Path(path_str)
-    if not path.exists() and not path_str.startswith(("origin/", "main", "HEAD")):
+    if not path.exists() and not path_str.startswith(("origin/", "main", "HEAD", "refs/")):
         # Might be a revision, not a path - that's OK
+        # But double-check: if it looks like a path with .git, still reject it
+        if ".git" in path_str and "/" in path_str:
+            return False, f"Suspicious path pattern with .git: '{path_str}' - likely invalid"
         return True, None
     
     # Guard 3: Check if it's a submodule (requires special handling)
@@ -68,6 +93,10 @@ def validate_git_path(path_str: str) -> Tuple[bool, Optional[str]]:
     # Guard 4: Check if it's a git repo itself (not a valid diff target)
     if is_git_repo(path):
         return False, f"Path is a git repository: '{path_str}' - diff the parent directory instead"
+    
+    # Guard 5: Check if path contains .git/ anywhere (not just at end)
+    if "/.git/" in path_str:
+        return False, f"Path contains .git/ directory: '{path_str}' - use parent path instead"
     
     return True, None
 
