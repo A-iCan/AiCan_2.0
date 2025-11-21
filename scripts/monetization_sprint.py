@@ -18,7 +18,7 @@ import csv
 import json
 import sys
 from dataclasses import dataclass, asdict
-from datetime import datetime
+from datetime import datetime, UTC
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 import yaml  # type: ignore[import]
@@ -355,8 +355,8 @@ def generate_plan(
     """Generate execution plan with enterprise metadata."""
     if history is None:
         history = {}
-    # Use utcnow() for compatibility (deprecated but works on all Python versions)
-    today_str = datetime.utcnow().strftime("%Y%m%d")
+    # Use timezone-aware UTC datetime
+    today_str = datetime.now(UTC).strftime("%Y%m%d")
     
     # Get P0 threshold from config
     p0_threshold = config.get("metadata", {}).get("p0_threshold_ev_per_hour", 150.0)
@@ -365,7 +365,7 @@ def generate_plan(
     categorized = categorize_by_priority(ranked, p0_threshold)
     
     plan_obj = {
-        "ts": datetime.utcnow().isoformat() + "Z",
+        "ts": datetime.now(UTC).isoformat(),
         "kind": "monetization.plan.update",
         "plan_id": f"mergeproof_sprint_{today_str}",
         "focus_track": "MergeProof",
@@ -411,7 +411,7 @@ def save_plan(plan_obj: Dict[str, Any], output_dir: Path) -> Path:
     """Save plan to JSON file."""
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    today_str = datetime.utcnow().strftime("%Y%m%d")
+    today_str = datetime.now(UTC).strftime("%Y%m%d")
     plan_path = output_dir / f"sprint_plan_{today_str}.json"
     
     with plan_path.open("w", encoding="utf-8") as f:
@@ -424,7 +424,7 @@ def write_log_template(output_dir: Path) -> Path:
     """Create CSV log template for today."""
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    today_str = datetime.utcnow().strftime("%Y%m%d")
+    today_str = datetime.now(UTC).strftime("%Y%m%d")
     log_path = output_dir / f"monetization_log_{today_str}.csv"
     
     # Only create if it doesn't exist
