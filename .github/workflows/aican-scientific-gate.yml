@@ -212,7 +212,29 @@ jobs:
             echo "⚠️  MergeProof experiment harness not found (may be expected for non-MergeProof PRs)"
           fi
 
-      - name: 🔍 Guardrail 10 - MergeProof Claims Audit
+      - name: ✅ Guardrail 10 - MergeProof Readiness Check
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof_readiness_check.py') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 10: MergeProof Readiness Check"
+          if [ -f "scripts/mergeproof_readiness_check.py" ]; then
+            python3 scripts/mergeproof_readiness_check.py || {
+              echo "❌ MergeProof readiness check failed"
+              echo "   This PR does not meet pilot service readiness criteria."
+              echo "   See: DevAge/monetization/_generated/MERGEPROOF_READINESS_MANUAL_CHECKLIST.md"
+              exit 1
+            }
+          else
+            echo "⚠️  mergeproof_readiness_check.py not found, skipping readiness check"
+          fi
+
+      - name: 🔍 Guardrail 10b - MergeProof Claims Audit
         if: |
           contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
           contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
