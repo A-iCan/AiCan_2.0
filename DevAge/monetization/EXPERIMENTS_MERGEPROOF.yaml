@@ -5,47 +5,104 @@
   "claims": [
     {
       "id": "MERGEPROOF_PRECISION",
-      "description": "Merge precision on eval_v1 ≥ 0.98",
+      "description": "Merge precision on eval_v1 \u2265 0.98",
       "metric_key": "precision",
       "min_value": 0.98
     },
     {
       "id": "MERGEPROOF_RECALL",
-      "description": "Merge recall on eval_v1 ≥ 0.85",
+      "description": "Merge recall on eval_v1 \u2265 0.85",
       "metric_key": "recall",
       "min_value": 0.85
     },
     {
       "id": "MERGEPROOF_HARM_RATE",
-      "description": "Harmful merge rate on eval_v1 ≤ 0.005 (0.5%)",
+      "description": "Harmful merge rate on eval_v1 \u2264 0.005 (0.5%)",
       "metric_key": "harmful_merge_rate",
       "max_value": 0.005
     }
   ],
   "experiments": [
     {
-      "id": "LINKEDIN_DMS",
+      "id": "LINKEDIN_DMS_WARM",
       "aliases": [
-        "LINKEDIN_DMS_WARM"
+        "LINKEDIN_DMS",
+        "LINKEDIN_WARM_DMS"
       ],
-      "channel": "LinkedIn DMs – warm",
+      "description": "LinkedIn warm DMs to direct connections and shared communities - personalize each DM and log via log_outcome.py",
+      "channel": "LinkedIn warm DMs",
+      "time_cost_hours": 1.5,
       "default_time_hours": 1.5,
       "baseline_ev_per_hour": 720.0,
-      "expected_revenue_per_conversion": 1000.0,
-      "prior_alpha": 1.0,
-      "prior_beta": 1.0
+      "avg_deal_revenue": 1200.0,
+      "expected_revenue_per_conversion": 1200.0,
+      "expected_leads": 4,
+      "expected_leads_per_run": 4,
+      "prob_lead_to_call": 0.65,
+      "prob_call_to_deal": 0.4,
+      "prior_alpha": 1.2,
+      "prior_beta": 1.0,
+      "notes": "Use direct intros or shared communities; personalize each DM and log via log_outcome.py"
     },
     {
-      "id": "WARM_EMAIL",
+      "id": "LINKEDIN_DMS_COLD",
       "aliases": [
-        "WARM_EMAIL_PROOF"
+        "LINKEDIN_COLD_DMS"
       ],
+      "description": "LinkedIn cold DMs via Sales Navigator search with scientific_pruner audits - requires screenshot attachments",
+      "channel": "LinkedIn DMs \u2013 cold list",
+      "time_cost_hours": 2.0,
+      "default_time_hours": 2.0,
+      "baseline_ev_per_hour": 360.0,
+      "avg_deal_revenue": 1000.0,
+      "expected_revenue_per_conversion": 1000.0,
+      "expected_leads": 6,
+      "expected_leads_per_run": 6,
+      "prob_lead_to_call": 0.35,
+      "prob_call_to_deal": 0.25,
+      "prior_alpha": 1.0,
+      "prior_beta": 1.5,
+      "notes": "Use Sales Navigator search + scientific_pruner audits; requires screenshot attachments"
+    },
+    {
+      "id": "WARM_EMAIL_PROOF",
+      "aliases": [
+        "WARM_EMAIL"
+      ],
+      "description": "Warm email outreach referencing prior collaboration or shared advisor - include MergeProof audit snippet",
       "channel": "Warm email outreach",
+      "time_cost_hours": 2.0,
       "default_time_hours": 2.0,
       "baseline_ev_per_hour": 500.0,
-      "expected_revenue_per_conversion": 1000.0,
-      "prior_alpha": 1.0,
-      "prior_beta": 1.0
+      "avg_deal_revenue": 1500.0,
+      "expected_revenue_per_conversion": 1500.0,
+      "expected_leads": 5,
+      "expected_leads_per_run": 5,
+      "prob_lead_to_call": 0.55,
+      "prob_call_to_deal": 0.32,
+      "prior_alpha": 1.1,
+      "prior_beta": 1.1,
+      "notes": "Reference prior collaboration or shared advisor; include MergeProof audit snippet"
+    },
+    {
+      "id": "COLD_EMAIL_BATCH",
+      "aliases": [
+        "EMAIL_COLD_BATCH"
+      ],
+      "description": "Cold email targeted batch via csv export with personalization merge fields - throttle to 25/day to avoid spam flags",
+      "channel": "Cold email \u2013 targeted batch",
+      "time_cost_hours": 3.0,
+      "default_time_hours": 3.0,
+      "baseline_ev_per_hour": 180.0,
+      "avg_deal_revenue": 1200.0,
+      "expected_revenue_per_conversion": 1200.0,
+      "expected_leads": 25,
+      "expected_leads_per_run": 25,
+      "prob_lead_to_call": 0.18,
+      "prob_call_to_deal": 0.2,
+      "prior_alpha": 0.9,
+      "prior_beta": 1.6,
+      "notes": "Use csv export + personalization merge fields; throttle to 25/day to avoid spam flags"
     },
     {
       "id": "HN_SHOW_MERGEPROOF",
@@ -53,67 +110,132 @@
         "HN_SHOW",
         "HN_SHOW_AUDIT"
       ],
+      "description": "Hacker News Show HN post with full launch content - requires comment follow-ups within 10 minutes",
       "channel": "Hacker News Show HN",
+      "time_cost_hours": 2.0,
       "default_time_hours": 2.0,
       "baseline_ev_per_hour": 415.8,
-      "expected_revenue_per_conversion": 1200.0,
+      "avg_deal_revenue": 1500.0,
+      "expected_revenue_per_conversion": 1500.0,
+      "expected_leads": 40,
+      "expected_leads_per_run": 40,
+      "prob_lead_to_call": 0.12,
+      "prob_call_to_deal": 0.15,
       "prior_alpha": 1.0,
-      "prior_beta": 1.0
+      "prior_beta": 1.0,
+      "notes": "Requires full launch post + comment follow-ups within 10 minutes"
+    },
+    {
+      "id": "REFERRAL_LIGHTHOUSE",
+      "aliases": [
+        "REFERRAL_PROGRAM"
+      ],
+      "description": "Founder/customer referral program with structured ask to lighthouse customers - tack on 10% rev-share bonus",
+      "channel": "Founder/customer referrals",
+      "time_cost_hours": 1.0,
+      "default_time_hours": 1.0,
+      "baseline_ev_per_hour": 450.0,
+      "avg_deal_revenue": 2000.0,
+      "expected_revenue_per_conversion": 2000.0,
+      "expected_leads": 2,
+      "expected_leads_per_run": 2,
+      "prob_lead_to_call": 0.8,
+      "prob_call_to_deal": 0.45,
+      "prior_alpha": 1.4,
+      "prior_beta": 0.8,
+      "notes": "Structured ask to lighthouse customers; tack on 10% rev-share bonus"
+    },
+    {
+      "id": "PARTNER_SUCCESS_WEBINAR",
+      "aliases": [
+        "PARTNER_WEBINAR"
+      ],
+      "description": "Partner co-hosted webinar bundling MergeProof audit + implementation plan - partner handles registration list",
+      "channel": "Partner co-hosted webinar",
+      "time_cost_hours": 4.0,
+      "default_time_hours": 4.0,
+      "baseline_ev_per_hour": 250.0,
+      "avg_deal_revenue": 1800.0,
+      "expected_revenue_per_conversion": 1800.0,
+      "expected_leads": 30,
+      "expected_leads_per_run": 30,
+      "prob_lead_to_call": 0.22,
+      "prob_call_to_deal": 0.25,
+      "prior_alpha": 1.0,
+      "prior_beta": 1.2,
+      "notes": "Bundle MergeProof audit + implementation plan; partner handles registration list"
     },
     {
       "id": "MERGEPROOF_VALIDATION_PRIVACY",
       "aliases": [
         "MP_VAL_PRIVACY"
       ],
+      "description": "Validation gate for privacy issue detection - non-revenue guardrail to keep claims honest",
       "channel": "Validation - Privacy Issue Detection",
+      "time_cost_hours": 4.0,
       "default_time_hours": 4.0,
       "baseline_ev_per_hour": 0.0,
+      "avg_deal_revenue": 0.0,
       "expected_revenue_per_conversion": 0.0,
+      "expected_leads": 0,
+      "prob_lead_to_call": 0.0,
       "prior_alpha": 1.0,
       "prior_beta": 1.0,
       "validation_thresholds": {
-        "precision_min": 0.80,
-        "recall_min": 0.70,
+        "precision_min": 0.8,
+        "recall_min": 0.7,
         "f1_min": 0.75
       },
-      "issue_type": "privacy"
+      "issue_type": "privacy",
+      "notes": "Non-revenue validation gate; keeps claims honest"
     },
     {
       "id": "MERGEPROOF_VALIDATION_PERFORMANCE",
       "aliases": [
         "MP_VAL_PERF"
       ],
+      "description": "Validation gate for performance issue detection - ensures perf regressions blocked before monetization claims",
       "channel": "Validation - Performance Issue Detection",
+      "time_cost_hours": 4.0,
       "default_time_hours": 4.0,
       "baseline_ev_per_hour": 0.0,
+      "avg_deal_revenue": 0.0,
       "expected_revenue_per_conversion": 0.0,
+      "expected_leads": 0,
+      "prob_lead_to_call": 0.0,
       "prior_alpha": 1.0,
       "prior_beta": 1.0,
       "validation_thresholds": {
         "precision_min": 0.75,
         "recall_min": 0.65,
-        "f1_min": 0.70
+        "f1_min": 0.7
       },
-      "issue_type": "performance"
+      "issue_type": "performance",
+      "notes": "Ensures perf regressions blocked before monetization claims"
     },
     {
       "id": "MERGEPROOF_VALIDATION_ACCESSIBILITY",
       "aliases": [
         "MP_VAL_A11Y"
       ],
+      "description": "Validation gate for accessibility issue detection - accessibility guardrail to run before enterprise messaging",
       "channel": "Validation - Accessibility Issue Detection",
+      "time_cost_hours": 4.0,
       "default_time_hours": 4.0,
       "baseline_ev_per_hour": 0.0,
+      "avg_deal_revenue": 0.0,
       "expected_revenue_per_conversion": 0.0,
+      "expected_leads": 0,
+      "prob_lead_to_call": 0.0,
       "prior_alpha": 1.0,
       "prior_beta": 1.0,
       "validation_thresholds": {
         "precision_min": 0.85,
         "recall_min": 0.75,
-        "f1_min": 0.80
+        "f1_min": 0.8
       },
-      "issue_type": "accessibility"
+      "issue_type": "accessibility",
+      "notes": "Accessibility guardrail; run before enterprise messaging"
     }
   ]
 }
-
