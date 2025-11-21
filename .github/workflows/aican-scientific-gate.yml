@@ -3,6 +3,34 @@ name: "[A]iCan Scientific Gate"
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  scientific-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
+          if [ -f "requirements-dev.txt" ]; then pip install -r requirements-dev.txt; fi
+
+      - name: Run pytest
+        run: |
+          pytest
+name: "[A]iCan Scientific Gate"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -124,6 +152,32 @@ jobs:
             echo "⚠️  verify_claim.py not found, skipping monetization claims check"
           fi
 
+      - name: 💸 Guardrail 7c - Revenue Engine Manual Suite
+        run: |
+          echo "🛡️ Guardrail 7c: Revenue Engine manual validation"
+          if [ -f "manual_test_runner.py" ]; then
+            python3 manual_test_runner.py || {
+              echo "❌ Revenue Engine manual suite failed"
+              exit 1
+            }
+          else
+            echo "❌ manual_test_runner.py not found - cannot verify monetization guardrail"
+            exit 1
+          fi
+
+      - name: 💰 Guardrail 7d - MergeProof Monetization Scientific Gate
+        run: |
+          echo "🛡️ Guardrail 7d: MergeProof monetization scientific gate"
+          python3 scripts/mergeproof_monetization_gate.py \
+            --config DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml \
+            --metrics DevAge/monetization/logs/mergeproof_experiments.jsonl \
+            --output-json DevAge/monetization/logs/mergeproof_experiments_summary.json
+
+      - name: 🧬 Dev Scientific Method Harness
+        run: |
+          echo "🧬 Running Dev Scientific Method harness"
+          python3 scripts/dev_scientific_method_harness.py --mode=ci
+
       - name: 🔬 Guardrail 8 - Workflow Validation
         run: |
           if [ -f workflows/validate_workflow.py ]; then
@@ -132,6 +186,65 @@ jobs:
           else
             echo "⚠️ validate_workflow.py not found, skipping"
           fi
+
+      - name: 💰 Guardrail 9 - MergeProof Experiment Harness
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'experiments/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'capabilities/mergeproof_monetization/') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 9: MergeProof Experiment Harness"
+          if [ -f "scripts/mergeproof/run_experiments.py" ] && [ -f "experiments/mergeproof/EXPERIMENTS.yaml" ]; then
+            echo "Running MergeProof experiments..."
+            python3 scripts/mergeproof/run_experiments.py || exit 1
+            echo "✅ MergeProof experiments completed"
+          else
+            echo "⚠️  MergeProof experiment harness not found (may be expected for non-MergeProof PRs)"
+          fi
+
+      - name: 🔍 Guardrail 10 - MergeProof Claims Audit
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 10: MergeProof Claims Audit"
+          if [ -f "scripts/validate_mergeproof_claims.py" ] && [ -f "scripts/mergeproof_eval.py" ]; then
+            echo "Validating MergeProof claims against Lighthouse data..."
+            
+            # Check for baseline/after pairs
+            if [ -d "DevAge/mergeproof_evals" ]; then
+              python3 scripts/validate_mergeproof_claims.py || {
+                echo "❌ MergeProof claims validation failed: Missing baseline/after pairs for improvement claims"
+                exit 1
+              }
+              
+              # Run guardrail evaluation
+              python3 scripts/mergeproof_eval.py || {
+                echo "❌ MergeProof guardrail evaluation failed: Regressions or guardrail violations detected"
+                exit 1
+              }
+              
+              echo "✅ MergeProof claims validated"
+            else
+              echo "⚠️  DevAge/mergeproof_evals/ not found (may be expected for non-MergeProof PRs)"
+            fi
+          else
+            echo "⚠️  MergeProof claims audit scripts not found, skipping"
+          fi
+
+      - name: 📦 Upload MergeProof Metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mergeproof-experiment-metrics
+          path: .artifacts/mergeproof/experiment_metrics.jsonl
+          retention-days: 30
+        continue-on-error: true
 
       - name: Fetch base branch for diff
         if: ${{ github.event_name == 'pull_request' }}

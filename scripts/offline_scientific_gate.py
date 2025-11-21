@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""
+offline_scientific_gate.py
+
+Local replacement for .github/workflows/aican-scientific-gate.yml while
+GitHub Actions is disabled.
+
+Pipeline:
+
+  1. GitHub Access Guard  (fail-fast if GitHub/token is broken)
+
+  2. Test Suite           (abort on failure; no pruning if tests fail)
+
+  3. Hardened Scientific Pruner (dry-run by default, or execute on demand)
+
+Usage (from repo root):
+
+  # Safe dry-run (recommended initially)
+  python3 scripts/offline_scientific_gate.py
+
+  # Actually allow auto-merge / close when pruner decides KEEP/OMIT
+  python3 scripts/offline_scientific_gate.py --execute --limit 10
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS_DIR = ROOT / "scripts"
+
+
+def run_cmd(cmd: List[str], cwd: Optional[Path] = None) -> Tuple[int, str, str]:
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd is not None else None,
+        capture_output=True,
+        text=True,
+    )
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def print_header(title: str) -> None:
+    line = "=" * 80
+    print(f"\n{line}\n{title}\n{line}", flush=True)
+
+
+def step_github_access_guard(verbose: bool = False) -> None:
+    """Step 1: Run GitHub Access Guard and fail fast on no connectivity."""
+    guard_script = SCRIPTS_DIR / "github_access_guard.py"
+    if not guard_script.exists():
+        print(
+            f"❌ GitHub Access Guard not found at {guard_script}. "
+            "Expected scripts/github_access_guard.py to exist.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
+    print_header("🔐 Step 1: GitHub Access Validation")
+
+    cmd: List[str] = [sys.executable, str(guard_script), "--validate", "--json"]
+    if verbose:
+        cmd.append("--verbose")
+
+    code, out, err = run_cmd(cmd)
+
+    if out.strip():
+        print(out.strip())
+
+    if code == 0:
+        print("✅ GitHub access: FULL connectivity (code 0)")
+    elif code == 1:
+        print("⚠️ GitHub access: LIMITED connectivity (code 1) — continuing anyway")
+    else:
+        print("❌ GitHub access: FAILED (code 2). Fix auth/network before proceeding.")
+        if err.strip():
+            print("\n[stderr]", file=sys.stderr)
+            print(err.strip(), file=sys.stderr)
+        sys.exit(2)
+
+
+def tests_exist() -> bool:
+    """Best-effort check for presence of tests."""
+    candidates = [ROOT / "tests", ROOT / "test"]
+    for c in candidates:
+        if c.exists() and any(c.rglob("test_*.py")):
+            return True
+    if any(ROOT.glob("test_*.py")):
+        return True
+    return False
+
+
+def step_run_tests(skip_tests: bool = False) -> None:
+    """Step 2: Run tests. If they fail, abort before pruning."""
+    if skip_tests:
+        print_header("🧪 Step 2: Tests (SKIPPED by flag)")
+        print("⚠️ Skipping tests by request (--skip-tests). Not recommended.")
+        return
+
+    print_header("🧪 Step 2: Test Suite")
+
+    if not tests_exist():
+        print("ℹ️ No tests detected (no tests/ or test_*.py). Skipping test step.")
+        return
+
+    use_pytest = shutil.which("pytest") is not None
+
+    if use_pytest:
+        print("🔍 Detected pytest. Running: pytest")
+        code, out, err = run_cmd(["pytest"])
+    else:
+        print("🔍 pytest not found. Falling back to unittest discovery.")
+        code, out, err = run_cmd([sys.executable, "-m", "unittest", "discover"])
+
+    if out.strip():
+        print(out)
+
+    if code != 0:
+        print("❌ Tests FAILED. Aborting before running scientific pruner.", file=sys.stderr)
+        if err.strip():
+            print("\n[stderr]", file=sys.stderr)
+            print(err.strip(), file=sys.stderr)
+        sys.exit(3)
+
+    print("✅ Tests PASSED.")
+
+
+def step_scientific_pruner(execute: bool, limit: int, verbose: bool = False) -> None:
+    """Step 3: Run hardened scientific pruner in dry-run or execute mode."""
+    pruner_script = SCRIPTS_DIR / "scientific_pruner_hardened.py"
+    if not pruner_script.exists():
+        print(
+            f"❌ Hardened Scientific Pruner not found at {pruner_script}. "
+            "Expected scripts/scientific_pruner_hardened.py to exist.",
+            file=sys.stderr,
+        )
+        sys.exit(4)
+
+    mode = "EXECUTION (auto-merge & auto-close)" if execute else "DRY-RUN (no mutations)"
+    print_header(f"🧠 Step 3: Scientific Pruner — {mode}")
+
+    cmd: List[str] = [sys.executable, str(pruner_script)]
+    if execute:
+        # Adjust these flags if your hardened pruner uses different names.
+        cmd.extend(["--auto-merge", "--auto-close"])
+    else:
+        cmd.append("--dry-run")
+
+    cmd.extend(["--limit", str(limit)])
+
+    if verbose:
+        cmd.append("--verbose")
+
+    code, out, err = run_cmd(cmd)
+    if out.strip():
+        print(out)
+
+    if code != 0:
+        print("❌ Scientific pruner exited with non-zero status.", file=sys.stderr)
+        if err.strip():
+            print("\n[stderr]", file=sys.stderr)
+            print(err.strip(), file=sys.stderr)
+        sys.exit(code)
+
+    print("✅ Scientific pruner completed successfully.")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Offline [A]iCan Scientific Gate – local CI+Pruner pipeline."
+    )
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Enable real merges/closes according to pruner decisions "
+             "(default is dry-run only).",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=10,
+        help="Maximum number of PRs for the pruner to process (default: 10).",
+    )
+    parser.add_argument(
+        "--skip-tests",
+        action="store_true",
+        help="Skip running tests before pruner (NOT recommended).",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable verbose logging for sub-commands where supported.",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    os.chdir(ROOT)
+
+    step_github_access_guard(verbose=args.verbose)
+    step_run_tests(skip_tests=args.skip_tests)
+    step_scientific_pruner(
+        execute=args.execute,
+        limit=args.limit,
+        verbose=args.verbose,
+    )
+
+
+if __name__ == "__main__":
+    main()

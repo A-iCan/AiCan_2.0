@@ -1,0 +1,17 @@
+{
+  "vercel_web": {
+    "name": "vercel_web",
+    "type": "vercel",
+    "endpoint": "https://api.vercel.com/v1/deployments",
+    "api_key": "",
+    "project_id": "",
+    "environment": "production"
+  },
+  "n8n_workflows": {
+    "name": "n8n_workflows",
+    "type": "n8n",
+    "endpoint": "",
+    "api_key": "",
+    "environment": "production"
+  }
+}

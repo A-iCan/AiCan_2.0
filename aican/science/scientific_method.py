@@ -12,7 +12,7 @@ Usage:
     from aican.science.scientific_method import ScientificMethod, MetricSpec
 
     # Initialize
-    method = ScientificMethod(workspace="/home/user/AiCan_2.0")
+    method = ScientificMethod(workspace=".")
 
     # Define experiment
     experiment = method.create_experiment(
@@ -61,6 +61,54 @@ from aican.science.statistical_validation import (
     ValidationResult,
     ExperimentStatus
 )
+
+
+# ============================================================================
+# Enums and Core Dataclasses (Must be defined before functions that use them)
+# ============================================================================
+
+
+class KIODecision(str, Enum):
+    """KIO decision based on NNP score."""
+    KEEP = "KEEP"  # NNP ≥ 0.70 - Deploy to production
+    INTEGRATE = "INTEGRATE"  # NNP 0.40-0.69 - Conditional use
+    OMIT = "OMIT"  # NNP < 0.40 - Rollback, archive
+
+
+@dataclass
+class MetricSpec:
+    """
+    Specification for a single metric.
+
+    Supports both APIs:
+    - Legacy: baseline, target, direction, weight
+    - Mission-aligned: name, target_direction, threshold, baseline (optional)
+    """
+    name: str
+
+    # Mission-aligned API (primary)
+    target_direction: Optional[str] = None  # "higher_better" or "lower_better"
+    threshold: Optional[float] = None       # minimal improvement threshold
+
+    # Legacy API (backward compatibility)
+    baseline: Optional[float] = None
+    target: Optional[float] = None
+    direction: Optional[str] = None  # "higher_is_better" or "lower_is_better"
+    weight: float = 1.0  # Weight for NNP calculation
+
+    def __post_init__(self):
+        """Normalize field names for compatibility."""
+        # If using legacy 'direction', map to 'target_direction'
+        if self.direction and not self.target_direction:
+            self.target_direction = self.direction.replace("_is_", "_")
+
+        # If using legacy API without target_direction, set it
+        if not self.target_direction and self.direction:
+            self.target_direction = self.direction
+
+        # Default to higher_better if not specified
+        if not self.target_direction:
+            self.target_direction = "higher_better"
 
 
 # ============================================================================
@@ -160,7 +208,7 @@ def record_experiment_simple(
     metrics_after: Dict[str, float],
     decision: KIODecision,
     notes: str = "",
-    workspace: str = "/home/user/AiCan_2.0"
+    workspace: str = "."
 ) -> None:
     """
     Simple experiment recording to registry.
@@ -235,6 +283,10 @@ def record_experiment_simple(
 
     registry["metadata"]["last_updated"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
+    # Ensure directory exists (fix for hardcoded /home/user path issue)
+    import os
+    os.makedirs(os.path.dirname(registry_path) or '.', exist_ok=True)
+
     with open(registry_path, 'w') as f:
         json.dump(registry, f, indent=2)
 
@@ -261,13 +313,6 @@ class Experiment:
     metrics: List[MetricSpec]
     n_required: int = 30           # Recommended default
     risk_level: str = "low"        # "low" | "medium" | "high"
-
-
-class KIODecision(str, Enum):
-    """KIO decision based on NNP score."""
-    KEEP = "KEEP"  # NNP ≥ 0.70 - Deploy to production
-    INTEGRATE = "INTEGRATE"  # NNP 0.40-0.69 - Conditional use
-    OMIT = "OMIT"  # NNP < 0.40 - Rollback, archive
 
 
 @dataclass
@@ -356,7 +401,7 @@ class ScientificMethod:
     KEEP_THRESHOLD = 0.70
     INTEGRATE_THRESHOLD = 0.40
 
-    def __init__(self, workspace: str = "/home/user/AiCan_2.0"):
+    def __init__(self, workspace: str = "."):
         """
         Initialize Scientific Method API.
 

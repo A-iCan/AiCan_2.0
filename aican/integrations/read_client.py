@@ -65,11 +65,13 @@ class SlideData(BaseModel):
 class StoryManifest(BaseModel):
     """Complete story manifest with all slides"""
 
+    id: Optional[str] = Field(None, description="Unique story identifier")
     title: str = Field(..., description="Story title")
     slides: List[SlideData] = Field(..., description="Story slides/pages")
     total_pages: int = Field(..., description="Total number of pages")
     total_duration_ms: Optional[int] = Field(None, description="Total audio duration")
     background_music_url: Optional[str] = Field(None, description="Background music URL")
+    metadata: Optional[Dict[str, Any]] = Field(None, description="Story metadata (prompt, reading level, etc.)")
 
     @validator("total_pages")
     def validate_total_pages_matches_slides(cls, v, values):

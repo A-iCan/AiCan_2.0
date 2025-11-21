@@ -1,5 +1,303 @@
 #!/usr/bin/env python3
 """
+Scientific Pruner – scores open PRs using K/I/O scoring and GitHub API metadata.
+
+Capabilities:
+    * Fetch open PRs (GitHub REST v3)
+    * Derive CI + diff size signals
+    * Compute (NNP, risk) → KEEP / INTEGRATE / OMIT decisions
+    * Always comments with evidence; optionally merges/omits when not dry-run
+
+Environment:
+    GITHUB_TOKEN          – required
+    GITHUB_REPOSITORY     – fallback repo owner/name (e.g. A-iCan/AiCan_2.0)
+    DRY_RUN               – "true"/"false" (default true for safety)
+    STRICT_OMIT           – when "true", OMITS close the PR (non-dry-run only)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from dataclasses import dataclass
+from typing import Dict, Iterable, List, Optional, Tuple
+
+import requests
+
+from scripts.kio_scoring import KIODecision, classify_from_raw
+
+
+GITHUB_API = "https://api.github.com"
+
+
+class GitHubClient:
+    def __init__(self, token: str, api_url: str = GITHUB_API) -> None:
+        self.session = requests.Session()
+        self.session.headers.update(
+            {
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "scientific-pruner/1.0",
+            }
+        )
+        self.api_url = api_url.rstrip("/")
+
+    def _request(self, method: str, path: str, **kwargs) -> requests.Response:
+        response = self.session.request(method, f"{self.api_url}{path}", timeout=30, **kwargs)
+        if response.status_code >= 400:
+            raise RuntimeError(f"GitHub API error {response.status_code}: {response.text}")
+        return response
+
+    def get_all_pages(self, path: str) -> List[Dict[str, object]]:
+        results: List[Dict[str, object]] = []
+        url = path
+        while url:
+            response = self._request("GET", url)
+            results.extend(response.json())
+            url = None
+            link_header = response.headers.get("Link")
+            if link_header:
+                for part in link_header.split(","):
+                    section = part.strip().split(";")
+                    if len(section) == 2 and 'rel="next"' in section[1]:
+                        url = section[0].strip("<> ")
+                        break
+        return results
+
+    def get(self, path: str) -> Dict[str, object]:
+        return self._request("GET", path).json()
+
+    def post(self, path: str, payload: Dict[str, object]) -> Dict[str, object]:
+        return self._request("POST", path, json=payload).json()
+
+    def patch(self, path: str, payload: Dict[str, object]) -> Dict[str, object]:
+        return self._request("PATCH", path, json=payload).json()
+
+    def put(self, path: str, payload: Dict[str, object]) -> Dict[str, object]:
+        return self._request("PUT", path, json=payload).json()
+
+
+def _get_open_prs(client: GitHubClient, repo: str) -> List[Dict[str, object]]:
+    return client.get_all_pages(f"/repos/{repo}/pulls?state=open&per_page=100")
+
+
+def _get_commit_status(client: GitHubClient, statuses_url: str) -> str:
+    statuses = client.get_all_pages(statuses_url.replace(GITHUB_API, "")) if statuses_url.startswith(GITHUB_API) else client.get_all_pages(statuses_url)
+    if not statuses:
+        return "unknown"
+    state_priority = {"success": 3, "neutral": 2, "pending": 2, "failure": 1, "error": 0}
+    best_state = max(statuses, key=lambda s: state_priority.get(str(s.get("state")), -1))
+    return str(best_state.get("state", "unknown"))
+
+
+def _get_pr_files_stats(client: GitHubClient, repo: str, number: int) -> Dict[str, int]:
+    files = client.get_all_pages(f"/repos/{repo}/pulls/{number}/files?per_page=100")
+    additions = sum(int(f.get("additions", 0)) for f in files)
+    deletions = sum(int(f.get("deletions", 0)) for f in files)
+    return {"changed_files": len(files), "additions": additions, "deletions": deletions}
+
+
+@dataclass
+class PRSignals:
+    number: int
+    title: str
+    author: str
+    ci_status: str
+    changed_files: int
+    additions: int
+    deletions: int
+    labels: List[str]
+    draft: bool
+    mergeable: Optional[bool]
+
+
+def compute_nnp_and_risk(signals: PRSignals) -> Tuple[float, float]:
+    """
+    Heuristic scoring:
+        * Start nnp=0.5, risk=0.3
+        * Passing CI boosts, failing penalizes
+        * Smaller diffs earn higher NNP / lower risk
+        * Draft PRs + risky labels penalized
+    """
+
+    nnp = 0.5
+    risk = 0.3
+
+    if signals.ci_status == "success":
+        nnp += 0.3
+        risk -= 0.1
+    elif signals.ci_status in {"failure", "error"}:
+        nnp -= 0.3
+        risk += 0.4
+    else:  # pending/unknown
+        nnp -= 0.05
+        risk += 0.05
+
+    total_delta = signals.additions + signals.deletions
+    if signals.changed_files <= 5 and total_delta <= 200:
+        nnp += 0.1
+        risk -= 0.05
+    elif signals.changed_files > 20 or total_delta >= 1000:
+        nnp -= 0.2
+        risk += 0.2
+
+    if signals.draft:
+        nnp -= 0.1
+        risk += 0.1
+
+    if "high-risk" in signals.labels:
+        risk += 0.1
+        nnp -= 0.05
+    if "safe-to-merge" in signals.labels:
+        risk -= 0.1
+        nnp += 0.05
+
+    nnp = max(0.0, min(1.0, nnp))
+    risk = max(0.0, min(1.0, risk))
+    return nnp, risk
+
+
+def _comment_body(decision: KIODecision, nnp: float, risk: float, adjusted: float, dry_run: bool) -> str:
+    lines = [
+        "### 🤖 Scientific Pruner",
+        f"- Decision: **{decision.value}**",
+        f"- NNP: `{nnp:.2f}`",
+        f"- Risk: `{risk:.2f}`",
+        f"- Adjusted Score: `{adjusted:.2f}`",
+        "",
+        f"_Mode_: {'DRY-RUN' if dry_run else 'ACTIVE'}",
+    ]
+    return "\n".join(lines)
+
+
+def _post_comment(client: GitHubClient, repo: str, pr_number: int, message: str) -> None:
+    client.post(f"/repos/{repo}/issues/{pr_number}/comments", {"body": message})
+
+
+def _attempt_merge(client: GitHubClient, repo: str, pr_number: int) -> Optional[str]:
+    try:
+        response = client.put(f"/repos/{repo}/pulls/{pr_number}/merge", {"merge_method": "squash"})
+        if not response.get("merged"):
+            return str(response)
+    except Exception as exc:  # pragma: no cover - network failure
+        return str(exc)
+    return None
+
+
+def _attempt_close(client: GitHubClient, repo: str, pr_number: int) -> Optional[str]:
+    try:
+        client.patch(f"/repos/{repo}/issues/{pr_number}", {"state": "closed"})
+    except Exception as exc:  # pragma: no cover
+        return str(exc)
+    return None
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.lower() in {"1", "true", "yes", "on"}
+
+
+def parse_args(argv: List[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Scientific PR pruner.")
+    parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"), help="owner/repo")
+    parser.add_argument("--dry-run", default=None, choices=["true", "false"])
+    parser.add_argument("--strict-omit", default=None, choices=["true", "false"])
+    parser.add_argument("--risk-weight", type=float, default=0.5)
+    parser.add_argument("--api-url", default=os.environ.get("GITHUB_API_URL", GITHUB_API))
+    return parser.parse_args(argv)
+
+
+def main(argv: List[str] | None = None) -> int:
+    args = parse_args(argv)
+    repo = args.repo
+    if not repo:
+        raise SystemExit("Repo must be provided via --repo or GITHUB_REPOSITORY.")
+
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise SystemExit("GITHUB_TOKEN is required.")
+
+    dry_run = (
+        _env_bool("DRY_RUN", True)
+        if args.dry_run is None
+        else args.dry_run.lower() == "true"
+    )
+    strict_omit = (
+        _env_bool("STRICT_OMIT", False)
+        if args.strict_omit is None
+        else args.strict_omit.lower() == "true"
+    )
+
+    client = GitHubClient(token=token, api_url=args.api_url)
+    prs = _get_open_prs(client, repo)
+
+    for pr in prs:
+        number = int(pr["number"])
+        statuses_url = str(pr["statuses_url"])
+        ci_status = _get_commit_status(client, statuses_url)
+        stats = _get_pr_files_stats(client, repo, number)
+        labels = [l["name"] for l in pr.get("labels", [])]  # type: ignore[index]
+
+        signals = PRSignals(
+            number=number,
+            title=str(pr.get("title", "")),
+            author=str(pr.get("user", {}).get("login", "")),
+            ci_status=ci_status,
+            changed_files=stats["changed_files"],
+            additions=stats["additions"],
+            deletions=stats["deletions"],
+            labels=labels,
+            draft=bool(pr.get("draft", False)),
+            mergeable=pr.get("mergeable"),
+        )
+
+        nnp, risk = compute_nnp_and_risk(signals)
+        decision, adjusted = classify_from_raw(nnp, risk, risk_weight=args.risk_weight)
+
+        summary = {
+            "pr": number,
+            "title": signals.title,
+            "decision": decision.value,
+            "nnp": round(nnp, 3),
+            "risk": round(risk, 3),
+            "adjusted": round(adjusted, 3),
+            "ci_status": ci_status,
+            "changed_files": signals.changed_files,
+            "additions": signals.additions,
+            "deletions": signals.deletions,
+            "dry_run": dry_run,
+        }
+        print(json.dumps(summary), flush=True)
+
+        body = _comment_body(decision, nnp, risk, adjusted, dry_run=dry_run)
+        try:
+            _post_comment(client, repo, number, body)
+        except Exception as exc:  # pragma: no cover
+            print(f"[WARN] Failed to comment on PR #{number}: {exc}", file=sys.stderr)
+
+        if dry_run:
+            continue
+
+        if decision is KIODecision.KEEP:
+            error = _attempt_merge(client, repo, number)
+            if error:
+                print(f"[WARN] Merge failed for PR #{number}: {error}", file=sys.stderr)
+        elif decision is KIODecision.OMIT and strict_omit:
+            error = _attempt_close(client, repo, number)
+            if error:
+                print(f"[WARN] Close failed for PR #{number}: {error}", file=sys.stderr)
+
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
+#!/usr/bin/env python3
+"""
 scientific_pruner.py - AiCan Neural Network Hypothesis Pruner
 
 Implements the AiCan Dev Scientific Method by treating PRs as hypotheses

@@ -1,0 +1,89 @@
+name: Scientific Pruner
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (true/false)"
+        required: false
+        default: "true"
+      strict_omit:
+        description: "Close OMITS (true/false)"
+        required: false
+        default: "false"
+  schedule:
+    - cron: "30 9 * * 1-5"  # Weekdays 09:30 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
+
+      - name: Run pruner
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          INPUT_STRICT_OMIT: ${{ github.event.inputs.strict_omit }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            export DRY_RUN=true
+            export STRICT_OMIT=false
+          else
+            export DRY_RUN=${INPUT_DRY_RUN:-true}
+            export STRICT_OMIT=${INPUT_STRICT_OMIT:-false}
+          fi
+          python scripts/scientific_pruner.py --repo "$REPO"
+name: Scientific Pruner
+
+on:
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Set to 'false' to allow destructive actions on manual runs"
+        required: false
+        default: "true"
+
+jobs:
+  run-pruner:
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.dry_run || 'true' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Run scientific pruner
+        run: |
+          echo "Running scientific pruner with DRY_RUN=${DRY_RUN}"
+          python scripts/scientific_pruner.py --mode check-only --dry-run ${DRY_RUN}

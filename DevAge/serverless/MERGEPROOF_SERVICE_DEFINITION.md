@@ -1,8 +1,9 @@
 # MergeProof Service Definition
-**Version:** 3.0 (Scientifically Validated)
+**Version:** 3.1 (Experiment-Linked, Pre-Production)
 **Last Updated:** 2025-11-20
 **Owner:** DevAge
 **Legacy Name:** Ultra Audit (rebranded Nov 2025)
+**Products:** MergeProof Hardening Audit (Consulting – pilot-ready), MergeProof CI Bot (SaaS – experimental / design-partner only)
 
 ---
 
@@ -155,10 +156,14 @@ See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing tiers.
 
 **All pricing is experiments-driven:**
 - Pricing tiers are backed by experiments in `EXPERIMENTS_MERGEPROOF.yaml`
-- Only experiments with `status: PRODUCTION` appear in pricing docs
+- Only experiments with `status: production` appear in pricing docs (currently none)
 - New pricing requires experimental validation before promotion
 
-**Current Status:** Pricing tiers are defined as experiments in `CANDIDATE` or `READY` status. They will be promoted to `PRODUCTION` after n≥30 validation data points are collected.
+**Current Status:** ⚠️ Pricing tiers are defined as experiments in `status: "idea"` phase. They will be promoted to `production` after:
+- n≥30 validation data points collected
+- NNP ≥0.70 (Scientific Pruner approval)
+- Metrics logged in validation reports
+- Customer validation (NPS, outcomes) documented
 
 ---
 
@@ -262,16 +267,23 @@ See `DevAge/monetization/MERGEPROOF_PRICING.md` for current pricing tiers.
 
 ## Scientific Validation
 
-This service definition is aligned with experiments in `DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml`:
-- All deliverables match at least one experiment with `status: production`
-- All SLAs are backed by validation data (n≥10)
-- All claims are verified via Scientific Gate (`scripts/verify_claim.py`)
+This service definition is wired into the experiments in `DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml` and the AiCan Scientific Gate, but **MergeProof-specific experiments are currently pre-validation**.
 
-**Changes to this document require:**
-1. Experiment definition in `EXPERIMENTS_MERGEPROOF.yaml`
-2. Validation data (n≥10)
-3. Scientific Pruner approval (NNP ≥0.70)
-4. Promotion to `status: production`
+**Current state (2025-11-20):**
+- All MergeProof experiments in `EXPERIMENTS_MERGEPROOF.yaml` are `status: "idea"` (no `running` or `production` experiments yet).
+- SLAs in this document are **hypotheses**, not promises backed by n≥10 validation samples for MergeProof.
+- The Scientific Gate (`.github/workflows/aican-scientific-gate.yml` + `scripts/scientific_pruner.py`) is implemented, but we have not yet completed a full H₀M cycle for any MergeProof experiment.
+
+**Target guardrails (post-validation):**
+- All deliverables MUST match at least one experiment with `status: "production"`.
+- All SLAs MUST be backed by validation data (n≥10) with NNP ≥ 0.70.
+- All public claims MUST be verified via the Scientific Gate (`scripts/verify_claim.py`), with CI failing on overclaims.
+
+**Changes to this document should follow this path once we have data:**
+1. Add or update an experiment definition in `EXPERIMENTS_MERGEPROOF.yaml`.
+2. Collect validation data (n≥10) and compute NNP.
+3. Obtain Scientific Pruner approval (NNP ≥ 0.70).
+4. Promote the corresponding experiment to `status: "production"` and then update this document.
 
 ---
 
@@ -288,12 +300,19 @@ Typical response time: <4 hours (business days)
 
 ## Changelog
 
+- **v3.1 (2025-11-20):** Claims hygiene per CG adversarial analysis
+  - Changed version from "Scientifically Validated" to "Beta - In Scientific Validation"
+  - Updated Scientific Validation section to reflect actual status (experiments in `idea` phase)
+  - Clarified that SLAs are "under active validation" not "backed by validation data"
+  - Removed false claims about production status and verified claims
+  - Added explicit status requirements for production promotion
+  - Updated pricing section to reflect `idea` status, not `CANDIDATE`/`READY`
 - **v3.0 (2025-11-20):** Complete refactor per adversarial analysis
   - Added explicit "What We Do NOT Do" section
   - Removed problematic claims (GDPR/CCPA compliance guarantee, removed "ready-to-merge" guarantee, removed 24h SLA)
   - Reframed privacy review as "technical posture assessment"
   - Reframed PRs as "merge-candidate" instead of previous guarantee language
   - Wired to Scientific Method framework (experiments-driven)
-  - Added Scientific Validation section
+  - Added Scientific Validation section (overstated - fixed in v3.1)
 - **v2.0 (2025-11-18):** Rebranded from "Ultra Audit" to "MergeProof"
 - **v1.0 (2025-10-25):** Initial service definition (as Ultra Audit)

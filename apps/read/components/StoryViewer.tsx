@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { OpenStoryManifest } from '@/lib/types';
+import FeedbackPanel from '@/components/FeedbackPanel';
 
 interface StoryViewerProps {
   manifest: OpenStoryManifest;
@@ -232,6 +233,16 @@ export default function StoryViewer({ manifest, onRestart }: StoryViewerProps) {
         playsInline
         className="hidden"
       />
+
+      {/* Feedback */}
+      {manifest.id && (
+        <FeedbackPanel
+          storyId={manifest.id}
+          prompt={manifest.metadata?.prompt}
+          readingLevel={manifest.metadata?.readingLevel}
+          pagesRequested={manifest.metadata?.pagesRequested}
+        />
+      )}
     </div>
   );
 }

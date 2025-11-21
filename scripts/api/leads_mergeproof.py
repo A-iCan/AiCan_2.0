@@ -4,13 +4,16 @@ Standalone API endpoint for MergeProof lead form
 Deploy as Cloud Run service or serverless function
 """
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr
-from pathlib import Path
 import json
 import uuid
 from datetime import datetime
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, EmailStr
+
+from aican.monetization.monetization_events import emit_lead_created
 
 app = FastAPI()
 
@@ -58,6 +61,18 @@ async def create_lead(lead: LeadRequest):
         
         with log_path.open("a") as f:
             f.write(json.dumps(lead_record) + "\n")
+
+        emit_lead_created(
+            lead_id=lead_record["lead_id"],
+            user_id=lead.email,
+            account_id=lead.company,
+            experiment_id="mergeproof_lead_capture",
+            properties={
+                "role": lead.role,
+                "repo_url": lead.repo_url,
+                "notes": lead.notes,
+            },
+        )
         
         return {
             "success": True,

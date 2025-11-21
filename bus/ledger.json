@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "last_updated_iso": "2025-11-20T05:16:01.243655+00:00",
+  "tasks": [
+    {
+      "task_id": "MP-EXP-0001",
+      "title": "Wire MergeProof experiment harness into CI",
+      "capability": "mergeproof",
+      "description": "Create run_experiments.py, connect to aican-scientific-gate workflow, and output JSONL metrics.",
+      "status": "done",
+      "priority": "p0",
+      "assignee_role": "mergeproof_engineer",
+      "assignee_agent": "CU3",
+      "created_by": "orchestrator",
+      "created_at_iso": "2025-11-20T04:30:00Z",
+      "updated_at_iso": "2025-11-20T05:16:01.243475+00:00",
+      "links": {
+        "issue": 2398,
+        "docs": [
+          "DevAge/monetization/EXPERIMENTS_MERGEPROOF_v2_SCHEMA.md"
+        ]
+      },
+      "metadata": {
+        "experiment_id": "mergeproof_v2",
+        "loss_function": "ci_green && monetization_ev > 0"
+      }
+    }
+  ]
+}

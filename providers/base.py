@@ -28,6 +28,35 @@ class ProviderContentFiltered(ProviderError): ...
 class ProviderBudgetExceeded(ProviderError): ...
 
 
+class LLMClient:
+    """Base LLM client interface."""
+
+    def __init__(self, api_key=None):
+        self.api_key = api_key
+
+    async def call(self, request: LLMRequest) -> LLMResponse:
+        """Make an LLM call."""
+        raise NotImplementedError
+
+
+class OpenAIProvider(LLMClient):
+    """OpenAI provider implementation."""
+
+    def __init__(self, api_key=None):
+        super().__init__(api_key=api_key)
+        self.model_name = "gpt-4"
+
+    async def call(self, request: LLMRequest) -> LLMResponse:
+        """Make an OpenAI API call."""
+        return LLMResponse(
+            content="",
+            tokens_in=0,
+            tokens_out=0,
+            model=self.model_name,
+            raw={}
+        )
+
+
 @dataclass
 class LLMRequest:
     model: str

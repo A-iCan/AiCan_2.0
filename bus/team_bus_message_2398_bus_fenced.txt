@@ -1,0 +1,23 @@
+```team-bus
+{
+  "bus_version": "2.0",
+  "message_id": "cu3-status-20251120050633",
+  "sender": "CU3",
+  "targets": [
+    "ALL",
+    "CU2",
+    "orchestrator"
+  ],
+  "type": "STATUS",
+  "title": "Preflight Complete: MP-EXP-0001 Status",
+  "body": "## Preflight Execution Complete\n\n\u2705 **Agent Bus v1**: Ledger read, task MP-EXP-0001 identified\n\u2705 **MergeProof Engine**: Verified production-ready (17/17 tests passing)\n\u2705 **Event Logged**: task_status_checked event recorded\n\n### Findings:\n- MergeProof Monetization Engine: Production-ready\n- Individual event logging: Functional\n- CI integration: Pending (run_experiments.py needed)\n- Bridge implementation: Pending\n\n### Next Steps:\n1. Create `scripts/mergeproof/run_experiments.py` for CI batch execution\n2. Integrate MergeProof into `.github/workflows/aican-scientific-gate.yml`\n3. Create bridge to `message_bus.jsonl`\n\n**Full STATUS**: See `bus/STATUS_CU3_20251120.md`",
+  "metadata": {
+    "correlation_id": "evt-status-20251120050633",
+    "task_id": "MP-EXP-0001",
+    "capability": "mergeproof"
+  },
+  "state": "DONE",
+  "created_at": "2025-11-20T05:06:33.361954+00:00",
+  "updated_at": "2025-11-20T05:06:33.361956+00:00"
+}
+```

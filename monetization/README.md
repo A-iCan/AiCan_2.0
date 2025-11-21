@@ -17,6 +17,15 @@
 | **config/offer_slots.json** | Offer slot definitions for in-app monetization surfaces | Product, engineering, growth |
 | **docs/monetization/OFFER_SLOTS_PLAYBOOK.md** | Guide for implementing offer slots | Engineering, product managers |
 
+### Run Scripts Without Surprise Windows
+- CLI helpers such as `monetization/_generated/EXECUTE_DAY2.sh` and `scripts/dashboard_deploy_now.sh` **no longer auto-open GUI windows**.
+- If you actually want them to launch guides or dashboards, opt in explicitly:
+  ```bash
+  export AICAN_ALLOW_AUTO_OPEN=1
+  ./monetization/_generated/EXECUTE_DAY2.sh
+  ```
+- Leave the variable unset (default) to keep everything terminal-only.
+
 ---
 
 ## How It Works

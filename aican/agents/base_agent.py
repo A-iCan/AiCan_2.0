@@ -254,3 +254,18 @@ class BaseAgent:
         
         return message.transition_state(MessageState.CLAIMED, self.agent_id, f"Claimed by {self.agent_id}")
 
+
+
+from enum import Enum
+
+
+class AgentCapability(Enum):
+    """Agent capability enumeration."""
+    CODE_GENERATION = "code_generation"
+    CODE_REVIEW = "code_review"
+    TESTING = "testing"
+    DEPLOYMENT = "deployment"
+    MONITORING = "monitoring"
+    ORCHESTRATION = "orchestration"
+    COMMUNICATION = "communication"
+    ANALYSIS = "analysis"
