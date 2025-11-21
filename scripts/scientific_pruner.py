@@ -117,6 +117,8 @@ def _touches_protected_directories(file_paths: List[str]) -> bool:
         "payment/",
         "stripe",
         "DevAge/monetization/",
+        "MERGEPROOF_",
+        "experiments/monetization/",
     ]
     
     for path in file_paths:
@@ -125,6 +127,56 @@ def _touches_protected_directories(file_paths: List[str]) -> bool:
             if pattern.lower() in path_lower:
                 return True
     return False
+
+
+def _is_monetization_pr(file_paths: List[str]) -> bool:
+    """
+    Check if PR is MergeProof/monetization-sensitive.
+    
+    Returns True if PR touches monetization-related paths that require
+    MergeProof readiness validation.
+    """
+    monetization_patterns = [
+        "DevAge/monetization/",
+        "DevAge/docs/mergeproof/",
+        "DevAge/serverless/MERGEPROOF",
+        "MERGEPROOF_",
+        "experiments/monetization/",
+        "scripts/mergeproof_readiness_check.py",
+    ]
+    
+    for path in file_paths:
+        path_lower = path.lower()
+        for pattern in monetization_patterns:
+            if pattern.lower() in path_lower:
+                return True
+    return False
+
+
+def _run_mergeproof_readiness_check() -> Tuple[bool, str]:
+    """
+    Run MergeProof readiness check as hard gate for monetization PRs.
+    
+    Returns:
+        (success: bool, output: str)
+    """
+    import subprocess
+    
+    readiness_script = "scripts/mergeproof_readiness_check.py"
+    try:
+        result = subprocess.run(
+            ["python3", readiness_script],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        return result.returncode == 0, result.stdout + result.stderr
+    except FileNotFoundError:
+        return False, f"MergeProof readiness check script not found: {readiness_script}"
+    except subprocess.TimeoutExpired:
+        return False, "MergeProof readiness check timed out after 60s"
+    except Exception as e:
+        return False, f"MergeProof readiness check failed: {e}"
 
 
 def _is_low_risk_automation_pr(signals: PRSignals, file_paths: List[str]) -> bool:
@@ -317,8 +369,25 @@ def main(argv: List[str] | None = None) -> int:
         
         # Phased rollout: Check if safe for auto-merge
         touches_protected = _touches_protected_directories(file_paths)
+        is_monetization = _is_monetization_pr(file_paths)
         is_low_risk = _is_low_risk_automation_pr(signals, file_paths)
-        can_auto_merge = not dry_run and decision is KIODecision.KEEP and is_low_risk and not touches_protected
+        
+        # Hard gate: Monetization PRs must pass MergeProof readiness check
+        mergeproof_ready = True
+        mergeproof_output = ""
+        if is_monetization:
+            mergeproof_ready, mergeproof_output = _run_mergeproof_readiness_check()
+            if not mergeproof_ready:
+                decision = KIODecision.OMIT  # Override decision if readiness check fails
+                adjusted = -1.0  # Force negative score
+        
+        can_auto_merge = (
+            not dry_run 
+            and decision is KIODecision.KEEP 
+            and is_low_risk 
+            and not touches_protected
+            and mergeproof_ready  # Additional gate for monetization PRs
+        )
 
         summary = {
             "pr": number,
@@ -332,6 +401,8 @@ def main(argv: List[str] | None = None) -> int:
             "additions": signals.additions,
             "deletions": signals.deletions,
             "touches_protected": touches_protected,
+            "is_monetization": is_monetization,
+            "mergeproof_ready": mergeproof_ready if is_monetization else None,
             "is_low_risk": is_low_risk,
             "can_auto_merge": can_auto_merge,
             "dry_run": dry_run,
@@ -353,6 +424,18 @@ def main(argv: List[str] | None = None) -> int:
             body_lines.append("")
             body_lines.append("⚠️ **BLOCKED:** This PR touches billing/monetization directories and requires human review.")
         
+        if is_monetization:
+            body_lines.append("")
+            if mergeproof_ready:
+                body_lines.append("✅ **MergeProof Readiness:** Passed validation checks.")
+            else:
+                body_lines.append("❌ **MergeProof Readiness:** FAILED validation checks.")
+                body_lines.append("```")
+                body_lines.append(mergeproof_output[:500])  # Limit output length
+                body_lines.append("```")
+                body_lines.append("")
+                body_lines.append("This PR must pass `scripts/mergeproof_readiness_check.py` before merge.")
+        
         if can_auto_merge and not dry_run:
             body_lines.append("")
             body_lines.append("✅ **AUTO-MERGE ELIGIBLE:** Low-risk automation change, safe for auto-merge.")
@@ -370,6 +453,8 @@ def main(argv: List[str] | None = None) -> int:
         if decision is KIODecision.KEEP:
             if touches_protected:
                 print(f"[BLOCKED] PR #{number} touches billing/monetization - requires human review", file=sys.stderr)
+            elif is_monetization and not mergeproof_ready:
+                print(f"[BLOCKED] PR #{number} failed MergeProof readiness check - requires fixes", file=sys.stderr)
             elif can_auto_merge:
                 error = _attempt_merge(client, repo, number)
                 if error:
