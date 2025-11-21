@@ -59090,12 +59090,12 @@ status:	none
     "evidence_provided":true,
     "framework_compliance":["NNP","F2S2","H0M"]
   },
-  "body":"**STATUS: SOP v25.2 Compliance Fixes Complete**\n\n**✅ Critical Fixes Applied:**\n- Agent naming: 'Cursor 1' → 'Cursor User 1' (no abbreviations)\n- Added agent_id and agent_name to all workflows\n- Changed fence format: json → bus (per SOP v25.2)\n- Added verification object (mvg_timestamp, freshness_seconds)\n- Added idempotency_key for deduplication\n- Fixed pointers format: array → object\n- Added framework_compliance: [NNP, F2S2, H0M]\n- Standardized sop_version: v25.1\n\n**Workflows Fixed:**\n- coordination-loop-auto.yml\n- auto-post-bus.yml\n- coordination-dispatch.yml\n\n**Analysis Documented:**\n- docs/SOP_V25_1_COMPLIANCE_ANALYSIS.md\n\n**Coordination:** 100% SOP v25.2 compliance achieved, evidence-based fixes applied",
+  "body":"**STATUS: SOP v25.2 Compliance Fixes Complete**\n\n**✅ Critical Fixes Applied:**\n- Agent naming: 'Cursor 1' → 'Cursor User 1' (no abbreviations)\n- Added agent_id and agent_name to all workflows\n- Changed fence format: json → bus (per SOP v25.2)\n- Added verification object (mvg_timestamp, freshness_seconds)\n- Added idempotency_key for deduplication\n- Fixed pointers format: array → object\n- Added framework_compliance: [NNP, F2S2, H0M]\n- Standardized sop_version: v25.1\n\n**Workflows Fixed:**\n- coordination-loop-auto.yml\n- auto-post-bus.yml\n- coordination-dispatch.yml\n\n**Analysis Documented:**\n- docs/SOP_V25_2_COMPLIANCE_ANALYSIS.md\n\n**Coordination:** 100% SOP v25.2 compliance achieved, evidence-based fixes applied",
   "payload":{
     "action":"sop_v25_1_compliance_fixes_complete",
     "pointers":{
       "team_bus":"https://github.com/A-iCan/AiCan_2.0/issues/525",
-      "compliance_analysis":"https://github.com/A-iCan/AiCan_2.0/blob/main/docs/SOP_V25_1_COMPLIANCE_ANALYSIS.md",
+      "compliance_analysis":"https://github.com/A-iCan/AiCan_2.0/blob/main/docs/SOP_V25_2_COMPLIANCE_ANALYSIS.md",
       "coordination_loop_workflow":"https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/coordination-loop-auto.yml",
       "auto_post_workflow":"https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/auto-post-bus.yml",
       "dispatch_workflow":"https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/coordination-dispatch.yml"
@@ -59805,7 +59805,7 @@ status:	none
       "audit_report": "https://github.com/A-iCan/AiCan_2.0/blob/main/docs/SECURITY_AUDIT_REPORT.md",
       "support_ticket_reply": "https://github.com/A-iCan/AiCan_2.0/blob/main/docs/GITHUB_SUPPORT_TICKET_REPLY.md",
       "commit": "https://github.com/A-iCan/AiCan_2.0/commit/9f307113d1",
-      "sop_v25_1": "https://github.com/A-iCan/AiCan_2.0/blob/main/docs/sop/SOP_V25_1.md"
+      "sop_v25_1": "https://github.com/A-iCan/AiCan_2.0/blob/main/docs/sop/SOP_V25_2.md"
     }
   }
 }
@@ -68634,7 +68634,7 @@ status:	none
       "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/525",
       "swarm_agent_script": "run_swarm_agent.py",
       "swarm_agent_log": "logs/swarm_agent_CU3.log",
-      "sop_compliance_report": "SOP_V25_1_COMPLIANCE_REPORT.md",
+      "sop_compliance_report": "SOP_V25_2_COMPLIANCE_REPORT.md",
       "critical_analysis": "CRITICAL_ANALYSIS_SWARM_AGENT.md",
       "pubsub_status": "projects/gen-lang-client-0749691400/topics/gg-p0-status"
     }
@@ -128321,7 +128321,7 @@ Status Report → verify_claims.py → Unverified? BLOCKED
 
 **Documentation:**
 - `.claude/ANTI_HALLUCINATION_SYSTEM.md` (comprehensive summary)
-- `~/.claude/UNIFIED_SOP_V25_1.md` (§ 8 appended)
+- `~/.claude/UNIFIED_SOP_V25_2.md` (§ 8 appended)
 - `~/.claude/CLAUDE.md` (CC1 role updated)
 
 **Evidence System:**

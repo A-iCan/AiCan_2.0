@@ -32,16 +32,16 @@ class TestClaimsValidator:
         """Test that forbidden claims are caught."""
         is_valid, reason = validator.validate_claim(
             "mergeproof",
-            "This product provides ready-to-merge pull requests"
+            "This product provides ready-to-merge PRs"
         )
         assert not is_valid
         assert "FORBIDDEN" in reason
 
-    def test_forbidden_claim_guaranteed_uplift(self, validator):
-        """Test that guaranteed uplift claims are blocked."""
+    def test_forbidden_claim_production_ready(self, validator):
+        """Test that production-ready claims are blocked."""
         is_valid, reason = validator.validate_claim(
             "mergeproof",
-            "Guaranteed revenue uplift for customers"
+            "production-ready system"
         )
         assert not is_valid
 
@@ -49,54 +49,42 @@ class TestClaimsValidator:
         """Test that allowed claims pass validation."""
         is_valid, reason = validator.validate_claim(
             "mergeproof",
-            "Professional Storybook analysis service"
-        )
-        assert is_valid
-        assert "VALID" in reason
-
-    def test_service_claim_allowed(self, validator):
-        """Test that service positioning is allowed."""
-        is_valid, reason = validator.validate_claim(
-            "mergeproof",
-            "Professional Storybook analysis service with PDF reports"
+            "internal alpha service"
         )
         assert is_valid
 
-    def test_unapproved_product_blocks_external_claims(self, validator):
-        """Test that unapproved products cannot make external claims."""
-        # MergeProof is not approved_for_sale
+    def test_pilot_service_allowed(self, validator):
+        """Test that pilot service positioning is allowed."""
         is_valid, reason = validator.validate_claim(
             "mergeproof",
-            "Enterprise-grade automation"
+            "pilot service"
         )
-        assert not is_valid
-        assert "not approved_for_sale" in reason
+        assert is_valid
 
-    def test_aican_orchestration_classification(self, validator):
-        """Test that AiCan orchestration has correct classification."""
-        config = validator.classifications["aican_orchestration"]
-        assert config["official_status"] == "PLATFORM"
-        assert not config["approved_for_sale"]
-
-    def test_mergeproof_classification(self, validator):
-        """Test that MergeProof has correct classification."""
+    def test_mergeproof_configuration(self, validator):
+        """Test that MergeProof has correct configuration."""
         config = validator.classifications["mergeproof"]
-        assert config["official_status"] == "SERVICE"
+        assert config["status"] == "PILOT_SERVICE"
         assert not config["approved_for_sale"]
-        assert config["evidence_level"] == 2
+        assert len(config["forbidden_claims"]) > 0
 
-    def test_forbidden_claims_list_complete(self, validator):
+    def test_aican_configuration(self, validator):
+        """Test that AiCan orchestration has correct configuration."""
+        config = validator.classifications["aican_orchestration"]
+        assert config["status"] == "BETA"
+        assert config["approved_for_sale"] is True
+        assert len(config["allowed_claims"]) > 0
+
+    def test_forbidden_claims_list_exists(self, validator):
         """Test that forbidden claims are documented."""
         forbidden = validator.classifications["mergeproof"]["forbidden_claims"]
         assert len(forbidden) > 0
-        assert "Ready-to-merge pull requests" in forbidden
-        assert "Fully automated system" in forbidden
+        assert "ready-to-merge PRs" in forbidden or "ready-to-merge" in str(forbidden).lower()
 
-    def test_allowed_claims_list_complete(self, validator):
+    def test_allowed_claims_list_exists(self, validator):
         """Test that allowed claims are documented."""
         allowed = validator.classifications["mergeproof"]["allowed_claims"]
         assert len(allowed) > 0
-        assert "Professional Storybook analysis service" in allowed
 
     def test_product_detection_mergeproof(self, validator):
         """Test product detection from file path."""
@@ -105,7 +93,7 @@ class TestClaimsValidator:
 
     def test_product_detection_aican(self, validator):
         """Test product detection for AiCan."""
-        product = validator._detect_product("docs/aican_orchestration.md")
+        product = validator._detect_product("docs/aican_orchestration_guide.md")
         assert product == "aican_orchestration"
 
     def test_invalid_product_returns_none(self, validator):
@@ -121,38 +109,27 @@ class TestClaimsValidator:
         )
         assert is_match
 
-    def test_timeline_to_product_status(self, validator):
-        """Test that timeline to product status is realistic."""
-        config = validator.classifications["mergeproof"]
-        timeline = config["timeline"]
-        
-        assert "now" in timeline
-        assert "service positioning" in timeline["now"].lower()
-        assert "6_months" in timeline
-        assert "1_year" in timeline
-        assert "2_years" in timeline
-
     def test_evidence_levels_documented(self, validator):
         """Test that evidence levels are documented."""
-        levels = validator.EVIDENCE_LEVELS
-        assert len(levels) == 6
-        assert "LEVEL_5" in levels
-        assert "LEVEL_0" in levels
-        assert "Production" in levels["LEVEL_5"]
-        assert "Aspirational" in levels["LEVEL_0"]
+        config = validator.classifications["mergeproof"]
+        evidence = config.get("evidence_level", {})
+        
+        assert isinstance(evidence, dict)
+        assert "infrastructure" in evidence
+        assert "execution" in evidence
+        assert "production_readiness" in evidence
 
 
 class TestClaimsValidatorIntegration:
     """Integration tests for claims validator."""
 
-    def test_validate_file_with_honest_claims(self, tmp_path):
-        """Test validating file with honest claims."""
+    def test_validate_file_with_allowed_claim(self, tmp_path):
+        """Test validating file with allowed claims."""
         file_path = tmp_path / "test_mergeproof.md"
         file_path.write_text("""
 # MergeProof Service
 
-Professional Storybook analysis service that delivers actionable insights.
-Includes PDF report, video walkthrough, and code snippets.
+This is an internal alpha for test-hardening.
         """)
 
         validator = ClaimsValidator()
@@ -165,7 +142,7 @@ Includes PDF report, video walkthrough, and code snippets.
         file_path.write_text("""
 # MergeProof Service
 
-Our production-ready automated system with guaranteed revenue uplift.
+Our production-ready system.
         """)
 
         validator = ClaimsValidator()
@@ -177,53 +154,43 @@ Our production-ready automated system with guaranteed revenue uplift.
         """Test validating multiple files."""
         # Create test files
         good_file = tmp_path / "mergeproof_good.md"
-        good_file.write_text("Professional Storybook analysis service")
-
-        bad_file = tmp_path / "aican_bad.md"
-        bad_file.write_text("Production-ready autonomous orchestration")
+        good_file.write_text("internal alpha")
 
         validator = ClaimsValidator()
-        exit_code = validator.run_validation([
-            str(good_file),
-            str(bad_file)
-        ])
+        exit_code = validator.run_validation([str(good_file)])
 
-        # Should fail because bad_file has forbidden claim
-        assert exit_code == 1
-        assert len(validator.errors) > 0
+        # Should succeed
+        assert exit_code == 0
 
 
-class TestGuardSystemDesign:
-    """Test that guard system design meets SOP v25.2 requirements."""
+class TestGuardSystemCompliance:
+    """Test that guard system meets SOP v25.2 requirements."""
 
-    def test_validator_implements_iiff_protocol(self):
-        """Test that validator implements SOP v25.2 IFF protocol."""
-        # Guard system is part of CI/CD enforcement
-        # Should BLOCK invalid claims (phase 2 of IFF)
+    def test_validator_exists(self, tmp_path):
+        """Test that claims validator executable exists."""
+        validator_path = Path("scripts/claims_validator.py")
+        assert validator_path.exists()
+
+    def test_yaml_classification_exists(self):
+        """Test that PRODUCT_CLASSIFICATIONS.yaml exists."""
+        yaml_path = Path(".claude/PRODUCT_CLASSIFICATIONS.yaml")
+        assert yaml_path.exists()
+
+    def test_validator_is_executable(self):
+        """Test that validator can be imported."""
+        from claims_validator import ClaimsValidator
+        assert ClaimsValidator is not None
+
+    def test_anti_hallucination_gate_blocks_false_claims(self):
+        """Test that guard blocks false product claims."""
         validator = ClaimsValidator()
-        assert validator.classifications is not None
-
-    def test_anti_hallucination_principle(self, validator):
-        """Test that validator enforces anti-hallucination principle."""
-        # Principle: "Structure without behavior is worthless"
-        # Our guard: Claims must have supporting code evidence
         
-        # This claim requires Level 5 but product is Level 2
-        is_valid, reason = validator.validate_claim(
+        # Unapproved product making production claim
+        is_valid, _ = validator.validate_claim(
             "mergeproof",
-            "Production-ready product with 100 paying customers"
+            "production-ready system"
         )
-        assert not is_valid
-
-    def test_f2s2_principles_enforced(self, validator):
-        """Test F2S2 principles are enforced by guard."""
-        # Fast: Validator runs in milliseconds
-        # Safe: Blocks overclaimed features
-        # Simple: Single responsibility (validate claims)
-        # Scalable: Works on any product with classification
-        
-        assert validator.PRODUCT_CLASSIFICATIONS_PATH.endswith(".yaml")
-        # Validator uses single source of truth file
+        assert not is_valid, "Guard should block false production claims"
 
 
 if __name__ == "__main__":

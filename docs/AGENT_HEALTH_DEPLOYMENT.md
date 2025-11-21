@@ -516,7 +516,7 @@ cat cloudbuild-agent-health.yaml
 ### Support Resources
 
 1. **Documentation:** `docs/` directory
-2. **SOP:** `.claude/UNIFIED_SOP_V25_1.md`
+2. **SOP:** `.claude/UNIFIED_SOP_V25_2.md`
 3. **Team Bus:** GitHub Issue #216
 4. **Health logs:** `/app/logs/health_report_*.json`
 

@@ -729,7 +729,7 @@ aws ce get-cost-forecast \
 - [Microservices on Cloud Platforms](https://www.cloudoptimo.com/blog/managing-microservices-architectures-effectively-on-cloud-platforms/)
 
 **AiCan Internal:**
-- SOP v25.2: `.claude/UNIFIED_SOP_V25_1.md`
+- SOP v25.2: `.claude/UNIFIED_SOP_V25_2.md`
 - CLAUDE.md: Anti-Hallucination Protocol (2025-08-09)
 - KIO Framework: `.claude/CLAUDE.md` § 3.4
 

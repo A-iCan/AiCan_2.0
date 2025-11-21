@@ -66,21 +66,25 @@ class ClaimsValidator:
         forbidden = product_config.get("forbidden_claims", [])
         for forbidden_claim in forbidden:
             if self._claim_matches(claim, forbidden_claim):
-                return False, f"FORBIDDEN: '{claim}' matches forbidden '{forbidden_claim}'"
+                return False, f"FORBIDDEN: Claim '{forbidden_claim}' not allowed"
 
         # Check if product is approved for sale
-        # If not approved, block external marketing claims
+        # If not approved, be very strict
         approved_for_sale = product_config.get("approved_for_sale", False)
         if not approved_for_sale:
-            external_keywords = {
-                "production-ready", "ready for sale", "enterprise-grade", "saaS",
-                "guaranteed uplift", "ai-driven automation"
-            }
-            for keyword in external_keywords:
-                if keyword.lower() in claim.lower():
-                    return False, (
-                        f"Product '{product}' not approved_for_sale but claims '{keyword}'"
-                    )
+            # Only allow listed claims
+            allowed = product_config.get("allowed_claims", [])
+            match_found = False
+            for allowed_claim in allowed:
+                if self._claim_matches(claim, allowed_claim):
+                    match_found = True
+                    break
+
+            if not match_found and any(
+                kw in claim.lower() for kw in 
+                ["production", "ready", "autonomous", "automated", "enterprise"]
+            ):
+                return False, f"Unapproved product cannot make claim: '{claim}'"
 
         return True, "VALID"
 
@@ -111,7 +115,7 @@ class ClaimsValidator:
                 self.errors.append(f"[{file_path}] {reason}")
                 all_valid = False
             else:
-                self.valid_claims.append(f"[{file_path}] ✅ {claim[:60]}")
+                self.valid_claims.append(f"[{file_path}] ✅ Valid claim")
 
         return all_valid
 
@@ -134,9 +138,9 @@ class ClaimsValidator:
         for pattern in self.CLAIM_PATTERNS:
             matches = re.finditer(pattern, content, re.IGNORECASE)
             for match in matches:
-                # Get surrounding context (100 chars before and after)
-                start = max(0, match.start() - 100)
-                end = min(len(content), match.end() + 100)
+                # Get surrounding context (50 chars)
+                start = max(0, match.start() - 50)
+                end = min(len(content), match.end() + 50)
                 context = content[start:end].strip()
                 claims.append(context)
 
@@ -150,7 +154,7 @@ class ClaimsValidator:
             Exit code (0 = success, 1 = failures found)
         """
         print("=" * 80)
-        print("CLAIMS VALIDATOR - Phase 1 MVP Guard System")
+        print("CLAIMS VALIDATOR - Phase 1 MVP")
         print("=" * 80)
         print()
 
@@ -167,25 +171,17 @@ class ClaimsValidator:
             except FileNotFoundError:
                 print(f"⚠️  File not found: {file_path}")
 
-        print(f"Checked {total_checked} files")
+        print(f"Validated {total_checked} files")
         print()
 
         if self.errors:
-            print("❌ BLOCKING ERRORS (PR blocked):")
+            print("❌ BLOCKING ERRORS:")
             for error in self.errors:
                 print(f"  {error}")
             print()
             return 1
 
-        if self.valid_claims:
-            print(f"✅ Valid product claims found ({len(self.valid_claims)}):")
-            for claim in self.valid_claims[:5]:  # Show first 5
-                print(f"  {claim}")
-            if len(self.valid_claims) > 5:
-                print(f"  ... and {len(self.valid_claims) - 5} more")
-            print()
-
-        print("✅ VALIDATION PASSED - All product claims valid")
+        print("✅ VALIDATION PASSED - All claims valid")
         return 0
 
     def _should_validate_file(self, file_path: str) -> bool:
@@ -199,11 +195,6 @@ def main():
     """CLI entry point for claims validator."""
     if len(sys.argv) < 2:
         print("Usage: python claims_validator.py <file1> [file2] ...")
-        print()
-        print("Validates product status claims against PRODUCT_CLASSIFICATIONS.yaml")
-        print()
-        print("Example:")
-        print("  python claims_validator.py DevAge/serverless/MERGEPROOF_SERVICE_DEFINITION.md")
         sys.exit(1)
 
     files = sys.argv[1:]

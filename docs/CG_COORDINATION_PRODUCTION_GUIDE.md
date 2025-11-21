@@ -741,7 +741,7 @@ grep '"idempotency_key":' DevAge/bus/message_bus.jsonl | tail -10
 
 - [Bus v3 Schema](./BUS_V3_SCHEMA.md)
 - [CG Coordination Loop KIO Analysis](./CG_COORDINATION_LOOP_KIO_ANALYSIS.md)
-- [SOP v25.2 Unified Guide](./.claude/UNIFIED_SOP_V25_1.md)
+- [SOP v25.2 Unified Guide](./.claude/UNIFIED_SOP_V25_2.md)
 - [AiCan Dev Scientific Method](./AICAN_DEV_SCIENTIFIC_METHOD.md)
 
 ### External References

@@ -459,7 +459,7 @@ AiCan_2.0/
 
 ## Support & References
 
-- **SOP v25.2**: `.claude/UNIFIED_SOP_V25_1.md`
+- **SOP v25.2**: `.claude/UNIFIED_SOP_V25_2.md`
 - **CLAUDE.md**: Anti-hallucination lessons learned
 - **Industry Standards**:
   - Google DORA 2025 Report

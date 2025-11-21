@@ -15,12 +15,15 @@ Architecture:
 - Metrics instrumentation for H0M hypothesis validation
 - F²S² compliance (Fast, Safe, Simple, Scalable)
 - Anti-hallucination: Tests actual functionality, not just imports
+- Guardrails enforcement: System-wide quality gates
+- Claims validation: SOP v25.2 anti-hallucination protocol
 
 Author: CC (Claude Code)
-Date: 2025-11-17
-SOP: v25.1 Scientific Method Implementation
+Date: 2025-11-21
+SOP: v25.2 Scientific Method Implementation + Guardrails Integration
 """
 
+import asyncio
 import json
 import logging
 import os
@@ -28,28 +31,8 @@ import signal
 import sys
 import threading
 import time
-"""Core Agent Orchestrator - Runtime Config v3 Controller
-
-This is the single persistent orchestrator that:
-1. Reads config/agent_runtime_v3.json
-2. Starts only persistent core agents (control plane, monitor, janitor, deployment)
-3. Dispatches on-demand agents based on workflow templates and Team Bus messages
-4. Integrates with Team Bus (message_bus.jsonl + GitHub Issue #216)
-
-SOP v25.2 Compliant | Anti-Hallucination Protocol Enforced
-
-Usage:
-    python3 -m aican.orchestrator.core_agent_orchestrator --config config/agent_runtime_v3.json
-
-Author: Claude Code (CC1)
-Generated: 2025-11-17
-"""
-
-import asyncio
-import json
-import logging
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
@@ -62,7 +45,6 @@ logging.basicConfig(
         logging.FileHandler('logs/core_agent_orchestrator.log'),
         logging.StreamHandler()
     ]
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
@@ -620,7 +602,7 @@ def main():
                     # TODO: In production, actually execute agent here
                     # For now, just log dispatch (control plane skeleton)
                     agent.status = AgentStatus.ON_DEMAND
-                    agent.last_heartbeat = datetime.utcnow()
+                    agent.last_heartbeat = datetime.now(timezone.utc)
 
                     break
 

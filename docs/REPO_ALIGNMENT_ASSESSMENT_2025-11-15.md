@@ -40,7 +40,7 @@ The AiCan 2.0 repository demonstrates **strong framework implementation** (KASD,
 ### 1.1 Current Standard Operating Procedure
 
 **Active SOP:** v25.1 (Effective: 2025-11-13, 150 lines)
-- **Location:** `.claude/UNIFIED_SOP_V25_1.md`
+- **Location:** `.claude/UNIFIED_SOP_V25_2.md`
 - **Supersedes:** v22.2.3, v22.1, v22, v18, v17.2, v14, v13
 - **Key Change:** Consolidated 25 documents → 1 unified SOP (74% reduction)
 
@@ -69,7 +69,7 @@ The AiCan 2.0 repository demonstrates **strong framework implementation** (KASD,
 ### 1.3 Files Explicitly Compliant with v25.1
 
 ```
-✅ .claude/UNIFIED_SOP_V25_1.md (canonical source)
+✅ .claude/UNIFIED_SOP_V25_2.md (canonical source)
 ✅ .claude/CLAUDE.md (references "SOP v25.2 Compliant")
 ✅ .github/workflows/coordination-dispatch.yml (uses v25.1)
 ✅ .github/copilot-instructions.md (KASD framework from v25.1)
@@ -189,7 +189,7 @@ git log --oneline -20
 ```yaml
 - name: Check for SOP v25.2 compliance
   run: |
-    if [ ! -f ".claude/UNIFIED_SOP_V25_1.md" ]; then
+    if [ ! -f ".claude/UNIFIED_SOP_V25_2.md" ]; then
       echo "ERROR: Missing SOP v25.2"
       exit 1
     fi
@@ -268,7 +268,7 @@ git log --oneline -20
 ```
 
 **Implementation Files:**
-- ✅ `.claude/UNIFIED_SOP_V25_1.md:17-22` (canonical definition)
+- ✅ `.claude/UNIFIED_SOP_V25_2.md:17-22` (canonical definition)
 - ✅ `.claude/CLAUDE.md:15-32` (detailed expansion with examples)
 - ✅ `framework/SCIENTIFIC_METHOD_USAGE.md:333` (§ 0.9 IFF Protocol)
 - ✅ `DevAge/scripts/cg_coordination_loop.py:6` (implementation reference)
@@ -512,7 +512,7 @@ cat > docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md << 'EOF'
 
 This document has been consolidated into the current standard operating procedure.
 
-**Current SOP:** See `.claude/UNIFIED_SOP_V25_1.md`
+**Current SOP:** See `.claude/UNIFIED_SOP_V25_2.md`
 
 **Migration Date:** 2025-11-13
 
@@ -528,9 +528,9 @@ EOF
 
 **Option B: Update All References (Proper Fix)**
 ```bash
-# Update all 13 files to reference .claude/UNIFIED_SOP_V25_1.md
+# Update all 13 files to reference .claude/UNIFIED_SOP_V25_2.md
 find . -type f \( -name "*.md" -o -name "*.yml" \) \
-  -exec sed -i 's|docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md|.claude/UNIFIED_SOP_V25_1.md|g' {} +
+  -exec sed -i 's|docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md|.claude/UNIFIED_SOP_V25_2.md|g' {} +
 
 # Update workflow to check for v25.1
 mv .github/workflows/sop-v22-conformance.yml \
@@ -551,7 +551,7 @@ mv .github/workflows/sop-v22-conformance.yml \
 ```bash
 # Create redirect stub
 cat > docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md << 'EOF'
-# DEPRECATED: See .claude/UNIFIED_SOP_V25_1.md
+# DEPRECATED: See .claude/UNIFIED_SOP_V25_2.md
 This file has been superseded by SOP v25.2 (Effective: 2025-11-13)
 EOF
 
@@ -566,7 +566,7 @@ mv .github/workflows/sop-v22-conformance.yml \
    .github/workflows/sop-v25-1-conformance.yml
 
 # Update to check for v25.1
-sed -i 's|docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md|.claude/UNIFIED_SOP_V25_1.md|g' \
+sed -i 's|docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md|.claude/UNIFIED_SOP_V25_2.md|g' \
   .github/workflows/sop-v25-1-conformance.yml
 
 # Update repo guard
@@ -594,7 +594,7 @@ sed -i 's|pytest --cov=aican|pytest --cov=aican --cov-fail-under=60|g' \
 ```bash
 # Find all v22 references
 grep -r "SOP v22" --include="*.md" --include="*.py" --include="*.yml" | \
-  grep -v ".claude/UNIFIED_SOP_V25_1.md" | \
+  grep -v ".claude/UNIFIED_SOP_V25_2.md" | \
   grep -v "archive/" > sop_v22_references.txt
 
 # Review and update each file to reference v25.1

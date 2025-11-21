@@ -444,7 +444,7 @@ GUARDRAILS = [
 - `.github/workflows/aican-dev-sci-method.yml` - Existing CI/CD workflow
 - `scripts/verify_claim.py` - Anti-hallucination verification system
 - `CLAUDE.md` - Repository instructions and conventions
-- `.claude/UNIFIED_SOP_V25_1.md` - Standard Operating Procedures
+- `.claude/UNIFIED_SOP_V25_2.md` - Standard Operating Procedures
 
 ---
 

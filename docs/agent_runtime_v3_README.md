@@ -268,7 +268,7 @@ python3 -m aican.orchestrator.core_agent_orchestrator \
 ## References
 
 - **Agent Analysis Report:** `config/agent_analysis_report.json`, `docs/agent_analysis_report.md`
-- **SOP v25.2:** `.claude/UNIFIED_SOP_V25_1.md`
+- **SOP v25.2:** `.claude/UNIFIED_SOP_V25_2.md`
 - **Team Bus Protocol:** `.claude/commands/bus.md`
 - **Anti-Hallucination System:** `.claude/ANTI_HALLUCINATION_SYSTEM.md`
 - **Orchestrator Source:** `aican/orchestrator/core_agent_orchestrator.py`
