@@ -25,7 +25,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pyyaml jsonschema
+          pip install pyyaml jsonschema statsmodels
 
       - name: Find experiment manifest
         id: find-manifest

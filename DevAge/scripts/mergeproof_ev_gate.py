@@ -145,12 +145,54 @@ def load_yaml(path: Path) -> Dict[str, Any]:
         raise RuntimeError(f"Failed to load YAML: {e}") from e
 
 
+def validate_manifest_pr_number(manifest: Dict[str, Any], pr_number: Optional[int]) -> None:
+    """Validate that manifest pr_number matches PR number (security check)."""
+    manifest_pr = manifest.get("pr_number")
+    if manifest_pr is None:
+        raise ValueError("Manifest missing pr_number field")
+    if pr_number is not None and manifest_pr != pr_number:
+        raise ValueError(f"Manifest pr_number ({manifest_pr}) != PR number ({pr_number})")
+
+
 def validate_inputs(manifest: Dict[str, Any], config: Dict[str, Any]) -> None:
-    """Validate manifest inputs (comprehensive bounds checking)."""
+    """Validate manifest inputs (comprehensive bounds checking + NaN/Inf checks)."""
     ev_model = manifest.get("ev_model", {})
-    baseline_rate = float(ev_model.get("baseline_rate", 0))
-    expected_relative_uplift = float(ev_model.get("expected_relative_uplift", 0))
-    size_of_audience = int(ev_model.get("size_of_audience", 0))
+    if not ev_model:
+        raise ValueError("ev_model missing from manifest")
+    
+    baseline_rate_raw = ev_model.get("baseline_rate")
+    if baseline_rate_raw is None:
+        raise ValueError("baseline_rate missing from ev_model")
+    
+    try:
+        baseline_rate = float(baseline_rate_raw)
+    except (TypeError, ValueError) as e:
+        raise ValueError(f"baseline_rate must be numeric: {e}") from e
+    
+    # NaN/Inf checks
+    if not math.isfinite(baseline_rate):
+        raise ValueError(f"baseline_rate must be finite: {baseline_rate}")
+    
+    expected_relative_uplift_raw = ev_model.get("expected_relative_uplift")
+    if expected_relative_uplift_raw is None:
+        raise ValueError("expected_relative_uplift missing from ev_model")
+    
+    try:
+        expected_relative_uplift = float(expected_relative_uplift_raw)
+    except (TypeError, ValueError) as e:
+        raise ValueError(f"expected_relative_uplift must be numeric: {e}") from e
+    
+    if not math.isfinite(expected_relative_uplift):
+        raise ValueError(f"expected_relative_uplift must be finite: {expected_relative_uplift}")
+    
+    size_of_audience_raw = ev_model.get("size_of_audience")
+    if size_of_audience_raw is None:
+        raise ValueError("size_of_audience missing from ev_model")
+    
+    try:
+        size_of_audience = int(size_of_audience_raw)
+    except (TypeError, ValueError) as e:
+        raise ValueError(f"size_of_audience must be integer: {e}") from e
     
     # Bounds checking
     if baseline_rate < 0 or baseline_rate > 1:
@@ -178,8 +220,12 @@ def validate_inputs(manifest: Dict[str, Any], config: Dict[str, Any]) -> None:
         )
 
 
-def compute_ev(manifest: Dict[str, Any], config: Dict[str, Any], labels: List[str]) -> EVResult:
+def compute_ev(manifest: Dict[str, Any], config: Dict[str, Any], labels: List[str], pr_number: Optional[int] = None) -> EVResult:
     """Compute EV and validate statistical rigor."""
+    # Validate manifest PR number matches PR number (security check)
+    if pr_number is not None:
+        validate_manifest_pr_number(manifest, pr_number)
+    
     profile = manifest.get("profile", "monetization")
     ev_model = manifest["ev_model"]
 
@@ -318,7 +364,7 @@ def main() -> int:
     try:
         manifest = load_yaml(manifest_path)
         config = load_yaml(CONFIG_PATH)
-        result = compute_ev(manifest, config, labels)
+        result = compute_ev(manifest, config, labels, pr_number=args.pr_number)
     except Exception as exc:  # pylint: disable=broad-except
         result_json = {
             "ok": False,
