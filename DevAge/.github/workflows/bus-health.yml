@@ -1,0 +1,66 @@
+# ============================================================================
+# .github/workflows/bus-health.yml
+# ----------------------------------------------------------------------------
+# P0: Bus Health Check Workflow
+# - Runs on a schedule and on-demand
+# - Calls DevAge/bus/bus_backlog_metrics.py against coordination directories
+# - Fails the workflow if backlog SLOs are violated
+# ----------------------------------------------------------------------------
+# NOTE: Adjust BUS_DIRS to match your actual BUS_SCHEMA_V3 directories.
+# ============================================================================
+
+name: Bus Health Check
+
+on:
+  schedule:
+    # Every 30 minutes on weekdays; tune as needed
+    - cron: "*/30 * * * 1-5"
+  workflow_dispatch:
+    inputs:
+      max_age_slo_sec:
+        description: "Max allowed max_file_age_sec before failing (seconds)"
+        required: false
+        default: "600"
+      max_total_files:
+        description: "Max allowed total coordination files before failing"
+        required: false
+        default: "8000"
+
+jobs:
+  bus-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run bus backlog metrics
+        env:
+          # Actual coordination directories (bus/outbox for outgoing, bus/inbox for incoming)
+          BUS_DIRS: |
+            bus/outbox
+            bus/inbox
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          dirs=""
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            dirs="$dirs $line"
+          done <<< "$BUS_DIRS"
+
+          max_age_slo="${{ github.event.inputs.max_age_slo_sec || '600' }}"
+          max_total_files="${{ github.event.inputs.max_total_files || '8000' }}"
+
+          echo "Running backlog metrics with SLO: max_age_slo_sec=$max_age_slo max_total_files=$max_total_files"
+          python bus/bus_backlog_metrics.py \
+            $dirs \
+            --window-seconds 300 \
+            --log-file bus/backlog_metrics.log \
+            --max-age-slo-sec "$max_age_slo" \
+            --max-total-files "$max_total_files"
+
