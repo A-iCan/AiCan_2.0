@@ -9,7 +9,7 @@ import os
 import sys
 import time
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 # Fix Python path for non-root container execution
 # In production Docker with non-root user, site-packages may not be in sys.path
@@ -1554,7 +1554,7 @@ class MergeProofRequest(BaseModel):
 class MergeProofResponse(BaseModel):
     """Response model for MergeProof evaluation"""
     score: float = Field(..., description="Lighthouse/audit score (0-1)")
-    recommendations: List[str] = Field(default_factory=list, description="List of recommendations")
+    recommendations: List[Union[str, Dict[str, str]]] = Field(default_factory=list, description="List of recommendations (string or detailed dict)")
     cost: float = Field(default=0.0, description="Cost of evaluation")
     timestamp: str = Field(..., description="ISO timestamp")
     status: str = Field(default="success", description="Evaluation status")
