@@ -647,7 +647,7 @@ def main():
         """)
     
     # Main content tabs
-    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
+    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact Us"])
     
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -760,6 +760,30 @@ def main():
         
         st.markdown("---")
         st.markdown("*Built with ❤️ using AiCan 2.0 and Streamlit*")
+
+def save_contact_submission(name: str, email: str, message: str) -> str:
+    """Save contact form submission to submissions directory"""
+    submissions_dir = Path(__file__).parent.parent / "submissions"
+    submissions_dir.mkdir(exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    submission_id = str(uuid.uuid4())[:8]
+    filename = f"submission_{timestamp}_{submission_id}.json"
+    filepath = submissions_dir / filename
+
+    submission_data = {
+        "id": submission_id,
+        "name": name,
+        "email": email,
+        "message": message,
+        "timestamp": datetime.now().isoformat(),
+    }
+
+    with open(filepath, "w") as f:
+        json.dump(submission_data, f, indent=2)
+
+    return str(filepath)
+
 
 if __name__ == "__main__":
     main()
