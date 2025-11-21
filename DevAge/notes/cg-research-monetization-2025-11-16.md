@@ -518,7 +518,7 @@ H[N]: [Agent/System] performing [Action] will increase [P-metric] by [X%]
 - v3 Bus Schema: `docs/BUS_V3_SCHEMA.md`
 - Bus Coordination: `docs/bus/`
 - Anti-Hallucination Protocol: `CLAUDE.md` (root + `.claude/`)
-- SOP v25.1: `.claude/CLAUDE.md`
+- SOP v25.2: `.claude/CLAUDE.md`
 
 ---
 

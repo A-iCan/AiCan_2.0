@@ -479,7 +479,7 @@ grep '"message":"cache_operation"' logs.jsonl | jq -r '.operation' | sort | uniq
 
 ## References
 
-- **SOP v25.1:** Error handling standards, observability requirements
+- **SOP v25.2:** Error handling standards, observability requirements
 - **H0M Framework:** Hypothesis-Outcome-Measurement for validation
 - **KIO Framework:** Keep/Integrate/Omit decisions
 - **F²S² Principles:** Fast, Safe, Simple, Scalable

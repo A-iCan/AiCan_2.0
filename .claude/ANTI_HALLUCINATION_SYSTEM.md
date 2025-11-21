@@ -2,7 +2,7 @@
 ## Implementation Summary
 
 **Date:** 2025-11-16
-**Authority:** SOP v25.1 § 8
+**Authority:** SOP v25.2 § 8
 **Trigger:** Adversarial analysis revealed 57% false claim rate on Team Bus
 
 ---
@@ -34,7 +34,7 @@
 
 ### 1. SOP Enhancement
 
-**File:** `~/.claude/UNIFIED_SOP_V25_1.md`
+**File:** `~/.claude/UNIFIED_SOP_V25_2.md`
 
 **Added Sections:**
 - § 8.0: Mandatory Verification (ZERO TOLERANCE)
@@ -374,7 +374,7 @@ ps aux | grep "[a]gent" | grep -v grep
 ## 🚀 Deployment Status
 
 **Implemented:**
-- ✅ SOP v25.1 § 8 appended with full anti-hallucination protocol
+- ✅ SOP v25.2 § 8 appended with full anti-hallucination protocol
 - ✅ CC1 role redefined with adversarial mandate
 - ✅ 3 automated guardrail tools created and tested
 - ✅ Evidence archive system established

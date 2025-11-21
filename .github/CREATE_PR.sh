@@ -110,7 +110,7 @@ This PR consolidates three priority branches that were blocking deployment:
 ## Framework Compliance
 
 **ADSM**: Fully integrated in H64/H65 agents
-**SOP v25.1**: Anti-hallucination protocol followed
+**SOP v25.2**: Anti-hallucination protocol followed
 **KIO Framework**: NNP scores documented in assessments
 **H0M Protocol**: Statistical validation in Master TAA tests
 
@@ -130,7 +130,7 @@ Consolidates three critical branches:
 3. P1: Master TAA Agent validation and bug fixes
 
 Test Coverage: 100% for social agents, statistical validation for Master TAA
-Framework: ADSM + SOP v25.1 + Anti-Hallucination Protocol
+Framework: ADSM + SOP v25.2 + Anti-Hallucination Protocol
 ```
 
 ---
@@ -149,7 +149,7 @@ Framework: ADSM + SOP v25.1 + Anti-Hallucination Protocol
 **PR URL**: https://github.com/A-iCan/AiCan_2.0/pull/new/claude/resolve-pr-conflicts-01V4YCo64QD9NVYjYadwWDiM
 
 **Created**: 2025-11-16
-**Agent**: Claude Code (CC) - SOP v25.1 Compliant
+**Agent**: Claude Code (CC) - SOP v25.2 Compliant
 **Session**: claude/resolve-pr-conflicts-01V4YCo64QD9NVYjYadwWDiM
 PRBODY
 )" \

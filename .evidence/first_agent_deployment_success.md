@@ -305,6 +305,6 @@ def run_daemon():
 
 ---
 
-**Framework:** SOP v25.1 § 8 Anti-Hallucination Protocol
+**Framework:** SOP v25.2 § 8 Anti-Hallucination Protocol
 **Evidence:** Process verification (ps aux), file verification (ls), timeline documentation
 **Conclusion:** First agent successfully deployed and running autonomously

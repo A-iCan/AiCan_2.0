@@ -3,7 +3,7 @@
 # V3 Bus Coordination Validation Script
 # Validates that all claimed infrastructure is functional
 # Part of: V3 Bus Coordination Scientific Analysis
-# Framework: AiCan Dev Scientific Method + SOP v25.1
+# Framework: AiCan Dev Scientific Method + SOP v25.2
 #
 # Usage: ./scripts/validate_v3_bus_coordination.sh
 #

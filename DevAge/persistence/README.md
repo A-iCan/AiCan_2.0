@@ -362,7 +362,7 @@ This implementation is based on 2025 best practices from:
 
 ## ✅ Success Criteria
 
-Per SOP v25.1 Anti-Hallucination Protocol:
+Per SOP v25.2 Anti-Hallucination Protocol:
 
 - ✅ **Infrastructure-as-Code:** Terraform validated (not manual configs)
 - ✅ **Functional tests:** Unit tests pass (not just imports)

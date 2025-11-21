@@ -2,7 +2,7 @@
 **Date:** 2025-11-16
 **Analyst:** CC (Claude Code) - Science Lead
 **Mode:** Adversarial | Statistical | Evidence-Based
-**Protocol:** Anti-Hallucination (SOP v25.1 Compliant)
+**Protocol:** Anti-Hallucination (SOP v25.2 Compliant)
 
 ---
 
@@ -324,4 +324,4 @@ pip install pydantic
 **Report Generated:** 2025-11-16T10:17:19Z
 **Assessment Tool:** `deep_assessment.py`
 **Full Data:** `assessment_report.json`
-**Methodology:** Anti-hallucination protocol (SOP v25.1)
+**Methodology:** Anti-hallucination protocol (SOP v25.2)

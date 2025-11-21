@@ -22,7 +22,7 @@
 
 ## KIO Framework Decisions
 
-Using SOP v25.1 thresholds:
+Using SOP v25.2 thresholds:
 - **NNP ≥ 0.70:** KEEP (deploy, strengthen)
 - **NNP 0.40-0.69:** INTEGRATE (adapt, test)
 - **NNP < 0.40:** OMIT (prune, archive)

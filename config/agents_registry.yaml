@@ -1,7 +1,7 @@
 # AiCan Agent Registry Configuration
 # Purpose: Declarative agent configuration following Google Agent Development Kit (ADK) patterns
 # Version: 3.0.0
-# Compliance: SOP v25.1 + Industry Best Practices (Google/Meta/AWS/Salesforce)
+# Compliance: SOP v25.2 + Industry Best Practices (Google/Meta/AWS/Salesforce)
 # Date: 2025-11-16
 
 version: "3.0"
@@ -404,7 +404,7 @@ metadata:
       date: "2025-11-16"
       changes: "Production-ready config with Gmail + Notion + cost tracking"
   compliance:
-    - "SOP v25.1"
+    - "SOP v25.2"
     - "F²S² Principles"
     - "Google Agent Development Kit (ADK) patterns"
     - "AWS Bedrock Agentforce best practices"

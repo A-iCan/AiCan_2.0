@@ -716,7 +716,7 @@ Tests passing: Unknown (can't run)
 - Hardcoded paths (NNP: 0.00)
 - False operational claims (NNP: 0.00)
 
-### ✅ SOP v25.1 Compliance
+### ✅ SOP v25.2 Compliance
 
 - ✅ Anti-hallucination protocol applied
 - ✅ Evidence-based verification (not status files)
@@ -875,6 +875,6 @@ Current state:
 - ✅ Statistical rigor (1,225 tests counted, LOC verified)
 - ✅ Honest reporting (32% not "mostly working")
 - ✅ Documented failures (episodic_memory.db missing, pydantic missing, TAA1st missing)
-- ✅ Framework compliance (H0M hypothesis rejected, KIO applied, SOP v25.1 followed)
+- ✅ Framework compliance (H0M hypothesis rejected, KIO applied, SOP v25.2 followed)
 
 **Confidence Level:** 99.5% (limited only by inability to test runtime behavior)

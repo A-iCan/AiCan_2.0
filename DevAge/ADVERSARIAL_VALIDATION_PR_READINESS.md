@@ -84,7 +84,7 @@ Result:
 1b1c871bc docs: Add final summary with industry R&D analysis and next steps
 c7007aa7c feat(adsm): Integrate ADSM/TAA framework + industry R&D patterns
 e5f3565cc docs: Add PR description for async session adaptation
-0b9a1c34c feat(adsm): Adapt async session content to SOP v25.1 system with KIO analysis
+0b9a1c34c feat(adsm): Adapt async session content to SOP v25.2 system with KIO analysis
 ```
 **Commits:** 4 total
 **Status:** All pushed to origin

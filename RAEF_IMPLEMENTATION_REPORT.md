@@ -402,7 +402,7 @@ class CoreAgentOrchestrator:
 
 ## 9. Compliance Checklist
 
-- [x] **SOP v25.1** - Anti-Hallucination Protocol
+- [x] **SOP v25.2** - Anti-Hallucination Protocol
 - [x] **F²S² Principles** - Fast (seconds), Safe (rollback), Simple (API), Scalable (async)
 - [x] **KASD Framework** - Know (context), Assess (NNP), Strategize (KIO), Delegate (auto-execute)
 - [x] **H0M Scientific Method** - Hypothesis, Outcome (100% pass), Measurement (NNP scores)

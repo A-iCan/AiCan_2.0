@@ -582,7 +582,7 @@ class TeamBusPollingAgent:
 
         # Footer
         lines.append("---")
-        lines.append(f"*Team Bus Agent v1.0 | Powered by [bus_schema_v3](https://github.com/{self.github.repo}/blob/main/aican/orchestrator/bus_schema_v3.py) | SOP v25.1*")
+        lines.append(f"*Team Bus Agent v1.0 | Powered by [bus_schema_v3](https://github.com/{self.github.repo}/blob/main/aican/orchestrator/bus_schema_v3.py) | SOP v25.2*")
 
         return "\n".join(lines)
 

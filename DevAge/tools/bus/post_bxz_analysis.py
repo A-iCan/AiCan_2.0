@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SOP v25.1 STATUS: Game-First Refactor Critical Analysis Complete
+SOP v25.2 STATUS: Game-First Refactor Critical Analysis Complete
 """
 import json
 import subprocess

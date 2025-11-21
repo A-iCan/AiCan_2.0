@@ -165,7 +165,7 @@ else
     echo "  Infra (bus/guards/workflows): $infra_changes"
 
     if [[ $infra_changes -gt 0 ]]; then
-        echo -e "${YELLOW}ℹ️  Infrastructure changes detected - ensure SOP v25.1 compliance${NC}"
+        echo -e "${YELLOW}ℹ️  Infrastructure changes detected - ensure SOP v25.2 compliance${NC}"
     fi
 fi
 

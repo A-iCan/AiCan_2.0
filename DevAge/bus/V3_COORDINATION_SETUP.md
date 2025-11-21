@@ -364,7 +364,7 @@ python tools/flush_bus_outbox_to_relay.py --dry-run
 - **Bus Schema v3 Guide:** `/docs/BUS_SCHEMA_V3_GUIDE.md`
 - **CloudEvents CNCF Spec:** https://github.com/cloudevents/spec
 - **AWS EventBridge Best Practices:** https://aws.amazon.com/blogs/architecture/best-practices-for-implementing-event-driven-architectures-in-your-organization/
-- **AiCan SOP v25.1:** `/.claude/CLAUDE.md`
+- **AiCan SOP v25.2:** `/.claude/CLAUDE.md`
 
 ## Support
 

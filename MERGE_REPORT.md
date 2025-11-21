@@ -123,5 +123,5 @@ dca22d9ea feat: truth-based guardrails for core agents (runtime + bus v3)
 ---
 
 **Validated by**: CC (Claude Code) - Tier 2 Agent
-**Protocol**: SOP v25.1 Compliant
+**Protocol**: SOP v25.2 Compliant
 **Framework**: KASD + H0M + KIO Decision Analysis

@@ -1,8 +1,8 @@
-# PR: feat(adsm): Adapt async session content to SOP v25.1 with rigorous KIO analysis
+# PR: feat(adsm): Adapt async session content to SOP v25.2 with rigorous KIO analysis
 
 ## Summary
 
-Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 files) from previous async sessions (Oct 2025). Extracted high-value content, organized archives, and adapted to **SOP v25.1/ADSM framework**.
+Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 files) from previous async sessions (Oct 2025). Extracted high-value content, organized archives, and adapted to **SOP v25.2/ADSM framework**.
 
 **Analysis Mode:** Adversarial + Devil's Advocate + Scientific + Statistical + Programmer
 **Confidence:** 95% (evidence-based)
@@ -22,7 +22,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 - KIO assessment methodology
 - Real examples from Oct 2025 sessions
 
-**Value:** Implements SOP v25.1 § VIII Anti-Hallucination Protocol
+**Value:** Implements SOP v25.2 § VIII Anti-Hallucination Protocol
 
 #### 2. Coordination Patterns Guide
 **File:** `.claude/guides/coordination-patterns.md` (528 lines)
@@ -33,7 +33,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 - Quality gates for coordination messages
 - Real-world patterns from Oct 2025 sessions
 
-**Value:** Implements SOP v25.1 § IV Communication Protocol
+**Value:** Implements SOP v25.2 § IV Communication Protocol
 
 ---
 
@@ -121,7 +121,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 
 ### Standards Compliance
 - **Before:** Mix of SOP v13, v22, v25.1 content
-- **After:** 100% SOP v25.1 compliant
+- **After:** 100% SOP v25.2 compliant
 - **Frameworks:** KASD, H0M, KIO, F²S², Anti-Hallucination
 
 ### Quality
@@ -133,9 +133,9 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 
 ## Framework Compliance
 
-✅ **SOP v25.1 § II KIO Framework** - Keep/Integrate/Omit decisions
-✅ **SOP v25.1 § VIII Anti-Hallucination Protocol** - Evidence-based validation
-✅ **SOP v25.1 § IV Communication Protocol** - 3-tier bus patterns
+✅ **SOP v25.2 § II KIO Framework** - Keep/Integrate/Omit decisions
+✅ **SOP v25.2 § VIII Anti-Hallucination Protocol** - Evidence-based validation
+✅ **SOP v25.2 § IV Communication Protocol** - 3-tier bus patterns
 ✅ **KASD Framework** - ASSESS phase (rigorous analysis)
 ✅ **F²S² Principles** - Simple, Maintainable structure
 
@@ -157,7 +157,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 3. **Coordination Patterns** (NNP: varied)
    - Timeless handoff protocols
    - Real examples from Oct 2025
-   - SOP v25.1 compliant
+   - SOP v25.2 compliant
 
 ### INTEGRATE Items (Adapted)
 - Coordination logs → Pattern extraction
@@ -183,7 +183,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 **A:** Yes. 188 MB of session data is unsustainable. Violates F²S² (not Simple, not Maintainable). Every session adds more → exponential growth.
 
 ### Q: Will we maintain the new structure?
-**A:** Yes, IF enforced. New structure aligns with SOP v25.1. Clear categorization reduces drift. Archive-by-default policy prevents accumulation.
+**A:** Yes, IF enforced. New structure aligns with SOP v25.2. Clear categorization reduces drift. Archive-by-default policy prevents accumulation.
 
 ---
 
@@ -193,7 +193,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 - **Archive Index:** `DevAge/archive/ARCHIVE_INDEX.md`
 - **Audit Methodology:** `.claude/processes/adversarial-audit.md`
 - **Coordination Patterns:** `.claude/guides/coordination-patterns.md`
-- **SOP v25.1:** `.claude/UNIFIED_SOP_V25_1.md`
+- **SOP v25.2:** `.claude/UNIFIED_SOP_V25_2.md`
 
 ---
 
@@ -204,7 +204,7 @@ Conducted rigorous **KIO (Keep/Integrate/Omit) analysis** of 188 MB (~200,000 fi
 - [x] Archives organized with indices
 - [x] H58 status updated to reflect reality
 - [x] All validation tests passing
-- [x] SOP v25.1 compliant
+- [x] SOP v25.2 compliant
 - [x] Evidence-based (not claims)
 - [x] Adversarial self-audit completed
 

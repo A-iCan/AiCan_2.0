@@ -599,7 +599,7 @@ if idempotency_tracker.is_processed(msg.idempotency_key):
 - Python Implementation: `aican/bus/message_v3.py`
 - Test Suite: `tests/bus/test_message_v3.py`
 - Coordination Loop: `scripts/cg_coordination_loop.py`
-- SOP v25.1: `.claude/CLAUDE.md`
+- SOP v25.2: `.claude/CLAUDE.md`
 
 ---
 

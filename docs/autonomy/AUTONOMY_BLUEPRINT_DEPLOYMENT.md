@@ -4,7 +4,7 @@
 **Version:** 1.0
 **Last Updated:** 2025-11-15
 **Hypothesis:** H62-E1 (Single-Team Sandbox)
-**Authority:** SOP v25.1 § 0.9 IFF Protocol
+**Authority:** SOP v25.2 § 0.9 IFF Protocol
 
 ---
 
@@ -663,7 +663,7 @@ terraform apply
 - **Integration Tests:** `tests/autonomy/h62_e1_integration.test`
 - **CI Workflow:** `.github/workflows/h62-terraform-validation.yml`
 - **Team Bus:** GitHub Issue #216
-- **SOP:** `.claude/CLAUDE.md` (SOP v25.1)
+- **SOP:** `.claude/CLAUDE.md` (SOP v25.2)
 - **Anti-Hallucination Protocol:** `CLAUDE.md` (Critical Lesson: Why Hallucinations Happen)
 
 ---

@@ -1,4 +1,4 @@
-## 🚨 P0 FOCUS DECLARATION (SOP v25.1 Compliant)
+## 🚨 P0 FOCUS DECLARATION (SOP v25.2 Compliant)
 
 **Agent:** CC1 (Claude Code)
 **Timestamp:** 2025-11-17T11:32:28Z

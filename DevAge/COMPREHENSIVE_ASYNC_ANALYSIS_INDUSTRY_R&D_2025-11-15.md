@@ -462,7 +462,7 @@ Supervisor/Root Agent
 
 **What We Have:**
 - Manual agent selection
-- SOP v25.1 role definitions
+- SOP v25.2 role definitions
 
 **What We Need:**
 - JSON schema for agent capabilities
@@ -826,7 +826,7 @@ def route_request(request: str) -> str:
 
 **Expected Post-Implementation:**
 - Accuracy: >95% (TAA statistical validation)
-- Latency: <5s P95 (per SOP v25.1 guardrails)
+- Latency: <5s P95 (per SOP v25.2 guardrails)
 - Automation: >90% (per ADSM fail fast protocol)
 - False Positive Rate: <5% (statistical rigor)
 
@@ -847,7 +847,7 @@ def route_request(request: str) -> str:
 **Unique Value:**
 - ADSM = Scientific rigor (not just "move fast and break things")
 - TAA = Triple agent validation (statistical + code + scientific)
-- SOP v25.1 = Comprehensive governance (most vendors lack this)
+- SOP v25.2 = Comprehensive governance (most vendors lack this)
 
 ---
 
@@ -1060,8 +1060,8 @@ Salesforce, XAI) and extracted multi-agent architecture patterns.
 - Supports H58 experiment validation
 
 ## Framework Compliance
-✅ SOP v25.1 § II KIO Framework
-✅ SOP v25.1 § VIII Anti-Hallucination Protocol
+✅ SOP v25.2 § II KIO Framework
+✅ SOP v25.2 § VIII Anti-Hallucination Protocol
 ✅ H0M + KIO + NNP methodology
 ✅ Industry best practices (Google, AWS, Salesforce, Microsoft, XAI)
 

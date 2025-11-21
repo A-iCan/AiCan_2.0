@@ -503,7 +503,7 @@ Key findings:
 - ⚠️ Observability partial (OpenTelemetry not installed)
 - 📊 Overall: Production-ready architecture
 
-Refs: #2317, SOP v25.1"
+Refs: #2317, SOP v25.2"
 ```
 
 ### 7.2 Logical Next Step

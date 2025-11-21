@@ -133,8 +133,8 @@ Previous KIO analysis missed 2,370 lines of ADSM/TAA framework documentation (No
 
 ## Framework Compliance
 
-✅ SOP v25.1 § II KIO Framework (NNP scoring)
-✅ SOP v25.1 § VIII Anti-Hallucination Protocol
+✅ SOP v25.2 § II KIO Framework (NNP scoring)
+✅ SOP v25.2 § VIII Anti-Hallucination Protocol
 ✅ H0M + KIO + NNP methodology
 ✅ Adversarial validation (caught overstatement before merge)
 ✅ Industry best practices (evidence-based)

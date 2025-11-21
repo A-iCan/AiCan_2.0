@@ -3,7 +3,7 @@
 # guard-github-integration.sh
 #
 # GitHub Integration Preflight Guard
-# Framework: SOP v25.1 + F²S² (Fast, Safe, Simple, Scalable)
+# Framework: SOP v25.2 + F²S² (Fast, Safe, Simple, Scalable)
 # Authority: GitHub Integration Best Practices (2025-11-18)
 #
 # Purpose: Validate GitHub integration prerequisites before executing workflows

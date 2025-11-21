@@ -549,5 +549,5 @@ See `Experiment Object Schema` (§4.1) for complete template.
 
 ### C. References
 - Team Bus Protocol: `.claude/commands/bus.md`
-- SOP v25.1: `.claude/UNIFIED_SOP_V25_1.md`
+- SOP v25.2: `.claude/UNIFIED_SOP_V25_1.md`
 - Original analysis: (this adversarial review document)

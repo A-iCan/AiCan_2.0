@@ -332,7 +332,7 @@ def test_deprecated_shim_warns():
 - **Canonical API Source:** `/home/user/AiCan_2.0/aican/api.py` (1469 lines)
 - **Dockerfile:** `/home/user/AiCan_2.0/Dockerfile.production`
 - **CLAUDE.md:** § 4. Production API Structure
-- **SOP v25.1:** § 1.0 H0M + KIO Decision Framework
+- **SOP v25.2:** § 1.0 H0M + KIO Decision Framework
 - **Adversarial Audit:** Input prompt (API duplication finding)
 
 ## Appendix: KIO Matrix

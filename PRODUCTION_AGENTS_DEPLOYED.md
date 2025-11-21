@@ -201,7 +201,7 @@ root 23344  10.6  2.1  1617324 294320 ?  Sl  11:34  0:05 python3 production_agen
 
 **Type:** Statistical validation and analysis agent
 **Framework:** Triple Agent Assessment (TAA)
-**Standards:** H0M + KIO decision framework, SOP v25.1
+**Standards:** H0M + KIO decision framework, SOP v25.2
 
 **Capabilities:**
 - Hypothesis testing (t-tests, chi-square, ANOVA)

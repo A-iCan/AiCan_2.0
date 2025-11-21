@@ -382,5 +382,5 @@ gh issue view 525 --json comments | jq '.comments[-3:]'
 - **AWS Step Functions:** [Error Handling & Retry](https://aws.amazon.com/blogs/developer/handling-errors-retries-and-adding-alerting-to-step-function-state-machine-executions/)
 - **Google Cloud Workflows:** [Exponential Backoff](https://mbha-phoenix.medium.com/google-cloud-workflows-polling-backoff-dont-sleep-71af8fc88206)
 - **Azure Durable Functions:** [Saga Pattern](https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/saga/saga)
-- **SOP v25.1:** `/home/user/AiCan_2.0/CLAUDE.md`
+- **SOP v25.2:** `/home/user/AiCan_2.0/CLAUDE.md`
 - **Team Bus:** `.claude/commands/bus.md`

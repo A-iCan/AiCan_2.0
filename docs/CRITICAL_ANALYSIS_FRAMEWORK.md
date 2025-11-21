@@ -2,7 +2,7 @@
 
 **Version:** 2.0.0
 **Date:** 2025-11-15
-**Authority:** SOP v25.1
+**Authority:** SOP v25.2
 **Purpose:** Adversarial, devil's advocate, scientific analysis with AI-speed iteration and zero-regression guardrails
 
 ---
@@ -459,7 +459,7 @@ AiCan_2.0/
 
 ## Support & References
 
-- **SOP v25.1**: `.claude/UNIFIED_SOP_V25_1.md`
+- **SOP v25.2**: `.claude/UNIFIED_SOP_V25_1.md`
 - **CLAUDE.md**: Anti-hallucination lessons learned
 - **Industry Standards**:
   - Google DORA 2025 Report

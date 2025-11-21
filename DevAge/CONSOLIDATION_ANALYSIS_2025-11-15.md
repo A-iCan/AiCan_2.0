@@ -4,7 +4,7 @@
 **Date:** 2025-11-15
 **Methodology:** Scientific rigor applied to structural claims with functional validation
 **Framework:** Adversarial analysis + Big Tech platform patterns (Google SAIF, AWS Bedrock, Microsoft Copilot, Salesforce Agentforce)
-**Authority:** SOP v25.1, CLAUDE.md Anti-Hallucination Protocol
+**Authority:** SOP v25.2, CLAUDE.md Anti-Hallucination Protocol
 
 ---
 

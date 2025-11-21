@@ -298,4 +298,4 @@ async def test_wait_for_response():
 
 ---
 
-**Questions?** File issue or see SOP v25.1 § IV (Communication Protocol)
+**Questions?** File issue or see SOP v25.2 § IV (Communication Protocol)

@@ -2,7 +2,7 @@
 Comprehensive Tests for Agent Persistence Layer
 ================================================
 
-Following SOP v25.1 quality gates:
+Following SOP v25.2 quality gates:
 - Unit tests with mocking (no infrastructure required)
 - Integration tests (marked for CI/CD with actual resources)
 - Functional validation (tests actual behavior, not just imports)

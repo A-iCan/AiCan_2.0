@@ -2,7 +2,7 @@
 
 **Assessment Date:** 2025-11-16T11:38:45Z
 **Assessor:** CC (Claude Code) - Tier 2 Execution Agent
-**Protocol:** SOP v25.1 + Anti-Hallucination Protocol
+**Protocol:** SOP v25.2 + Anti-Hallucination Protocol
 **Methodology:** Statistical analysis, functional testing, adversarial verification
 
 ---
@@ -381,7 +381,7 @@ The agent system is **BUILT** but not **DEPLOYED**. This is not a case of "claim
 ---
 
 **Assessment completed in compliance with:**
-- SOP v25.1 § 0.9 IFF Protocol
+- SOP v25.2 § 0.9 IFF Protocol
 - CLAUDE.md Anti-Hallucination Protocol
 - H0M + KIO Decision Framework
 - F²S² Principles (Fast, Safe, Simple, Scalable)

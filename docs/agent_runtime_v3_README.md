@@ -34,7 +34,7 @@ Agent Runtime v3.0 is a config-driven orchestration system that separates **core
 2. Start 4 persistent services
 3. Monitor Team Bus (message_bus.jsonl + GitHub Issue #216)
 4. Dispatch on-demand agents based on messages
-5. Enforce SOP v25.1 compliance
+5. Enforce SOP v25.2 compliance
 6. Anti-hallucination guardrails
 
 ---
@@ -227,7 +227,7 @@ python3 -m aican.orchestrator.core_agent_orchestrator \
 3. Experimental agents NEVER run autonomously (forbidden policy)
 4. All execution logged to Team Bus with correlation IDs
 
-**Verification (per SOP v25.1 § 8):**
+**Verification (per SOP v25.2 § 8):**
 - Execution > Imports (agents must actually execute, not just import)
 - Real Data > Mock Data (test with production-like data)
 - System Commands > Status Files (verify with `ps aux`, not status JSON)
@@ -268,7 +268,7 @@ python3 -m aican.orchestrator.core_agent_orchestrator \
 ## References
 
 - **Agent Analysis Report:** `config/agent_analysis_report.json`, `docs/agent_analysis_report.md`
-- **SOP v25.1:** `.claude/UNIFIED_SOP_V25_1.md`
+- **SOP v25.2:** `.claude/UNIFIED_SOP_V25_1.md`
 - **Team Bus Protocol:** `.claude/commands/bus.md`
 - **Anti-Hallucination System:** `.claude/ANTI_HALLUCINATION_SYSTEM.md`
 - **Orchestrator Source:** `aican/orchestrator/core_agent_orchestrator.py`

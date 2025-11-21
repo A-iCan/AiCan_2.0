@@ -24,7 +24,7 @@ The provided v3 coordination loop design contains excellent architectural patter
 1. **Message Bus:**
    - Location: `DevAge/bus/message_bus.jsonl`
    - Format: JSONL (1 message per line)
-   - Current schema: SOP v25.1
+   - Current schema: SOP v25.2
    ```json
    {
      "from": "CC",
@@ -447,7 +447,7 @@ async def test_cg_loop_handles_directive():
 
 ### Devil's Advocate Challenges
 
-**Q1:** "Why not use a separate v3 schema instead of extending existing SOP v25.1?"
+**Q1:** "Why not use a separate v3 schema instead of extending existing SOP v25.2?"
 
 **A1:** Migration cost is high (1000+ existing messages). Incremental evolution (adding `schema`, `idempotency_key` fields) maintains backwards compatibility while enabling new features.
 

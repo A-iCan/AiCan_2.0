@@ -3,7 +3,7 @@ H63 Continuous Evaluation Agent: Guardrail Integration Tests
 =============================================================
 
 Tests the critical monetization monitoring guardrail that tracks H59/H60 agent performance.
-Follows SOP v25.1 Anti-Hallucination Protocol: Tests with REAL execution, not just imports.
+Follows SOP v25.2 Anti-Hallucination Protocol: Tests with REAL execution, not just imports.
 
 Guardrail: Monetization agents must log performance metrics to TAA Scientific Notebook
          for autonomous improvement loop (H0M + KIO framework).

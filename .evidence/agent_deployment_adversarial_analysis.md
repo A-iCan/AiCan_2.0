@@ -601,6 +601,6 @@ nohup python3 aican/agents/gumroad_sale_listener.py --daemon > logs/gumroad_daem
 
 ---
 
-**Framework:** SOP v25.1 § 8.2 (4-mode adversarial)
+**Framework:** SOP v25.2 § 8.2 (4-mode adversarial)
 **Evidence:** Actual agent tests, process verification, real execution
 **Conclusion:** Zero blockers. Deploy immediately.

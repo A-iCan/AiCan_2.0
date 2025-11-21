@@ -1,7 +1,7 @@
 # Agent Deployment Evidence - 2025-11-16
 
 **Timestamp:** 2025-11-16T13:04:00Z
-**Protocol:** SOP v25.1 Anti-Hallucination Compliant
+**Protocol:** SOP v25.2 Anti-Hallucination Compliant
 **Deployment Session:** claude/deploy-agents-guardrails-01CzC9HrB2PUNJ1jQue6VnFr
 
 ---

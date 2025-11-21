@@ -4,7 +4,7 @@ scientific_pruner_hardened.py
 
 Production-hardened neural-style pruning for AiCan 2.0 PRs using [A]iCan Dev Scientific Method.
 
-Framework: SOP v25.1 + F²S² + H0M + KIO
+Framework: SOP v25.2 + F²S² + H0M + KIO
 Authority: GitHub Integration Best Practices (2025-11-18)
 
 Key Enhancements:
@@ -749,7 +749,7 @@ def generate_diagnostic_report() -> str:
 def main() -> None:
     """Main entry point for hardened scientific pruner"""
     parser = argparse.ArgumentParser(
-        description="Production-Hardened Neural Pruner for AiCan 2.0 PRs (SOP v25.1)"
+        description="Production-Hardened Neural Pruner for AiCan 2.0 PRs (SOP v25.2)"
     )
     parser.add_argument(
         "--auto-merge",

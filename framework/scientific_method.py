@@ -537,7 +537,7 @@ class ProductionScientificMethod:
         if not self.enable_bus:
             return
 
-        # Bus event format (SOP v25.1)
+        # Bus event format (SOP v25.2)
         event = {
             'from': 'ProductionScientificMethod',
             'to': 'ALL',

@@ -36,7 +36,7 @@ This is the single persistent orchestrator that:
 3. Dispatches on-demand agents based on workflow templates and Team Bus messages
 4. Integrates with Team Bus (message_bus.jsonl + GitHub Issue #216)
 
-SOP v25.1 Compliant | Anti-Hallucination Protocol Enforced
+SOP v25.2 Compliant | Anti-Hallucination Protocol Enforced
 
 Usage:
     python3 -m aican.orchestrator.core_agent_orchestrator --config config/agent_runtime_v3.json
@@ -465,7 +465,7 @@ def main():
     - Start 4 persistent services (control plane, monitor, janitor, deployment)
     - Monitor Team Bus (message_bus.jsonl)
     - Dispatch on-demand agents based on messages
-    - Enforce SOP v25.1 compliance
+    - Enforce SOP v25.2 compliance
     - Anti-hallucination guardrails (no autonomous execution without config approval)
     """
 

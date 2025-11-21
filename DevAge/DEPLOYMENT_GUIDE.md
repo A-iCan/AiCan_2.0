@@ -479,7 +479,7 @@ terraform apply -var-file=dev.tfvars
 
 **Contact:**
 - GitHub Issues: [AiCan_2.0 Repository](https://github.com/teano-uTTu-9788/AiCan_2.0)
-- SOP Reference: `.claude/UNIFIED_SOP_V25_1.md`
+- SOP Reference: `.claude/UNIFIED_SOP_V25_2.md`
 
 ---
 

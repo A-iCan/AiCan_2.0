@@ -1,6 +1,6 @@
 # Agent Coordination Patterns
 
-**Version:** 1.0 (SOP v25.1 compliant)
+**Version:** 1.0 (SOP v25.2 compliant)
 **Based on:** Oct 2025 async session coordination analysis
 **Framework:** 3-tier bus architecture (message_bus, monitoring_bus, telemetry_bus)
 
@@ -439,7 +439,7 @@ Every coordination message should be:
 
 ---
 
-## Integration with SOP v25.1
+## Integration with SOP v25.2
 
 **This guide implements:**
 - § IV Communication Protocol (3-tier bus architecture)
@@ -447,7 +447,7 @@ Every coordination message should be:
 - § IV Escalation Rules (P0-P3 timing)
 - § II KASD Framework (coordination = DELEGATE phase)
 
-**Compliance:** 100% aligned with SOP v25.1 standards
+**Compliance:** 100% aligned with SOP v25.2 standards
 
 ---
 
@@ -524,5 +524,5 @@ Every coordination message should be:
 ---
 
 **Last Updated:** 2025-11-15
-**Authority:** SOP v25.1 § IV Communication Protocol
+**Authority:** SOP v25.2 § IV Communication Protocol
 **Maintenance:** Review quarterly based on coordination pattern evolution

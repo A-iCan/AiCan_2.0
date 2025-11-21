@@ -119,7 +119,7 @@ ModuleNotFoundError: No module named 'pydantic'
 ### Hypothesis 5: Extract Scripts Validity
 **H5**: Extraction scripts are scientifically rigorous
 **Expected Outcome**: Scripts follow H0M+KIO framework
-**Measurement**: Code review against SOP v25.1
+**Measurement**: Code review against SOP v25.2
 
 **Results**:
 ✅ **extract_bxs_scientific.sh** (330 lines):

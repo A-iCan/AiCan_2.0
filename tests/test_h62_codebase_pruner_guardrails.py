@@ -3,7 +3,7 @@ H62 Codebase Pruner: Guardrail Integration Tests
 =================================================
 
 Tests the critical efficiency guardrail that enforces codebase redundancy limits.
-Follows SOP v25.1 Anti-Hallucination Protocol: Tests with REAL data, not just mocks.
+Follows SOP v25.2 Anti-Hallucination Protocol: Tests with REAL data, not just mocks.
 
 Guardrail: Code redundancy must be ≤ 5.0%
 

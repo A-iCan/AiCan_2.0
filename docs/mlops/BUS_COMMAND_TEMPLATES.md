@@ -403,7 +403,7 @@ BUS: GMAIL_TRIAGE_MANUAL {"label": "customer-escalation", "thread_url": "https:/
 - **Cloud Run Orchestrator:** [aican/mlops/cloud_run_orchestrator.py](../../aican/mlops/cloud_run_orchestrator.py)
 - **BigQuery Logger:** [aican/mlops/bigquery_logger.py](../../aican/mlops/bigquery_logger.py)
 - **Bus Schema v3:** [aican/orchestrator/bus_schema_v3.py](../../aican/orchestrator/bus_schema_v3.py)
-- **SOP v25.1:** [.claude/CLAUDE.md](../../.claude/CLAUDE.md)
+- **SOP v25.2:** [.claude/CLAUDE.md](../../.claude/CLAUDE.md)
 
 ---
 

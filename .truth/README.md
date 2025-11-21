@@ -395,7 +395,7 @@ A: Archive snapshots (pre/post major changes) should be committed. Regular snaps
 - **`ROOT_CAUSE_ANALYSIS.md`** - Deep dive into 2025-11-16 incident
 - **`TRUTH_ASSESSMENT_2025-11-16.md`** - Initial assessment that revealed the issue
 - **`CLAUDE.md`** (project root) - Includes critical lesson on hallucinations
-- **`.claude/CLAUDE.md`** - SOP v25.1 compliance and IFF protocol
+- **`.claude/CLAUDE.md`** - SOP v25.2 compliance and IFF protocol
 
 ---
 

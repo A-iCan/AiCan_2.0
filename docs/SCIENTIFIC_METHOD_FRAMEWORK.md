@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Date:** 2025-11-16
 **Status:** Production-Ready
-**Compliance:** SOP v25.1, H₀M Methodology, Zero Regression
+**Compliance:** SOP v25.2, H₀M Methodology, Zero Regression
 
 > **📦 Canonical Implementation:** [`aican.science.scientific_method`](../aican/science/scientific_method.py)
 >

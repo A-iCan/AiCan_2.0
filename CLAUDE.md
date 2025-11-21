@@ -173,7 +173,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 ├── tests/                      # 88+ comprehensive tests
 ├── .github/workflows/          # 45+ CI/CD pipelines
 ├── .claude/                    # Claude Code integration
-│   ├── CLAUDE.md              # Session instructions (SOP v25.1)
+│   ├── CLAUDE.md              # Session instructions (SOP v25.2)
 │   └── commands/bus.md        # Team Bus 8-phase protocol
 ├── kubernetes/                 # K8s deployment configs
 ├── pyproject.toml             # Python project configuration
@@ -776,7 +776,7 @@ PHASE 8: BACKGROUND MONITORING (optional, --monitor flag)
 | CD | DevOps | Deployment tools | Infrastructure, K8s, GCP |
 | TAA1, TAA2, TAA3 | Review Agents | Code analysis | Quality gates, compliance |
 
-## 5.3 Authority Hierarchy (SOP v25.1)
+## 5.3 Authority Hierarchy (SOP v25.2)
 
 **§ 0.9 IFF Protocol:**
 ```
@@ -1252,7 +1252,7 @@ export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json
 | **Base Agent** | `aican/agents/base.py` |
 | **Orchestrator** | `aican/orchestrator/core.py` |
 | **Team Bus Config** | `.claude/commands/bus.md` |
-| **SOP v25.1** | `.claude/UNIFIED_SOP_V25_1.md` |
+| **SOP v25.2** | `.claude/UNIFIED_SOP_V25_2.md` |
 | **Project Config** | `pyproject.toml` |
 | **Dependencies** | `requirements.txt` |
 | **Environment Template** | `.env.example` |

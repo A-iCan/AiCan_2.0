@@ -12,7 +12,7 @@ Tests:
 4. Health check endpoint validation
 5. Resource limits and security hardening
 
-Pattern: SOP v25.1 Anti-Hallucination Protocol + H0M Framework
+Pattern: SOP v25.2 Anti-Hallucination Protocol + H0M Framework
 Author: CC (Claude Code) - PersistenceSwarm
 Date: 2025-11-16
 """
@@ -467,7 +467,7 @@ def main():
     print(f"{Colors.BOLD}{'=' * 70}{Colors.RESET}")
     print(f"{Colors.BOLD}AICAN AGENT PERSISTENCE VERIFICATION{Colors.RESET}")
     print(f"{Colors.BOLD}{'=' * 70}{Colors.RESET}")
-    print(f"Pattern: SOP v25.1 Anti-Hallucination Protocol")
+    print(f"Pattern: SOP v25.2 Anti-Hallucination Protocol")
     print(f"Framework: H0M + KIO Decision Framework")
     print(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"{Colors.BOLD}{'=' * 70}{Colors.RESET}\n")

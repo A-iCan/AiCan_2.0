@@ -37,7 +37,7 @@ After rigorous analysis of 100+ source files, external research of top tech comp
 
 ### KIO Decision Framework
 
-Per SOP v25.1 § 1.0:
+Per SOP v25.2 § 1.0:
 - **NNP ≥ 0.70:** KEEP (deploy, strengthen)
 - **NNP 0.40-0.69:** INTEGRATE (adapt, test)
 - **NNP < 0.40:** OMIT (prune, archive)

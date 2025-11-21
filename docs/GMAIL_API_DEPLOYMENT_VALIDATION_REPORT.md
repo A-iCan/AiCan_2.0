@@ -4,7 +4,7 @@
 **Branch:** `claude/deploy-gmail-api-01UqcdSCgW8v6XT9j6oRPHhz`
 **Agent:** CC (Claude Code)
 **Session:** deployment-gmail-api-v1
-**Compliance:** SOP v25.1 + Industry Best Practices
+**Compliance:** SOP v25.2 + Industry Best Practices
 
 ---
 
@@ -29,7 +29,7 @@ Successfully implemented **production-grade Gmail API monetization endpoint** (`
 
 ### 1.1 Claims Analysis Results
 
-Following SOP v25.1 Anti-Hallucination Protocol, all user claims were validated with actual execution tests:
+Following SOP v25.2 Anti-Hallucination Protocol, all user claims were validated with actual execution tests:
 
 | Claim | User Assertion | Actual Evidence | Status |
 |-------|----------------|-----------------|--------|
@@ -517,7 +517,7 @@ cat logs/gmail_agent_costs.jsonl | jq -s 'map(.processing_time_ms) | add / lengt
 | **Simple** | Single responsibility | ✅ | One endpoint, clear purpose |
 | **Scalable** | Stateless, horizontal | ✅ | FastAPI async, no shared state |
 
-### 7.3 SOP v25.1 Compliance
+### 7.3 SOP v25.2 Compliance
 
 | Requirement | Implementation | Status |
 |-------------|----------------|--------|
@@ -608,7 +608,7 @@ Successfully implemented **production-grade Gmail API monetization endpoint** wi
 - ✅ Comprehensive cost tracking and monitoring
 - ✅ 15 integration tests with security + performance coverage
 - ✅ Declarative agent registry with 9 agents configured
-- ✅ F²S² and SOP v25.1 compliant
+- ✅ F²S² and SOP v25.2 compliant
 
 ### Recommendation
 

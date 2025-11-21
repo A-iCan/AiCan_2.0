@@ -291,5 +291,5 @@ branch 'claude/resolve-pr-conflicts-01V4YCo64QD9NVYjYadwWDiM' set up to track...
 ---
 
 **Generated**: 2025-11-16
-**Framework**: ADSM + SOP v25.1
+**Framework**: ADSM + SOP v25.2
 **Confidence**: HIGH (all claims verified with git commands and validation tests)

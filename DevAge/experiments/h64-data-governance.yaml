@@ -309,7 +309,7 @@ references:
 
   internal_frameworks:
     - AiDSM (docs/AICAN_DEV_SCIENTIFIC_METHOD.md)
-    - SOP v25.1 (§ 0.9 IFF Protocol)
+    - SOP v25.2 (§ 0.9 IFF Protocol)
     - Anti-Hallucination Protocol (CLAUDE.md 2025-08-09)
     - KASD Framework (KNOW, ASSESS, STRATEGIZE, DELEGATE)
 

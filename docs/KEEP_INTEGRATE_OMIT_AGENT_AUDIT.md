@@ -3,7 +3,7 @@
 **Framework:** AiCan Dev Scientific Method (H0M + KIO)
 **Date:** 2025-11-17
 **Auditor:** Claude Code (CC1)
-**Authority:** SOP v25.1
+**Authority:** SOP v25.2
 **Method:** Adversarial analysis with scientific rigor
 
 ---
@@ -516,4 +516,4 @@ This audit applies rigorous scientific thinking to agent consolidation:
 **Audit Version:** 1.0
 **Last Updated:** 2025-11-17
 **Next Review:** After Phase 2 completion
-**Authority:** SOP v25.1 § 9 Decision Frameworks (H0M + KIO)
+**Authority:** SOP v25.2 § 9 Decision Frameworks (H0M + KIO)

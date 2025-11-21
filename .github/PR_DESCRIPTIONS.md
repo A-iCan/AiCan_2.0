@@ -145,4 +145,4 @@ If merging all three branches into one PR:
 
 **Test Coverage**: 100% for all new features
 **Anti-Hallucination Compliance**: All claims verified with execution
-**Framework**: ADSM + SOP v25.1
+**Framework**: ADSM + SOP v25.2

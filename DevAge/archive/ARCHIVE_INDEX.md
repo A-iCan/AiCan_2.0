@@ -142,7 +142,7 @@
 #### 1. Adversarial Audit Methodology
 **Source:** `DevAge/FINAL_SESSION_ADVERSARIAL_AUDIT.md`
 **Destination:** `.claude/processes/adversarial-audit.md`
-**Status:** ✅ Extracted and adapted to SOP v25.1
+**Status:** ✅ Extracted and adapted to SOP v25.2
 **Date:** 2025-11-15
 
 ---
@@ -316,7 +316,7 @@ find DevAge/archive/ -name "*SESSION*.md"
 4. ✅ 170+ session summaries (pending)
 
 ### What Was Adapted
-1. ✅ Session audit practices → SOP v25.1 compliant
+1. ✅ Session audit practices → SOP v25.2 compliant
 2. ✅ Coordination protocols → 3-tier bus architecture
 3. ✅ Agent handoff patterns → Standardized templates
 
@@ -324,7 +324,7 @@ find DevAge/archive/ -name "*SESSION*.md"
 
 ## Related Documentation
 
-- **SOP v25.1:** `.claude/UNIFIED_SOP_V25_1.md`
+- **SOP v25.2:** `.claude/UNIFIED_SOP_V25_2.md`
 - **Adversarial Audits:** `.claude/processes/adversarial-audit.md`
 - **Coordination:** `.claude/guides/coordination-patterns.md`
 - **KIO Analysis:** `DevAge/ASYNC_SESSION_KIO_ANALYSIS_2025-11-15.md`

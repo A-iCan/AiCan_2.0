@@ -1,6 +1,6 @@
 #!/bin/bash
 # Terraform Validation Script
-# Per SOP v25.1 - Evidence-based validation, not assumptions
+# Per SOP v25.2 - Evidence-based validation, not assumptions
 
 set -e
 

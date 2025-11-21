@@ -423,7 +423,7 @@ def test_deprecated_shim_redirects():
 - **Python SDK:** `/home/user/AiCan_2.0/sdk/python/aican_client/` (v0.1.0)
 - **Documentation:** `/home/user/AiCan_2.0/docs/api/`, `/home/user/AiCan_2.0/docs/observability/`
 - **CLAUDE.md:** § 4. Production API Structure, § 7. Monitoring & Observability
-- **SOP v25.1:** § 1.0 H0M + KIO Decision Framework
+- **SOP v25.2:** § 1.0 H0M + KIO Decision Framework
 - **Adversarial Audit:** Original input prompt
 
 ## Appendix: Complete NNP Matrix

@@ -3,7 +3,7 @@
 Unit Tests for BlackJack Game Engine
 
 Framework: AiCan Dev Scientific Method
-Authority: SOP v25.1
+Authority: SOP v25.2
 Purpose: Validate game logic, hand values, and strategy decisions
 
 Test Coverage:

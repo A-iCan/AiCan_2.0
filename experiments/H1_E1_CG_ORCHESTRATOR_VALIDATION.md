@@ -485,7 +485,7 @@ if __name__ == "__main__":
 
 ## References
 
-- **SOP v25.1:** § 0.9 IFF Protocol, KASD Framework, H0M + KIO
+- **SOP v25.2:** § 0.9 IFF Protocol, KASD Framework, H0M + KIO
 - **Bus v3 Schema:** `aican/orchestrator/bus_schema_v3.py`
 - **CG Orchestrator:** `aican/orchestrator/cg_orchestrator.py`
 - **GitHub Bus:** `aican/integrations/github_bus.py`

@@ -143,9 +143,9 @@ Guard 3: monitor_agent_health.py - EXISTS ✅
 
 ---
 
-### CLAIM 8: "Guards follow SOP v25.1 § 8"
+### CLAIM 8: "Guards follow SOP v25.2 § 8"
 
-**My Claim:** "Framework: SOP v25.1 § 8 Anti-Hallucination Protocol"
+**My Claim:** "Framework: SOP v25.2 § 8 Anti-Hallucination Protocol"
 
 **Counter-Evidence - Five Laws:**
 1. Execution > Imports: ✅ Guards test actual process execution
@@ -385,7 +385,7 @@ python3 -c "..."  # Don't assume imports work
 - ✅ Type hints
 - ✅ Docstrings
 - ✅ Clean code structure
-- ✅ SOP v25.1 compliant
+- ✅ SOP v25.2 compliant
 
 **NNP Score:** (0.8 + 0.7 + 0.8 + 0.9) / 4 = **0.80**
 
@@ -417,7 +417,7 @@ python3 -c "..."  # Don't assume imports work
 - ✅ Type hints
 - ✅ Docstrings
 - ✅ Clean code
-- ✅ SOP v25.1 compliant
+- ✅ SOP v25.2 compliant
 
 **NNP Score:** (0.9 + 0.8 + 0.9 + 0.9) / 4 = **0.88**
 
@@ -449,7 +449,7 @@ python3 -c "..."  # Don't assume imports work
 - ✅ Type hints
 - ✅ Docstrings
 - ✅ CLI arguments
-- ✅ SOP v25.1 compliant
+- ✅ SOP v25.2 compliant
 
 **NNP Score:** (0.85 + 0.7 + 0.8 + 0.9) / 4 = **0.81**
 
@@ -654,6 +654,6 @@ python3 ~/.claude/hooks/verify_agent_deployment.py --check-all
 
 ---
 
-**Analysis Framework:** SOP v25.1 § 8.2 (4-mode adversarial)
+**Analysis Framework:** SOP v25.2 § 8.2 (4-mode adversarial)
 **Evidence:** Actual execution tests, line counts, git stats
 **Conclusion:** Guard system solid, claims 75% accurate, 1 bug to fix

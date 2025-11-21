@@ -362,7 +362,7 @@ Usage thresholds trigger alerts for:
 
 ### Internal Documentation
 
-- **SOP v25.1:** Agent coordination protocol
+- **SOP v25.2:** Agent coordination protocol
 - **AiDSM Framework:** AI Development Scientific Method
 - **Bus V3 Specification:** `aican/orchestrator/bus_schema_v3.py`
 

@@ -2,11 +2,12 @@
 
 ## Active
 
-**SOP v25.1** - `.claude/UNIFIED_SOP_V25_1.md` (Current authoritative version)
-- Effective: 2025-11-13
+**SOP v25.2** - `.claude/UNIFIED_SOP_V25_2.md` (Current authoritative version)
+- Effective: 2025-11-21
 - Unified protocol consolidating all previous versions
 - Industry-standard length (150 lines vs 500+ average)
 - Single source of truth for all agents and platforms
+- Minor updates: Clarifications, anti-hallucination protocol enhancements
 
 ## Recent Versions (Archived)
 
@@ -25,7 +26,7 @@ All legacy SOP documents: `DevAge/archive/sops/`
 
 **Problem:** 25 SOP files, 11,993 lines total (avg 500 lines per SOP)
 **Industry Standard:** Google SRE - 2-5 pages (50-250 lines per SOP)
-**Solution:** Single unified SOP v25.1 (150 lines)
+**Solution:** Single unified SOP v25.2 (150 lines)
 
 **Benefits:**
 - 90% reduction in scan time (30 min → 3 min)

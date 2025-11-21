@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SOP v25.1 STATUS: Operation DUAL-TRACK Initiated
+SOP v25.2 STATUS: Operation DUAL-TRACK Initiated
 No-Code and Pro-Code SOPs generated, strategic intelligence compiled
 """
 import json

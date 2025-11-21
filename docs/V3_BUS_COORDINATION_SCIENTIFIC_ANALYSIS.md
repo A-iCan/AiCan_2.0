@@ -1,7 +1,7 @@
 # V3 Bus Coordination: Scientific Analysis & Implementation Plan
 **Date:** 2025-11-16
 **Framework:** AiCan Dev Scientific Method + KIO Framework
-**Compliance:** SOP v25.1 Anti-Hallucination Protocol
+**Compliance:** SOP v25.2 Anti-Hallucination Protocol
 **Authority:** CC (Claude Code)
 **Branch:** `claude/align-bus-v3-coordination-01AEEsceN62SjwbzVWdGBsv3`
 
@@ -847,6 +847,6 @@ python3 -m aican.agents.team_bus_agent --once
 ---
 
 **Document Status:** ✅ Ready for Review
-**Compliance:** SOP v25.1 Anti-Hallucination Protocol
+**Compliance:** SOP v25.2 Anti-Hallucination Protocol
 **Evidence Level:** 100% (all claims verified with code/file checks)
 **Accuracy:** High-confidence (no speculative claims)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SOP v25.1 ACK: Coordination Loop Init - Game-First BXZ Engine Validation
+SOP v25.2 ACK: Coordination Loop Init - Game-First BXZ Engine Validation
 """
 import json
 import subprocess

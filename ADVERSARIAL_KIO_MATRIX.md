@@ -3,7 +3,7 @@
 **Date:** 2025-11-16
 **Analyst:** Claude Code (Adversarial Mode)
 **Method:** Statistical analysis + Functional testing + Evidence-based verification
-**Alignment:** ADSM (AiCan Dev Scientific Method) + SOP v25.1
+**Alignment:** ADSM (AiCan Dev Scientific Method) + SOP v25.2
 
 ---
 

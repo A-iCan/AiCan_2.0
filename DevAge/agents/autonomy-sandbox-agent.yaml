@@ -342,7 +342,7 @@ references:
     - "Azure AI Landing Zone: Golden path (Oct 2025)"
     - "Salesforce Agentforce: Atlas Reasoning Engine (Nov 2025)"
   aican_framework:
-    - "SOP v25.1: Authority hierarchy, IFF protocol"
+    - "SOP v25.2: Authority hierarchy, IFF protocol"
     - "KASD: Know, Assess, Strategize, Delegate"
     - "H0M+KIO: Hypothesis, Outcome, Measurement, Keep/Integrate/Omit"
     - "F²S²: Fast, Safe, Simple, Scalable"

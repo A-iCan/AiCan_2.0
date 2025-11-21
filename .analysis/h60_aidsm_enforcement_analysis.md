@@ -52,7 +52,7 @@
 
 **Constraints:**
 - Must NOT break current CI (audit mode first)
-- Must align with SOP v25.1 (KASD, H0M, KIO, F²S²)
+- Must align with SOP v25.2 (KASD, H0M, KIO, F²S²)
 - Must support rapid experimentation (H/E/X pattern)
 - Must prevent regression (0 regression principle)
 - Workflow must be organization-wide required workflow
@@ -568,7 +568,7 @@ Governance signal +50% to +100%, CI stability maintained, 0 developer complaints
 ---
 
 **Document Authority:**
-- SOP v25.1 (§ KASD, § H0M, § KIO)
+- SOP v25.2 (§ KASD, § H0M, § KIO)
 - Industry research: Google SAIF, Salesforce Trust Layer, GitHub Rulesets
 - Platform contracts: PLATFORM_MODEL.md, PRECONDITION_GUARDS.md
 

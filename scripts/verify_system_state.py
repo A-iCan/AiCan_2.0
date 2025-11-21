@@ -300,7 +300,7 @@ def main():
     print("AiCan System State Verification")
     print("=" * 80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
-    print(f"Protocol: SOP v25.1 Anti-Hallucination Compliant")
+    print(f"Protocol: SOP v25.2 Anti-Hallucination Compliant")
     print("=" * 80)
     print()
 

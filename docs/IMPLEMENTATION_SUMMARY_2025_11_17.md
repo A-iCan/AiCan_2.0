@@ -508,7 +508,7 @@ class PersistentMemory:
 
 ### Internal Documentation
 
-- `CLAUDE.md` - Project instructions (SOP v25.1)
+- `CLAUDE.md` - Project instructions (SOP v25.2)
 - `CLAUDE.md § Critical Lesson` - Anti-hallucination protocol
 - `docs/SCIENTIFIC_ASSESSMENT_KIO.md` - This session's KIO analysis
 - `aican/science/dev_method.py` - Core scientific method framework

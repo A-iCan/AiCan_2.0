@@ -406,7 +406,7 @@ print(f"Self-Healing Rate: {metrics['metrics']['self_healing']['self_healing_rat
 
 ---
 
-## SOP v25.1 Compliance Checklist
+## SOP v25.2 Compliance Checklist
 
 - ✅ **Anti-Hallucination Protocol**
   - Evidence-based validation (not status file claims)

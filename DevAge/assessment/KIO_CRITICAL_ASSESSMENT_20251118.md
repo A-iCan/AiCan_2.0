@@ -1,7 +1,7 @@
 # KIO CRITICAL ASSESSMENT - AiCan 2.0 Repository
 **Generated:** 2025-11-18T06:00:00Z
 **Analyst:** CC (Claude Code) - Adversarial Validation Mode
-**Framework:** H0M + KIO + F²S² (SOP v25.1)
+**Framework:** H0M + KIO + F²S² (SOP v25.2)
 **Assessment Type:** Scientific, Statistical, Programmer-mode Deep Analysis
 
 ---

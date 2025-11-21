@@ -2,7 +2,7 @@
 
 **Date:** 2025-11-16
 **Agent:** CC (Claude Code) - FinOps Analysis
-**Framework:** SOP v25.1 + H0M + KIO Decision Framework
+**Framework:** SOP v25.2 + H0M + KIO Decision Framework
 **Correlation ID:** finops-cloudrun-optimization-20251116
 
 ## Executive Summary
@@ -216,4 +216,4 @@ If ANY of the following occur within 7 days:
 
 **Evidence-Based Decision:** ✅
 **Anti-Hallucination Protocol:** ✅
-**SOP v25.1 Compliance:** ✅
+**SOP v25.2 Compliance:** ✅

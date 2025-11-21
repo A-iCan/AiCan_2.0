@@ -328,6 +328,6 @@ class DeploymentMonitor(BaseAgent):  # Inherits from non-existent base
 
 ---
 
-**Analysis Framework:** SOP v25.1 § 8.2 (4-mode adversarial)
+**Analysis Framework:** SOP v25.2 § 8.2 (4-mode adversarial)
 **Evidence:** ps aux output, import tests, code inspection
 **Conclusion:** Design exists, deployment doesn't

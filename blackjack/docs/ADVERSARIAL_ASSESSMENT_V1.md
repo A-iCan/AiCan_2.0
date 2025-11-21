@@ -2,7 +2,7 @@
 
 **Date:** November 15, 2025
 **Framework:** Devil's Advocate + Scientific Method + Programmer Critique
-**Authority:** SOP v25.1 (H0M + KIO + F²S²)
+**Authority:** SOP v25.2 (H0M + KIO + F²S²)
 **Verdict:** Promising core, critical gaps require immediate remediation
 
 ---
@@ -200,7 +200,7 @@ Without tests, this could silently break hand values. No one would catch it.
 
 ### 2.1 Statistical Validity Assessment
 
-**H0M Framework Requirements (SOP v25.1):**
+**H0M Framework Requirements (SOP v25.2):**
 - Hypothesis: "Strategy A beats Strategy B by X%"
 - Outcome: "Win rate improves from 48% → 50%"
 - Measurement: "n ≥ 30 hands, p < 0.05"
@@ -539,7 +539,7 @@ $ ls blackjack/tests/
 ## Appendix: References & Evidence
 
 - **Blackjack Strategy Reference:** https://wizardofodds.com/games/blackjack/strategy/ (cross-check against code table)
-- **SOP v25.1:** H0M framework, KIO assessment, F²S² principles
+- **SOP v25.2:** H0M framework, KIO assessment, F²S² principles
 - **Statistical Power:** https://en.wikipedia.org/wiki/Statistical_power (sample size calculation)
 - **Python Testing Best Practices:** https://docs.pytest.org/
 
@@ -547,5 +547,5 @@ $ ls blackjack/tests/
 
 **Assessment Date:** November 15, 2025
 **Assessed By:** Claude Code (Adversarial + Scientific Mode)
-**Framework:** SOP v25.1 (H0M + KIO + F²S²)
+**Framework:** SOP v25.2 (H0M + KIO + F²S²)
 **Next Review:** After Phase 1 fixes + initial test suite

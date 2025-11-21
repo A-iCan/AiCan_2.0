@@ -2,7 +2,7 @@
 
 **Date:** 2025-11-16
 **Purpose:** Prevent false claims about agent deployment status
-**Framework:** SOP v25.1 § 8 Anti-Hallucination Protocol
+**Framework:** SOP v25.2 § 8 Anti-Hallucination Protocol
 
 ## Executive Summary
 
@@ -90,7 +90,7 @@ To fix:
   1. Remove agent deployment claims from commit message, OR
   2. Actually deploy agents so they run as processes
 
-This is a SOP v25.1 § 8.3 anti-hallucination guardrail.
+This is a SOP v25.2 § 8.3 anti-hallucination guardrail.
 It prevents false claims about system state.
 ```
 
@@ -279,7 +279,7 @@ python3 scripts/monitor_agent_health.py --report-only
 
 ---
 
-## Integration with SOP v25.1
+## Integration with SOP v25.2
 
 ### § 8.2 Anti-Hallucination Protocol
 
@@ -410,6 +410,6 @@ python3 scripts/monitor_agent_health.py --report-only
 
 ---
 
-**Framework:** SOP v25.1 § 8 Anti-Hallucination Protocol
+**Framework:** SOP v25.2 § 8 Anti-Hallucination Protocol
 **Evidence:** This document + test outputs + JSONL logs
 **Conclusion:** Guard system prevents false agent deployment claims

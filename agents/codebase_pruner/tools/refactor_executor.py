@@ -248,7 +248,7 @@ This refactoring follows industry best practices:
 
 ### 📚 References
 
-- SOP v25.1 § 3.4 CONTEXT Framework
+- SOP v25.2 § 3.4 CONTEXT Framework
 - H62 Efficiency Agent specification
 - Meta's dead code removal research
 """

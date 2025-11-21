@@ -14,7 +14,7 @@ Based on industry best practices from:
 - **Meta's Dead Code Removal** - Statistical validation at scale
 - **Deckard & ast-grep** - AST-based structural analysis
 - **Cursor IDE Composer** - Multi-file refactoring patterns
-- **SOP v25.1 KASD Framework** - Know, Assess, Strategize, Delegate
+- **SOP v25.2 KASD Framework** - Know, Assess, Strategize, Delegate
 
 ### Components
 
@@ -154,7 +154,7 @@ Following CLAUDE.md § "Critical Lesson: Why Hallucinations Happen":
 
 ## References
 
-- SOP v25.1 § 3.4 CONTEXT Framework
+- SOP v25.2 § 3.4 CONTEXT Framework
 - CLAUDE.md Anti-Hallucination Protocol
 - Meta Research: "Dead code removal at meta" (2023)
 - Academic: "Evaluating Code Clone Detection" (ACM 2025)

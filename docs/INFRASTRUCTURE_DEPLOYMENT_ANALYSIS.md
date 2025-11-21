@@ -2,7 +2,7 @@
 **Date:** 2025-11-16
 **Branch:** `claude/deploy-infrastructure-prune-011g6zr8toWQDWDrWDJPrFsL`
 **Framework:** AiCan Dev Scientific Method + KIO (Keep/Integrate/Omit)
-**Compliance:** SOP v25.1 Anti-Hallucination Protocol
+**Compliance:** SOP v25.2 Anti-Hallucination Protocol
 
 ---
 
@@ -77,7 +77,7 @@ NPP = 0.11 + 0.077 + 0.20 = 0.387 ≈ 0.39
 
 ### 1.3 KIO Framework Application
 
-**Decision Matrix (Per SOP v25.1):**
+**Decision Matrix (Per SOP v25.2):**
 - NPP ≥ 0.70: KEEP (deploy, strengthen)
 - NPP 0.40-0.69: INTEGRATE (adapt, test)
 - **NPP < 0.40: OMIT (prune, archive)** ← **H62 falls here**
@@ -693,7 +693,7 @@ aws ce get-cost-forecast \
 - [x] Reported exact numbers (2.2%, not ~16%)
 - [x] Documented failures honestly (H62 NPP < 0.40)
 
-### SOP v25.1 Compliance
+### SOP v25.2 Compliance
 
 - [x] Applied KASD framework (Know, Assess, Strategize, Delegate)
 - [x] Used H0M + KIO decision framework
@@ -729,7 +729,7 @@ aws ce get-cost-forecast \
 - [Microservices on Cloud Platforms](https://www.cloudoptimo.com/blog/managing-microservices-architectures-effectively-on-cloud-platforms/)
 
 **AiCan Internal:**
-- SOP v25.1: `.claude/UNIFIED_SOP_V25_1.md`
+- SOP v25.2: `.claude/UNIFIED_SOP_V25_1.md`
 - CLAUDE.md: Anti-Hallucination Protocol (2025-08-09)
 - KIO Framework: `.claude/CLAUDE.md` § 3.4
 

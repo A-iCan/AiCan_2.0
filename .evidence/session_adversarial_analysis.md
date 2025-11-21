@@ -2,7 +2,7 @@
 
 **Date:** 2025-11-16
 **Analyst:** CC1 (Claude Code Tier 1)
-**Framework:** SOP v25.1 § 8.2 (4-Mode Adversarial Analysis)
+**Framework:** SOP v25.2 § 8.2 (4-Mode Adversarial Analysis)
 
 ## Executive Summary
 
@@ -196,5 +196,5 @@ Session hallucination rate (40%) aligns with historical 43% documented in contex
 ---
 
 **Analysis Completed:** 2025-11-16T10:45:00Z
-**Tool Used:** 4-mode adversarial framework (SOP v25.1 § 8.2)
+**Tool Used:** 4-mode adversarial framework (SOP v25.2 § 8.2)
 **Verification Level:** All claims re-executed with real data

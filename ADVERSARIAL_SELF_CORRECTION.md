@@ -3,7 +3,7 @@
 **Date:** 2025-11-16
 **Analyst:** Claude Code (Maximum Adversarial Mode)
 **Method:** Meta-verification of own claims + deeper testing
-**Alignment:** ADSM + SOP v25.1 + Anti-Hallucination Protocol
+**Alignment:** ADSM + SOP v25.2 + Anti-Hallucination Protocol
 
 ---
 

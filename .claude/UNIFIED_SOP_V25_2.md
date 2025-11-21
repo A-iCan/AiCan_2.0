@@ -1,7 +1,7 @@
-# SOP v25.1: Unified AgentOps Protocol
+# SOP v25.2: Unified AgentOps Protocol
 
-**Version:** 25.1
-**Effective:** 2025-11-13
+**Version:** 25.2
+**Effective:** 2025-11-21
 **Authority:** Single source of truth for all agents across all platforms
 **Supersedes:** All previous SOPs (see docs/SOP_CHANGELOG.md)
 
@@ -266,7 +266,7 @@ make status         # System health check
 
 ---
 
-**END SOP v25.1** (Lines: 150)
+**END SOP v25.2** (Lines: 150)
 
 ---
 

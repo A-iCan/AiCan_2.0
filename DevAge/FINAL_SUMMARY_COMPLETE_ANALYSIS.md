@@ -56,7 +56,7 @@
 
 ### Existing (from previous commits):
 1. `.claude/CLAUDE.md` - Session instructions
-2. `.claude/UNIFIED_SOP_V25_1.md` - Unified SOP
+2. `.claude/UNIFIED_SOP_V25_2.md` - Unified SOP
 3. `.claude/commands/bus.md` - Bus loop command
 4. `.claude/agents/code-evaluator-improver.md` - Code evaluator
 5. `.claude/processes/adversarial-audit.md` - Audit methodology (399 lines)
@@ -143,7 +143,7 @@
 ## COMMITS SUMMARY
 
 ### Commit 1: `0b9a1c34c`
-**Title:** feat(adsm): Adapt async session content to SOP v25.1 system with KIO analysis
+**Title:** feat(adsm): Adapt async session content to SOP v25.2 system with KIO analysis
 
 **Changes:**
 - Created `.claude/processes/adversarial-audit.md` (399 lines)

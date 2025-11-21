@@ -14,7 +14,7 @@ Architecture inspired by:
 - Meta's dead code removal at scale
 - Cursor IDE's Composer mode for multi-file refactoring
 - Academic research on AST-based clone detection
-- SOP v25.1 F²S² principles (Fast, Safe, Simple, Scalable)
+- SOP v25.2 F²S² principles (Fast, Safe, Simple, Scalable)
 """
 
 import os

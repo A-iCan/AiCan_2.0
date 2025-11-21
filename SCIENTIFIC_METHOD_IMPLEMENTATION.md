@@ -10,7 +10,7 @@ Successfully implemented a complete Scientific Method framework for rapid experi
 
 **Date:** 2025-11-16
 
-**Implementation:** CC (Claude Code) under SOP v25.1
+**Implementation:** CC (Claude Code) under SOP v25.2
 
 ## Key Features Implemented
 
@@ -302,7 +302,7 @@ hypothesis = runner.generate_hypothesis_from_changes(
 
 ## Compliance
 
-### SOP v25.1 Compliance ✅
+### SOP v25.2 Compliance ✅
 
 - **H0M Framework**: Hypothesis-Outcome-Measurement implemented
 - **KIO Decisions**: Keep/Integrate/Omit mapping in place

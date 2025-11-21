@@ -68,7 +68,7 @@ References:
 - docs/AICAN_DEV_SCIENTIFIC_METHOD.md (authoritative spec)
 - aican/agents/h63_monetization_evaluator.py (proof of concept)
 - CLAUDE.md § 3.4 CONTEXT Framework
-- SOP v25.1 § 1.0 H0M + KIO Decision Framework
+- SOP v25.2 § 1.0 H0M + KIO Decision Framework
 """
 
 from __future__ import annotations

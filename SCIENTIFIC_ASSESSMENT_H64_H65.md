@@ -127,7 +127,7 @@ Risk: MEDIUM - Potential fraud
 
 ## KIO DECISION FRAMEWORK ASSESSMENT
 
-Using H0M + KIO from SOP v25.1:
+Using H0M + KIO from SOP v25.2:
 
 ### Hypothesis: "H64/H65 can generate monetizable content with quality guardrails"
 

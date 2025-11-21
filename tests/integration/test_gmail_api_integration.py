@@ -12,7 +12,7 @@ Industry Best Practices Implemented:
 Author: CC (Claude Code)
 Date: 2025-11-16
 Version: 1.0.0
-Compliance: SOP v25.1 + Anti-Hallucination Protocol
+Compliance: SOP v25.2 + Anti-Hallucination Protocol
 """
 
 import asyncio

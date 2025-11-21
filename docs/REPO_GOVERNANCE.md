@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Status:** Active
 **Last Updated:** 2025-11-15
-**Authority:** SOP v25.1, PLATFORM_MODEL.md
+**Authority:** SOP v25.2, PLATFORM_MODEL.md
 
 ---
 
@@ -299,7 +299,7 @@ See [Read Specification](https://github.com/A-iCan/AiCan_Read/blob/main/README.m
 
 **Verification Before Operations:**
 ```bash
-# Precondition check (required by SOP v25.1):
+# Precondition check (required by SOP v25.2):
 ORIGIN=$(git config --get remote.origin.url)
 PWD=$(pwd)
 
@@ -479,7 +479,7 @@ fi
 - Read Agents: `DevAge/projects/read/agents.yaml`
 
 **External References:**
-- SOP v25.1: (internal team document)
+- SOP v25.2: (internal team document)
 - CLAUDE.md Anti-Hallucination Protocol: `CLAUDE.md`, `.claude/CLAUDE.md`
 
 ---

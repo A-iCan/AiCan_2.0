@@ -3,7 +3,7 @@
 
 **Created:** 2025-11-16
 **Authority:** CC (Claude Code) - Tier 2 Agent
-**Framework:** AiDSM + H0M + KIO + SOP v25.1
+**Framework:** AiDSM + H0M + KIO + SOP v25.2
 **Current NNP:** 0.32 (INTEGRATE category)
 **Target NNP:** ≥0.70 (KEEP category)
 

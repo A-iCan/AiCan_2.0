@@ -11,7 +11,7 @@
 
 **Version:** 1.0.0
 **Last Updated:** 2025-11-15
-**Authority:** SOP v25.1 | PLATFORM_MODEL.md | PRECONDITION_GUARDS.md
+**Authority:** SOP v25.2 | PLATFORM_MODEL.md | PRECONDITION_GUARDS.md
 
 We use four primary object types:
 

@@ -88,7 +88,7 @@
 - **Strengths:**
   - Append-only log for audit trail
   - Correlation ID tracking for workflows
-  - SOP v25.1 compliance
+  - SOP v25.2 compliance
   - Multiple agents can publish/subscribe
 - **Evidence:** Handles coordination for 57+ agents across system
 - **Action:** KEEP as primary communication protocol for TAA agents

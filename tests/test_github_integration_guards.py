@@ -2,7 +2,7 @@
 """
 Test suite for GitHub integration guards and hardened scientific pruner.
 
-Framework: SOP v25.1 + pytest
+Framework: SOP v25.2 + pytest
 Authority: GitHub Integration Best Practices (2025-11-18)
 
 Test Coverage:

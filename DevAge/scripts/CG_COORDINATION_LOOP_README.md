@@ -449,4 +449,4 @@ ALLOWED_DIRECTIVE_ACTIONS = {"create_and_merge_pr", "new_action"}
 - Dry-run test: 6,771 messages loaded, 264 filtered for CG
 - Security gates active: Rejected CU1, CU2, CD (untrusted sources)
 - BusClient integration verified: 264 responses posted to outbox
-- Schema compliance verified: SOP v25.1, all required fields present
+- Schema compliance verified: SOP v25.2, all required fields present

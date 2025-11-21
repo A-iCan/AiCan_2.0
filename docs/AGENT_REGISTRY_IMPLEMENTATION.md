@@ -259,7 +259,7 @@ Pass Rate: 100.0%
 
 ## Compliance Checklist
 
-### SOP v25.1 § 3.4 CONTEXT Framework
+### SOP v25.2 § 3.4 CONTEXT Framework
 
 - ✅ **C - Clear and Concise:** Direct implementation, no ambiguous abstractions
 - ✅ **O - Operational Processes:** Workflow defines explicit steps

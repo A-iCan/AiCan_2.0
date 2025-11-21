@@ -391,7 +391,7 @@ result = runner.run_experiment(hypothesis)
 - **Automation Layer**: `aican/science/rapid_experiment_runner.py`
 - **Tests**: `tests/test_dev_scientific_method.py`
 - **CLAUDE.md**: Anti-hallucination protocol
-- **SOP v25.1**: H0M + KIO framework
+- **SOP v25.2**: H0M + KIO framework
 
 ---
 

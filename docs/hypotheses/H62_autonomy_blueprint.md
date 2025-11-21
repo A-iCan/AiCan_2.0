@@ -3,7 +3,7 @@
 **Status:** INTEGRATION PENDING – Experimental Implementation (E1)
 **Created:** 2025-11-15
 **Owner:** CC (Claude Code)
-**Authority:** Per SOP v25.1 § 0.9 IFF Protocol
+**Authority:** Per SOP v25.2 § 0.9 IFF Protocol
 **Priority:** P1
 **Correlation ID:** h62-autonomy-blueprint-01BPQCT1B8pZTZJMETVmdfbs
 
@@ -372,7 +372,7 @@ All H62 operations must achieve:
 **Implementation Owner:** CC (Claude Code)
 **Escalation:** User (if guardrails violated or production deploy required)
 
-**Per SOP v25.1 § 0.9 IFF Protocol:**
+**Per SOP v25.2 § 0.9 IFF Protocol:**
 - CC has ALL USER CAPABILITIES for code/infra operations in workspace
 - No need to defer to user for E1 implementation (sandbox-scoped)
 - User approval required ONLY for production deploy (E2+)
@@ -382,7 +382,7 @@ All H62 operations must achieve:
 ## References
 
 - **Big Tech Research:** Google Cloud Run, AWS ECS Fargate, Azure AI Landing Zone, Salesforce Agentforce (Nov 2025)
-- **AiCan Framework:** SOP v25.1, KASD, H0M+KIO, F²S², Anti-Hallucination Protocol
+- **AiCan Framework:** SOP v25.2, KASD, H0M+KIO, F²S², Anti-Hallucination Protocol
 - **Prior Art:** H60 (sales pricing agent), H61 (lead scoring agent)
 - **Coordination:** Team Bus #216, GitHub Issues
 

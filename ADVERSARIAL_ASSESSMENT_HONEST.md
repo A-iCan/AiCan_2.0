@@ -519,7 +519,7 @@ NNP = (0.50 × 0.4) + (0.00 × 0.3) + (0.30 × 0.2) + (0.60 × 0.1)
 
 ---
 
-### ✅ SOP v25.1 Compliance
+### ✅ SOP v25.2 Compliance
 
 **Anti-Hallucination Protocol Applied:**
 
@@ -784,6 +784,6 @@ python3 -m pytest tests/ -v --cov=aican --cov-report=html
 - ✅ Statistical rigor maintained
 - ✅ Programmer-level critical review
 - ✅ Scientific method applied (H0M)
-- ✅ Framework compliance (KIO, SOP v25.1)
+- ✅ Framework compliance (KIO, SOP v25.2)
 
 **This is the HONEST truth about the agent ecosystem.**

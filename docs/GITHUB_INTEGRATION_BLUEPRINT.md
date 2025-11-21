@@ -3,7 +3,7 @@
 **Document Status:** Authoritative Integration Guide
 **Created:** 2025-11-15
 **Authority:** Approved architectural blueprint
-**Compliance:** SOP v25.1, F²S² principles, CONTEXT framework
+**Compliance:** SOP v25.2, F²S² principles, CONTEXT framework
 
 ---
 
@@ -643,7 +643,7 @@ Summary: 4/5 passed (80.0%)
 ### Internal Documents
 
 - `CLAUDE.md` - Anti-hallucination protocols, historical lessons
-- `.claude/CLAUDE.md` - SOP v25.1, CONTEXT framework, F²S² principles
+- `.claude/CLAUDE.md` - SOP v25.2, CONTEXT framework, F²S² principles
 - `.claude/commands/bus.md` - Agent coordination bus (Issue #216)
 - `aican/agents/README_AGENTIC_SYSTEM.md` - Agent architecture
 
@@ -668,7 +668,7 @@ Summary: 4/5 passed (80.0%)
 | Date | Decision | Rationale | Authority |
 |------|----------|-----------|-----------|
 | 2025-11-15 | This repo (`AiCan_2.0`) is canonical runtime | Contains comprehensive agent infra + MLOps | Architectural analysis |
-| 2025-11-15 | Agents never push to `main` directly | Safety: prevent outages, enable review | SOP v25.1 guardrails |
+| 2025-11-15 | Agents never push to `main` directly | Safety: prevent outages, enable review | SOP v25.2 guardrails |
 | 2025-11-15 | GitHub for config/tests, not raw metrics | GitHub not optimized for high-volume data | F²S² scalability |
 | 2025-11-15 | K/I/O framework for multi-repo consolidation | Systematic reduction of 16.4% redundancy | H62 protocol |
 
@@ -684,7 +684,7 @@ Summary: 4/5 passed (80.0%)
 **For Changes to This Blueprint:**
 - Minor clarifications → PR with label `docs-update`
 - Architectural changes → RFC issue, requires approval from platform team
-- Emergency changes → Incident response protocol (SOP v25.1 § 3.2)
+- Emergency changes → Incident response protocol (SOP v25.2 § 3.2)
 
 ---
 

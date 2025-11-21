@@ -271,7 +271,7 @@ LIMIT 100
 - [Cloud Run Pub/Sub Tutorial](https://cloud.google.com/run/docs/tutorials/pubsub)
 - [Cloud Armor Rate Limiting](https://cloud.google.com/armor/docs/rate-limiting-overview)
 - [AWS Bedrock Cost Management](https://aws.amazon.com/blogs/machine-learning/build-a-proactive-ai-cost-management-system-for-amazon-bedrock-part-1/)
-- [SOP v25.1 F²S² Principles](../../CLAUDE.md)
+- [SOP v25.2 F²S² Principles](../../CLAUDE.md)
 
 ---
 

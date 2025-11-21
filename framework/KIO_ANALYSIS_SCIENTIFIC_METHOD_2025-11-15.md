@@ -4,7 +4,7 @@
 **Date:** 2025-11-15
 **Analyst:** CC (Claude Code) - Tier 2 Agent
 **Mode:** ADVERSARIAL + STATISTICAL RIGOR
-**Authority:** SOP v25.1, Industry Best Practices (Google SRE 2025, Meta, AWS, Salesforce)
+**Authority:** SOP v25.2, Industry Best Practices (Google SRE 2025, Meta, AWS, Salesforce)
 
 ---
 
@@ -502,7 +502,7 @@ framework/
 **Analyst:** CC (Claude Code)
 **Date:** 2025-11-15
 **Mode:** ADVERSARIAL + STATISTICAL RIGOR
-**Authority:** SOP v25.1
+**Authority:** SOP v25.2
 
 ---
 
