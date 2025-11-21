@@ -421,7 +421,7 @@ class ProductAgentH59(BaseAgent):
                 risk_mitigations=parsed_offer.get("risk_mitigations", []),
                 limited_time_offer=parsed_offer.get("limited_time_offer"),
                 next_steps=parsed_offer.get("next_steps", []),
-                confidence_score=parsed_offer.get("confidence_score", 0.85),
+                confidence_score=self._calculate_offer_confidence(parsed_offer),
                 full_proposal_markdown=offer_markdown,
                 metrics=metrics,
             )
@@ -465,7 +465,7 @@ class ProductAgentH59(BaseAgent):
                 "Review full documentation",
                 "Speak with Customer Success team",
             ],
-            "confidence_score": 0.85,
+            "confidence_score": 0.75,  # Conservative default - will be recalculated
         }
 
     def _default_product_catalog(self) -> Dict[str, Any]:
