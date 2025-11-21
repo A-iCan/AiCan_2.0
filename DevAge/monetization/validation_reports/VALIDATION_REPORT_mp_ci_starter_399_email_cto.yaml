@@ -1,0 +1,35 @@
+# DevAge/monetization/validation_reports/VALIDATION_REPORT_mp_ci_starter_399_email_cto.yaml
+experiment_id: mp_ci_starter_399_email_cto
+date_range:
+  start: 2025-11-21
+  end: 2025-11-21
+batch_size: 42
+counts:
+  sent: 42
+  delivered: 42
+  bounced: 0
+  replies: 0
+  booked_calls: 0
+  completed_calls: 0
+  audits_sold: 0
+revenue:
+  currency: USD
+  gross_revenue: 0
+  discounts_applied: 0
+  net_revenue: 0
+time_spent:
+  outbound_hours: 4.0
+  prep_hours: 0.5
+  delivery_hours: 0.0
+  total_hours: 4.5
+notes:
+  audience: >-
+    Seed-to-Series B B2B SaaS teams with 10-50 engineers; contacts drawn from curated
+    CTO/VP Eng list. Batch 3 (22 sends) per GG Directive - directing to Streamlit contact form (PR #2411).
+  offer: >-
+    MergeProof CI audit sprint (pilot, human-delivered, baseline + sprint + report).
+    Email template updated with Streamlit form link for lead capture.
+  qualitative_feedback: []
+status:
+  phase: running
+  next_action: continue_collecting_data

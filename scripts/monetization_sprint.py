@@ -23,10 +23,18 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional
 import yaml  # type: ignore[import]
 
+from scripts.monetization_paths import (
+    generated_dir,
+    legacy_results_log_path,
+    resolve_config_path,
+    resolve_results_log_path,
+)
+
 # Configuration paths
-CONFIG_PATH = Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml")
-GENERATED_DIR = Path("DevAge/monetization/_generated")
-RESULTS_LOG = Path("DevAge/monetization/_generated/experiment_results.jsonl")
+CONFIG_PATH = resolve_config_path()
+GENERATED_DIR = generated_dir()
+RESULTS_LOG = resolve_results_log_path()
+LEGACY_RESULTS_LOG = legacy_results_log_path()
 
 
 @dataclass

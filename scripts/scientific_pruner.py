@@ -22,7 +22,10 @@ import json
 import os
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
+import csv
+import glob
 
 import requests
 
@@ -30,6 +33,44 @@ from scripts.kio_scoring import KIODecision, classify_from_raw
 
 
 GITHUB_API = "https://api.github.com"
+MONETIZATION_LOGS_DIR = Path("DevAge/monetization/_generated")
+MONETIZATION_LOG_PATTERN = "monetization_log_*.csv"
+
+
+def _load_monetization_health() -> Dict[str, float]:
+    """Aggregate monetization logs to determine EV/hour health."""
+    logs_dir = MONETIZATION_LOGS_DIR.expanduser()
+    pattern = str(logs_dir / MONETIZATION_LOG_PATTERN)
+    paths = sorted(glob.glob(pattern))
+
+    total_hours = 0.0
+    total_revenue = 0.0
+    entries = 0
+
+    for path_str in paths:
+        try:
+            with open(path_str, "r", encoding="utf-8", newline="") as handle:
+                reader = csv.DictReader(handle)
+                for row in reader:
+                    if not row:
+                        continue
+                    entries += 1
+                    hours = float(row.get("time_spent_hours") or 0.0)
+                    revenue = float(row.get("revenue_realized") or 0.0)
+                    total_hours += max(0.0, hours)
+                    total_revenue += revenue
+        except FileNotFoundError:
+            continue
+        except (ValueError, csv.Error):
+            continue
+
+    ev_per_hour = total_revenue / total_hours if total_hours > 0 else 0.0
+    return {
+        "monetization_entries": float(entries),
+        "monetization_hours": total_hours,
+        "monetization_revenue": total_revenue,
+        "monetization_ev_per_hour": ev_per_hour,
+    }
 
 
 class GitHubClient:
@@ -946,6 +987,11 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
         "nnp_threshold": threshold,
     }
 
+    monetization_health = _load_monetization_health()
+    metadata.update(monetization_health)
+    monetization_gate = monetization_health["monetization_ev_per_hour"] > 0
+    metadata["monetization_gate"] = monetization_gate
+
     if verbose:
         log(f"  Checks: {len(passing)} passing, {len(failing)} failing, {len(pending)} pending", "INFO")
 
@@ -984,6 +1030,11 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
             report += "3. Push new commit to re-trigger CI\n"
             report += "4. Hypothesis will be re-evaluated automatically\n"
 
+        if not monetization_gate:
+            report += "\n**Monetization Warning:** CI loss already detected and monetization EV/hr ≤ 0. "
+            report += "Address monetization experiment execution before re-running Scientific Gate.\n"
+            metadata["monetization_gate"] = False
+
         return decision, report, metadata
 
     # All checks passed - ready to merge
@@ -998,6 +1049,17 @@ def assess_hypothesis(pr_number: int, pr_data: Dict, verbose: bool = False) -> T
     metadata["nnp_score"] = 1.0
     report += f"\n**Net New Positive (NNP):** 1.00 (Perfect Score)\n"
     report += "**Decision:** KEEP (Auto-merging)\n"
+
+    if not monetization_gate:
+        report = "### 🟡 Scientific Method Result: MONETIZATION BLOCK\n\n"
+        report += "CI guardrails passed, but monetization EV/hour is non-positive.\n\n"
+        report += "**Required Actions:**\n"
+        report += "1. Execute at least one monetization experiment with positive EV/hr\n"
+        report += "2. Log outcomes to monetization_log_*.csv\n"
+        report += "3. Re-run Scientific Gate once monetization EV/hr > 0\n"
+        report += f"\n**Monetization EV/hr:** {monetization_health['monetization_ev_per_hour']:.2f}\n"
+        metadata["nnp_score"] = 1.0
+        return "INTEGRATE", report, metadata
 
     return "KEEP", report, metadata
 

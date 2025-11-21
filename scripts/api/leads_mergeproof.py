@@ -13,7 +13,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
 
-from aican.monetization.monetization_events import emit_lead_created
+from aican.monetization.bus_event_publisher import BusEventsPublisher
+from aican.monetization.monetization_events import (
+    configure_default_publisher,
+    emit_lead_created,
+)
+
+configure_default_publisher(
+    BusEventsPublisher(actor_agent="MergeProofAPI", actor_role="lead_capture_api")
+)
 
 app = FastAPI()
 
