@@ -1,188 +1,224 @@
-metadata:
-  version: 1.0.0
-  last_updated: '2025-11-18'
-  framework: Multi-Armed Bandit (Thompson Sampling)
-  optimization_metric: EV_per_hour
-  p0_threshold_ev_per_hour: 150.0
-mergeproof:
-  avg_deal_revenue: 1200
-  experiments:
-  - id: HN_SHOW_MERGEPROOF
-    channel: "Hacker News \u2013 Show HN"
-    description: "Post Show HN: MergeProof \u2013 make your Storybook/PR merges safe\
-      \ in 3 days. Link to landing page and sample audit."
+schema_version: "1.0.0"
+experiment_id: "MERGEPROOF-001"
+name: "MergeProof Multi-Channel Monetization Sprint"
+description: "Multi-armed bandit experiment testing 9 different customer acquisition channels to maximize EV per hour. Combines warm outreach, content marketing, and strategic partnerships."
+
+hypothesis:
+  statement: "If we systematically test multiple acquisition channels with Thompson Sampling, we will identify highest-EV channels and concentrate resources on top performers."
+  expected_outcome: "Identify top 3 channels with cumulative EV >= 150/hour within 4 weeks, enabling profitable scaling."
+  baseline:
+    metric_name: "EV_per_hour"
+    baseline_value: 0
+    unit: "dollars/hour"
+
+gates:
+  evidence_gate:
+    enabled: true
+    required_level: 3
+    checks:
+      - "Code exists for all experiment runners"
+      - "All acquisition channels tested in staging"
+      - "Deployed to production with proper tracking"
+  science_gate:
+    enabled: true
+    p_value_threshold: 0.05
+    min_sample_size: 30
+    improvement_threshold: 5.0
+  audit_gate:
+    enabled: true
+    checks:
+      - name: "No hardcoded values"
+        rule: "All metrics loaded from config, not embedded in code"
+        required: true
+      - name: "No mock data in production"
+        rule: "All experiments use real customer data"
+        required: true
+      - name: "No secrets in code"
+        rule: "All API keys loaded from GCP Secret Manager"
+        required: true
+      - name: "Has docstrings"
+        rule: "All functions documented with purpose and usage"
+        required: true
+      - name: "Follows SOP v25.2"
+        rule: "Complies with governance protocol"
+        required: true
+
+metrics:
+  - name: "leads_acquired"
+    type: "numeric"
+    unit: "count"
+    baseline: 0
+    target: 100
+  - name: "cost_per_lead"
+    type: "currency_usd"
+    unit: "dollars"
+    baseline: 50
+    target: 30
+  - name: "conversion_to_demo"
+    type: "percentage"
+    unit: "percent"
+    baseline: 20
+    target: 35
+  - name: "conversion_to_deal"
+    type: "percentage"
+    unit: "percent"
+    baseline: 10
+    target: 20
+  - name: "ev_per_hour"
+    type: "currency_usd"
+    unit: "dollars/hour"
+    baseline: 0
+    target: 150
+
+timeline:
+  start_date: "2025-11-21T00:00:00Z"
+  planned_end_date: "2025-12-19T00:00:00Z"
+  phase: "execution"
+
+ownership:
+  primary_owner: "CU1"
+  team: "Monetization Sprint"
+  stakeholders:
+    - "GG"
+    - "CU2"
+    - "CU4"
+
+experiments:
+  - id: "HN_SHOW_MERGEPROOF"
+    channel: "Hacker News Show HN"
+    description: "Post on Hacker News showcasing MergeProof with live link to landing page and sample audit report."
     time_cost_hours: 2.0
     expected_leads: 6
     prob_lead_to_call: 0.35
     prob_call_to_deal: 0.45
     avg_deal_revenue: 1200
-    cost_allocation_tag: HN_OUTREACH
-    test_status: READY
-  - id: LINKEDIN_DMS_WARM
-    channel: "LinkedIn DMs \u2013 warm contacts"
-    description: Direct messages to existing contacts/prospects running Storybooks,
-      offering a discounted first audit.
+    cost_allocation_tag: "HN_OUTREACH"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "LINKEDIN_DMS_WARM"
+    channel: "LinkedIn DMs (Warm Contacts)"
+    description: "Targeted direct messages to 1st/2nd degree connections in CTO/VP Eng roles with personalized MergeProof offer."
     time_cost_hours: 1.5
     expected_leads: 3
     prob_lead_to_call: 0.6
     prob_call_to_deal: 0.6
     avg_deal_revenue: 1000
-    cost_allocation_tag: LINKEDIN_WARM
-    test_status: READY
-  - id: WARM_EMAIL_PROOF
-    channel: "Email \u2013 warm leads with proof"
-    description: "Targeted emails to companies whose public Storybook has visible\
-      \ issues (with 1\u20132 concrete issues as proof)."
+    cost_allocation_tag: "LINKEDIN_WARM"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "WARM_EMAIL_PROOF"
+    channel: "Email (Warm Leads with Proof)"
+    description: "Targeted emails to companies with publicly accessible Storybooks showing real issues, with 1-2 concrete examples as proof."
     time_cost_hours: 2.0
     expected_leads: 4
     prob_lead_to_call: 0.5
     prob_call_to_deal: 0.5
     avg_deal_revenue: 1000
-    cost_allocation_tag: EMAIL_WARM_PROOF
-    test_status: READY
-  - id: REDDIT_WEBDEV_MERGEPROOF
-    channel: "Reddit \u2013 r/webdev"
-    description: Long-form post about real Storybook issues seen, with a CTA for 3-day
-      MergeProof slot.
+    cost_allocation_tag: "EMAIL_WARM_PROOF"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "REDDIT_WEBDEV_MERGEPROOF"
+    channel: "Reddit (r/webdev)"
+    description: "Long-form post on r/webdev about real Storybook issues with call-to-action for MergeProof 3-day trial."
     time_cost_hours: 1.5
     expected_leads: 3
     prob_lead_to_call: 0.3
     prob_call_to_deal: 0.4
     avg_deal_revenue: 1200
-    cost_allocation_tag: REDDIT_WEBDEV
-    test_status: READY
-  - id: TWITTER_X_TECH_THREAD
-    channel: "Twitter/X \u2013 tech thread"
-    description: Thread about common Storybook gotchas with MergeProof CTA.
+    cost_allocation_tag: "REDDIT_WEBDEV"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "TWITTER_X_TECH_THREAD"
+    channel: "Twitter/X (Tech Thread)"
+    description: "Detailed thread about common Storybook gotchas and how MergeProof solves them."
     time_cost_hours: 1.0
     expected_leads: 2
     prob_lead_to_call: 0.25
     prob_call_to_deal: 0.3
     avg_deal_revenue: 1200
-    cost_allocation_tag: TWITTER_TECH
-    test_status: READY
-  - id: COLD_EMAIL_GENERIC
-    channel: "Email \u2013 cold outreach"
-    description: Generic cold email to SaaS companies (low conversion expected).
+    cost_allocation_tag: "TWITTER_TECH"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "COLD_EMAIL_GENERIC"
+    channel: "Email (Cold Outreach)"
+    description: "Generic cold email campaign to SaaS companies in target verticals with standard pitch."
     time_cost_hours: 2.5
     expected_leads: 5
     prob_lead_to_call: 0.15
     prob_call_to_deal: 0.2
     avg_deal_revenue: 1200
-    cost_allocation_tag: EMAIL_COLD
-    test_status: PENDING
+    cost_allocation_tag: "EMAIL_COLD"
+    test_status: "PENDING"
+    alpha: 1
+    beta: 1
+
+  - id: "REFERRAL_PROGRAM"
+    channel: "Customer Referral Network"
+    description: "Structured referral program asking existing customers to introduce us to their network."
+    time_cost_hours: 4.0
+    expected_leads: 2
+    prob_lead_to_call: 0.8
+    prob_call_to_deal: 0.5
+    avg_deal_revenue: 2000
+    cost_allocation_tag: "OUTREACH_ORGANIC"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "WEBINAR_LAUNCH"
+    channel: "Live Webinar"
+    description: "Free webinar for founders on performance optimization and safe Storybook practices."
+    time_cost_hours: 6.0
+    expected_leads: 20
+    prob_lead_to_call: 0.25
+    prob_call_to_deal: 0.2
+    avg_deal_revenue: 2000
+    cost_allocation_tag: "MARKETING_PAID"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
+  - id: "PARTNERSHIPS"
+    channel: "Strategic Partners"
+    description: "Partner with web performance agencies and consultants for joint offerings and referrals."
+    time_cost_hours: 5.0
+    expected_leads: 8
+    prob_lead_to_call: 0.7
+    prob_call_to_deal: 0.4
+    avg_deal_revenue: 2500
+    cost_allocation_tag: "PARTNERSHIPS"
+    test_status: "READY"
+    alpha: 1
+    beta: 1
+
 thompson_sampling:
   enabled: true
   prior_alpha: 1
   prior_beta: 1
   exploration_rate: 0.1
   min_samples_before_pruning: 5
+
 ab_testing:
   enabled: true
   min_sample_size: 30
   confidence_level: 0.95
   parallel_variants: 3
+
 cost_tracking:
   track_per_experiment: true
   alert_threshold_hours: 5.0
   max_cost_per_experiment_hours: 10.0
+
 kio_thresholds:
   keep_nnp: 0.7
   integrate_nnp: 0.4
-experiments:
-- id: LINKEDIN_DMS_WARM
-  channel: LinkedIn DMs (Warm Intros)
-  description: Targeted warm outreach to 1st/2nd degree connections
-  time_cost_hours: 2
-  expected_leads: 3
-  prob_lead_to_call: 0.5
-  prob_call_to_deal: 0.3
-  avg_deal_revenue: 1500
-  cost_allocation_tag: OUTREACH_PAID
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: COLD_EMAIL_BATCH
-  channel: Cold Email (Batch 50)
-  description: Targeted cold email outreach with personalization
-  time_cost_hours: 3
-  expected_leads: 5
-  prob_lead_to_call: 0.4
-  prob_call_to_deal: 0.25
-  avg_deal_revenue: 1500
-  cost_allocation_tag: OUTREACH_PAID
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: REFERRAL_PROGRAM
-  channel: Customer Referral Network
-  description: Ask existing customers for warm referrals
-  time_cost_hours: 4
-  expected_leads: 2
-  prob_lead_to_call: 0.8
-  prob_call_to_deal: 0.5
-  avg_deal_revenue: 2000
-  cost_allocation_tag: OUTREACH_ORGANIC
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: HN_SHOW_MERGEPROOF
-  channel: Hacker News Show HN
-  description: Launch Show HN post showcasing MergeProof
-  time_cost_hours: 8
-  expected_leads: 30
-  prob_lead_to_call: 0.15
-  prob_call_to_deal: 0.2
-  avg_deal_revenue: 1500
-  cost_allocation_tag: MARKETING_PAID
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: TWITTER_THREAD
-  channel: Twitter Thread + Replies
-  description: Engage Twitter audience with detailed thread
-  time_cost_hours: 2
-  expected_leads: 5
-  prob_lead_to_call: 0.2
-  prob_call_to_deal: 0.15
-  avg_deal_revenue: 1500
-  cost_allocation_tag: MARKETING_ORGANIC
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: WEBINAR_LAUNCH
-  channel: Live Webinar for Founders
-  description: Free webinar teaching performance optimization
-  time_cost_hours: 6
-  expected_leads: 20
-  prob_lead_to_call: 0.25
-  prob_call_to_deal: 0.2
-  avg_deal_revenue: 2000
-  cost_allocation_tag: MARKETING_PAID
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: PARTNERSHIPS
-  channel: Strategic Partner Network
-  description: Partner with agencies for referral partnerships
-  time_cost_hours: 5
-  expected_leads: 8
-  prob_lead_to_call: 0.7
-  prob_call_to_deal: 0.4
-  avg_deal_revenue: 2500
-  cost_allocation_tag: PARTNERSHIPS
-  test_status: READY
-  alpha: 1
-  beta: 1
-- id: CONTENT_MARKETING
-  channel: Technical Blog + SEO
-  description: Long-form content targeting performance keywords
-  time_cost_hours: 10
-  expected_leads: 15
-  prob_lead_to_call: 0.1
-  prob_call_to_deal: 0.3
-  avg_deal_revenue: 1500
-  cost_allocation_tag: MARKETING_ORGANIC
-  test_status: READY
-  alpha: 1
-  beta: 1

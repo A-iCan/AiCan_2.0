@@ -1,0 +1,235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MergeProof Experiment Manifest Schema",
+  "description": "Validates experiment manifest structure for MergeProof CI Triple-Gate system",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "name",
+    "description",
+    "hypothesis",
+    "gates"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version (semver)",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "example": "1.0.0"
+    },
+    "experiment_id": {
+      "type": "string",
+      "description": "Unique experiment identifier",
+      "pattern": "^[A-Z0-9_-]+$",
+      "example": "MERGEPROOF-001"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable experiment name",
+      "minLength": 5,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed experiment description",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "hypothesis": {
+      "type": "object",
+      "description": "H0M framework - Hypothesis component",
+      "required": ["statement", "expected_outcome", "baseline"],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "description": "Hypothesis statement (If X, then Y)"
+        },
+        "expected_outcome": {
+          "type": "string",
+          "description": "Expected measurable outcome"
+        },
+        "baseline": {
+          "type": "object",
+          "description": "Baseline metrics for comparison",
+          "properties": {
+            "metric_name": { "type": "string" },
+            "baseline_value": { "type": "number" },
+            "unit": { "type": "string" }
+          }
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "description": "Three-gate system: EV (Evidence), Science (Statistical), Audit (Compliance)",
+      "required": ["evidence_gate", "science_gate", "audit_gate"],
+      "properties": {
+        "evidence_gate": {
+          "type": "object",
+          "description": "EV Gate: Verify evidence exists (Level 0-5)",
+          "required": ["enabled", "required_level"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "required_level": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "description": "0=Idea, 1=Code, 2=Tests, 3=Deployed, 4=Staging, 5=Production"
+            },
+            "checks": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Evidence checks to perform"
+            }
+          }
+        },
+        "science_gate": {
+          "type": "object",
+          "description": "Science Gate: Statistical validation (p < 0.05, n >= 30)",
+          "required": ["enabled", "p_value_threshold", "min_sample_size"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "p_value_threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "P-value significance threshold (default: 0.05)"
+            },
+            "min_sample_size": {
+              "type": "integer",
+              "minimum": 10,
+              "description": "Minimum samples required (default: 30)"
+            },
+            "improvement_threshold": {
+              "type": "number",
+              "description": "Minimum improvement percentage (default: 5%)"
+            }
+          }
+        },
+        "audit_gate": {
+          "type": "object",
+          "description": "Audit Gate: Compliance and guardrails",
+          "required": ["enabled", "checks"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "rule": { "type": "string" },
+                  "required": { "type": "boolean" }
+                }
+              },
+              "description": "Compliance checks (no secrets, no hallucinations, etc.)"
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "description": "Metrics to collect and measure",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "unit"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["numeric", "percentage", "boolean", "duration_ms", "currency_usd"]
+          },
+          "unit": { "type": "string" },
+          "baseline": { "type": "number" },
+          "target": { "type": "number" }
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "description": "Experiment timeline",
+      "properties": {
+        "start_date": { "type": "string", "format": "date-time" },
+        "planned_end_date": { "type": "string", "format": "date-time" },
+        "phase": {
+          "type": "string",
+          "enum": ["hypothesis", "experiment", "execution", "validation", "synthesis", "promotion", "review"]
+        }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "description": "Experiment ownership",
+      "properties": {
+        "primary_owner": { "type": "string" },
+        "team": { "type": "string" },
+        "stakeholders": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "experiments": {
+      "type": "array",
+      "description": "List of experiments to run",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "channel": { "type": "string" },
+          "description": { "type": "string" },
+          "time_cost_hours": { "type": "number" },
+          "expected_leads": { "type": "integer" },
+          "prob_lead_to_call": { "type": "number" },
+          "prob_call_to_deal": { "type": "number" },
+          "avg_deal_revenue": { "type": "number" },
+          "cost_allocation_tag": { "type": "string" },
+          "test_status": { "type": "string" },
+          "alpha": { "type": "integer" },
+          "beta": { "type": "integer" }
+        }
+      }
+    },
+    "thompson_sampling": {
+      "type": "object",
+      "description": "Thompson Sampling configuration for multi-armed bandit",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "prior_alpha": { "type": "integer" },
+        "prior_beta": { "type": "integer" },
+        "exploration_rate": { "type": "number" },
+        "min_samples_before_pruning": { "type": "integer" }
+      }
+    },
+    "ab_testing": {
+      "type": "object",
+      "description": "A/B testing configuration",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "min_sample_size": { "type": "integer" },
+        "confidence_level": { "type": "number" },
+        "parallel_variants": { "type": "integer" }
+      }
+    },
+    "cost_tracking": {
+      "type": "object",
+      "description": "Cost tracking and alerting",
+      "properties": {
+        "track_per_experiment": { "type": "boolean" },
+        "alert_threshold_hours": { "type": "number" },
+        "max_cost_per_experiment_hours": { "type": "number" }
+      }
+    },
+    "kio_thresholds": {
+      "type": "object",
+      "description": "KIO decision thresholds (Keep/Integrate/Omit)",
+      "properties": {
+        "keep_nnp": { "type": "number" },
+        "integrate_nnp": { "type": "number" }
+      }
+    }
+  },
+  "additionalProperties": false
+}
