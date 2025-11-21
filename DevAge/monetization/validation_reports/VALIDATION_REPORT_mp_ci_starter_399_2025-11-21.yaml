@@ -11,6 +11,11 @@ batch_size: 20
 channels:
   email: 20
 
+# Logging Note
+# The batch was logged as a single entry (2025-11-21T08:31:33) representing 20 contacts.
+# For statistical purposes: n=20 (20 unique contacts reached).
+# For n≥30: Need 10+ more contacts to reach statistical validity threshold.
+
 # Outcomes (update as responses come in)
 outcomes:
   sent: 20
@@ -72,11 +77,13 @@ next_actions:
 
 # Statistical Validity
 statistical_assessment:
-  n: 20
+  n: 20  # 20 unique contacts reached (batch entry represents 20 contacts)
   n_ge_30: false
+  n_needed: 10  # Need 10+ more contacts to reach n≥30
   power_analysis: "Pending - need conversion data"
   confidence_level: "Cannot compute until n≥30 with outcomes"
   current_status: "n=20 < n≥30 threshold - continue execution"
+  logging_format: "Batch summary (1 log entry = 20 contacts)"
 
 # Experiment Status
 experiment_status: running
