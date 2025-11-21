@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-11-21T07:11:20.748462Z",
+  "test_metrics": {
+    "total_tests": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "quality_metrics": {
+    "import_errors": 8,
+    "error_free": false
+  },
+  "case_study": {
+    "description": "AiCan_2.0 repository - baseline metrics",
+    "context": "Used for MergeProof case study validation"
+  }
+}
