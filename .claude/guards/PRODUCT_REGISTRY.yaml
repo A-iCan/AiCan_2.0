@@ -1,0 +1,126 @@
+# Product Purpose Registry
+# =========================
+#
+# CRITICAL: This file is the SINGLE SOURCE OF TRUTH for what each product IS and IS NOT.
+#
+# LESSON LEARNED: MergeProof Strategic Drift (2025-11-20)
+# --------------------------------------------------------
+# MergeProof was marketed as "CI bot for accessibility audits" but implementation
+# became "monetization pricing experiment tracker" without ANYONE catching the drift.
+#
+# ROOT CAUSE: No explicit product purpose definition or validation gates.
+#
+# HOW TO USE THIS REGISTRY:
+# --------------------------
+# 1. BEFORE building infrastructure for product X: Define purpose here FIRST
+# 2. DURING implementation: Verify code matches stated purpose
+# 3. AFTER changes: Update this file if product evolves (with rationale)
+#
+# VALIDATION: Pre-commit hook (.claude/guards/product_purpose_validator.py) enforces alignment
+
+products:
+  mergeproof:
+    status: "DRIFTED - CORRECTIVE ACTION REQUIRED"
+    purpose_original: |
+      Design system accessibility audit service that delivers:
+      - WCAG 2.1 AA compliance scanning (Lighthouse, axe-core)
+      - Privacy/GDPR violation detection
+      - Performance optimization (Core Web Vitals)
+      - Ready-to-merge PRs with fixes
+      - Fixed-price audits ($1,500-$2,500)
+
+    implementation_current: |
+      Monetization pricing experiment tracker with:
+      - Pricing variant testing infrastructure
+      - Revenue event logging
+      - Experiment result aggregation
+      - NO actual CI bot implementation
+      - NO accessibility scanning capability
+
+    drift_severity: "CRITICAL"
+    drift_detected: "2025-11-20"
+    drift_analysis: |
+      WHAT HAPPENED:
+      - Marketing specs written (Oct 2024): CI bot for accessibility
+      - Implementation (Nov 2024): ONLY monetization infrastructure
+      - Drift unnoticed for ~1 month (infrastructure looked productive)
+
+      ROOT CAUSES:
+      1. Built measurement before product (cart before horse)
+      2. No product ownership/validation
+      3. Spec-to-code gap never closed
+      4. Infrastructure productivity masked product gap
+
+    corrective_action: |
+      DECISION REQUIRED (KIO Framework):
+
+      OPTION 1: OMIT (NNP < 0.40) - Abandon MergeProof CI bot
+      - Rationale: No implementation, only infrastructure
+      - Action: Archive specs, keep experiment tracker for other products
+
+      OPTION 2: INTEGRATE (NNP 0.40-0.69) - Pivot to different product
+      - Rationale: Monetization infrastructure has value
+      - Action: Redefine purpose to match implementation
+
+      OPTION 3: KEEP (NNP >= 0.70) - Build missing CI bot
+      - Rationale: Original vision still valuable
+      - Action: Implement Lighthouse/axe-core scanning, PRs as deliverable
+
+      AWAITING USER DECISION
+
+    implementation_type: "experiment_tracker"  # NOT ci_bot (drift indicator)
+
+    last_validated: "2025-11-20"
+    last_validator: "CC1 (Claude Code Tier 1)"
+
+  offerslotengine:
+    status: "ALIGNED"
+    purpose: |
+      Monetization offer targeting system that:
+      - Evaluates user eligibility for offers based on rules
+      - Selects variants (A/B testing)
+      - Tracks impressions/clicks/dismissals
+      - Enforces targeting constraints (max displays, cooldown)
+
+    implementation_current: |
+      Working system with:
+      - OfferSlotEngine class (aican/monetization/offer_slots.py)
+      - Configuration-driven rules (PRICING_TIERS.yaml, OFFERS.md)
+      - Analytics tracking
+      - Test coverage (30/30 tests passing, 79% coverage)
+      - 1 autonomous process running (verified)
+
+    alignment: "STRONG"
+    implementation_type: "targeting_engine"
+    last_validated: "2025-11-20"
+    last_validator: "CC1"
+
+  aican_platform:
+    status: "ALIGNED"
+    purpose: |
+      Multi-agent orchestration platform for:
+      - Agent coordination (Team Bus protocol)
+      - Workflow execution (H0M lifecycle)
+      - Cost tracking and margin enforcement
+      - API endpoints for business agents
+
+    implementation_current: |
+      Production system with:
+      - 95+ agent implementations
+      - FastAPI endpoints (aican/api.py)
+      - Event-driven orchestration
+      - Monitoring/observability (OpenTelemetry)
+
+    alignment: "STRONG"
+    implementation_type: "platform"
+    last_validated: "2025-11-20"
+    last_validator: "CC1"
+
+# GUARD ENFORCEMENT:
+# ------------------
+# Pre-commit hook validates:
+# 1. New infrastructure matches stated purpose
+# 2. Purpose evolution is documented (not silent drift)
+# 3. Implementation type aligns with product spec
+#
+# OVERRIDE: git commit --no-verify (use ONLY when you understand the risk)
