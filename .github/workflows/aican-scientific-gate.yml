@@ -234,6 +234,76 @@ jobs:
             echo "⚠️  mergeproof_readiness_check.py not found, skipping readiness check"
           fi
 
+      - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/audit_wrapper.py') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/validate_mergeproof_claims.py') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/append_science_notebook.py') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 11: MergeProof Harness Artifacts Check"
+          
+          MISSING=0
+          
+          # Check for critical MergeProof validation scripts
+          for script in \
+            scripts/audit_wrapper.py \
+            scripts/validate_mergeproof_claims.py \
+            scripts/append_science_notebook.py
+          do
+            if [ ! -f "$script" ]; then
+              echo "❌ Missing: $script"
+              echo "   Required for MergeProof validation pipeline"
+              MISSING=$((MISSING + 1))
+            else
+              echo "✅ Found: $script"
+            fi
+          done
+          
+          # Check for science notebook directory (from PROJECTS.yaml)
+          if [ -f "DevAge/monetization/PROJECTS.yaml" ]; then
+            NOTEBOOK_PATH=$(python3 << 'PY'
+import yaml
+with open("DevAge/monetization/PROJECTS.yaml") as f:
+    data = yaml.safe_load(f)
+    for project in data.get("projects", []):
+        if project.get("id") == "P001_MERGEPROOF":
+            print(project.get("science_notebook", ""))
+            break
+PY
+)
+            if [ -n "$NOTEBOOK_PATH" ]; then
+              NOTEBOOK_DIR=$(dirname "$NOTEBOOK_PATH")
+              if [ ! -d "$NOTEBOOK_DIR" ]; then
+                echo "⚠️  Science notebook directory not found: $NOTEBOOK_DIR"
+                echo "   Will be created on first run"
+              else
+                echo "✅ Science notebook directory exists: $NOTEBOOK_DIR"
+                
+                # Check if notebook file exists and is valid JSONL
+                if [ -f "$NOTEBOOK_PATH" ]; then
+                  # Sample first line to check JSONL format
+                  if head -n 1 "$NOTEBOOK_PATH" | python3 -m json.tool >/dev/null 2>&1; then
+                    echo "✅ Science notebook is valid JSONL: $NOTEBOOK_PATH"
+                  else
+                    echo "⚠️  Science notebook exists but may not be valid JSONL: $NOTEBOOK_PATH"
+                  fi
+                fi
+              fi
+            fi
+          fi
+          
+          if [ $MISSING -gt 0 ]; then
+            echo ""
+            echo "❌ Missing $MISSING critical MergeProof validation script(s)"
+            echo "   These are required for the validation pipeline."
+            echo "   See: scripts/README_SAFE_GIT_DIFF.md for implementation guidance"
+            exit 1
+          else
+            echo "✅ All MergeProof harness artifacts present"
+          fi
+
       - name: 🔍 Guardrail 10b - MergeProof Claims Audit
         if: |
           contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
