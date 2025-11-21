@@ -27,10 +27,12 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import List, Optional, Tuple
 
 
+# ROOT will be set based on --target-repo argument or default to local repo
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
 
@@ -170,9 +172,38 @@ def step_scientific_pruner(execute: bool, limit: int, verbose: bool = False) -> 
     print("✅ Scientific pruner completed successfully.")
 
 
+def clone_external_repo(repo_url: str, target_dir: Path) -> Path:
+    """Clone external repository to temporary directory."""
+    print(f"📥 Cloning external repository: {repo_url}")
+    try:
+        result = subprocess.run(
+            ["git", "clone", "--depth", "1", repo_url, str(target_dir)],
+            capture_output=True,
+            text=True,
+            timeout=300,  # 5 minute timeout
+        )
+        if result.returncode != 0:
+            print(f"❌ Failed to clone repository: {result.stderr}", file=sys.stderr)
+            sys.exit(1)
+        print(f"✅ Repository cloned to: {target_dir}")
+        return target_dir
+    except subprocess.TimeoutExpired:
+        print(f"❌ Clone operation timed out after 5 minutes", file=sys.stderr)
+        sys.exit(1)
+    except Exception as e:
+        print(f"❌ Error cloning repository: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Offline [A]iCan Scientific Gate – local CI+Pruner pipeline."
+    )
+    parser.add_argument(
+        "--target-repo",
+        type=str,
+        help="Path or URL to external repository to analyze (default: local repo). "
+             "If URL, will clone to temporary directory.",
     )
     parser.add_argument(
         "--execute",
@@ -200,16 +231,42 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    global ROOT, SCRIPTS_DIR
+    
     args = parse_args()
-    os.chdir(ROOT)
+    
+    # Handle external repository target
+    temp_dir = None
+    if args.target_repo:
+        if args.target_repo.startswith("http://") or args.target_repo.startswith("https://"):
+            # Clone external repo
+            temp_dir = Path(tempfile.mkdtemp(prefix="offline_gate_"))
+            ROOT = clone_external_repo(args.target_repo, temp_dir)
+        else:
+            # Use provided path
+            ROOT = Path(args.target_repo).resolve()
+            if not ROOT.exists():
+                print(f"❌ Target repository path does not exist: {ROOT}", file=sys.stderr)
+                sys.exit(1)
+        
+        SCRIPTS_DIR = ROOT / "scripts"
+        print(f"📁 Analyzing repository at: {ROOT}")
+    
+    try:
+        os.chdir(ROOT)
 
-    step_github_access_guard(verbose=args.verbose)
-    step_run_tests(skip_tests=args.skip_tests)
-    step_scientific_pruner(
-        execute=args.execute,
-        limit=args.limit,
-        verbose=args.verbose,
-    )
+        step_github_access_guard(verbose=args.verbose)
+        step_run_tests(skip_tests=args.skip_tests)
+        step_scientific_pruner(
+            execute=args.execute,
+            limit=args.limit,
+            verbose=args.verbose,
+        )
+    finally:
+        # Cleanup temporary directory if we cloned a repo
+        if temp_dir and temp_dir.exists():
+            print(f"🧹 Cleaning up temporary directory: {temp_dir}")
+            shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
