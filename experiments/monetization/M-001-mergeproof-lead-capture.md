@@ -2,7 +2,7 @@
 
 **Experiment ID:** M-001  
 **Date:** 2025-11-21  
-**Status:** ACTIVE
+**Status:** COMPLETE ✅
 
 ## Hypothesis
 
@@ -20,15 +20,28 @@
 
 - **pytest:** 1 passed ✅
 - **Test validates:** CAP envelope structure, event_type, payload
-- **Status:** Telemetry wiring functional
+- **Real telemetry:** 4 events in `bus/events.jsonl` ✅
+- **Status:** Telemetry wiring functional and validated
 
 ## Conclusion
 
-**KEEP:** Telemetry implementation meets spec. Test passes, leads API wired.
+**KEEP:** Telemetry implementation meets spec. Test passes, leads API wired, real events confirmed.
+
+**Verdict:** ✅ **TELEMETRY VALIDATION COMPLETE** - Infrastructure ready for production lead collection.
 
 ## Next Steps
 
-- Monitor production lead events
+**P0 - Execute Lead Collection Campaign:**
+1. Execute top monetization experiments from `EXPERIMENTS_MERGEPROOF.yaml`:
+   - WARM_EMAIL_PROOF (status: running, EV: $1,521/hr)
+   - REFERRAL_LIGHTHOUSE (EV: $1,440/hr)
+   - LINKEDIN_DMS_WARM (EV: $832/hr)
+2. Collect n>=30 leads through `/api/leads/mergeproof`
+3. Validate telemetry in production logs (verify all leads emit LEAD_CREATED events)
+4. Update experiment results with real metrics
+5. Make "double_down | refine | kill" decision based on data
+
+**P1 - Monitor Production Telemetry:**
 - Validate bus events in production logs
 - Expand test coverage for edge cases
 
