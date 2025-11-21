@@ -84,7 +84,10 @@ def update_experiment_probabilities():
     updates = []
     
     # Process each experiment
-    experiments = config.get('mergeproof', {}).get('experiments', [])
+    # Handle both schema formats: mergeproof.experiments (nested) or experiments (flat)
+    experiments = config.get('mergeproof', {}).get('experiments')
+    if not experiments:
+        experiments = config.get('experiments', [])
     for exp in experiments:
         exp_id = exp.get('id', '')
         if exp_id not in logs:

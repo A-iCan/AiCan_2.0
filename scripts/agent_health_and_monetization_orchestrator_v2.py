@@ -155,9 +155,11 @@ def run_mergeproof_experiment() -> int:
         with open(config_path, "r") as f:
             config = yaml.safe_load(f)
 
-        # Config has nested structure: mergeproof -> experiments
+        # Handle both schema formats: mergeproof.experiments (nested) or experiments (flat)
         mergeproof_config = config.get("mergeproof", {})
-        experiments = mergeproof_config.get("experiments", [])
+        experiments = mergeproof_config.get("experiments")
+        if not experiments:
+            experiments = config.get("experiments", [])
 
         # Get P0 threshold from metadata
         p0_threshold = config.get("metadata", {}).get("p0_threshold_ev_per_hour", 150.0)

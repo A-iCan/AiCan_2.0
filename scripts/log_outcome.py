@@ -34,7 +34,10 @@ def load_experiment_metadata(experiment_id: str) -> Dict[str, Any]:
     except yaml.YAMLError:
         return {}
 
-    experiments = data.get("mergeproof", {}).get("experiments", [])
+    # Handle both schema formats: mergeproof.experiments (nested) or experiments (flat)
+    experiments = data.get("mergeproof", {}).get("experiments")
+    if not experiments:
+        experiments = data.get("experiments", [])
     for exp in experiments:
         if str(exp.get("id")) == experiment_id:
             return exp

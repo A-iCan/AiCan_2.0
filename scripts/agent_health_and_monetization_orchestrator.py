@@ -205,7 +205,10 @@ def run_mergeproof_experiment() -> int:
         with open(config_path) as f:
             config = yaml.safe_load(f)
         
-        experiments = config.get("mergeproof", {}).get("experiments", [])
+        # Handle both schema formats: mergeproof.experiments (nested) or experiments (flat)
+        experiments = config.get("mergeproof", {}).get("experiments")
+        if not experiments:
+            experiments = config.get("experiments", [])
         if not experiments:
             logger.warning("⚠️  No experiments found in config")
             return 0
@@ -625,7 +628,10 @@ def run_mergeproof_experiment() -> int:
         with open(config_path) as f:
             config = yaml.safe_load(f)
         
-        experiments = config.get("mergeproof", {}).get("experiments", [])
+        # Handle both schema formats: mergeproof.experiments (nested) or experiments (flat)
+        experiments = config.get("mergeproof", {}).get("experiments")
+        if not experiments:
+            experiments = config.get("experiments", [])
         if not experiments:
             logger.warning("⚠️  No experiments found in config")
             return 0

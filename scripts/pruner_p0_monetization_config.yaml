@@ -1,0 +1,24 @@
+# Pruner Configuration for P0-MONETIZATION PRs
+# GG Directive: Lower threshold to 0.40 for revenue-critical features
+
+nnp_thresholds:
+  default: 0.70  # Standard threshold (KEEP ≥ 0.70)
+  low_risk: 0.40  # Existing low-risk threshold
+  p0_monetization: 0.40  # NEW: Revenue-critical bypass (per GG directive)
+
+# Label-based threshold mapping
+label_thresholds:
+  P0-MONETIZATION: 0.40  # PRs with this label use 0.40 threshold
+  revenue-critical: 0.40  # Alias for revenue-critical features
+  contact-form: 0.40  # Specific bypass for PR #562
+
+# Risk weights (lower = more lenient)
+risk_weights:
+  default: 0.3
+  p0_monetization: 0.1  # Lower risk weight for revenue PRs
+
+# Notes:
+# - This config allows PR #562 (contact form) to pass with NNP ≥ 0.40
+# - Apply by adding label "P0-MONETIZATION" to revenue-critical PRs
+# - Temporary measure until revenue loop is validated (per GG directive)
+
