@@ -350,14 +350,34 @@ PY
             fi
           fi
           
+          # Basic sanity checks for CLI scripts
+          if [ $MISSING -eq 0 ]; then
+            echo "Running sanity checks for MergeProof production scripts..."
+            python3 scripts/mergeproof_production.py --help > /dev/null 2>&1 || {
+              echo "❌ mergeproof_production.py failed basic sanity check"
+              MISSING=$((MISSING + 1))
+            }
+            python3 scripts/audit_wrapper.py --help > /dev/null 2>&1 || {
+              echo "❌ audit_wrapper.py failed basic sanity check"
+              MISSING=$((MISSING + 1))
+            }
+            python3 scripts/validate_mergeproof_claims.py --help > /dev/null 2>&1 || {
+              echo "❌ validate_mergeproof_claims.py failed basic sanity check"
+              MISSING=$((MISSING + 1))
+            }
+            python3 scripts/append_science_notebook.py --help > /dev/null 2>&1 || {
+              echo "❌ append_science_notebook.py failed basic sanity check"
+              MISSING=$((MISSING + 1))
+            }
+          fi
+          
           if [ $MISSING -gt 0 ]; then
             echo ""
-            echo "❌ Missing $MISSING critical MergeProof validation script(s)"
-            echo "   These are required for the validation pipeline."
-            echo "   See: scripts/README_SAFE_GIT_DIFF.md for implementation guidance"
+            echo "❌ Missing or broken: $MISSING critical MergeProof production artifact(s)"
+            echo "   These are required for the production pipeline."
             exit 1
           else
-            echo "✅ All MergeProof harness artifacts present"
+            echo "✅ All MergeProof production artifacts present and functional"
           fi
 
       - name: 🔍 Guardrail 10b - MergeProof Claims Audit
