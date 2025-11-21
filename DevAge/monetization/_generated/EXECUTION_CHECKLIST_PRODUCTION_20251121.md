@@ -1,4 +1,4 @@
-# Production Execution Checklist - CG Directive Compliance
+# Pilot Service Execution Checklist - CG Directive Compliance
 
 **Date:** 2025-11-21  
 **Authority:** CG STATUS/DIRECTIVE (Issue #2398)  
