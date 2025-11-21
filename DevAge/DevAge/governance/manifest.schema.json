@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aican.dev/schema/experiments/manifest.schema.json",
+  "title": "AiCan Experiment Manifest",
+  "type": "object",
+  "required": [
+    "id",
+    "pr_number",
+    "title",
+    "owner",
+    "experiment_type",
+    "hypothesis",
+    "metrics",
+    "instrumentation",
+    "ev_model"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9\\-_.]+$",
+      "description": "Stable experiment identifier, e.g. 'ev-2025-001-outbound'"
+    },
+    "pr_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^@?[A-Za-z0-9_.\\-]+$",
+      "description": "GitHub username or handle"
+    },
+    "experiment_type": {
+      "type": "string",
+      "enum": [
+        "outbound",
+        "pricing",
+        "landing_page",
+        "activation",
+        "retention",
+        "upsell",
+        "infra_platform",
+        "reliability",
+        "dx_internal"
+      ]
+    },
+    "hypothesis": {
+      "type": "string",
+      "minLength": 10
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["primary"],
+      "properties": {
+        "primary": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 3
+            },
+            "target_relative_improvement": {
+              "type": "number",
+              "description": "e.g. 0.2 for 20% uplift",
+              "minimum": -1.0,
+              "maximum": 10.0
+            }
+          },
+          "additionalProperties": true
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "instrumentation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
+    "ev_model": {
+      "type": "object",
+      "required": [
+        "baseline_rate",
+        "expected_relative_uplift",
+        "size_of_audience",
+        "value_per_success",
+        "cost_of_experiment"
+      ],
+      "properties": {
+        "baseline_rate": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "expected_relative_uplift": {
+          "type": "number",
+          "description": "e.g. 0.2 for 20% relative uplift over baseline",
+          "minimum": -1.0,
+          "maximum": 10.0
+        },
+        "size_of_audience": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value_per_success": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_of_experiment": {
+          "type": "number",
+          "minimum": 0
+        },
+        "downside_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Optional: estimated downside cost (e.g. unsubscribes, brand damage) in USD"
+        }
+      },
+      "additionalProperties": false
+    },
+    "risk_notes": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "monetization",
+        "reliability",
+        "infra_platform",
+        "dx_internal"
+      ],
+      "default": "monetization"
+    }
+  },
+  "additionalProperties": false
+}
+
