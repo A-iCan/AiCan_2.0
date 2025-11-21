@@ -97,8 +97,9 @@ def load_config(config_path: Path) -> Dict[str, Any]:
 def load_experiments(config_path: Path) -> List[Experiment]:
     """Load experiments from YAML configuration."""
     data = load_config(config_path)
-    experiments_data = data.get("mergeproof", {}).get("experiments", [])
-    
+    # Support both nested (mergeproof.experiments) and flat (experiments) structures
+    experiments_data = data.get("experiments", []) or data.get("mergeproof", {}).get("experiments", [])
+
     experiments: List[Experiment] = []
     for raw in experiments_data:
         exp = Experiment(
