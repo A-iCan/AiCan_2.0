@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Scientific Pruner / NNP Hard-Gate
----------------------------------
+Scientific Pruner / NNP Hard-Gate (Offline Analysis Only)
+----------------------------------------------------------
 This tool enforces the MergeProof scientific guardrails by inspecting the
 experiment configuration plus the latest logged outcomes.  It exits with a
 non-zero code whenever:
@@ -10,7 +10,10 @@ non-zero code whenever:
   • NNP scores dip below the minimum threshold for their lifecycle stage
   • There is no recent evidence (contacted samples) to justify the status
 
-Typical usage inside CI:
+REFACTORED: Removed all merge/PR logic. This tool now performs OFFLINE ANALYSIS ONLY.
+For merge gating, use the Triple-Gate system (mergeproof_ev_gate.py, etc.).
+
+Typical usage (offline analysis):
     python scripts/scientific_pruner.py --mode check-only --fail-on-low-nnp
 
 For local backlog pruning:
@@ -37,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIMARY_CONFIG = ROOT / "monetization" / "EXPERIMENTS_MERGEPROOF.yaml"
 SECONDARY_CONFIG = ROOT / "DevAge" / "monetization" / "EXPERIMENTS_MERGEPROOF_v2.yaml"
 RESULTS_LOG = ROOT / "monetization" / "_generated" / "experiment_results.jsonl"
-AUTO_MERGE_DOC_LABELS = {"auto-merge-ok", "chore(docs)", "docs-only"}
+# REMOVED: AUTO_MERGE_DOC_LABELS - no longer used (merge logic removed)
 
 # Minimum NNP thresholds by lifecycle stage
 NNP_THRESHOLDS = {
@@ -219,103 +222,9 @@ def print_summary(remediation_steps: List[dict]):
     print("")
 
 
-def run_gh_json(args: List[str]) -> dict:
-    """Execute a gh CLI command and parse its JSON output."""
-
-    try:
-        completed = subprocess.run(
-            args,
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-    except FileNotFoundError as exc:
-        raise PrunerError(
-            "GitHub CLI (gh) must be installed for PR evaluation."
-        ) from exc
-    except subprocess.CalledProcessError as exc:
-        stderr = exc.stderr.strip() or exc.stdout.strip()
-        raise PrunerError(f"gh command failed: {stderr}") from exc
-
-    try:
-        return json.loads(completed.stdout or "{}")
-    except json.JSONDecodeError as exc:
-        raise PrunerError("Unable to parse gh JSON output.") from exc
-
-
-def evaluate_pull_request(pr_number: int) -> Tuple[dict, List[str]]:
-    """Validate PR metadata against whitelist requirements."""
-
-    data = run_gh_json(
-        [
-            "gh",
-            "pr",
-            "view",
-            str(pr_number),
-            "--json",
-            "number,isDraft,title,body,labels,files",
-        ]
-    )
-    violations: List[str] = []
-    title = (data.get("title") or "").strip()
-    body = data.get("body") or ""
-
-    if data.get("isDraft"):
-        violations.append("PR is still marked as draft.")
-    if "WIP" in title.upper():
-        violations.append("PR title contains 'WIP' indicator.")
-    if "AGENT_META" not in body:
-        violations.append("PR body missing AGENT_META metadata block.")
-
-    file_entries = data.get("files") or []
-    if not file_entries:
-        violations.append("Unable to fetch PR file list (gh returned 0 files).")
-
-    docs_only = bool(file_entries) and all(
-        (entry.get("path") or "").lower().endswith(".md") for entry in file_entries
-    )
-    labels = {label.get("name", "").lower() for label in data.get("labels") or []}
-    has_docs_label = any(label in AUTO_MERGE_DOC_LABELS for label in labels)
-
-    if not docs_only and not has_docs_label:
-        violations.append(
-            "PR touches non-doc files and lacks a doc-safe label (auto-merge-ok / chore(docs))."
-        )
-
-    return data, violations
-
-
-def ensure_auto_merge_allowed(
-    best_nnp: float,
-    args: argparse.Namespace,
-    pr_violations: List[str],
-):
-    """Raise if whitelist rules are violated or threshold not met."""
-
-    if pr_violations:
-        formatted = "\n  • ".join(pr_violations)
-        raise PrunerError(f"Pull request failed whitelist checks:\n  • {formatted}")
-
-    if best_nnp < args.auto_merge_threshold:
-        raise PrunerError(
-            f"Highest experiment NNP {best_nnp:.2f} < auto-merge threshold "
-            f"{args.auto_merge_threshold:.2f}."
-        )
-
-
-def auto_merge_pull_request(pr_number: int):
-    """Trigger gh auto-merge for a whitelisted PR."""
-
-    print(f"✅ Whitelisted PR #{pr_number} - triggering gh auto-merge.")
-    try:
-        subprocess.run(
-            ["gh", "pr", "merge", str(pr_number), "--merge", "--auto"],
-            cwd=ROOT,
-            check=True,
-        )
-    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-        raise PrunerError(f"Failed to auto-merge PR #{pr_number}: {exc}") from exc
+# REMOVED: All PR/merge logic (run_gh_json, evaluate_pull_request, ensure_auto_merge_allowed, auto_merge_pull_request)
+# This tool now performs OFFLINE ANALYSIS ONLY.
+# For merge gating, use the Triple-Gate system (mergeproof_ev_gate.py, mergeproof_gate_orchestrator.py, etc.)
 
 
 def main():
@@ -336,22 +245,9 @@ def main():
         default="check-only",
         help="Reserved for future automation. Only 'check-only' is implemented.",
     )
-    parser.add_argument(
-        "--pr",
-        type=int,
-        help="Optional pull request number (for logging compatibility).",
-    )
-    parser.add_argument(
-        "--auto-merge",
-        action="store_true",
-        help="Merge the PR when whitelist rules pass (requires --pr).",
-    )
-    parser.add_argument(
-        "--auto-merge-threshold",
-        type=float,
-        default=0.90,
-        help="Minimum experiment NNP required to allow auto merge (default: 0.90).",
-    )
+    # REMOVED: --pr, --auto-merge, --auto-merge-threshold arguments
+    # This tool now performs OFFLINE ANALYSIS ONLY.
+    # For merge gating, use the Triple-Gate system.
     args = parser.parse_args()
 
     experiments, alias_map = load_experiments()
@@ -379,19 +275,10 @@ def main():
             raise PrunerError("Scientific pruner failed.")
     else:
         print("✅ Scientific pruner checks passed (NNP + evidence thresholds met).")
-
-    if args.auto_merge and not args.pr:
-        raise PrunerError("--auto-merge requires --pr to be specified.")
-
-    if args.pr:
-        print(f"\n🔍 Evaluating PR #{args.pr} for whitelist compliance...")
-        _, violations = evaluate_pull_request(args.pr)
-        ensure_auto_merge_allowed(best_nnp, args, violations)
-        print(f"✅ PR #{args.pr} satisfies whitelist criteria.")
-        if args.auto_merge:
-            auto_merge_pull_request(args.pr)
-        else:
-            print("ℹ️ Auto-merge not requested (rerun with --auto-merge to merge).")
+    
+    # REMOVED: All PR evaluation and auto-merge logic
+    # This tool now performs OFFLINE ANALYSIS ONLY.
+    # For merge gating, use the Triple-Gate system (mergeproof_ev_gate.py, etc.)
 
 
 if __name__ == "__main__":
