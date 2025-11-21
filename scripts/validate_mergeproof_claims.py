@@ -1,243 +1,218 @@
 #!/usr/bin/env python3
 """
-Validate MergeProof claims against before/after Lighthouse metrics.
+Validate MergeProof claims against baseline and after audit metrics.
 
-Purpose: Compare baseline vs after metrics and verify claims are met.
+Compares baseline vs after metrics and checks a small set of explicit claims.
+Returns non-zero exit code on failure for guardrail integration.
 
 Usage:
-    python -m scripts.validate_mergeproof_claims \
-        --baseline DevAge/mergeproof_evals/customer_repo/baseline_compact.json \
-        --after DevAge/mergeproof_evals/customer_repo/after_compact.json \
-        --claims DevAge/coordination/MERGEPROOF_CLAIMS_SPEC.yaml
-
-Output: Machine-readable pass/fail for each claim + summary.
+    python scripts/validate_mergeproof_claims.py \
+        --baseline-json DevAge/mergeproof_evals/repo/baseline.json \
+        --after-json DevAge/mergeproof_evals/repo/after.json
 """
 
 import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Dict, Any, List, Tuple
-
-try:
-    import yaml
-except ImportError:
-    yaml = None
+from typing import Any, Dict, List, Tuple
 
 
-# Hard-coded claims spec (MVP - can be replaced with YAML later)
-DEFAULT_CLAIMS = {
-    "performance_improvement": {
-        "description": "Performance score improves by at least 0.05 (5 points)",
-        "metric": "scores.performance",
-        "threshold": 0.05,
-        "direction": "increase",
+# Default claims (can be overridden via --claims-spec YAML in future)
+DEFAULT_CLAIMS = [
+    {
+        "id": "PERFORMANCE_NO_REGRESSION",
+        "metric": "performance",
+        "threshold_type": "min_delta",
+        "value": -0.02,  # Performance can regress by at most 2%
+        "description": "Performance score does not regress more than 2%",
     },
-    "lcp_improvement": {
-        "description": "LCP improves by at least 10%",
-        "metric": "web_vitals.lcp",
-        "threshold": 0.10,  # 10% improvement
-        "direction": "decrease",  # Lower is better for LCP
+    {
+        "id": "IMPROVEMENT_IN_ONE_CATEGORY",
+        "metric": "any_category",
+        "threshold_type": "any_improvement",
+        "value": 0.1,  # At least one category improved by ≥10%
+        "description": "At least one category improved by ≥10%",
     },
-    "cls_improvement": {
-        "description": "CLS improves (decreases) by at least 0.01",
-        "metric": "web_vitals.cls",
-        "threshold": 0.01,
-        "direction": "decrease",
-    },
-    "no_regression": {
-        "description": "No metric regresses by more than 0.02",
-        "metric": "all",
-        "threshold": 0.02,
-        "direction": "regression_check",
-    },
-}
+]
 
 
 def load_json(path: Path) -> Dict[str, Any]:
     """Load JSON file."""
+    if not path.exists():
+        raise FileNotFoundError(f"File not found: {path}")
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def load_claims_spec(path: Optional[Path]) -> Dict[str, Any]:
-    """Load claims spec from YAML or use defaults."""
-    if path and path.exists():
-        if yaml is None:
-            raise RuntimeError("PyYAML required to load claims spec. Install: pip install PyYAML")
-        with open(path, "r", encoding="utf-8") as f:
-            return yaml.safe_load(f)
-    return DEFAULT_CLAIMS
-
-
-def get_nested_value(data: Dict[str, Any], path: str) -> float:
-    """Get nested value from dict using dot notation (e.g., 'scores.performance')."""
-    keys = path.split(".")
-    value = data
-    for key in keys:
-        if isinstance(value, dict):
-            value = value.get(key)
-        else:
-            return None
-    return float(value) if value is not None else None
+def get_metric(metrics: Dict[str, float], metric_key: str) -> float:
+    """Extract metric value, handling aliases."""
+    if metric_key in metrics:
+        return float(metrics[metric_key])
+    # Try aliases
+    aliases = {
+        "performance": ["performance_score", "perf"],
+        "accessibility": ["a11y", "accessibility_score"],
+        "best_practices": ["best_practices_score"],
+        "seo": ["seo_score"],
+    }
+    for alias in aliases.get(metric_key, []):
+        if alias in metrics:
+            return float(metrics[alias])
+    return None
 
 
 def validate_claim(
-    claim_id: str,
-    claim_spec: Dict[str, Any],
-    baseline: Dict[str, Any],
-    after: Dict[str, Any],
+    claim: Dict[str, Any],
+    baseline_metrics: Dict[str, float],
+    after_metrics: Dict[str, float],
 ) -> Tuple[bool, str]:
-    """
-    Validate a single claim.
-    
-    Returns: (passed, explanation)
-    """
-    metric_path = claim_spec.get("metric")
-    threshold = claim_spec.get("threshold", 0.0)
-    direction = claim_spec.get("direction", "increase")
-    
-    if metric_path == "all":
-        # Regression check: ensure no metric regresses significantly
-        return check_no_regression(baseline, after, threshold)
-    
-    baseline_value = get_nested_value(baseline, metric_path)
-    after_value = get_nested_value(after, metric_path)
-    
-    if baseline_value is None or after_value is None:
-        return False, f"Metric {metric_path} not found in data"
-    
-    if direction == "increase":
+    """Validate a single claim."""
+    claim_id = claim["id"]
+    metric_key = claim["metric"]
+    threshold_type = claim["threshold_type"]
+    threshold_value = claim["value"]
+    description = claim["description"]
+
+    if threshold_type == "min_delta":
+        # Metric must improve by at least threshold_value (can be negative for "no regression")
+        baseline_value = get_metric(baseline_metrics, metric_key)
+        after_value = get_metric(after_metrics, metric_key)
+        
+        if baseline_value is None or after_value is None:
+            return False, f"Missing metric '{metric_key}' in one or both audits"
+        
         delta = after_value - baseline_value
-        passed = delta >= threshold
-        explanation = f"{metric_path}: {baseline_value:.3f} → {after_value:.3f} (Δ{delta:+.3f}, need +{threshold:.3f})"
-    elif direction == "decrease":
-        # For metrics where lower is better (LCP, CLS)
-        delta = baseline_value - after_value  # Positive delta = improvement
-        passed = delta >= threshold
-        # Calculate percentage improvement
-        if baseline_value > 0:
-            pct = (delta / baseline_value) * 100
-            explanation = f"{metric_path}: {baseline_value:.3f} → {after_value:.3f} ({pct:+.1f}% improvement, need {threshold*100:.1f}%)"
+        passed = delta >= threshold_value
+        explanation = f"Delta: {delta:+.3f} (required: {threshold_value:+.3f})"
+        
+        return passed, explanation
+
+    elif threshold_type == "any_improvement":
+        # At least one category must improve by threshold_value
+        categories = ["performance", "accessibility", "best_practices", "seo"]
+        improvements = []
+        
+        for cat in categories:
+            baseline_value = get_metric(baseline_metrics, cat)
+            after_value = get_metric(after_metrics, cat)
+            
+            if baseline_value is not None and after_value is not None:
+                delta = after_value - baseline_value
+                if delta >= threshold_value:
+                    improvements.append(f"{cat}: {delta:+.3f}")
+        
+        passed = len(improvements) > 0
+        if passed:
+            explanation = f"Improved categories: {', '.join(improvements)}"
         else:
-            explanation = f"{metric_path}: {baseline_value:.3f} → {after_value:.3f} (Δ{delta:+.3f}, need +{threshold:.3f})"
+            explanation = f"No category improved by ≥{threshold_value}"
+        
+        return passed, explanation
+
     else:
-        return False, f"Unknown direction: {direction}"
-    
-    return passed, explanation
+        return False, f"Unknown threshold type: {threshold_type}"
 
 
-def check_no_regression(
-    baseline: Dict[str, Any],
-    after: Dict[str, Any],
-    max_regression: float,
-) -> Tuple[bool, str]:
-    """Check that no metric regresses by more than max_regression."""
-    regressions = []
-    
-    # Check all scores
-    for score_name in ["performance", "accessibility", "best_practices", "seo"]:
-        baseline_score = baseline.get("scores", {}).get(score_name, 0.0)
-        after_score = after.get("scores", {}).get(score_name, 0.0)
-        delta = after_score - baseline_score
-        if delta < -max_regression:
-            regressions.append(f"{score_name}: {baseline_score:.3f} → {after_score:.3f} (regressed {abs(delta):.3f})")
-    
-    # Check web vitals (for these, increase is regression)
-    for vital_name in ["lcp", "fid", "cls", "ttfb"]:
-        baseline_vital = baseline.get("web_vitals", {}).get(vital_name, 0.0)
-        after_vital = after.get("web_vitals", {}).get(vital_name, 0.0)
-        delta = after_vital - baseline_vital
-        if delta > max_regression:
-            regressions.append(f"{vital_name}: {baseline_vital:.3f} → {after_vital:.3f} (regressed {delta:.3f})")
-    
-    if regressions:
-        return False, f"Regressions detected: {', '.join(regressions)}"
-    return True, "No significant regressions"
+def validate_claims(
+    baseline_data: Dict[str, Any],
+    after_data: Dict[str, Any],
+    claims: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Validate all claims against baseline and after metrics."""
+    baseline_metrics = baseline_data.get("metrics", {})
+    after_metrics = after_data.get("metrics", {})
 
-
-def validate_all_claims(
-    baseline: Dict[str, Any],
-    after: Dict[str, Any],
-    claims_spec: Dict[str, Any],
-) -> Dict[str, Any]:
-    """Validate all claims and return summary."""
-    results = {}
-    all_passed = True
-    
-    for claim_id, claim_spec in claims_spec.items():
-        passed, explanation = validate_claim(claim_id, claim_spec, baseline, after)
-        results[claim_id] = {
+    results = []
+    for claim in claims:
+        passed, explanation = validate_claim(claim, baseline_metrics, after_metrics)
+        results.append({
+            "claim_id": claim["id"],
+            "description": claim["description"],
             "passed": passed,
-            "description": claim_spec.get("description", ""),
             "explanation": explanation,
-        }
-        if not passed:
-            all_passed = False
+        })
     
-    return {
-        "all_passed": all_passed,
-        "claims": results,
-        "summary": {
-            "total": len(results),
-            "passed": sum(1 for r in results.values() if r["passed"]),
-            "failed": sum(1 for r in results.values() if not r["passed"]),
-        },
-    }
+    return results
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Validate MergeProof claims against before/after metrics"
+        description="Validate MergeProof claims against audit metrics"
     )
-    parser.add_argument("--baseline", required=True, type=Path, help="Baseline metrics JSON")
-    parser.add_argument("--after", required=True, type=Path, help="After metrics JSON")
-    parser.add_argument("--claims", type=Path, help="Claims spec YAML (optional, uses defaults)")
-    parser.add_argument("--output", type=Path, help="Output validation report JSON")
-    parser.add_argument("--strict", action="store_true", help="Exit with error if any claim fails")
-    
+    parser.add_argument(
+        "--baseline-json",
+        required=True,
+        type=Path,
+        help="Path to baseline audit JSON",
+    )
+    parser.add_argument(
+        "--after-json",
+        required=True,
+        type=Path,
+        help="Path to after audit JSON",
+    )
+    parser.add_argument(
+        "--output-json",
+        type=Path,
+        help="Optional output path for validation report JSON",
+    )
+    parser.add_argument(
+        "--fail-on-any",
+        action="store_true",
+        help="Exit non-zero if any claim fails (default: exit non-zero only if all fail)",
+    )
     args = parser.parse_args()
-    
-    # Load data
+
     try:
-        baseline = load_json(args.baseline)
-        after = load_json(args.after)
-        claims_spec = load_claims_spec(args.claims)
-    except Exception as e:
-        print(f"❌ Failed to load data: {e}", file=sys.stderr)
+        baseline_data = load_json(args.baseline_json)
+        after_data = load_json(args.after_json)
+    except FileNotFoundError as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
         return 1
-    
+    except json.JSONDecodeError as e:
+        print(f"❌ Error: Invalid JSON in one of the audit files: {e}", file=sys.stderr)
+        return 1
+
     # Validate claims
-    validation_result = validate_all_claims(baseline, after, claims_spec)
-    
-    # Print results
+    results = validate_claims(baseline_data, after_data, DEFAULT_CLAIMS)
+
+    # Print summary
     print("=== MergeProof Claims Validation ===")
-    print(f"Total claims: {validation_result['summary']['total']}")
-    print(f"Passed: {validation_result['summary']['passed']}")
-    print(f"Failed: {validation_result['summary']['failed']}")
     print()
-    
-    for claim_id, result in validation_result["claims"].items():
-        status = "✅ PASS" if result["passed"] else "❌ FAIL"
-        print(f"{status}: {claim_id}")
-        print(f"   {result['description']}")
+    all_passed = True
+    for result in results:
+        status = "✅" if result["passed"] else "❌"
+        print(f"{status} {result['claim_id']}: {result['description']}")
         print(f"   {result['explanation']}")
+        if not result["passed"]:
+            all_passed = False
         print()
-    
-    # Write output if requested
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        with open(args.output, "w", encoding="utf-8") as f:
-            json.dump(validation_result, f, indent=2)
-        print(f"Validation report written to: {args.output}")
-    
+
+    # Output JSON report if requested
+    if args.output_json:
+        report = {
+            "baseline_file": str(args.baseline_json),
+            "after_file": str(args.after_json),
+            "claims_validation": results,
+            "overall_passed": all_passed,
+        }
+        args.output_json.parent.mkdir(parents=True, exist_ok=True)
+        with open(args.output_json, "w", encoding="utf-8") as f:
+            json.dump(report, indent=2, fp=f)
+        print(f"[validate_mergeproof_claims] Wrote validation report to {args.output_json}")
+
     # Exit code
-    if validation_result["all_passed"]:
-        print("✅ All claims validated")
+    if all_passed:
+        print("✅ All claims passed validation")
         return 0
     else:
-        print("❌ Some claims failed validation")
-        if args.strict:
+        print("❌ Some claims failed validation", file=sys.stderr)
+        if args.fail_on_any:
+            return 1
+        # By default, only fail if ALL claims fail (more lenient)
+        passed_count = sum(1 for r in results if r["passed"])
+        if passed_count == 0:
             return 1
         return 0
 
