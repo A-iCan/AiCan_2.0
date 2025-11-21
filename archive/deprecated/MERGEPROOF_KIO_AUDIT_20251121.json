@@ -1,0 +1,41 @@
+{
+  "archive_date": "2025-11-21T12:11:26.360602",
+  "reason": "K/I/O audit - AVE stack and heavy infrastructure deprecated in favor of lean MergeProof CI Bot",
+  "sop_version": "v25.2",
+  "deprecated_components": {
+    "AVE_Stack": {
+      "rationale": "Over-fitted to AiCan_2.0, requires Redis/Gemini, too complex for CI Bot v1",
+      "components": [
+        "aican/services/quota_manager.py",
+        "aican/services/telemetry_service.py",
+        "aican/platform/validation/statistical_analyzer.py"
+      ],
+      "replacement": "scripts/mergeproof_ci_bot.py (lean, self-contained)"
+    },
+    "Bus_Protocol_Enforcement": {
+      "rationale": "Hard gate on legacy bus log, too context-specific for generic CI Bot",
+      "components": [
+        "scripts/validate_bus_messages.py"
+      ],
+      "replacement": "Optional JSON artifact output in mergeproof_ci_bot.py"
+    },
+    "Complex_Orchestration": {
+      "rationale": "Requires Jules CLI, special GitHub App setup, not needed for core CI Bot",
+      "components": [
+        "aican/orchestrator/central_router.py",
+        "aican/orchestrator/subscription_router.py"
+      ],
+      "replacement": "Direct GitHub API calls in mergeproof_ci_bot.py"
+    }
+  },
+  "kept_components": {
+    "experiment_schema": "DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml",
+    "monetization_sprint": "scripts/monetization_sprint.py",
+    "scientific_pruner_pattern": "scripts/scientific_pruner.py (pattern reusable, not full stack)",
+    "mergeproof_runner": "scripts/mergeproof/run_experiments.py (for offline analysis)"
+  },
+  "new_components": {
+    "mergeproof_ci_bot": "scripts/mergeproof_ci_bot.py",
+    "ci_workflow": ".github/workflows/mergeproof-ci-bot.yml"
+  }
+}
