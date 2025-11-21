@@ -1,0 +1,14 @@
+{
+  "experiment_id": "M-20251121-002",
+  "case_study": "Client Zero Case Study",
+  "repo_name": "A-iCan/AiCan_2.0",
+  "phase": "baseline",
+  "timestamp": "2025-11-21T23:30:00Z",
+  "metrics": {
+    "performance": null,
+    "accessibility": null,
+    "best_practices": null,
+    "seo": null
+  },
+  "notes": "Baseline artifact for GG P0 directive - Client Zero Case Study. Full metrics to be populated by harness execution."
+}
