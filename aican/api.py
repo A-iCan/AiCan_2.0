@@ -40,6 +40,13 @@ try:
 except ModuleNotFoundError:
     genai = None
 
+# P1 Integration - Wire evaluator, offer bridge, and dashboard into FastAPI
+try:
+    from aican.api_p1_integration import include_p1_routes
+except ModuleNotFoundError:
+    logger.warning("P1 integration module not available - P1 routes will not be registered")
+    include_p1_routes = None
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -146,6 +153,13 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# P1 Integration: Wire evaluator, offer bridge, and dashboard routes
+if include_p1_routes:
+    include_p1_routes(app)
+    logger.info("✅ P1 Integration routes registered successfully")
+else:
+    logger.warning("⚠️ P1 integration routes not available")
 
 # Global state
 orchestrator: Optional[AiCanOrchestrator] = None
