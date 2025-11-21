@@ -133,12 +133,29 @@ def safe_git_diff(
     except Exception as e:
         return 128, "", f"Git check failed: {e}"
     
-    # Guard 1: Validate paths
+    # Guard 1: Validate paths (STRICT - reject anything suspicious)
     if paths:
         for path in paths:
+            if not path or not isinstance(path, str):
+                return 128, "", f"Invalid path argument: {path} (must be string)"
+            
+            # Strip whitespace
+            path = path.strip()
+            if not path:
+                continue  # Skip empty paths
+            
+            # Validate path
             is_valid, error = validate_git_path(path)
             if not is_valid:
+                # Log the rejection for debugging
+                sys.stderr.write(f"[git_context_gatherer] Rejected path '{path}': {error}\n")
                 return 128, "", error
+            
+            # Additional guard: Check if path looks like it was extracted from file listing
+            # and accidentally includes .git (double-check even after validation)
+            path_lower = path.lower()
+            if "/.git" in path_lower or path_lower.endswith("/.git") or path_lower == ".git":
+                return 128, "", f"Path contains .git: '{path}' - this is not a valid git diff target (use parent directory instead)"
     
     # Build git diff command
     cmd = ["git", "diff"]
