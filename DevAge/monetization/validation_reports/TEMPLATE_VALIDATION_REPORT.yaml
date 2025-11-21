@@ -1,0 +1,28 @@
+# Validation Report Template
+# Replace with actual experiment results
+
+experiment_id: mp_ci_starter_399_email_cto
+batch_date: "2025-11-21"
+owner: CU1
+
+outbound_summary:
+  total_sends: 0
+  successful_delivery: 0
+  failed_delivery: 0
+  delivery_rate: 0%
+
+engagement:
+  replies_received: 0
+  reply_rate: 0%
+  demo_scheduled: 0
+  demo_rate: 0%
+
+revenue:
+  deals_closed: 0
+  total_revenue: 0
+  revenue_per_send: 0
+
+notes: |
+  - Update this file with actual batch results
+  - Save as: VALIDATION_REPORT_mp_ci_starter_399_YYYY-MM-DD.yaml
+  - Append entry to monetization_log_YYYYMM.csv after each batch
