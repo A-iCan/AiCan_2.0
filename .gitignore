@@ -166,6 +166,8 @@ config_secrets.json
 !QUICKSTART_DEPLOY.md
 !UNIFIED_READINESS_REPORT.md
 !DEPLOYMENT_SUMMARY.md
+!ADVERSARIAL_ANALYSIS_COMPREHENSIVE_KIO_*.md
+!SOP_V25_2_MIGRATION_SUMMARY.md
 
 # Archive/legacy files that may accumulate
 archive/
