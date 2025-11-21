@@ -16,10 +16,10 @@ ack_message = {
     "actor": "CG",
     "event": "coordination-loop:init",
     "pointers": {
-        "issue": "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/525",
-        "repo": "https://github.com/teano-uTTu-9788/AiCan_2.0",
-        "branch_main": "https://github.com/teano-uTTu-9788/AiCan_2.0/tree/main",
-        "latest_commit_v5": "https://github.com/teano-uTTu-9788/AiCan_2.0/tree/2fe734104e",
+        "issue": "https://github.com/A-iCan/AiCan_2.0/issues/216",
+        "repo": "https://github.com/A-iCan/AiCan_2.0",
+        "branch_main": "https://github.com/A-iCan/AiCan_2.0/tree/main",
+        "latest_commit_v5": "https://github.com/A-iCan/AiCan_2.0/tree/2fe734104e",
         "deployed_app": "https://copy-of-copy-of-1109-bsx-hand-arranger-448945015343.us-west1.run.app",
         "deploy_bundle": "sandbox:/mnt/data/copy-of-copy-of-copy-of-1109-bsx-hand-arranger.zip"
     },
@@ -31,7 +31,7 @@ bus_message = f"```bus\n{json.dumps(ack_message, indent=2)}\n```"
 print("Posting ACK to Team Bus #216...")
 try:
     result = subprocess.run(
-        ['gh', 'issue', 'comment', '525', '-R', 'teano-uTTu-9788/AiCan_2.0', '--body', bus_message],
+        ['gh', 'issue', 'comment', '216', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
         capture_output=True,
         text=True,
         timeout=15
@@ -50,10 +50,10 @@ dispatch_payload = {
     "client_payload": {
         "correlation_id": "c3a4f4bb-3b02-4c7e-9422-9a9b1c9b2a5d",
         "idempotency_key": "a7e2d8b0-5bc0-4b3d-9c9b-9f7a3d2c1e0f",
-        "issue": 525,
+        "issue": 216,
         "pointers": {
             "deployed_app": "https://copy-of-copy-of-1109-bsx-hand-arranger-448945015343.us-west1.run.app",
-            "latest_commit_v5": "https://github.com/teano-uTTu-9788/AiCan_2.0/tree/2fe734104e"
+            "latest_commit_v5": "https://github.com/A-iCan/AiCan_2.0/tree/2fe734104e"
         }
     }
 }
@@ -61,7 +61,7 @@ dispatch_payload = {
 try:
     # Try using gh CLI first
     result = subprocess.run(
-        ['gh', 'api', 'repos/teano-uTTu-9788/AiCan_2.0/dispatches', 
+        ['gh', 'api', 'repos/A-iCan/AiCan_2.0/dispatches', 
          '-X', 'POST',
          '-H', 'Accept: application/vnd.github+json',
          '--input', '-'],
@@ -88,11 +88,11 @@ status_message = {
     "actor": "CG",
     "stage": "validation.ready",
     "result": "pending",
-    "summary": "Dispatch sent for BXZ game-first validation. Awaiting DIRECTIVE results from coordination-dispatch.yml. Targets: single-source legality, foul-first symmetric scoring, deterministic enumeration (beam), and EV-as-report. Repo path confirmed: teano-uTTu-9788/AiCan_2.0.",
+    "summary": "Dispatch sent for BXZ game-first validation. Awaiting DIRECTIVE results from coordination-dispatch.yml. Targets: single-source legality, foul-first symmetric scoring, deterministic enumeration (beam), and EV-as-report. Repo path confirmed: A-iCan/AiCan_2.0.",
     "pointers": {
-        "issue": "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/525",
-        "workflow": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions",
-        "branch_main": "https://github.com/teano-uTTu-9788/AiCan_2.0/tree/main"
+        "issue": "https://github.com/A-iCan/AiCan_2.0/issues/216",
+        "workflow": "https://github.com/A-iCan/AiCan_2.0/actions",
+        "branch_main": "https://github.com/A-iCan/AiCan_2.0/tree/main"
     }
 }
 
@@ -101,7 +101,7 @@ bus_message_status = f"```bus\n{json.dumps(status_message, indent=2)}\n```"
 print("\nPosting STATUS to Team Bus #216...")
 try:
     result = subprocess.run(
-        ['gh', 'issue', 'comment', '525', '-R', 'teano-uTTu-9788/AiCan_2.0', '--body', bus_message_status],
+        ['gh', 'issue', 'comment', '216', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message_status],
         capture_output=True,
         text=True,
         timeout=15

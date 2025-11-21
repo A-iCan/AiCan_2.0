@@ -9,20 +9,11 @@ services:
       - /api/webhook
     owner: CC
   aican-read:
-    location: apps/read/  # Monorepo location (not a separate repo)
-    type: monorepo-app
-    status: alpha
-    feature_completeness: 80%  # Updated 2025-11-15
-    deployment:
-      platform: vercel
-      domain: https://ai-can-read.vercel.app
+    repo: teano-uTTu-9788/AiCan_Read
+    domain: https://ai-can-read.vercel.app
     routes:
-      - /api/pipeline           # Requires RENDER_SERVICE_URL env var
-      - /api/generate           # Story planning (Gemini 2.0)
-      - /api/gumroad-webhook    # Payment processing
-      - /api/storybook-patterns # Template patterns
-    integration:
-      python_sdk: aican.integrations.ReadClient
-      test_suite: tests/integration/test_read_integration.py
+      - /api/pipeline
+      - /api/generate
+      - /api/gumroad-webhook
+      - /api/storybook-patterns
     owner: CG
-    last_verified: 2025-11-15

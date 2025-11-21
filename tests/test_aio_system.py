@@ -18,30 +18,30 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import AI/O components
-from aican.io_agents import (
+from aican.io import (
     # Core
     AIOInterface, InputProcessor, OutputFormatter, StreamHandler,
     IOPipeline, IOContext, IOResult, IOType, IODirection,
     ProcessingMode, IOStatus, IOMetadata,
-
+    
     # Processors
     TextProcessor, JSONProcessor, BinaryProcessor,
     ImageProcessor, AudioProcessor, VideoProcessor,
     MarkdownProcessor, CodeProcessor,
-
+    
     # Formatters
     TextFormatter, JSONFormatter, HTMLFormatter,
     MarkdownFormatter, TableFormatter, ChartFormatter,
     StreamingFormatter,
-
+    
     # Validators
     InputValidator, OutputValidator, SchemaValidator,
     SecurityValidator,
-
+    
     # Streaming
     StreamReader, StreamWriter, AsyncStreamHandler,
     ChunkedProcessor, BufferedStream,
-
+    
     # Protocols
     AIOProtocol, ProtocolAdapter, MCPAdapter, ACPAdapter,
     WebSocketAdapter, HTTPAdapter
@@ -588,7 +588,7 @@ class TestProtocols:
     @pytest.mark.asyncio
     async def test_protocol_bridge(self, io_context):
         """Test protocol bridge routing"""
-        from aican.io_agents.protocols import ProtocolBridge
+        from aican.io.protocols import ProtocolBridge
         
         bridge = ProtocolBridge()
         
@@ -823,7 +823,7 @@ async def run_all_tests():
                 if asyncio.iscoroutinefunction(method):
                     # Create fixtures if needed
                     if 'io_context' in method.__code__.co_varnames:
-                        from aican.io_agents.core import IOContext, IOMetadata  # Fixed: namespace collision resolved
+                        from aican.io.core import IOContext, IOMetadata
                         metadata = IOMetadata()
                         context = IOContext(
                             metadata=metadata,

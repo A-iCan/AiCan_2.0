@@ -25,8 +25,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
             info: info.componentStack 
           } 
         })
-      }).catch(()=>{});
-    } catch {}
+      }).catch((fetchError: unknown) => {
+        // Rule 1 Compliance: Log telemetry failures but don't swallow
+        console.warn('Failed to send telemetry:', fetchError instanceof Error ? fetchError.message : String(fetchError));
+      });
+    } catch (telemetryError: unknown) {
+      // Rule 1 Compliance: Log telemetry setup failures but don't swallow
+      console.warn('Telemetry setup failed:', telemetryError instanceof Error ? telemetryError.message : String(telemetryError));
+    }
   }
 
   render() {

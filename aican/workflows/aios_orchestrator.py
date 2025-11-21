@@ -24,7 +24,7 @@ from aican.communication.podcast_feed import (
     load_existing_json_items,
     persist_feed,
 )
-from aican.integrations.tu_agent_integration import (
+from aican.integration.tu_agent_integration import (
     ApprovalLevel,
     ApprovalRequest,
     OperationType,

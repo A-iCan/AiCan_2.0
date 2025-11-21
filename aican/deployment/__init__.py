@@ -1,27 +1,7 @@
 """
-Deployment Module for AiCan 2.0
-
-H66 Infrastructure Deployment Blueprint:
-- IaC generation (Terraform/CloudFormation compatible)
-- Multi-environment support
-- Cost estimation and governance
-- Deployment orchestration
+Deployment utilities for AiCan 2.0
 """
 
-from .deployment_blueprint import (
-    DeploymentAgent,
-    DeploymentOrchestrator,
-    DeploymentBlueprint,
-    Environment,
-    ResourceType,
-    InfrastructureResource,
-)
+from .base_deployment import AutonomousAgentNetworkBase, BaseDeployment
 
-__all__ = [
-    "DeploymentAgent",
-    "DeploymentOrchestrator",
-    "DeploymentBlueprint",
-    "Environment",
-    "ResourceType",
-    "InfrastructureResource",
-]
+__all__ = ["BaseDeployment", "AutonomousAgentNetworkBase"]

@@ -80,11 +80,7 @@ class RateLimiter:
 class ApprovalPersistence:
     """Persistent storage for Tu Agent approvals"""
 
-    def __init__(self, db_path: str = None):
-        if db_path is None:
-            # Use project-relative path
-            project_root = Path(__file__).parent.parent.parent
-            db_path = str(project_root / "data" / "production" / "approvals.db")
+    def __init__(self, db_path: str = "/Users/nguythe/AiCan_2.0/data/production/approvals.db"):
         self.db_path = db_path
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()

@@ -12,18 +12,11 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Union
+from typing import Any, Callable, Dict, List
 
 import yaml
 
 logger = logging.getLogger(__name__)
-
-DEFAULT_CONFIG_DIR = Path(
-    os.environ.get(
-        "AICAN_CONFIG_DIR",
-        (Path(__file__).resolve().parents[2] / "config").as_posix(),
-    )
-).expanduser()
 
 
 @dataclass
@@ -154,7 +147,7 @@ class ConfigurationManager:
     def __init__(
         self,
         config_file: str = "aican_config.yaml",
-        config_dir: Union[str, Path, None] = None,
+        config_dir: str = "/home/runner/work/AiCan_2.0/AiCan_2.0/config",
         watch_changes: bool = True,
     ):
         """
@@ -165,12 +158,7 @@ class ConfigurationManager:
             config_dir: Directory containing configuration files
             watch_changes: Whether to watch for file changes
         """
-        if config_dir is None:
-            resolved_dir = DEFAULT_CONFIG_DIR
-        else:
-            resolved_dir = Path(config_dir).expanduser()
-
-        self.config_dir = resolved_dir
+        self.config_dir = Path(config_dir)
         self.config_dir.mkdir(parents=True, exist_ok=True)
 
         self.config_file = self.config_dir / config_file
@@ -541,7 +529,3 @@ def get_config(path: str, default: Any = None) -> Any:
 def set_config(path: str, value: Any, source: str = "api") -> bool:
     """Convenience function to set configuration value"""
     return get_config_manager().set(path, value, source)
-
-
-# Alias for backward compatibility
-ConfigManager = ConfigurationManager

@@ -44,7 +44,6 @@ from .claude_sdk_agent import (
     ClaudeSDKAgent,
     ToolCallResult,
 )
-from .code_review_agent_h58 import CodeReviewMetrics, CodeReviewResult, H58CodeReviewAgent
 from .supervisor_orchestrator import SupervisorOrchestrator, Subtask, Task, TaskComplexity
 
 # Complete system
@@ -93,9 +92,6 @@ __all__ = [
     "PRMetadata",
     "ValidationCheck",
     "ValidationCheckType",
-    "H58CodeReviewAgent",
-    "CodeReviewMetrics",
-    "CodeReviewResult",
     # Complete system
     "AgenticSystem",
 ]

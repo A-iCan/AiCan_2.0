@@ -1,72 +1,99 @@
 #!/bin/bash
-# Deployment Readiness Check
-# Purpose: Verify system is ready for production deployment
-# SOP: v25.1
 
-set -e
+echo "🔍 AiCan Repository Readiness Check"
+echo "=================================="
 
-echo "🚀 Deployment Readiness Check"
-echo "============================================================"
+# Color codes
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
 
-readiness_score=0
-max_score=4
+# Check function
+check() {
+    if [ $1 -eq 0 ]; then
+        echo -e "${GREEN}✓${NC} $2"
+        return 0
+    else
+        echo -e "${RED}✗${NC} $2"
+        return 1
+    fi
+}
 
-# Check 1: Tests exist
-echo ""
-echo "[1/4] Checking test suite..."
-if [ -d "tests" ] && [ "$(find tests -name '*.py' | wc -l)" -gt 0 ]; then
-    echo "✅ PASS: Test suite present"
-    ((readiness_score++))
+# Initialize counters
+total_checks=0
+passed_checks=0
+
+# Check Git repository
+((total_checks++))
+git rev-parse --git-dir > /dev/null 2>&1
+check $? "Git repository initialized" && ((passed_checks++))
+
+# Check remote
+((total_checks++))
+git remote -v | grep -q "origin"
+if [ $? -eq 0 ]; then
+    echo -e "${YELLOW}!${NC} Git remote configured (update URL after creating GitHub repo)"
+    ((passed_checks++))
 else
-    echo "❌ FAIL: No test files found"
+    check 1 "Git remote not configured"
 fi
 
-# Check 2: CI workflow configured
-echo ""
-echo "[2/4] Checking CI configuration..."
-if [ -f ".github/workflows/aican-scientific-gate.yml" ]; then
-    echo "✅ PASS: Scientific Gate CI configured"
-    ((readiness_score++))
-else
-    echo "❌ FAIL: No CI workflow found"
-fi
+# Check essential files
+files=("README.md" "LICENSE" "setup.py" ".gitignore" "CONTRIBUTING.md" "RELEASE_NOTES.md")
+for file in "${files[@]}"; do
+    ((total_checks++))
+    [ -f "$file" ]
+    check $? "File exists: $file" && ((passed_checks++))
+done
 
-# Check 3: Package structure valid
-echo ""
-echo "[3/4] Checking package structure..."
-if [ -f "pyproject.toml" ] && [ -d "aican" ]; then
-    echo "✅ PASS: Package structure valid"
-    ((readiness_score++))
-else
-    echo "❌ FAIL: Invalid package structure"
-fi
+# Check directory structure
+dirs=("aican" "tests" "docs" "examples" ".github/workflows")
+for dir in "${dirs[@]}"; do
+    ((total_checks++))
+    [ -d "$dir" ]
+    check $? "Directory exists: $dir" && ((passed_checks++))
+done
 
-# Check 4: No secrets in code
-echo ""
-echo "[4/4] Checking for secrets..."
-# Simple check for common secret patterns
-secret_found=false
-if grep -r "sk-" --include="*.py" . 2>/dev/null | grep -v ".git" | grep -v "scripts/check-readiness.sh" > /dev/null; then
-    echo "⚠️  WARNING: Possible API key found"
-    secret_found=true
-fi
+# Check Python package structure
+((total_checks++))
+[ -f "aican/__init__.py" ]
+check $? "Python package initialized" && ((passed_checks++))
 
-if [ "$secret_found" = false ]; then
-    echo "✅ PASS: No obvious secrets detected"
-    ((readiness_score++))
-else
-    echo "❌ FAIL: Potential secrets found in code"
-fi
+# Check Docker files
+((total_checks++))
+[ -f "Dockerfile" ] && [ -f "docker-compose.yml" ]
+check $? "Docker configuration present" && ((passed_checks++))
+
+# Check CI/CD
+((total_checks++))
+[ -f ".github/workflows/ci.yml" ]
+check $? "CI/CD workflow configured" && ((passed_checks++))
 
 # Summary
 echo ""
-echo "============================================================"
-echo "📊 Readiness Score: $readiness_score/$max_score"
+echo "=================================="
+echo "Summary: $passed_checks/$total_checks checks passed"
+echo ""
 
-if [ $readiness_score -ge 3 ]; then
-    echo "✅ System is ready for deployment"
-    exit 0
+if [ $passed_checks -eq $total_checks ]; then
+    echo -e "${GREEN}✅ Repository is ready for GitHub!${NC}"
+    echo ""
+    echo "Next steps:"
+    echo "1. Create GitHub repository"
+    echo "2. Update git remote URL"
+    echo "3. Push to GitHub"
+    echo ""
+    echo "See SETUP_OFFICIAL_REPO.md for detailed instructions"
 else
-    echo "❌ System is NOT ready for deployment"
-    exit 1
+    echo -e "${YELLOW}⚠️  Some checks failed. Review and fix before pushing to GitHub.${NC}"
 fi
+
+# Show repository stats
+echo ""
+echo "📊 Repository Statistics:"
+echo "------------------------"
+echo "Files: $(find . -type f -name "*.py" | grep -v __pycache__ | wc -l) Python files"
+echo "Size: $(du -sh . | cut -f1)"
+echo "Commits: $(git rev-list --count HEAD)"
+echo "Current branch: $(git branch --show-current)"

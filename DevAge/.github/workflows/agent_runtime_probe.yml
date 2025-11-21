@@ -42,5 +42,34 @@ jobs:
           path: |
             agent_runtime_probe_no_webhook.json
             agent_runtime_probe_with_webhook.json
+      - name: Post evidence to Issue #525
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = (p) => require('path').join(process.cwd(), p);
+            let noWebhook = '{}';
+            let withWebhook = '{}';
+            try { noWebhook = fs.readFileSync(path('agent_runtime_probe_no_webhook.json'), 'utf8'); } catch (e) {}
+            try { withWebhook = fs.readFileSync(path('agent_runtime_probe_with_webhook.json'), 'utf8'); } catch (e) {}
+            const body = [
+              'STATUS/DIRECTIVE: [CI Evidence] Agent Runtime Probe artifacts',
+              '',
+              'No webhook:',
+              '```json',
+              noWebhook,
+              '```',
+              '',
+              'With webhook set:',
+              '```json',
+              withWebhook,
+              '```'
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: 525,
+              body
+            });
 
 

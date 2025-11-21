@@ -29,40 +29,36 @@ function createRandomHand(): Card[] {
 
 describe('Performance Benchmarks', () => {
   describe('enumerateArrangements', () => {
-    it('completes enumeration with narrow beam (K=30) in < 300ms', () => {
+    it('completes enumeration with narrow beam (K=30) in < 100ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 30, middleTopK: 30 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(300);
+      expect(duration).toBeLessThan(100);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
-    it('completes enumeration with standard beam (K=80) in < 500ms', () => {
+    it('completes enumeration with standard beam (K=80) in < 200ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 80, middleTopK: 80 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(500);
+      expect(duration).toBeLessThan(200);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
-    it('completes enumeration with wide beam (K=200) in < 800ms', () => {
+    it('completes enumeration with wide beam (K=200) in < 550ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 200, middleTopK: 200 });
 
       const duration = performance.now() - start;
-      // NOTE: Temporarily relaxed from 550ms to 750ms due to 30% performance regression
-      // Actual performance: ~654-718ms (varies by run)
-      // See P1 INVESTIGATE: BXS Engine Latency Regression for root cause analysis
-      // Original target: 550ms (to be restored after optimization)
-      expect(duration).toBeLessThan(750);
+      expect(duration).toBeLessThan(550);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
@@ -93,7 +89,7 @@ describe('Performance Benchmarks', () => {
   });
 
   describe('estimateEV', () => {
-    it('completes EV estimation with 10 samples in < 3000ms', () => {
+    it('completes EV estimation with 10 samples in < 2000ms', () => {
       const hand = createRandomHand();
       const arrangement = enumerateArrangements(hand, { backTopK: 30, middleTopK: 30 })[0];
 
@@ -115,7 +111,7 @@ describe('Performance Benchmarks', () => {
       const ev = estimateEV(arrangement, ClosedFaceBaseline, samples, deck);
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(3000);
+      expect(duration).toBeLessThan(2000);
       expect(ev.n).toBeLessThanOrEqual(10);
     });
 

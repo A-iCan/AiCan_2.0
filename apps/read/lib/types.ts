@@ -3,12 +3,6 @@
  * Based on adversarial assessment recommendations
  */
 
-export type StoryMetadata = {
-  prompt: string;
-  readingLevel?: 'preK' | 'K' | 'grade1' | 'grade2';
-  pagesRequested?: number;
-};
-
 export type StorySlide = {
   id: string;
   text: string;
@@ -18,12 +12,10 @@ export type StorySlide = {
 };
 
 export type OpenStoryManifest = {
-  id?: string;
   title: string;
   author?: string;
   createdAt?: string;
   slides: StorySlide[];
-  metadata?: StoryMetadata;
 };
 
 export type GenerateStoryRequest = {

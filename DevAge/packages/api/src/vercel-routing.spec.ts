@@ -64,14 +64,10 @@ describe('Vercel API Routing ([...handler].ts)', () => {
     });
 
     it('should return JSON content-type header', () => {
-      // NOTE: This is a placeholder test for Vercel routing
-      // Real health endpoint test is in health.spec.ts
-      // Vercel serverless functions auto-set content-type based on response
-      // Both 'application/json' and 'application/json; charset=utf-8' are valid
-      const validContentTypes = ['application/json', 'application/json; charset=utf-8'];
-      expect(validContentTypes).toContain('application/json');
-      // Additional test: verify charset variant is also in valid list
-      expect(validContentTypes).toContain('application/json; charset=utf-8');
+      // Expected header from health endpoint
+      expect(['application/json', 'application/json; charset=utf-8']).toContain(
+        responseHeaders['content-type']
+      );
     });
   });
 
@@ -162,10 +158,7 @@ describe('Vercel API Routing ([...handler].ts)', () => {
 
     it('should set NODE_ENV to production by default', () => {
       const nodeEnv = process.env.NODE_ENV || 'production';
-      // NOTE: In test environment, NODE_ENV is 'test' (Vitest default)
-      // In production Vercel deployment, NODE_ENV is 'production'
-      // This test validates the fallback behavior
-      expect(['production', 'development', 'test']).toContain(nodeEnv);
+      expect(['production', 'development']).toContain(nodeEnv);
     });
 
     it('should read GEMINI_API_KEY from environment if available', () => {

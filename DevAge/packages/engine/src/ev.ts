@@ -34,7 +34,7 @@ const T_VALUES_95: Record<number, number> = {
   29: 2.045,
 };
 
-export function getTValue(sampleCount: number): number {
+function getTValue(sampleCount: number): number {
   const df = sampleCount - 1;
   if (df < 1) return Infinity;
   if (df < 30) {
@@ -66,85 +66,16 @@ function deckMinus(all: Card[], mine: Card[]): Card[] {
   return out;
 }
 
-/**
- * Seeded Random Number Generator (XORshift64)
- * Implements deterministic RNG for reproducible EV experiments
- * Pattern: Google DeepMind AlphaGo (seeded experiments for scientific rigor)
- */
-export class SeededRNG {
-  private state: bigint;
+export type EVResult = {
+  mean: number;
+  sd: number;
+  n: number;
+  pScoop: number;
+  ci95: [number, number]; // 95% confidence interval for mean
+  convergence: boolean;    // Has the estimate converged? (CI width < 0.5)
+};
 
-  constructor(seed: number) {
-    // Initialize with seed using SplitMix64 to ensure good distribution
-    // This prevents adjacent seeds (e.g., 42, 43) from producing similar sequences
-    let state = BigInt(seed);
-    state = (state ^ (state >> 30n)) * 0xBF58476D1CE4E5B9n;
-    state = (state ^ (state >> 27n)) * 0x94D049BB133111EBn;
-    state = state ^ (state >> 31n);
-    this.state = state | 1n; // Ensure non-zero
-  }
-
-  /**
-   * Generate next random number in [0, 1)
-   * XORshift64 algorithm for fast, high-quality randomness
-   */
-  next(): number {
-    let x = this.state;
-    x ^= x << 13n;
-    x ^= x >> 7n;
-    x ^= x << 17n;
-    this.state = x;
-
-    // Convert to [0, 1) range (use absolute value to handle signed BigInt)
-    const absX = x < 0n ? -x : x;
-    const MAX_UINT64 = 0xFFFFFFFFFFFFFFFFn;
-    return Number(absX % MAX_UINT64) / Number(MAX_UINT64);
-  }
-
-  /**
-   * Shuffle array in-place using Fisher-Yates with seeded RNG
-   */
-  shuffle<T>(array: T[]): T[] {
-    const arr = [...array]; // Copy to avoid mutation
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(this.next() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-}
-
-/**
- * Generate opponent hand samples (with optional seeded RNG for reproducibility)
- * Pattern: DeepMind AlphaGo - deterministic experiments enable scientific comparison
- */
-function generateOpponentSamples(
-  all52: Card[],
-  myCards: Card[],
-  sampleCount: number,
-  seed?: number
-): Card[][] {
-  const rng = seed !== undefined ? new SeededRNG(seed) : null;
-  const deck = deckMinus(all52, myCards);
-  const samples: Card[][] = [];
-
-  for (let i = 0; i < sampleCount; i++) {
-    const shuffled = rng ? rng.shuffle(deck) : [...deck].sort(() => Math.random() - 0.5);
-    samples.push(shuffled.slice(0, 13));
-  }
-
-  return samples;
-}
-
-/**
- * Estimate EV with optional deterministic seeding
- * @param my - My arrangement to evaluate
- * @param rules - Scoring rules
- * @param samples - Pre-generated opponent hand samples (legacy API)
- * @param all52 - Full deck (52 cards)
- * @param seed - Optional seed for reproducible experiments (Task 5: DeepMind pattern)
- */
-export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all52: Card[], seed?: number): EVResult {
+export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all52: Card[]): EVResult {
   const vals: number[] = [];
   let scoops=0;
   for (const opp13 of samples) {
@@ -164,14 +95,14 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
     if (res.scoop===1) scoops++;
   }
   const n = vals.length;
-  if (n === 0) return { mean: 0, sd: 0, n: 0, pScoop: 0, ci95: [0, 0], convergence: false, seed };
+  if (n === 0) return { mean: 0, sd: 0, n: 0, pScoop: 0, ci95: [0, 0], convergence: false };
   const mean = vals.reduce((a,b)=>a+b,0)/n;
   // Handle n=1 case: sample standard deviation is undefined, use 0
   const sd = n === 1 ? 0 : Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
 
   const tValue = getTValue(n);
   if (!Number.isFinite(tValue)) {
-    return { mean, sd, n, pScoop: scoops/n, ci95: [-Infinity, Infinity], convergence: false, seed };
+    return { mean, sd, n, pScoop: scoops/n, ci95: [-Infinity, Infinity], convergence: false };
   }
   const marginOfError = tValue * (sd / Math.sqrt(n));
   const ci95: [number, number] = [mean - marginOfError, mean + marginOfError];
@@ -179,6 +110,6 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
   // Check convergence: CI width < 0.5 points
   const convergence = (ci95[1] - ci95[0]) < 0.5;
 
-  return { mean, sd, n, pScoop: scoops/n, ci95, convergence, seed };
+  return { mean, sd, n, pScoop: scoops/n, ci95, convergence };
 }
 

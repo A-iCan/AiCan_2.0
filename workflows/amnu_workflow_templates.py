@@ -413,7 +413,7 @@ async def demo_workflow_templates():
         {
             "source_systems": ["demo_crm", "demo_inventory"],
             "target_system": "demo_warehouse",
-            "demo_mode": False  # Production: Disabled demo mode
+            "demo_mode": True
         }
     )
     
@@ -431,7 +431,7 @@ async def demo_workflow_templates():
                 {"name": "demo_service_1", "endpoint": "/api/demo1"},
                 {"name": "demo_service_2", "endpoint": "/api/demo2"}
             ],
-            "demo_mode": False  # Production: Disabled demo mode
+            "demo_mode": True
         }
     )
     
@@ -446,7 +446,7 @@ async def demo_workflow_templates():
         "Demo Health Monitoring Workflow", 
         {
             "monitored_services": ["demo_api", "demo_db"],
-            "demo_mode": False  # Production: Disabled demo mode
+            "demo_mode": True
         }
     )
     

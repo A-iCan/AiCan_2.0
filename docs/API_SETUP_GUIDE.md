@@ -19,7 +19,7 @@ This guide will help you set up API access for automated posting to Twitter, Red
 ### Step 2: Create App
 
 1. Click **"Create Project"** or use existing
-2. Give it a name: "MergeProof Marketing"
+2. Give it a name: "Ultra Audit Marketing"
 3. Select use case: "Making a bot" or "Exploring the API"
 
 ### Step 3: Generate Bearer Token
@@ -50,9 +50,9 @@ python3 scripts/post_to_twitter.py
 1. Go to: https://www.reddit.com/prefs/apps
 2. Scroll to bottom, click **"create another app..."**
 3. Fill in:
-   - **Name:** MergeProof Bot
+   - **Name:** Ultra Audit Bot
    - **Type:** Select **"script"**
-   - **Description:** Marketing automation for MergeProof
+   - **Description:** Marketing automation for Ultra Audit
    - **About URL:** https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
    - **Redirect URI:** http://localhost:8080 (required but not used)
 4. Click **"create app"**
@@ -87,7 +87,7 @@ python3 scripts/post_to_reddit.py
 1. Go to: https://www.linkedin.com/developers/apps
 2. Click **"Create app"**
 3. Fill in:
-   - **App name:** MergeProof Marketing
+   - **App name:** Ultra Audit Marketing
    - **LinkedIn Page:** Select your company page (or create one)
    - **Privacy policy URL:** Your site
    - **App logo:** Optional
@@ -159,7 +159,7 @@ python3 scripts/launch_ultra_audit.py
 Hacker News doesn't have a posting API, so you'll need to post manually:
 
 1. Go to: https://news.ycombinator.com/submit
-2. Title: `Show HN: MergeProof — Storybook Privacy & Performance Audits ($1.5k–$2.5k, 3 days)`
+2. Title: `Show HN: Ultra Audit — Storybook Privacy & Performance Audits ($1.5k–$2.5k, 3 days)`
 3. URL: `https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html`
 4. (Text field will appear - paste the description)
 

@@ -1,0 +1,60 @@
+name: Jules PR Prober (Debug)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *" # every 6 hours
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  create-probe-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Debug auth and context
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Actor: $GITHUB_ACTOR"
+          echo "Repository: $GITHUB_REPOSITORY"
+          gh --version || true
+          echo "gh auth status:"
+          gh auth status || true
+
+      - name: Create probe change
+        run: |
+          ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p automation
+          echo "probe: $ts" >> automation/jules_probe.md
+          echo "Created probe change at $ts"
+
+      - name: Commit, push branch
+        env:
+          GH_REF: ${{ github.ref_name }}
+        run: |
+          branch="debug/jules-probe-$(date +%s)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add automation/jules_probe.md
+          git commit -m "chore(debug): Jules PR prober commit"
+          git push origin "$branch"
+          echo "BRANCH_NAME=$branch" >> $GITHUB_ENV
+
+      - name: Open PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="chore(debug): Jules PR prober"
+          body="Automated probe PR to validate PR-creation path and labels."
+          gh pr create --title "$title" --body "$body" --base "main" --head "$BRANCH_NAME"
+          # add jules:auto label to trigger labeler/automerge flows
+          number=$(gh pr view --json number -q .number)
+          gh issue edit "$number" --add-label "jules:auto" || true
+
+

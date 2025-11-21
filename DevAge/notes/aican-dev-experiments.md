@@ -1,6 +1,7 @@
 # [A]iCan Dev Scientific Method – Experiments Register (v1)
 
 The AiCan Dev Scientific Method treats every non-trivial change to CG/CU behavior as an explicit experiment:
+
 - Generate many hypotheses.
 - Test rapidly.
 - Keep what works (measurably).
@@ -15,26 +16,27 @@ This file is the canonical register of experiments.
 
 ### Primary Metrics (P)
 
-- **P1_qualified_value**
+- **P1_qualified_value**  
   Incremental qualified opportunity value that CG helps surface or influence per month.
 
-- **P2_time_to_insight**
+- **P2_time_to_insight**  
   Median time from a `DIRECTIVE` with `role: "CG"` to a `STATUS` that contains a *usable* plan or decision.
 
 ### Guardrails (G)
 
-- **G1_actionability**
+- **G1_actionability**  
   Percentage of CG responses rated "actionable" (e.g., 4 or 5 on a 1–5 scale).
 
-- **G2_wtf_events**
+- **G2_wtf_events**  
   Number of responses per week that require rollback or are flagged as "wrong/useless".
 
-- **G3_malformed_messages**
+- **G3_malformed_messages**  
   Number of v3 messages per week that fail schema validation.
 
 ### Zero-Regression Rule
 
 An experiment can *ship* (become default behavior) only if:
+
 - At least one primary metric (P1 or P2) improves or stays flat **AND**
 - None of G1–G3 degrade beyond thresholds, e.g.:
   - G1_actionability: not worse than **-10%** vs baseline.
@@ -47,10 +49,10 @@ If any guardrail crosses its threshold, the experiment must be rolled back or re
 
 ## Experiment E1 – CG Research Blueprint Template
 
-**experiment_id:** `E1-research-blueprint-v1`
-**name:** CG Research Blueprint Template
-**owner:** `CG`
-**status:** `proposed` (initially)
+**experiment_id:** `E1-research-blueprint-v1`  
+**name:** CG Research Blueprint Template  
+**owner:** `CG`  
+**status:** `proposed` (initially)  
 **roles impacted:** `CG` (Research & Monetization Lead), `CU` (Coordinator / User)
 
 ### Hypothesis

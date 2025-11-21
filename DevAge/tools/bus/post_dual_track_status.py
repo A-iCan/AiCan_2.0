@@ -128,7 +128,7 @@ status_message = {
             ]
         },
         "pointers": {
-            "bus_issue_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/525",
+            "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/216",
             "sop_directory": "docs/",
             "strategic_source": "Vanderbilt AI Initiative - Dr. Jules White"
         }
@@ -148,7 +148,7 @@ bus_message = f"```bus\n{json.dumps(status_message, indent=2)}\n```"
 
 try:
     result = subprocess.run(
-        ['gh', 'issue', 'comment', '525', '-R', 'teano-uTTu-9788/AiCan_2.0', '--body', bus_message],
+        ['gh', 'issue', 'comment', '216', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
         capture_output=True,
         text=True,
         timeout=15

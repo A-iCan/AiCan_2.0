@@ -1,0 +1,185 @@
+# 🧠 CU1 EXECUTION PLAN - Sales Execution & Coordination
+
+**Date:** 2025-11-21  
+**Role:** CU1 (Coordinator/Sales Execution)  
+**Mode:** Adversarial, Scientific, Statistical, Programmer  
+**Authority:** User Override + Full Permission + Max Capability
+
+---
+
+## EXECUTIVE SUMMARY
+
+**Status:** ✅ **INFRASTRUCTURE VERIFIED** - Ready for execution
+
+**Verified:**
+- ✅ Monetization log CSV exists and is ready
+- ✅ Log script functional
+- ✅ PR #2411 (Contact Form) MERGED
+- ✅ PR #2408 (Autopilot) MERGED
+
+**Next Actions:**
+1. Verify Contact Form deployment
+2. Execute 30 DMs/Emails
+3. Log all touches
+4. Post STATUS to bus
+
+---
+
+## 1. ADVERSARIAL ANALYSIS (CU1 Perspective)
+
+### 1.1 Infrastructure Readiness ✅
+**Evidence:**
+- `monetization/monetization_log_202511.csv` - EXISTS (header only, ready for data)
+- `scripts/log_experiment_result.py` - FUNCTIONAL
+- PR #2411 - MERGED (Contact Form)
+- PR #2408 - MERGED (Monetization Autopilot)
+
+**Verdict:** Infrastructure ready. No blockers.
+
+### 1.2 Execution Gaps ⚠️
+**Gap 1: Zero Sales Data**
+- Current log: Header only, 0 entries
+- Risk: Cannot validate hypotheses without data
+- Action: Execute immediately
+
+**Gap 2: Contact Form Verification Unknown**
+- PR merged but deployment status unverified
+- Risk: Form may not be live
+- Action: Verify deployment before driving traffic
+
+**Gap 3: Team Bus Fragmentation**
+- Issue #525 full, Issue #2413 open
+- Risk: Coordination confusion
+- Action: Migrate to #2413
+
+---
+
+## 2. EXECUTION PLAN
+
+### Phase 1: Verification (5 minutes)
+
+**Task 1.1: Verify Contact Form Deployment**
+```bash
+# Check if Streamlit app is deployed
+# Look for deployment URL in:
+# - Cloud Run services
+# - Streamlit Cloud
+# - Environment variables
+# - Recent deployment logs
+```
+
+**Task 1.2: Test Form Submission**
+- Submit test lead via Contact Form
+- Verify: Does it hit `leads.jsonl`?
+- Verify: Does it trigger `MERGEPROOF_MONETIZATION:LEAD_CREATED` bus event?
+
+### Phase 2: Sales Execution (30-60 minutes)
+
+**Task 2.1: Execute 30 DMs/Emails**
+- Channel: LinkedIn warm DMs (per EXPERIMENTS_MERGEPROOF.yaml)
+- Target: CTO/VP Eng (per `mp_ci_starter_399_email_cto` experiment)
+- Pitch: "Pilot CI Audit Service - Fixed 17 import errors in our repo"
+- Personalization: Reference shared connections, recent activity
+
+**Task 2.2: Log Every Touch**
+```bash
+# For each DM/Email sent:
+python3 scripts/log_experiment_result.py \
+  --experiment-id mp_ci_starter_399_email_cto \
+  --channel linkedin_dm_warm \
+  --outcome sent \
+  --revenue 0.0 \
+  --hours 0.05 \
+  --notes "DM to [Name] at [Company]"
+```
+
+**Task 2.3: Track Responses**
+- Monitor: Replies, meeting requests, objections
+- Log: Update entries with `outcome=replied`, `outcome=meeting_booked`, etc.
+
+### Phase 3: Validation Report (15 minutes)
+
+**Task 3.1: Create Validation Report**
+```yaml
+# monetization/validation_reports/VALIDATION_REPORT_mp_ci_starter_399_2025-11-21.yaml
+experiment_id: mp_ci_starter_399_email_cto
+date: 2025-11-21
+batch_size: 30
+channels:
+  - linkedin_dm_warm: 30
+outcomes:
+  sent: 30
+  replied: 0  # Update as responses come in
+  meeting_booked: 0
+  closed_won: 0
+time_spent_hours: 1.5
+notes: "First batch execution post-infrastructure completion"
+```
+
+### Phase 4: Bus Migration (5 minutes)
+
+**Task 4.1: Post to Issue #2413**
+- Declare Issue #2413 as Active Command Post
+- Post CU1 STATUS with execution results
+- Close coordination loop
+
+---
+
+## 3. KEEP/INTEGRATE/OMIT (CU1 Perspective)
+
+### 3.1 KEEP (Trusted, Functional)
+- ✅ Monetization log CSV structure (NNP 0.75)
+- ✅ Log script functionality (NNP 0.70)
+- ✅ EXPERIMENTS_MERGEPROOF.yaml (NNP 0.90 - SSOT)
+- ✅ Contact Form infrastructure (NNP 0.80 - merged)
+
+### 3.2 INTEGRATE (Must Wire)
+- ⚠️ Contact Form → Bus Event (NNP 0.60 - unverified)
+- ⚠️ Sales Execution → Log Entries (NNP 0.50 - execution pending)
+- ⚠️ Team Bus Migration (NNP 0.50 - Issue #2413)
+
+### 3.3 OMIT (False Claims)
+- ❌ "Ready for Sale" (NNP 0.05 - must use "Pilot Service")
+- ❌ "Production Ready" (NNP 0.10 - experimental only)
+- ❌ Statistical validity claims n<30 (NNP 0.20 - insufficient data)
+
+---
+
+## 4. HYPOTHESIS VALIDATION
+
+**Hypothesis:**
+IF we execute 30 DMs with honest "Pilot CI Audit Service" framing,
+THEN we generate ≥1 qualified conversation (reply or meeting request).
+
+**Null Hypothesis:**
+Zero replies due to:
+- Form not actually live
+- Claims still unbelievable
+- Wrong target audience
+
+**Success Criteria:**
+- ≥1 reply within 48 hours
+- ≥1 meeting booked within 7 days
+- Zero false claim violations
+
+---
+
+## 5. EXECUTION CHECKLIST
+
+- [ ] Verify Contact Form deployment URL
+- [ ] Test form submission (test lead)
+- [ ] Verify bus event triggered
+- [ ] Execute 30 DMs/Emails
+- [ ] Log all 30 touches to CSV
+- [ ] Monitor responses (next 48 hours)
+- [ ] Update log entries with outcomes
+- [ ] Create validation report
+- [ ] Post STATUS to Issue #2413
+- [ ] Post STATUS to bus
+
+---
+
+**Generated by:** CU1 (Coordinator/Sales Execution)  
+**Correlation ID:** `cu1-execution-plan-2025-11-21`  
+**Next Action:** Verify Contact Form, then execute sales batch
+

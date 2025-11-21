@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reddit API Posting Script for MergeProof Launch
+Reddit API Posting Script for Ultra Audit Launch
 
 Posts to r/reactjs and r/webdev via Reddit API.
 Requires REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USERNAME, REDDIT_PASSWORD.
@@ -37,7 +37,7 @@ def get_access_token(client_id: str, client_secret: str, username: str, password
     headers = {
         "Authorization": f"Basic {auth}",
         "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "MergeProofBot/1.0"
+        "User-Agent": "UltraAuditBot/1.0"
     }
     
     req = urllib.request.Request(REDDIT_AUTH_URL, data=data, headers=headers)
@@ -67,7 +67,7 @@ def post_to_subreddit(subreddit: str, title: str, text: str, url: str, access_to
     headers = {
         "Authorization": f"Bearer {access_token}",
         "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "MergeProofBot/1.0"
+        "User-Agent": "UltraAuditBot/1.0"
     }
     
     req = urllib.request.Request(REDDIT_API_URL, data=data, headers=headers)
@@ -128,8 +128,8 @@ def main():
     print("✅ Access token obtained")
     print("")
     
-    # MergeProof post content
-    title = "MergeProof: Professional Storybook Privacy & Performance Audits"
+    # Ultra Audit post content
+    title = "Ultra Audit: Professional Storybook Privacy & Performance Audits"
     text = """We built a high-end audit service for Storybook components, focusing on privacy compliance and UX performance.
 
 🔍 What we audit:

@@ -10,7 +10,7 @@ from pathlib import Path
 from datetime import datetime
 
 # Set up environment
-os.environ["OPENAI_API_KEY"] = os.getenv("OPENAI_API_KEY", "test-key")
+os.environ["OPENAI_API_KEY"] = open(".env").read().split("OPENAI_os.getenv("API_KEY", "default_value")\n")[0]
 
 from aican.agents.openai_integration_agent import OpenAIIntegrationAgent
 

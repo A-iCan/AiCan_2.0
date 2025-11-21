@@ -371,7 +371,7 @@ class AgentEvaluationSystem:
         """Simulate agent response for demonstration"""
 
         # Simulate different performance levels based on agent_id hash
-        agent_hash = int(hashlib.sha256(agent_id.encode()).hexdigest()[:8], 16)
+        agent_hash = int(hashlib.md5(agent_id.encode()).hexdigest()[:8], 16)
         performance_factor = (agent_hash % 100) / 100.0
 
         await asyncio.sleep(0.1 + performance_factor * 0.5)  # Simulate processing time

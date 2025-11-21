@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "name": "devage-api",
+  "builds": [
+    {
+      "src": "gumroad_webhook.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/heartbeat.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/health.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/h0m_gate.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/privacy.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/webhook",
+      "destination": "/gumroad_webhook.js"
+    },
+    {
+      "source": "/api/verify-license",
+      "destination": "/gumroad_webhook.js"
+    },
+    {
+      "source": "/api/heartbeat",
+      "destination": "/api/heartbeat.js"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/health.js"
+    },
+    {
+      "source": "/api/h0m_gate",
+      "destination": "/api/h0m_gate.js"
+    },
+    {
+      "source": "/api/privacy",
+      "destination": "/api/privacy.js"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
+}

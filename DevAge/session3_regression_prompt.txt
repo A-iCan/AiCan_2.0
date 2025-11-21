@@ -1,0 +1,2 @@
+SCIENTIFIC PROMPT: The PR changes the 'aican/workflows/orchestrator/master_taa_loop.py'. Write two new Pytest unit tests that specifically check that the H61 Cost Check and the H62 Pruning Check are still called in the correct sequence (H61 before H62) within the workflow, ensuring the change doesn't cause a sequencing regression.
+

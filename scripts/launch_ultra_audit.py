@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MergeProof Launch Orchestrator
+Ultra Audit Launch Orchestrator
 
 Master script that coordinates posting to all available channels.
 Executes Twitter, Reddit, and LinkedIn posts if API credentials are configured.
@@ -66,7 +66,7 @@ def main():
     
     print("╔══════════════════════════════════════════════════════╗")
     print("║                                                      ║")
-    print("║        🚀 MERGEPROOF LAUNCH ORCHESTRATOR 🚀           ║")
+    print("║        🚀 ULTRA AUDIT LAUNCH ORCHESTRATOR 🚀          ║")
     print("║                                                      ║")
     print("╚══════════════════════════════════════════════════════╝")
     print("")

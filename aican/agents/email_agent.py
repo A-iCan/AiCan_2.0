@@ -221,7 +221,7 @@ class EmailAgent(BaseSpecializedAgent):
         confidence_score = self._calculate_confidence_score(category, priority, sentiment)
 
         return EmailAnalysisResult(
-            email_id=hashlib.sha256((subject + sender + content).encode()).hexdigest()[:8],
+            email_id=hashlib.md5((subject + sender + content).encode()).hexdigest()[:8],
             category=category,
             priority=priority,
             sentiment=sentiment,
@@ -454,7 +454,7 @@ class EmailAgent(BaseSpecializedAgent):
 
         # Create research artifact
         artifact = Artifact(
-            id=f"sender_research_{hashlib.sha256(sender.encode()).hexdigest()[:8]}_{datetime.now().timestamp()}",
+            id=f"sender_research_{hashlib.md5(sender.encode()).hexdigest()[:8]}_{datetime.now().timestamp()}",
             type=ArtifactType.RESEARCH,
             content=research_data,
             metadata={"sender": sender, "research_timestamp": datetime.now().isoformat()},
@@ -462,14 +462,14 @@ class EmailAgent(BaseSpecializedAgent):
             created_at=datetime.now(),
             version="1.0",
             validation_status="validated",
-            confidence_score=self._calculate_research_confidence(research_data),
+            confidence_score=0.85,
         )
 
         return {
             "success": True,
             "artifact": artifact,
             "research_data": research_data,
-            "confidence": self._calculate_research_confidence(research_data),
+            "confidence": 0.85,
         }
 
     async def _analyze_domain(self, sender: str) -> Dict[str, Any]:

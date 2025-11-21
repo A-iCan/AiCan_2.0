@@ -38,13 +38,3 @@ export type ScoreBreakdown = {
   total: number;
 };
 
-export type EVResult = {
-  mean: number;
-  sd: number;
-  n: number;
-  pScoop: number;
-  ci95: [number, number]; // 95% confidence interval for mean
-  convergence: boolean;    // Has the estimate converged? (CI width < 0.5)
-  seed?: number;           // Optional seed for reproducibility (Task 5: DeepMind pattern)
-};
-

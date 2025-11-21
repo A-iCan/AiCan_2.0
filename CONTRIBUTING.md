@@ -1,202 +1,236 @@
-# Contribution Guidelines - Monetization-First Regime
+# Contributing to AiCan Agent System
 
-**Status:** Crisis Mode (3 months rent overdue)  
-**Priority:** MergeProof revenue > Everything else
+First off, thank you for considering contributing to AiCan! It's people like you that make AiCan such a great tool.
 
----
+## Code of Conduct
 
-## 🚨 Core Principle
+This project and everyone participating in it is governed by our Code of Conduct. By participating, you are expected to uphold this code.
 
-**Every change must justify itself in EV (Expected Value) toward MergeProof revenue.**
+## How Can I Contribute?
 
-If it doesn't directly:
-- Reduce time to onboard a paying MergeProof customer, or
-- Increase price / close rate / capacity
+### Reporting Bugs
 
-**It's a distraction for the next 60-90 days.**
+Before creating bug reports, please check existing issues as you might find out that you don't need to create one. When you are creating a bug report, please include as many details as possible:
 
----
+* Use a clear and descriptive title
+* Describe the exact steps which reproduce the problem
+* Provide specific examples to demonstrate the steps
+* Describe the behavior you observed after following the steps
+* Explain which behavior you expected to see instead and why
+* Include logs and stack traces if applicable
 
-## 📋 Branch Categories
+### Suggesting Enhancements
 
-### `monetization/*` - Highest Priority
+Enhancement suggestions are tracked as GitHub issues. When creating an enhancement suggestion, please include:
 
-**Purpose:** Direct MergeProof revenue work
+* Use a clear and descriptive title
+* Provide a step-by-step description of the suggested enhancement
+* Provide specific examples to demonstrate the steps
+* Describe the current behavior and explain which behavior you expected to see instead
+* Explain why this enhancement would be useful
 
-**Examples:**
-- `monetization/linkedin-dms-experiment`
-- `monetization/update-conversion-rates`
-- `monetization/customer-onboarding-flow`
+### Pull Requests
 
-**Rules:**
-- Auto-merge if Scientific Gate passes
-- No blocking reviews required
-- Must include measurement/logging
+* Fill in the required template
+* Do not include issue numbers in the PR title
+* Follow the Python style guide (PEP 8)
+* Include thoughtfully-worded, well-structured tests
+* Document new code
+* End all files with a newline
 
----
+## Development Process
 
-### `ci/*` - Supporting Infrastructure
-
-**Purpose:** CI/infra that unblocks monetization
-
-**Examples:**
-- `ci/fix-scientific-gate`
-- `ci/monetization-config-validation`
-- `ci/improve-pruner`
-
-**Rules:**
-- Require review + Scientific Gate
-- Must justify: "This unblocks monetization work"
-- Cap at 5 hours/week total infra time
-
----
-
-### `experimental/*` - Everything Else
-
-**Purpose:** All other work
-
-**Examples:**
-- `experimental/new-agent-orchestrator`
-- `experimental/presence-brain`
-- `experimental/dashboard-refactor`
-
-**Rules:**
-- **NO auto-merge**
-- Require explicit approval
-- Must include:
-  - Clear metric
-  - Clear owner
-  - Proven relevance to MergeProof
-- **FROZEN until MRR >= $X**
-
----
-
-## 🏷️ PR Labels (Required)
-
-Every PR **must** have exactly one of these labels:
-
-### `MonetizationCritical`
-
-- Directly impacts MergeProof revenue
-- Takes priority over everything
-- Auto-merge if Scientific Gate passes
-
-### `InfraSupporting`
-
-- Unblocks monetization work
-- Requires justification
-- Review required
-
-### `Experimental`
-
-- Everything else
-- Requires explicit approval
-- May be auto-closed if stale
-
----
-
-## 🔬 Scientific Gate Requirements
-
-All PRs must pass:
-
-1. **Static Analysis** (`flake8` - critical errors only)
-2. **Regression Tests** (`pytest` - if tests exist)
-3. **Monetization Config Check** (if touching monetization)
-4. **Anti-Hallucination Verification** (if making claims)
-
-**No exceptions.**
-
----
-
-## 📊 Daily Operating Loop
-
-**Before touching code each day:**
-
-1. Run monetization sprint:
+1. **Fork the Repository**
    ```bash
-   python scripts/monetization_sprint.py
+   git clone https://github.com/yourusername/aican.git
+   cd aican
    ```
 
-2. Choose 1-3 experiments based on:
-   - EV/hour
-   - Available time
+2. **Create a Branch**
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
 
-3. **Block off time and execute outreach** (HN, Reddit, LinkedIn, email)
+3. **Set Up Development Environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   pip install -e ".[dev]"
+   ```
 
-4. Log results in CSV
+4. **Make Your Changes**
+   - Write your code
+   - Add tests for new functionality
+   - Update documentation
 
-5. **Only then** work on infra
+5. **Run Tests**
+   ```bash
+   # Run all tests
+   pytest
 
----
+   # Run with coverage
+   pytest --cov=aican
 
-## 🛡️ Guardrails
+   # Run specific test
+   pytest tests/test_orchestrator.py
+   ```
 
-### Time Cap
+6. **Code Quality Checks**
+   ```bash
+   # Format code
+   black aican tests
 
-**Infra time:** Max 5 hours/week until:
-- At least N committed MergeProof customers, or
-- Rent buffer secured for next X months
+   # Sort imports
+   isort aican tests
 
-### Branch Protection
+   # Lint code
+   flake8 aican tests
 
-- `main` branch:
-  - Require Scientific Gate to pass
-  - Require PR (no direct pushes)
-  - Require label (`MonetizationCritical`, `InfraSupporting`, or `Experimental`)
+   # Type checking
+   mypy aican
+   ```
 
-### Experimental Quarantine
+7. **Commit Your Changes**
+   ```bash
+   git add .
+   git commit -m "feat: add new agent capability"
+   ```
 
-- Branches starting with `experimental/`:
-  - No production deploy triggers
-  - Scientific Gate still runs
-  - Auto-close after N days of inactivity
+   Follow conventional commits:
+   - `feat:` new feature
+   - `fix:` bug fix
+   - `docs:` documentation changes
+   - `style:` formatting, missing semicolons, etc.
+   - `refactor:` code restructuring
+   - `test:` adding tests
+   - `chore:` maintenance
 
----
+8. **Push to GitHub**
+   ```bash
+   git push origin feature/your-feature-name
+   ```
 
-## ✅ What to Keep
+9. **Create Pull Request**
+   - Go to the repository on GitHub
+   - Click "New pull request"
+   - Select your branch
+   - Fill in the PR template
 
-1. **Scientific Gate workflow** - CI loss function
-2. **Scientific Pruner** - Batch optimizer over PRs
-3. **MergeProof monetization engine** - Money printer
-4. **Core MergeProof product surface** - Simple > Fancy
+## Style Guide
 
----
+### Python Style
 
-## ❌ What to Freeze/Kill
+We follow PEP 8 with these additions:
+- Maximum line length: 100 characters
+- Use type hints for all functions
+- Document all public APIs
 
-1. **Horizontal agents** (95+ agents not in MergeProof sales loop)
-2. **New features** that don't expose MergeProof to real users
-3. **Sprawling configs** with no owners
+### Documentation Style
 
-**Rule:** Move to `DevAge/archive` or `DevAge/experimental` with header:
-```yaml
-# FROZEN – do not extend until MergeProof MRR >= $X
+- Use Google-style docstrings
+- Include examples in docstrings
+- Keep documentation up-to-date
+
+### Example Code Style
+
+```python
+from typing import Dict, List, Optional
+from aican.state.models import AiCanAgentState
+
+
+def process_task(
+    state: AiCanAgentState,
+    task_id: str,
+    options: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Process a single task within the agent system.
+    
+    Args:
+        state: Current agent state
+        task_id: Unique identifier for the task
+        options: Optional processing configuration
+        
+    Returns:
+        Dict containing processing results and metadata
+        
+    Example:
+        >>> state = create_initial_state("wf_001", "Build API")
+        >>> result = process_task(state, "task_001")
+        >>> print(result["status"])
+        "completed"
+    """
+    # Implementation here
+    pass
 ```
 
----
+## Testing Guidelines
 
-## 📝 PR Template
+### Test Structure
 
-```markdown
-## Category
-- [ ] MonetizationCritical
-- [ ] InfraSupporting
-- [ ] Experimental
+```python
+import pytest
+from aican.orchestrator import AiCanOrchestrator
 
-## Justification
-[How does this directly impact MergeProof revenue?]
 
-## Measurement
-[What metrics will you track?]
-
-## Scientific Gate
-- [ ] Passes flake8
-- [ ] Passes pytest (if applicable)
-- [ ] Passes monetization config check (if applicable)
+class TestOrchestrator:
+    """Test cases for AiCanOrchestrator"""
+    
+    @pytest.fixture
+    def orchestrator(self):
+        """Create orchestrator instance for testing"""
+        return AiCanOrchestrator()
+    
+    async def test_simple_task(self, orchestrator):
+        """Test orchestrator with simple task"""
+        result = await orchestrator.run("Create hello world function")
+        
+        assert result["success"] is True
+        assert result["confidence"] > 0.8
+        assert len(result["artifacts"]) > 0
 ```
 
+### Test Categories
+
+- **Unit Tests**: Test individual components
+- **Integration Tests**: Test component interactions
+- **End-to-End Tests**: Test complete workflows
+
+## Adding New Agents
+
+To add a new specialized agent:
+
+1. Create agent class in `aican/agents/specialized.py`:
+   ```python
+   class YourAgent(BaseSpecializedAgent):
+       def _define_capabilities(self) -> Dict[str, float]:
+           return {"capability": 0.9}
+       
+       async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
+           # Implementation
+           pass
+   ```
+
+2. Register in `aican/agents/registry.py`:
+   ```python
+   AGENT_REGISTRY["your_agent"] = YourAgent
+   ```
+
+3. Add tests in `tests/test_agents.py`
+
+4. Update documentation
+
+## Release Process
+
+1. Update version in `setup.py`
+2. Update `RELEASE_NOTES.md`
+3. Create git tag: `git tag -a v0.2.0 -m "Release v0.2.0"`
+4. Push tags: `git push origin --tags`
+5. GitHub Actions will handle the rest
+
+## Questions?
+
+Feel free to open an issue for any questions about contributing!
+
 ---
 
-**Last Updated:** 2025-11-18  
-**Owner:** @nguythe  
-**Review Cycle:** Weekly (until rent buffer secured)
+Thank you for contributing to AiCan! 🚀

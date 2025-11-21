@@ -6,7 +6,7 @@ import json
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict
+from typing import Dict, Any
 
 OUTBOX = Path("/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl")
 OUTBOX.parent.mkdir(parents=True, exist_ok=True)

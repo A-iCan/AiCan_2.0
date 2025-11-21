@@ -7,35 +7,34 @@ import sys
 
 sys.path.append(str(Path(__file__).parent))
 
-# SimpleCodeAgent module doesn't exist - skip this import
-# from aican.agents.simple_code_agent import SimpleCodeAgent
+from aican.agents.simple_code_agent import SimpleCodeAgent
 
 
 async def test_actual_improvement():
-    # agent = SimpleCodeAgent()  # Commented out - module doesn't exist
+    agent = SimpleCodeAgent()
     
-    # Test documentation improvement - SKIPPED (SimpleCodeAgent doesn't exist)
-    # test_code = '''
-# def calculate_sum(a, b):
-#     result = a + b
-#     return result
-#
-# def process_data(data):
-#     for item in data:
-#         print(item)
-# '''
-#
-#     print("Original code:")
-#     print(test_code)
-#     print("\n" + "="*50 + "\n")
-#
-#     # Test documentation generation
-#     doc_result = await agent._generate_documentation(test_code)
-#     print("Documented code:")
-#     print(doc_result['documented_code'])
-#     print(f"Functions documented: {doc_result['functions_documented']}")
-#
-#     print("\n" + "="*50 + "\n")
+    # Test documentation improvement
+    test_code = '''
+def calculate_sum(a, b):
+    result = a + b
+    return result
+
+def process_data(data):
+    for item in data:
+        print(item)
+'''
+    
+    print("Original code:")
+    print(test_code)
+    print("\n" + "="*50 + "\n")
+    
+    # Test documentation generation
+    doc_result = await agent._generate_documentation(test_code)
+    print("Documented code:")
+    print(doc_result['documented_code'])
+    print(f"Functions documented: {doc_result['functions_documented']}")
+    
+    print("\n" + "="*50 + "\n")
     
     # Test security fix
     security_code = '''

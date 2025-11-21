@@ -28,11 +28,6 @@ from prometheus_client import Counter, Gauge, Histogram
 from aican.agents.base import BaseAgent
 from aican.agents.claude_sdk_agent import ClaudeOrchestrator, ClaudeSDKAgent
 from aican.monitoring import metrics_exporter
-from prometheus_client import Counter, Gauge, Histogram
-from pydantic import BaseModel, Field
-
-from aican.agents.base import BaseAgent
-from aican.agents.claude_sdk_agent import ClaudeOrchestrator, ClaudeSDKAgent
 
 logger = logging.getLogger(__name__)
 

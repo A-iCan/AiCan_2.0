@@ -5,7 +5,7 @@ Purpose:
 - Provide path whitelist, thresholds, and helpers used by autonomous agents and the auto-merge worker.
 - Keep policy simple and auditable; loadable from YAML/env if you want runtime edits.
 """
-from typing import Any, Mapping, Sequence
+from typing import Sequence, Mapping, Any
 
 # Default whitelist prefixes (safe paths)
 DEFAULT_WHITELIST = [

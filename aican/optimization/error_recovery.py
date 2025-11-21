@@ -864,7 +864,7 @@ class AdvancedErrorRecovery:
         """Handle an error event with classification and recovery"""
 
         # Create error event
-        error_id = hashlib.sha256(
+        error_id = hashlib.md5(
             f"{workflow_id}_{agent_id}_{error_message}_{time.time()}".encode()
         ).hexdigest()[:16]
 

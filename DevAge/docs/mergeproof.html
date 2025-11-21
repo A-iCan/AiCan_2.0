@@ -1,700 +1,365 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MergeProof — Design System Hardening Audits | DevAge</title>
-    <meta name="description" content="Design system hardening audits delivered as merge-candidate pull requests. Lighthouse performance, technical privacy posture review, and accessibility fixes. 7-day delivery. $4,000 base, $8,000 rush (48-72h).">
-    <meta property="og:title" content="MergeProof — Design System Hardening Audits">
-    <meta property="og:description" content="We deliver ready-to-merge fixes that harden your design system for privacy, performance, and UX.">
-    <meta property="og:url" content="https://mergeproof-landing-b2kgttvo6q-uc.a.run.app/">
-    <meta property="og:type" content="website">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MergeProof — Design System Hardening Audits | DevAge</title>
+<meta name="description" content="Design system hardening audits delivered as ready-to-merge pull requests. Lighthouse performance, privacy compliance, and accessibility fixes. 3-day delivery. $1,500 base, $2,500 rush.">
+<meta property="og:title" content="MergeProof — Design System Hardening Audits">
+<meta property="og:description" content="We deliver ready-to-merge fixes that harden your design system for privacy, performance, and UX.">
+<meta property="og:url" content="https://teano-uttu-9788.github.io/AiCan_2.0/mergeproof.html">
+<meta property="og:type" content="website">
 
-    <style>
-        /* --- CSS RESET & VARIABLES (Apple Design System) --- */
-        :root {
-            --bg-color: #ffffff;
-            --section-bg: #f5f5f7;
-            --text-main: #1d1d1f;
-            --text-secondary: #86868b;
-            --accent-blue: #0071e3;
-            --accent-hover: #0077ed;
-            --accent-purple: #667eea;
-            --accent-purple-hover: #764ba2;
-            --radius-large: 28px;
-            --radius-small: 12px;
-            --nav-height: 44px;
-            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+<!-- Cookie Consent Banner (GDPR Compliance) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.js" data-cfasync="false"></script>
+<script>
+window.addEventListener('load', function() {
+  window.cookieconsent.initialise({
+    palette: {
+      popup: {background: "#667eea", text: "#ffffff"},
+      button: {background: "#764ba2", text: "#ffffff"}
+    },
+    theme: "classic",
+    position: "bottom-right",
+    content: {
+      message: "This website uses cookies to ensure you get the best experience. We use analytics to improve our service.",
+      dismiss: "Accept",
+      link: "Privacy Policy",
+      href: "https://teano-uttu-9788.github.io/AiCan_2.0/privacy-policy.html"
+    },
+    onStatusChange: function(status) {
+      if (this.hasConsented()) {
+        // Enable analytics only after consent
+        if (typeof gtag === 'function') {
+          gtag('consent', 'update', {
+            'analytics_storage': 'granted'
+          });
         }
+      }
+    }
+  });
+});
+</script>
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: var(--font-stack);
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-            line-height: 1.4;
-            overflow-x: hidden;
-        }
-
-        .skip-link {
-            position: absolute;
-            top: -40px;
-            left: 16px;
-            padding: 8px 16px;
-            background: #000;
-            color: #fff;
-            border-radius: 999px;
-            text-decoration: none;
-            transition: top 0.2s ease;
-        }
-
-        .skip-link:focus {
-            top: 16px;
-        }
-
-        /* --- NAVIGATION (Glassmorphism) --- */
-        nav {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            height: var(--nav-height);
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .nav-content {
-            max-width: 980px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-            font-size: 12px;
-        }
-
-        .logo {
-            font-weight: 600;
-            letter-spacing: -0.01em;
-            color: var(--text-main);
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .nav-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            margin-left: 24px;
-            transition: color 0.2s ease;
-            font-size: 12px;
-        }
-
-        .nav-links a:hover { color: var(--accent-blue); }
-
-        /* --- HERO SECTION --- */
-        header.hero {
-            padding-top: 120px;
-            padding-bottom: 80px;
-            text-align: center;
-            max-width: 980px;
-            margin: 0 auto;
-            padding-left: 20px;
-            padding-right: 20px;
-        }
-
-        h1 {
-            font-size: 56px;
-            line-height: 1.05;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 16px;
-            color: var(--text-main);
-        }
-
-        .hero-sub {
-            font-size: 24px;
-            line-height: 1.3;
-            font-weight: 400;
-            color: var(--text-main);
-            margin-bottom: 30px;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .cta-group {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            margin-bottom: 60px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 12px 24px;
-            border-radius: 980px;
-            font-size: 17px;
-            font-weight: 400;
-            text-decoration: none;
-            transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
-            cursor: pointer;
-            border: none;
-            display: inline-block;
-        }
-
-        .btn-primary {
-            background-color: var(--accent-purple);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--accent-purple-hover);
-            transform: scale(1.02);
-        }
-
-        .btn-secondary {
-            color: var(--accent-blue);
-            background: transparent;
-        }
-
-        .btn-secondary:hover {
-            text-decoration: underline;
-        }
-
-        /* --- BENTO GRID FEATURES --- */
-        .features-section {
-            background-color: var(--section-bg);
-            padding: 100px 20px;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .section-header h2 {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            margin-bottom: 16px;
-        }
-
-        .section-header p {
-            font-size: 21px;
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 24px;
-            max-width: 980px;
-            margin: 0 auto;
-        }
-
-        .card {
-            background: #fff;
-            padding: 40px;
-            border-radius: var(--radius-large);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 300px;
-        }
-
-        .card:hover {
-            transform: scale(1.01);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
-        }
-
-        .card-icon {
-            font-size: 40px;
-            margin-bottom: 20px;
-        }
-
-        .card h3 {
-            font-size: 24px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            letter-spacing: -0.01em;
-        }
-
-        .card p, .card ul {
-            color: var(--text-secondary);
-            font-size: 17px;
-            line-height: 1.5;
-        }
-
-        .card ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .card ul li {
-            margin-bottom: 8px;
-            padding-left: 24px;
-            position: relative;
-        }
-
-        .card ul li:before {
-            content: "•";
-            position: absolute;
-            left: 0;
-            color: var(--accent-purple);
-        }
-
-        /* --- PRICING SECTION --- */
-        .pricing-section {
-            padding: 100px 20px;
-            background: var(--bg-color);
-        }
-
-        .pricing-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 24px;
-            max-width: 980px;
-            margin: 0 auto;
-        }
-
-        .pricing-card {
-            background: #fff;
-            padding: 40px;
-            border-radius: var(--radius-large);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .pricing-card.featured {
-            border: 2px solid var(--accent-purple);
-            transform: scale(1.02);
-        }
-
-        .pricing-card:hover {
-            transform: scale(1.02);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
-        }
-
-        .pricing-card h3 {
-            font-size: 24px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            letter-spacing: -0.01em;
-        }
-
-        .price {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 8px;
-            color: var(--text-main);
-        }
-
-        .delivery {
-            font-size: 17px;
-            color: var(--text-secondary);
-            margin-bottom: 24px;
-        }
-
-        .pricing-card .btn {
-            width: 100%;
-            text-align: center;
-            margin-top: 24px;
-        }
-
-        /* --- LEAD FORM SECTION --- */
-        .lead-form-section {
-            background-color: var(--section-bg);
-            padding: 100px 20px;
-        }
-
-        .lead-form-container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 60px;
-            border-radius: var(--radius-large);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-        }
-
-        .lead-form-container h2 {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        #mergeproof-lead-form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        #mergeproof-lead-form input,
-        #mergeproof-lead-form select,
-        #mergeproof-lead-form textarea {
-            width: 100%;
-            padding: 14px 18px;
-            border: 1px solid rgba(0,0,0,0.1);
-            border-radius: var(--radius-small);
-            font-size: 17px;
-            font-family: var(--font-stack);
-            background: #fff;
-            transition: border-color 0.2s ease;
-        }
-
-        #mergeproof-lead-form input:focus,
-        #mergeproof-lead-form select:focus,
-        #mergeproof-lead-form textarea:focus {
-            outline: none;
-            border-color: var(--accent-purple);
-        }
-
-        #mergeproof-lead-form textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        #mergeproof-lead-form button[type="submit"] {
-            margin-top: 8px;
-        }
-
-        .form-message {
-            margin-top: 20px;
-            padding: 16px;
-            border-radius: var(--radius-small);
-            text-align: center;
-            font-weight: 500;
-            display: none;
-        }
-
-        .form-success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .form-error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .form-error a {
-            color: #721c24;
-            text-decoration: underline;
-        }
-
-        /* --- FOOTER --- */
-        footer {
-            background: var(--bg-color);
-            padding: 60px 20px;
-            text-align: center;
-            border-top: 1px solid rgba(0,0,0,0.05);
-        }
-
-        footer p {
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-
-        footer a {
-            color: var(--accent-blue);
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* --- RESPONSIVE --- */
-        @media (max-width: 768px) {
-            h1 { font-size: 40px; }
-            .hero-sub { font-size: 20px; }
-            .section-header h2 { font-size: 36px; }
-            .lead-form-container { padding: 40px 24px; }
-            .nav-links { display: none; }
-        }
-    </style>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  color: #1a1a1a;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.hero {
+  background: white;
+  border-radius: 16px;
+  padding: 48px;
+  margin-bottom: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.hero h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero .tagline {
+  font-size: 1.5rem;
+  color: #666;
+  margin-bottom: 24px;
+}
+.hero .cta {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 16px 48px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.125rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 2px solid transparent;
+}
+.hero .cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+.hero .cta:focus {
+  outline: 3px solid #667eea;
+  outline-offset: 2px;
+}
+.hero .cta:focus:not(:focus-visible) {
+  outline: none;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.feature {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+.feature h3 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+  color: #667eea;
+}
+.feature ul {
+  list-style: none;
+  padding-left: 0;
+}
+.feature li {
+  padding: 8px 0;
+  padding-left: 24px;
+  position: relative;
+}
+.feature li:before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #667eea;
+  font-weight: bold;
+}
+.pricing {
+  background: white;
+  border-radius: 16px;
+  padding: 48px;
+  margin-bottom: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.pricing h2 {
+  font-size: 2rem;
+  margin-bottom: 32px;
+  text-align: center;
+  color: #1a1a1a;
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+.pricing-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.pricing-card:hover {
+  border-color: #667eea;
+  transform: translateY(-4px);
+}
+.pricing-card.featured {
+  border-color: #667eea;
+  border-width: 3px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+}
+.pricing-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+  color: #1a1a1a;
+}
+.pricing-card .price {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #667eea;
+  margin: 16px 0;
+}
+.pricing-card .delivery {
+  color: #666;
+  margin-bottom: 24px;
+}
+.pricing-card .btn {
+  display: inline-block;
+  background: #667eea;
+  color: white;
+  padding: 12px 32px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.pricing-card .btn:hover {
+  background: #5568d3;
+}
+.pricing-card .btn:focus {
+  outline: 3px solid #667eea;
+  outline-offset: 2px;
+  background: #5568d3;
+}
+.deliverables {
+  background: white;
+  border-radius: 16px;
+  padding: 48px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.deliverables h2 {
+  font-size: 2rem;
+  margin-bottom: 24px;
+  color: #1a1a1a;
+}
+.deliverables ul {
+  list-style: none;
+  padding: 0;
+}
+.deliverables li {
+  padding: 12px 0;
+  padding-left: 32px;
+  position: relative;
+  font-size: 1.125rem;
+}
+.deliverables li:before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: #667eea;
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+footer {
+  text-align: center;
+  color: white;
+  padding: 48px 24px;
+  font-size: 0.875rem;
+}
+footer a {
+  color: white;
+  text-decoration: underline;
+}
+</style>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <nav role="navigation" aria-label="Primary">
-        <div class="nav-content">
-            <a href="#" class="logo">MergeProof</a>
-            <div class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#pricing">Pricing</a>
-                <a href="mailto:hello@devage.ai">Contact</a>
-            </div>
-        </div>
-    </nav>
+<div class="container">
+  <div class="hero">
+    <h1>MergeProof</h1>
+    <p class="tagline">Design System Hardening — Delivered as Ready-to-Merge Pull Requests</p>
+    <p style="margin-bottom: 32px; font-size: 1.125rem; color: #444;">
+      Get a comprehensive design system hardening audit delivered as <strong>ready-to-merge pull requests</strong>. 
+      Privacy compliance (CWS/GDPR/CCPA), Core Web Vitals optimization (LCP/CLS/INP), and accessibility fixes (WCAG 2.1 AA). 
+      <strong>Delivered in 3 days</strong> with ranked issues, diffs, and merge-ready PRs.
+    </p>
+    <a href="https://devage.gumroad.com/l/mergeproof?utm_source=site&utm_medium=cta&utm_campaign=mergeproof" 
+       target="_blank" 
+       rel="noopener" 
+       class="cta"
+       role="button"
+       aria-label="Book Your MergeProof Design System Audit - Starting at $1,500 for 3-day delivery">
+      Book Your MergeProof Audit ($1,500–$2,500) →
+    </a>
+  </div>
 
-    <main id="main-content" tabindex="-1">
-    <header class="hero">
-        <h1>MergeProof</h1>
-        <p class="hero-sub">Design system hardening audits delivered as <strong>merge-candidate pull requests</strong>.</p>
-        <p class="hero-sub" style="font-size: 21px; color: var(--text-secondary); margin-top: 16px;">
-            Technical privacy posture review, Core Web Vitals optimization (LCP/CLS/INP), and accessibility fixes (WCAG 2.1 AA).<br>
-            <strong>Delivered in 7 days</strong> (or 48-72 hours for rush) with ranked issues, diffs, and merge-candidate PRs.
-        </p>
-        
-        <div class="cta-group">
-            <a href="mailto:hello@devage.ai?subject=MergeProof%20Audit%20Inquiry&body=Hi%2C%0A%0AI%27d%20like%20to%20book%20a%20MergeProof%20Design%20System%20Audit.%0A%0ATimeline%3A%20%5BStandard%20%287-day%29%20or%20Rush%20%2848-72h%29%5D%0ABudget%3A%20%5B%244%2C000%20or%20%248%2C000%5D%0ARepo%3A%20%5BYour%20GitHub%20repo%20URL%5D%0A%0ALooking%20forward%20to%20hearing%20from%20you%21" class="btn btn-primary">Book Your MergeProof Audit ($4,000–$8,000) →</a>
-            <a href="#features" class="btn btn-secondary">Learn more ></a>
-        </div>
-    </header>
+  <div class="features">
+    <div class="feature">
+      <h3>🔍 Lighthouse Performance</h3>
+      <ul>
+        <li>Core Web Vitals (LCP, CLS, INP)</li>
+        <li>Accessibility audit (WCAG 2.1)</li>
+        <li>Best practices compliance</li>
+        <li>SEO optimization checks</li>
+        <li>Progressive Web App readiness</li>
+      </ul>
+    </div>
 
-    <section class="features-section" id="features">
-        <div class="section-header">
-            <h2>Powerfully simple.</h2>
-            <p>We deliver merge-candidate fixes that harden your design system for privacy, performance, and UX.</p>
-        </div>
-        
-        <div class="grid-container">
-            <div class="card">
-                <div>
-                    <div class="card-icon">🔍</div>
-                    <h3>Lighthouse Performance</h3>
-                    <ul>
-                        <li>Core Web Vitals (LCP, CLS, INP)</li>
-                        <li>Accessibility audit (WCAG 2.1)</li>
-                        <li>Best practices compliance</li>
-                        <li>SEO optimization checks</li>
-                        <li>Progressive Web App readiness</li>
-                    </ul>
-                </div>
-            </div>
+    <div class="feature">
+      <h3>🔒 Privacy Compliance</h3>
+      <ul>
+        <li>Chrome Web Store policy review</li>
+        <li>Permission justification mapping</li>
+        <li>Data flow documentation</li>
+        <li>GDPR/CCPA compliance check</li>
+        <li>Third-party dependency audit</li>
+      </ul>
+    </div>
 
-            <div class="card">
-                <div>
-                    <div class="card-icon">🔒</div>
-                    <h3>Technical Privacy Posture Review</h3>
-                    <ul>
-                        <li>Chrome Web Store policy review</li>
-                        <li>Permission justification mapping</li>
-                        <li>Data flow documentation</li>
-                        <li>Technical risk factor assessment</li>
-                        <li>Third-party dependency audit</li>
-                    </ul>
-                </div>
-            </div>
+    <div class="feature">
+      <h3>⚡ DevTools Protocol Analysis</h3>
+      <ul>
+        <li>Network request optimization</li>
+        <li>Console error resolution</li>
+        <li>Memory leak detection</li>
+        <li>Bundle size analysis</li>
+        <li>Render performance profiling</li>
+      </ul>
+    </div>
+  </div>
 
-            <div class="card">
-                <div>
-                    <div class="card-icon">⚡</div>
-                    <h3>DevTools Protocol Analysis</h3>
-                    <ul>
-                        <li>Network request optimization</li>
-                        <li>Console error resolution</li>
-                        <li>Memory leak detection</li>
-                        <li>Bundle size analysis</li>
-                        <li>Render performance profiling</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
+  <div class="pricing">
+    <h2>Choose Your Delivery Speed</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card featured">
+        <h3>Standard</h3>
+        <div class="price">$1,500</div>
+        <div class="delivery">3-day delivery</div>
+        <p style="margin-bottom: 24px; color: #666;">Perfect for planned launches and roadmap improvements</p>
+        <a href="https://devage.gumroad.com/l/mergeproof" 
+           class="btn" 
+           role="button"
+           aria-label="Purchase MergeProof Standard Audit - $1,500 for 3-day delivery">
+          Get Started
+        </a>
+      </div>
 
-    <section class="pricing-section" id="pricing">
-        <div class="section-header">
-            <h2>Choose Your Delivery Speed</h2>
-        </div>
-        
-        <div class="pricing-grid">
-            <div class="pricing-card featured">
-                <h3>Standard</h3>
-                <div class="price">$4,000</div>
-                <div class="delivery">7-day delivery</div>
-                <p style="margin-bottom: 24px; color: var(--text-secondary);">Perfect for planned launches and roadmap improvements</p>
-                <a href="mailto:hello@devage.ai?subject=MergeProof%20Standard%20Audit%20%28%244%2C000%29&body=Hi%2C%0A%0AI%27d%20like%20to%20purchase%20the%20MergeProof%20Standard%20Audit%20%28%244%2C000%2C%207-day%20delivery%29.%0A%0ARepo%3A%20%5BYour%20GitHub%20repo%20URL%5D%0A%0AThanks%21" class="btn btn-primary">Get Started</a>
-            </div>
+      <div class="pricing-card">
+        <h3>Rush</h3>
+        <div class="price">$2,500</div>
+        <div class="delivery">24-hour delivery</div>
+        <p style="margin-bottom: 24px; color: #666;">Critical issues blocking launch or submission</p>
+        <a href="https://devage.gumroad.com/l/mergeproof-rush" 
+           class="btn"
+           role="button"
+           aria-label="Purchase MergeProof Rush Audit - $2,500 for 24-hour delivery">
+          Urgent Request
+        </a>
+      </div>
+    </div>
+  </div>
 
-            <div class="pricing-card">
-                <h3>Rush</h3>
-                <div class="price">$8,000</div>
-                <div class="delivery">48-72 hour delivery</div>
-                <p style="margin-bottom: 24px; color: var(--text-secondary);">Critical issues blocking launch or submission</p>
-                <a href="mailto:hello@devage.ai?subject=MergeProof%20Rush%20Audit%20%28%248%2C000%29&body=Hi%2C%0A%0AI%27d%20like%20to%20purchase%20the%20MergeProof%20Rush%20Audit%20%28%248%2C000%2C%2048-72h%20delivery%29.%0A%0ARepo%3A%20%5BYour%20GitHub%20repo%20URL%5D%0A%0AThanks%21" class="btn btn-primary">Urgent Request</a>
-            </div>
-        </div>
-    </section>
+  <div class="deliverables">
+    <h2>What You Receive</h2>
+    <ul>
+      <li><strong>Comprehensive PDF Report</strong> — Ranked issues with severity (P0/P1/P2), before/after metrics, and executive summary</li>
+      <li><strong>Screen Recording Walkthrough</strong> — 10-15 minute video explaining findings and demonstrating fixes</li>
+      <li><strong>PR-Ready Code Snippets</strong> — Copy-paste fixes for common issues (imports, config, markup)</li>
+      <li><strong>Lighthouse CI Configuration</strong> — GitHub Action workflow for continuous monitoring</li>
+      <li><strong>Privacy Policy Template</strong> — Compliant with CWS requirements, ready to publish</li>
+      <li><strong>30-Day Support</strong> — Slack/email access for implementation questions</li>
+    </ul>
+    <p style="margin-top: 32px; text-align: center;">
+      <a href="mailto:hello@devage.ai?subject=MergeProof%20Inquiry&body=We%27d%20like%20a%20MergeProof%20design%20system%20audit.%20Timeline%3A%20___%0ABudget%3A%20___%0ARepo%3A%20___" style="text-decoration: underline; color: #667eea; font-size: 1.125rem;">Prefer email? Contact us →</a>
+    </p>
+  </div>
+</div>
 
-    <section class="features-section">
-        <div class="section-header">
-            <h2>What You Receive</h2>
-        </div>
-        
-        <div class="grid-container">
-            <div class="card">
-                <div>
-                    <div class="card-icon">📄</div>
-                    <h3>Comprehensive PDF Report</h3>
-                    <p>Ranked issues with severity (P0/P1/P2), before/after metrics, and executive summary</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div>
-                    <div class="card-icon">🎥</div>
-                    <h3>Screen Recording Walkthrough</h3>
-                    <p>10-15 minute video explaining findings and demonstrating fixes</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div>
-                    <div class="card-icon">💻</div>
-                    <h3>PR-Ready Code Snippets</h3>
-                    <p>Copy-paste fixes for common issues (imports, config, markup)</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div>
-                    <div class="card-icon">⚙️</div>
-                    <h3>Lighthouse CI Configuration</h3>
-                    <p>GitHub Action workflow for continuous monitoring</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div>
-                    <div class="card-icon">📋</div>
-                    <h3>Privacy Policy Template</h3>
-                    <p>Compliant with CWS requirements, ready to publish</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div>
-                    <div class="card-icon">💬</div>
-                    <h3>30-Day Support</h3>
-                    <p>Slack/email access for implementation questions</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="lead-form-section">
-        <div class="lead-form-container">
-            <h2>Get Started</h2>
-            <form id="mergeproof-lead-form">
-                <input type="text" name="name" placeholder="Your Name" required>
-                <input type="email" name="email" placeholder="Your Email" required>
-                <input type="text" name="company" placeholder="Company" required>
-                <select name="role" required>
-                    <option value="">Select Role</option>
-                    <option value="CTO">CTO</option>
-                    <option value="Lead Dev">Lead Dev</option>
-                    <option value="Founder">Founder</option>
-                    <option value="Other">Other</option>
-                </select>
-                <input type="url" name="repo_url" placeholder="GitHub Repo URL (optional)">
-                <textarea name="notes" placeholder="Tell us about your project (optional)"></textarea>
-                <button type="submit" class="btn btn-primary">Submit</button>
-            </form>
-            <div id="form-success" class="form-message form-success">
-                ✅ Thank you! We'll be in touch within 2 hours.
-            </div>
-            <div id="form-error" class="form-message form-error">
-                ❌ Error submitting form. Please email <a href="mailto:hello@devage.ai">hello@devage.ai</a> directly.
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <p><strong>MergeProof by DevAge</strong> | Design System Hardening Audits</p>
-        <p style="margin-top: 12px;">Questions? <a href="mailto:theanhbach@gmail.com">theanhbach@gmail.com</a></p>
-        <p style="margin-top: 8px;">
-            <a href="privacy-policy.html">Privacy Policy</a> | 
-            <a href="https://github.com/teano-uTTu-9788/AiCan_2.0">GitHub</a> | 
-            <a href="mailto:privacy@devage.ai">Data Protection</a>
-        </p>
-        <p style="margin-top: 16px; font-size: 0.875rem; color: var(--text-secondary);">
-            🇪🇺 GDPR Compliant | 🔒 Your data is protected | 
-            <a href="privacy-policy.html#your-rights" style="color: var(--text-secondary);">Your Privacy Rights</a>
-        </p>
-        <p style="margin-top: 8px; font-size: 0.75rem; color: var(--text-secondary);">
-            © 2025 DevAge. All rights reserved. We process personal data in accordance with EU GDPR and CCPA regulations.
-        </p>
-    </footer>
-
-    <script>
-        // Lead Form Submission Handler
-        (function() {
-            const form = document.getElementById('mergeproof-lead-form');
-            const successMsg = document.getElementById('form-success');
-            const errorMsg = document.getElementById('form-error');
-            
-            if (!form) return;
-            
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                successMsg.style.display = 'none';
-                errorMsg.style.display = 'none';
-                
-                const formData = new FormData(form);
-                const data = {
-                    name: formData.get('name'),
-                    email: formData.get('email'),
-                    company: formData.get('company'),
-                    role: formData.get('role'),
-                    repo_url: formData.get('repo_url') || null,
-                    notes: formData.get('notes') || null,
-                    timestamp: new Date().toISOString(),
-                };
-                
-                const submitBtn = form.querySelector('button[type="submit"]');
-                const originalText = submitBtn.textContent;
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Submitting...';
-                
-                try {
-                    const apiUrl = 'https://mergeproof-leads-api-448945015343.us-central1.run.app/api/leads/mergeproof';
-                    
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(data),
-                    });
-                    
-                    if (response.ok) {
-                        const result = await response.json();
-                        if (result.success) {
-                            successMsg.style.display = 'block';
-                            form.reset();
-                            successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        } else {
-                            throw new Error(result.error || 'Submission failed');
-                        }
-                    } else {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-                } catch (error) {
-                    console.error('Error submitting form:', error);
-                    errorMsg.style.display = 'block';
-                    errorMsg.innerHTML = '❌ Error submitting form. Please email <a href="mailto:hello@devage.ai?subject=MergeProof%20Inquiry&body=Name%3A%20' + encodeURIComponent(data.name) + '%0AEmail%3A%20' + encodeURIComponent(data.email) + '%0ACompany%3A%20' + encodeURIComponent(data.company) + '%0ARole%3A%20' + encodeURIComponent(data.role) + '%0ARepo%3A%20' + encodeURIComponent(data.repo_url || '') + '%0ANotes%3A%20' + encodeURIComponent(data.notes || '') + '">hello@devage.ai</a> directly.';
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = originalText;
-                }
-            });
-        })();
-    </script>
+<footer>
+  <p><strong>MergeProof by DevAge</strong> | Design System Hardening Audits</p>
+  <p style="margin-top: 12px;">Questions? <a href="mailto:theanhbach@gmail.com">theanhbach@gmail.com</a></p>
+  <p style="margin-top: 8px;">
+    <a href="privacy-policy.html">Privacy Policy</a> | 
+    <a href="https://github.com/teano-uTTu-9788/AiCan_2.0">GitHub</a> | 
+    <a href="mailto:privacy@devage.ai">Data Protection</a>
+  </p>
+  <p style="margin-top: 16px; font-size: 0.875rem; color: #999;">
+    🇪🇺 GDPR Compliant | 🔒 Your data is protected | 
+    <a href="privacy-policy.html#your-rights" style="color: #999;">Your Privacy Rights</a>
+  </p>
+  <p style="margin-top: 8px; font-size: 0.75rem; color: #999;">
+    © 2025 DevAge. All rights reserved. We process personal data in accordance with EU GDPR and CCPA regulations.
+  </p>
+</footer>
 </body>
 </html>
+
 

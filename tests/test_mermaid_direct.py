@@ -3,16 +3,7 @@
 Direct test for mermaid detection to verify it works outside bash context
 """
 import asyncio
-
-# NOTE: llm_asset_notion_integrator module doesn't exist - tests will be skipped
-try:
-    from llm_asset_notion_integrator import AssetDetector, LLMSource
-    NOTION_INTEGRATOR_AVAILABLE = True
-except ImportError:
-    NOTION_INTEGRATOR_AVAILABLE = False
-    # Create dummy classes to allow test collection
-    class AssetDetector: pass
-    class LLMSource: pass
+from llm_asset_notion_integrator import AssetDetector, LLMSource
 
 async def test_mermaid_direct():
     detector = AssetDetector()

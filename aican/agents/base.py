@@ -4,28 +4,8 @@ import uuid
 from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
-import logging
 
 from pydantic import BaseModel, Field
-
-# Industry best practice: OpenTelemetry for observability (Google, Microsoft, AWS)
-try:
-    from opentelemetry import trace
-    from opentelemetry.trace import Status, StatusCode
-    TRACING_ENABLED = True
-except ImportError:
-    TRACING_ENABLED = False
-    logging.warning("OpenTelemetry not available - tracing disabled")
-
-# Salesforce Agentforce pattern: Trust Layer integration
-try:
-    from aican.security.trust_layer import TrustLayer, TrustValidationResult
-    TRUST_LAYER_AVAILABLE = True
-except ImportError:
-    TRUST_LAYER_AVAILABLE = False
-    logging.warning("Trust Layer not available - security validation disabled")
-
-logger = logging.getLogger(__name__)
 
 
 class Message(BaseModel):
@@ -94,14 +74,7 @@ class AgentCapability(Protocol):
 
 
 class BaseAgent(ABC):
-    """
-    Production-grade base agent with observability and error handling.
-
-    Implements industry best practices from:
-    - Google/AWS/Microsoft: OpenTelemetry tracing
-    - Salesforce Agentforce: Trust Layer integration
-    - Anthropic: Clear boundaries and validation
-    """
+    """Production-grade base agent with observability and error handling."""
 
     def __init__(
         self,
@@ -111,9 +84,6 @@ class BaseAgent(ABC):
         capabilities: List[str] = None,
         max_retries: int = 3,
         timeout_seconds: int = 120,
-        enable_trust_layer: bool = True,
-        enable_tracing: bool = True,
-        minimum_trust_score: float = 0.70,
     ):
         self.agent_id = agent_id
         self.name = name
@@ -122,22 +92,6 @@ class BaseAgent(ABC):
         self.max_retries = max_retries
         self.timeout_seconds = timeout_seconds
         self._is_running = False
-        self.minimum_trust_score = minimum_trust_score
-
-        # Initialize trust layer (Salesforce pattern)
-        self.trust_layer = None
-        if enable_trust_layer and TRUST_LAYER_AVAILABLE:
-            try:
-                self.trust_layer = TrustLayer()
-                logger.info(f"Trust Layer enabled for agent {self.agent_id}")
-            except Exception as e:
-                logger.warning(f"Failed to initialize Trust Layer: {e}")
-
-        # Initialize OpenTelemetry tracer (Google/AWS/Microsoft pattern)
-        self.tracer = None
-        if enable_tracing and TRACING_ENABLED:
-            self.tracer = trace.get_tracer(f"aican.agent.{self.name}")
-            logger.info(f"OpenTelemetry tracing enabled for agent {self.agent_id}")
 
     @abstractmethod
     async def execute(
@@ -204,152 +158,11 @@ class BaseAgent(ABC):
         """Stop the agent."""
         self._is_running = False
 
-    def _validate_with_trust_layer(self, content: str, validation_type: str = "input") -> TrustValidationResult:
-        """
-        Validate content using Trust Layer (Salesforce Agentforce pattern).
-
-        Args:
-            content: Content to validate
-            validation_type: "input" or "output"
-
-        Returns:
-            TrustValidationResult with approval status
-        """
-        if not self.trust_layer:
-            # If trust layer not available, create a permissive result
-            return type('TrustValidationResult', (), {
-                'approved': True,
-                'confidence': 1.0,
-                'violations': [],
-                'toxicity_level': None,
-                'metadata': {'trust_layer_enabled': False}
-            })()
-
-        # Validate content
-        result = self.trust_layer.validate_content(
-            content=content,
-            content_type=validation_type,
-            minimum_confidence=self.minimum_trust_score
-        )
-
-        # Log violations
-        if not result.approved:
-            logger.warning(
-                f"Trust validation failed for agent {self.agent_id}: "
-                f"violations={result.violations}, confidence={result.confidence}"
-            )
-
-        return result
-
-    def _create_trace_span(self, operation: str):
-        """
-        Create OpenTelemetry trace span (Google/AWS/Microsoft pattern).
-
-        Args:
-            operation: Operation name for the span
-
-        Returns:
-            Trace span or null context manager
-        """
-        if self.tracer:
-            return self.tracer.start_as_current_span(
-                f"{self.name}.{operation}",
-                attributes={
-                    "agent.id": self.agent_id,
-                    "agent.name": self.name,
-                    "agent.operation": operation,
-                }
-            )
-        else:
-            # Return a no-op context manager
-            from contextlib import nullcontext
-            return nullcontext()
-
-    async def execute_with_observability(
-        self,
-        messages: List[Message],
-        context: AgentContext,
-    ) -> AgentResponse:
-        """
-        Execute agent with full observability and security (Industry Best Practice).
-
-        This method wraps the abstract execute() with:
-        - OpenTelemetry tracing (Google/AWS/Microsoft)
-        - Trust Layer validation (Salesforce)
-        - Error handling and metrics
-
-        Subclasses should implement execute(), not this method.
-        """
-        with self._create_trace_span("execute") as span:
-            start_time = datetime.utcnow()
-
-            try:
-                # Validate inputs with Trust Layer
-                if messages:
-                    combined_input = " ".join(m.content for m in messages)
-                    trust_result = self._validate_with_trust_layer(combined_input, "input")
-
-                    if not trust_result.approved:
-                        error_msg = f"Input failed trust validation: {trust_result.violations}"
-                        logger.error(error_msg)
-                        if span and TRACING_ENABLED:
-                            span.set_status(Status(StatusCode.ERROR, error_msg))
-                            span.set_attribute("trust.approved", False)
-                            span.set_attribute("trust.confidence", trust_result.confidence)
-                        raise ValueError(error_msg)
-
-                    if span and TRACING_ENABLED:
-                        span.set_attribute("trust.input_approved", True)
-                        span.set_attribute("trust.input_confidence", trust_result.confidence)
-
-                # Execute the agent
-                response = await self.execute(messages, context)
-
-                # Validate outputs with Trust Layer
-                if response.message:
-                    output_trust_result = self._validate_with_trust_layer(
-                        response.message.content, "output"
-                    )
-
-                    if not output_trust_result.approved:
-                        error_msg = f"Output failed trust validation: {output_trust_result.violations}"
-                        logger.error(error_msg)
-                        if span and TRACING_ENABLED:
-                            span.set_status(Status(StatusCode.ERROR, error_msg))
-                        raise ValueError(error_msg)
-
-                    if span and TRACING_ENABLED:
-                        span.set_attribute("trust.output_approved", True)
-                        span.set_attribute("trust.output_confidence", output_trust_result.confidence)
-
-                # Record metrics
-                execution_time_ms = (datetime.utcnow() - start_time).total_seconds() * 1000
-
-                if span and TRACING_ENABLED:
-                    span.set_status(Status(StatusCode.OK))
-                    span.set_attribute("execution.time_ms", execution_time_ms)
-                    span.set_attribute("execution.success", True)
-                    span.set_attribute("response.completed", response.completed)
-
-                return response
-
-            except Exception as e:
-                logger.error(f"Agent {self.agent_id} execution failed: {e}", exc_info=True)
-                if span and TRACING_ENABLED:
-                    span.set_status(Status(StatusCode.ERROR, str(e)))
-                    span.set_attribute("execution.success", False)
-                    span.set_attribute("error.type", type(e).__name__)
-                    span.set_attribute("error.message", str(e))
-                raise
-
     async def health_check(self) -> Dict[str, Any]:
         """Perform health check."""
         return {
             "agent_id": self.agent_id,
             "status": "healthy" if self._is_running else "stopped",
             "capabilities": self.capabilities,
-            "trust_layer_enabled": self.trust_layer is not None,
-            "tracing_enabled": self.tracer is not None,
-            "minimum_trust_score": self.minimum_trust_score,
             "timestamp": datetime.utcnow().isoformat(),
         }

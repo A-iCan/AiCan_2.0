@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 import httpx
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter, retry_if_exception_type
 
-from config.settings import settings
+from configs.settings import settings
 from observability.metrics import TOKENS, COST, PROVIDER_ERRORS
 
 
@@ -26,35 +26,6 @@ class ProviderContentFiltered(ProviderError): ...
 
 
 class ProviderBudgetExceeded(ProviderError): ...
-
-
-class LLMClient:
-    """Base LLM client interface."""
-
-    def __init__(self, api_key=None):
-        self.api_key = api_key
-
-    async def call(self, request: LLMRequest) -> LLMResponse:
-        """Make an LLM call."""
-        raise NotImplementedError
-
-
-class OpenAIProvider(LLMClient):
-    """OpenAI provider implementation."""
-
-    def __init__(self, api_key=None):
-        super().__init__(api_key=api_key)
-        self.model_name = "gpt-4"
-
-    async def call(self, request: LLMRequest) -> LLMResponse:
-        """Make an OpenAI API call."""
-        return LLMResponse(
-            content="",
-            tokens_in=0,
-            tokens_out=0,
-            model=self.model_name,
-            raw={}
-        )
 
 
 @dataclass

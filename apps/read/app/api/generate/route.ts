@@ -9,11 +9,6 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { randomUUID } from 'crypto';
-import { promises as fs } from 'fs';
-import path from 'path';
-
-export const runtime = 'nodejs';
 import { Modality } from '@google/genai';
 import { getAI, SYSTEM_INSTRUCTION } from '@/lib/gemini';
 import { storyPlanSchema } from '@/lib/schema';
@@ -26,9 +21,6 @@ import type {
 
 // Vercel function timeout budget (increase if needed)
 export const maxDuration = 60;
-
-const DATA_DIR = path.join(process.cwd(), 'apps', 'read', 'data');
-const RUN_LOG = path.join(DATA_DIR, 'story_runs.jsonl');
 
 export async function POST(req: NextRequest) {
   try {
@@ -162,26 +154,11 @@ Constraints:
     // RETURN MANIFEST
     // ========================================
     const manifest: OpenStoryManifest = {
-      id: randomUUID(),
       title: plan.title || 'Untitled Story',
       author: plan.author || 'Gemini',
       createdAt: new Date().toISOString(),
-      slides,
-      metadata: {
-        prompt,
-        readingLevel,
-        pagesRequested: pages
-      }
+      slides
     };
-
-    await logStoryRun({
-      storyId: manifest.id,
-      prompt,
-      readingLevel,
-      pagesRequested: pages,
-      slideCount: slides.length,
-      createdAt: manifest.createdAt,
-    });
 
     return NextResponse.json(manifest);
 
@@ -194,26 +171,6 @@ Constraints:
       },
       { status: 500 }
     );
-  }
-}
-
-async function logStoryRun(entry: {
-  storyId?: string;
-  prompt: string;
-  readingLevel?: string;
-  pagesRequested: number;
-  slideCount: number;
-  createdAt?: string;
-}) {
-  try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const payload = {
-      ...entry,
-      timestamp: new Date().toISOString(),
-    };
-    await fs.appendFile(RUN_LOG, JSON.stringify(payload) + '\n', 'utf8');
-  } catch (error) {
-    console.warn('[story-run-log] failed to persist entry', error);
   }
 }
 

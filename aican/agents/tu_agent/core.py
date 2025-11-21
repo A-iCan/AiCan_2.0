@@ -12,11 +12,6 @@ from typing import Any, Dict, Optional
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.orchestrator.core import AiCanOrchestrator
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
-from aican.agents.hierarchical_orchestrator import (
-    HierarchicalOrchestrator,
-    HierarchicalTask,
-    TaskComplexity,
-)
 
 from .cache import CacheManager
 from .config import Config, LoggerMixin, WorkflowError, timeout_handler, validate_input
@@ -271,61 +266,6 @@ class TuAgent(BaseSpecializedAgent, LoggerMixin):
             "integration_status": "active",
             "performance_metrics": self._get_performance_summary(),
         }
-
-    async def delegate_task(
-        self,
-        description: str,
-        domain: str = "code",
-        required_capabilities: Optional[list] = None,
-        complexity: str = "simple",
-        context: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
-        """
-        Actively delegate a task to specialists via the hierarchical orchestrator.
-
-        Args:
-            description: Task description for routing and execution
-            domain: Domain used to select coordinator/specialists (e.g., "code", "infrastructure")
-            required_capabilities: List of capability names specialists must support
-            complexity: "simple" | "moderate" | "complex"
-            context: Arbitrary data to pass to specialists
-
-        Returns:
-            Delegation result dict with success flag and routing metadata
-        """
-        required_capabilities = required_capabilities or ["python_code"]
-        context = context or {}
-
-        # Build or acquire a default 3-level hierarchy
-        try:
-            from aican.agents.hierarchical_orchestrator import create_default_hierarchy
-            orchestrator: HierarchicalOrchestrator = create_default_hierarchy()
-        except Exception:
-            orchestrator = HierarchicalOrchestrator(max_depth=3)
-
-        # Map complexity string to enum
-        level = getattr(TaskComplexity, complexity.upper(), TaskComplexity.SIMPLE)
-
-        task = HierarchicalTask(
-            task_id=f"tu_delegate_{int(datetime.now().timestamp())}",
-            description=description,
-            complexity=level,
-            domain=domain,
-            required_capabilities=required_capabilities,
-            context=context,
-        )
-
-        result = await orchestrator.process_task(task)
-        # Augment with Tu metadata
-        result.update(
-            {
-                "tu_agent_id": self.agent_id,
-                "delegation": True,
-                "requested_capabilities": required_capabilities,
-                "domain": domain,
-            }
-        )
-        return result
 
     async def _sync_workflow_to_notion(
         self, workflow_id: str, workflow_status: Dict[str, Any], state: AiCanAgentState

@@ -1,0 +1,22 @@
+name: API Import Test
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+jobs:
+  api-import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --upgrade pip
+          pip install fastapi prometheus_client
+      - name: Import api.app
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -c "import importlib; importlib.import_module('api.app')"
+
+

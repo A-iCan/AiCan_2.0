@@ -30,13 +30,11 @@ class Message:
         self.timestamp = datetime.now()
 
 class AgentResponse:
-    """Demo agent response format with alternates support"""
-    def __init__(self, message: Optional[Message] = None, completed: bool = False, metadata: dict = None, alternates: Optional[List[Message]] = None, delta_summary: Optional[str] = None):
-        self.message = message  # Primary response
+    """Demo agent response format"""
+    def __init__(self, message: Optional[Message] = None, completed: bool = False, metadata: dict = None):
+        self.message = message
         self.completed = completed
         self.metadata = metadata or {}
-        self.alternates = alternates or []  # Alternative responses
-        self.delta_summary = delta_summary  # Summary of differences between alternates
 
 class AgentContext:
     """Demo agent context"""
@@ -91,99 +89,43 @@ class DemoAgent(BaseAgent):
         return len(messages) > 0 and all(msg.content.strip() for msg in messages)
     
     async def execute(self, messages: List[Message], context: AgentContext) -> AgentResponse:
-        """Execute agent task based on role with alternates generation"""
+        """Execute agent task based on role"""
         input_text = messages[-1].content if messages else ""
-
+        
         # Simulate processing time
         await asyncio.sleep(0.5)
-
-        # Generate primary result and 2 alternates (total 3 options)
+        
         if self.role == "ideation":
-            results = await self._ideation_phase(input_text)
+            result = await self._ideation_phase(input_text)
         elif self.role == "planner":
-            results = await self._planning_phase(input_text)
+            result = await self._planning_phase(input_text)
         elif self.role == "execution":
-            results = await self._execution_phase(input_text)
+            result = await self._execution_phase(input_text)
         elif self.role == "review":
-            results = await self._review_phase(input_text)
+            result = await self._review_phase(input_text)
         else:
-            results = [f"Processed: {input_text}"] * 3
-
-        # Create message objects for primary and alternates
-        primary_msg = Message(content=results[0], role="assistant")
-        alternate_msgs = [Message(content=results[i], role="assistant") for i in range(1, len(results))]
-
-        # Calculate delta between alternates
-        delta_summary = self._calculate_delta(results)
-
+            result = f"Processed: {input_text}"
+        
         return AgentResponse(
-            message=primary_msg,
+            message=Message(content=result, role="assistant"),
             completed=True,
-            metadata={"agent": self.name, "role": self.role},
-            alternates=alternate_msgs,
-            delta_summary=delta_summary
+            metadata={"agent": self.name, "role": self.role}
         )
     
-    def _calculate_delta(self, results: List[str]) -> str:
-        """Calculate and summarize differences between alternates"""
-        if len(results) < 2:
-            return "No alternates to compare"
-
-        # Simple delta analysis based on length and key differences
-        deltas = []
-
-        for i in range(1, len(results)):
-            len_diff = len(results[i]) - len(results[0])
-            comparison = "longer" if len_diff > 0 else "shorter" if len_diff < 0 else "similar length"
-
-            # Identify key differences (simple word-based analysis)
-            words_primary = set(results[0].lower().split())
-            words_alternate = set(results[i].lower().split())
-            unique_to_alternate = words_alternate - words_primary
-
-            key_diffs = ", ".join(list(unique_to_alternate)[:5]) if unique_to_alternate else "similar content"
-
-            deltas.append(f"**Alternative {i}**: {comparison} ({len_diff:+d} chars), emphasizes: {key_diffs}")
-
-        return "\n".join(deltas)
-
-    async def _ideation_phase(self, input_text: str) -> List[str]:
-        """Generate ideas and concepts (10% phase) - returns 3 alternates"""
-
-        # Alternative 1: Broad exploration approach
-        alt1 = [
+    async def _ideation_phase(self, input_text: str) -> str:
+        """Generate ideas and concepts (10% phase)"""
+        ideas = [
             f"💡 Core concept: {input_text}",
             "🎯 Key objectives identified",
             "📋 Initial requirements gathered",
             "🔍 Problem space analyzed",
             "💭 Creative solutions brainstormed"
         ]
-
-        # Alternative 2: Technical focus
-        alt2 = [
-            f"💡 Core concept: {input_text}",
-            "⚙️ Technical requirements scoped",
-            "🔬 Technology stack evaluated",
-            "📐 Architectural patterns considered",
-            "🚀 Implementation approaches identified"
-        ]
-
-        # Alternative 3: User-centric approach
-        alt3 = [
-            f"💡 Core concept: {input_text}",
-            "👥 User personas defined",
-            "🎨 User experience priorities set",
-            "📊 Success metrics established",
-            "🔄 Feedback loops planned"
-        ]
-
-        return ["\n".join(alt1), "\n".join(alt2), "\n".join(alt3)]
+        return "\n".join(ideas)
     
-    async def _planning_phase(self, input_text: str) -> List[str]:
-        """Create detailed plans and strategies (80% phase) - returns 3 alternates"""
-
-        # Alternative 1: Waterfall approach
-        alt1 = f"""📊 **Detailed Planning Phase**
+    async def _planning_phase(self, input_text: str) -> str:
+        """Create detailed plans and strategies (80% phase)"""
+        plan = f"""📊 **Detailed Planning Phase**
 
 🔧 **Technical Architecture:**
 - System design for: {input_text}
@@ -204,60 +146,11 @@ class DemoAgent(BaseAgent):
 - Testing frameworks and coverage
 - Performance benchmarks
 - Security considerations"""
-
-        # Alternative 2: Agile/Sprint approach
-        alt2 = f"""📊 **Agile Planning Phase**
-
-🏃 **Sprint Structure:**
-- Sprint planning for: {input_text}
-- 2-week sprint cycles
-- Daily standups and retrospectives
-
-📋 **Backlog Prioritization:**
-- Sprint 1: MVP features
-- Sprint 2: User feedback integration
-- Sprint 3: Performance optimization
-
-👥 **Team Organization:**
-- Cross-functional teams
-- Continuous deployment pipeline
-- Pair programming sessions
-
-✅ **Definition of Done:**
-- Code review approved
-- Test coverage > 80%
-- Deployed to staging"""
-
-        # Alternative 3: Lean/MVP approach
-        alt3 = f"""📊 **Lean MVP Planning**
-
-🎯 **Core Hypothesis:**
-- Minimum viable solution for: {input_text}
-- Validate core assumptions first
-- Build-measure-learn cycle
-
-🔬 **Experimentation Plan:**
-- Week 1: Prototype & user testing
-- Week 2: Iterate based on feedback
-- Week 3: Scale what works
-
-💡 **Resource Optimization:**
-- Start with smallest team
-- Leverage existing tools/libraries
-- Focus on critical path only
-
-📊 **Success Metrics:**
-- User engagement rate
-- Time to value
-- Cost per acquisition"""
-
-        return [alt1, alt2, alt3]
+        return plan
     
-    async def _execution_phase(self, input_text: str) -> List[str]:
-        """Execute the planned work (80% phase continued) - returns 3 alternates"""
-
-        # Alternative 1: Full-featured implementation
-        alt1 = f"""⚙️ **Execution Phase Results**
+    async def _execution_phase(self, input_text: str) -> str:
+        """Execute the planned work (80% phase continued)"""
+        execution = f"""⚙️ **Execution Phase Results**
 
 ✅ **Completed Tasks:**
 - Core implementation of: {input_text}
@@ -276,56 +169,11 @@ class DemoAgent(BaseAgent):
 - Throughput: 1000+ req/sec
 - Error rate: <0.1%
 - Uptime: 99.9%"""
-
-        # Alternative 2: MVP-focused execution
-        alt2 = f"""⚙️ **MVP Execution Results**
-
-✅ **Core Features Delivered:**
-- Essential functionality for: {input_text}
-- Critical path tested (80% coverage)
-- Basic monitoring implemented
-- Fast iteration capability maintained
-
-📦 **Quick Wins:**
-- Working prototype deployed
-- User feedback collection ready
-- A/B testing framework active
-- Rapid rollback capability
-
-📊 **Initial Metrics:**
-- Time to market: 2 weeks
-- User acquisition: Growing
-- Iteration cycle: <48 hours
-- Learning velocity: High"""
-
-        # Alternative 3: Enterprise-grade execution
-        alt3 = f"""⚙️ **Enterprise Execution**
-
-✅ **Production Excellence:**
-- Full implementation of: {input_text}
-- Comprehensive test coverage (98%)
-- Multi-region deployment
-- Advanced security hardening
-
-📦 **Enterprise Features:**
-- RBAC and audit logging
-- Disaster recovery procedures
-- SLA compliance monitoring
-- 24/7 support documentation
-
-📊 **Enterprise Metrics:**
-- Response time: <100ms (P99)
-- Throughput: 10,000+ req/sec
-- Error rate: <0.01%
-- Uptime SLA: 99.99%"""
-
-        return [alt1, alt2, alt3]
+        return execution
     
-    async def _review_phase(self, input_text: str) -> List[str]:
-        """Review and validate results (10% phase) - returns 3 alternates"""
-
-        # Alternative 1: Standard review
-        alt1 = f"""🔍 **Review & Validation Phase**
+    async def _review_phase(self, input_text: str) -> str:
+        """Review and validate results (10% phase)"""
+        review = f"""🔍 **Review & Validation Phase**
 
 ✅ **Quality Assessment:**
 - Code review completed for: {input_text}
@@ -344,50 +192,7 @@ class DemoAgent(BaseAgent):
 - Quality score: 9.5/10
 - Stakeholder satisfaction: Excellent
 - Ready for production release"""
-
-        # Alternative 2: Critical issues focus
-        alt2 = f"""🔍 **Critical Review Findings**
-
-⚠️ **Issues Identified:**
-- Review of: {input_text}
-- 3 medium-priority bugs found
-- Performance optimization needed
-- Documentation gaps identified
-
-📋 **Remediation Plan:**
-- 🔴 Fix security vulnerability (P0)
-- 🟡 Optimize slow queries (P1)
-- 🟢 Add missing API docs (P2)
-- ✅ Re-test after fixes
-
-🎯 **Risk Assessment:**
-- Project goals: 85% complete
-- Quality score: 7.5/10
-- Additional sprint recommended
-- Partial deployment possible"""
-
-        # Alternative 3: Innovation highlights
-        alt3 = f"""🔍 **Innovation Review**
-
-🌟 **Exceptional Outcomes:**
-- Innovative solution for: {input_text}
-- Patent-worthy approach identified
-- 40% better than baseline
-- Industry best practices exceeded
-
-📋 **Achievements:**
-- ✅ Novel architecture implemented
-- ✅ Breakthrough performance
-- ✅ Open-source contribution ready
-- ✅ Case study material prepared
-
-🎯 **Impact Metrics:**
-- Innovation score: 9.8/10
-- Competitive advantage: High
-- Reusability potential: Excellent
-- Ready for showcase launch"""
-
-        return [alt1, alt2, alt3]
+        return review
 
 class WorkflowEngine:
     """Manages the 10-80-10 workflow execution"""
@@ -435,25 +240,7 @@ class WorkflowEngine:
                 if step.completed:
                     st.success(f"✅ {step.name} completed")
                     if step.result:
-                        # Display primary result and alternates
-                        st.subheader(f"{step.name} - Primary Result")
-                        st.text_area("Primary Response", step.result, height=200, key=f"result_primary_{i}")
-
-                        # Display alternates if available
-                        if hasattr(step, 'alternates') and step.alternates:
-                            with st.expander(f"🔀 View {len(step.alternates)} Alternative Approaches"):
-                                # Display alternates side by side
-                                cols = st.columns(len(step.alternates))
-                                for idx, (col, alt) in enumerate(zip(cols, step.alternates)):
-                                    with col:
-                                        st.markdown(f"**Alternative {idx + 1}**")
-                                        st.text_area(f"Alt {idx + 1}", alt, height=200, key=f"alt_{i}_{idx}", label_visibility="collapsed")
-
-                                # Display delta analysis
-                                if hasattr(step, 'delta_summary') and step.delta_summary:
-                                    st.markdown("---")
-                                    st.markdown("**🔍 Differences Between Alternatives:**")
-                                    st.markdown(step.delta_summary)
+                        st.text_area(f"{step.name} Results", step.result, height=200, key=f"result_{i}")
         
         if all(step.completed for step in self.workflow_steps):
             results["status"] = "completed"
@@ -489,11 +276,7 @@ class WorkflowEngine:
         step.completed = True
         step.result = response.message.content if response.message else "No result"
         step.agent_used = agent.name
-
-        # Store alternates and delta summary
-        step.alternates = [alt.content for alt in response.alternates] if response.alternates else []
-        step.delta_summary = response.delta_summary if hasattr(response, 'delta_summary') else None
-
+        
         # Update results
         step_result = {
             "name": step.name,
@@ -502,8 +285,6 @@ class WorkflowEngine:
             "agent": agent.name,
             "duration": duration,
             "result": step.result,
-            "alternates": step.alternates,
-            "delta_summary": step.delta_summary,
             "timestamp": end_time.isoformat()
         }
         results["steps"].append(step_result)
@@ -557,11 +338,6 @@ def create_seed_run():
                 "agent": "Ideation Agent",
                 "duration": 1.2,
                 "result": "💡 Core concept: Build a customer analytics dashboard\n🎯 Key objectives identified\n📋 Initial requirements gathered\n🔍 Problem space analyzed\n💭 Creative solutions brainstormed",
-                "alternates": [
-                    "💡 Core concept: Build a customer analytics dashboard\n⚙️ Technical requirements scoped\n🔬 Technology stack evaluated\n📐 Architectural patterns considered\n🚀 Implementation approaches identified",
-                    "💡 Core concept: Build a customer analytics dashboard\n👥 User personas defined\n🎨 User experience priorities set\n📊 Success metrics established\n🔄 Feedback loops planned"
-                ],
-                "delta_summary": "**Alternative 1**: longer (+78 chars), emphasizes: stack, evaluated, approaches, patterns, architectural\n**Alternative 2**: longer (+67 chars), emphasizes: user, personas, loops, experience, priorities",
                 "timestamp": "2024-01-10T14:30:01"
             },
             {
@@ -571,8 +347,6 @@ def create_seed_run():
                 "agent": "Planning Agent",
                 "duration": 5.1,
                 "result": "📊 **Detailed Planning Phase**\n\n🔧 **Technical Architecture:**\n- System design for: Build a customer analytics dashboard\n- Component breakdown and dependencies\n- Data flow and integration points\n\n📈 **Implementation Strategy:**\n- Phase 1: Core functionality\n- Phase 2: Feature expansion\n- Phase 3: Optimization & testing",
-                "alternates": [],
-                "delta_summary": "",
                 "timestamp": "2024-01-10T14:30:06"
             },
             {
@@ -582,8 +356,6 @@ def create_seed_run():
                 "agent": "Execution Agent",
                 "duration": 5.8,
                 "result": "⚙️ **Execution Phase Results**\n\n✅ **Completed Tasks:**\n- Core implementation of: Build a customer analytics dashboard\n- Unit tests with 95% coverage\n- Integration with existing systems\n- Performance optimization",
-                "alternates": [],
-                "delta_summary": "",
                 "timestamp": "2024-01-10T14:30:12"
             },
             {
@@ -593,8 +365,6 @@ def create_seed_run():
                 "agent": "Review Agent",
                 "duration": 0.4,
                 "result": "🔍 **Review & Validation Phase**\n\n✅ **Quality Assessment:**\n- Code review completed for: Build a customer analytics dashboard\n- All acceptance criteria met\n- Security audit passed\n- Performance benchmarks exceeded",
-                "alternates": [],
-                "delta_summary": "",
                 "timestamp": "2024-01-10T14:30:12"
             }
         ]
@@ -647,7 +417,7 @@ def main():
         """)
     
     # Main content tabs
-    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact Us"])
+    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
     
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -760,50 +530,6 @@ def main():
         
         st.markdown("---")
         st.markdown("*Built with ❤️ using AiCan 2.0 and Streamlit*")
-
-    with tab4:
-        st.header("📬 Contact Us")
-
-        with st.form(key="contact_form"):
-            name = st.text_input("Name", placeholder="Your name")
-            email = st.text_input("Email", placeholder="Your email")
-            message = st.text_area("Message", placeholder="Your message", height=150)
-
-            submit_button = st.form_submit_button(label="Submit")
-
-            if submit_button:
-                if name and email and message:
-                    filepath = save_contact_submission(name, email, message)
-                    st.success(
-                        f"Thank you for your message! Your submission has been saved to: {Path(filepath).name}"
-                    )
-                else:
-                    st.error("Please fill out all fields before submitting.")
-
-
-def save_contact_submission(name: str, email: str, message: str) -> str:
-    """Save contact form submission to submissions directory"""
-    submissions_dir = Path(__file__).parent.parent / "submissions"
-    submissions_dir.mkdir(exist_ok=True)
-
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    submission_id = str(uuid.uuid4())[:8]
-    filename = f"submission_{timestamp}_{submission_id}.json"
-    filepath = submissions_dir / filename
-
-    submission_data = {
-        "id": submission_id,
-        "name": name,
-        "email": email,
-        "message": message,
-        "timestamp": datetime.now().isoformat(),
-    }
-
-    with open(filepath, "w") as f:
-        json.dump(submission_data, f, indent=2)
-
-    return str(filepath)
-
 
 if __name__ == "__main__":
     main()

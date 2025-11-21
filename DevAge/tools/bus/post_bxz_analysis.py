@@ -132,7 +132,7 @@ status_message = {
             "Deploy and validate"
         ],
         "pointers": {
-            "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/525",
+            "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/216",
             "implementation": "packages/engine/ and packages/api/",
             "analysis_report": "Critical analysis complete - see payload for details"
         }
@@ -152,7 +152,7 @@ bus_message = f"```bus\n{json.dumps(status_message, indent=2)}\n```"
 
 try:
     result = subprocess.run(
-        ['gh', 'issue', 'comment', '525', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
+        ['gh', 'issue', 'comment', '216', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
         capture_output=True,
         text=True,
         timeout=15

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Twitter API Posting Script for MergeProof Launch
+Twitter API Posting Script for Ultra Audit Launch
 
-Posts the MergeProof announcement to Twitter/X via API v2.
+Posts the Ultra Audit announcement to Twitter/X via API v2.
 Requires TWITTER_BEARER_TOKEN environment variable or GitHub secret.
 
 Usage:
@@ -76,8 +76,8 @@ def main():
         print("          python3 scripts/post_to_twitter.py")
         sys.exit(1)
     
-    # MergeProof launch tweet
-    tweet_text = """🚀 Launching MergeProof: Professional Storybook privacy & performance audits
+    # Ultra Audit launch tweet
+    tweet_text = """🚀 Launching Ultra Audit: Professional Storybook privacy & performance audits
 
 ✅ PII dataflow mapping
 ✅ Core Web Vitals analysis

@@ -253,7 +253,3 @@ class ConditionalHandler(BaseTaskHandler):
     def get_required_parameters(self) -> List[str]:
         """Required parameters for conditional task."""
         return ["condition"]
-
-
-# Export TaskHandler as alias to BaseTaskHandler for backward compatibility
-TaskHandler = BaseTaskHandler

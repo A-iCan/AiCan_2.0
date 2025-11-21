@@ -1,0 +1,45 @@
+# MergeProof: WARM_EMAIL ($500/hr EV)
+
+## Target Audience:
+Companies with public Storybooks that we've analyzed for merge-related risks.
+
+## Action: Send 15-20 warm emails (Personalize the bracketed parts)
+
+---
+
+**Subject:** Quick MergeProof audit of your Storybook
+
+Hi [Name],
+
+I've been analyzing public Storybooks to identify common merge-related risks (privacy leaks, performance regressions, broken component contracts).
+
+I noticed your team's [Company] Storybook at [Storybook URL] and found [1-2 specific findings] that might be worth addressing.
+
+**Example findings:**
+- Component prop mismatches that could cause runtime errors
+- Missing privacy controls in data-fetching components
+- Performance bottlenecks in frequently-used components
+
+I'm running a pilot program and would be happy to share a detailed audit report with your team—no strings attached.
+
+Would you be open to a 15-minute call to discuss?
+
+Best,
+
+[Your Name]
+
+---
+
+## Personalization Tips:
+- Include specific Storybook URL
+- Mention 1-2 concrete findings (be helpful, not salesy)
+- Reference their tech stack
+- Offer value first (free audit report)
+- Clear, low-pressure CTA
+
+## Tracking:
+- Log each email sent with: contacted=1
+- Log each response with: responded=1
+- Log each call booked with: calls=1
+- Total time: 2.0 hours for 15-20 emails
+

@@ -1,86 +1,55 @@
-# AiCan 2.0 Docker Build Context Optimization
-# Target: Reduce from 1.7 GiB (94,938 files) to <100 MB
-
-# Development directories (MASSIVE - primary blocker)
+# Development directories
 DevAge/
 .venv/
 venv/
 env/
 node_modules/
+__pycache__/
 
-# Git history and metadata
+# Git
 .git/
 .github/
-.gitignore
-.gitattributes
 
-# IDE and editor files
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
 .DS_Store
 
-# Python cache and compiled files
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Logs and temporary files
+# Logs
 logs/
 *.log
-tmp/
-temp/
-*.tmp
 
-# Test files
+# Tests
 tests/
 test_*.py
 *_test.py
-.coverage
-htmlcov/
-.tox/
+*.test.js
+*.spec.js
 
-# Documentation (not needed for runtime)
+# Documentation
 docs/
 *.md
 !README.md
 
-# Archives and backups
+# Archives
 archive/
 *.tar.gz
 *.zip
-*.bak
-*.old
-
-# CI/CD files (not needed in container)
-.gitlab-ci.yml
-.travis.yml
-Jenkinsfile
-azure-pipelines.yml
+*.tgz
 
 # Build artifacts
-build/
 dist/
+build/
 *.egg-info/
-.eggs/
 
-# Database files
-*.db
-*.sqlite
-*.sqlite3
+# Cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Environment files (secrets should use Secret Manager)
-.env
-.env.*
-*.pem
-*.key
-credentials.json
-
-# Claude Code specific
-.claude/
+# Temporary files
+tmp/
+temp/
+*.tmp

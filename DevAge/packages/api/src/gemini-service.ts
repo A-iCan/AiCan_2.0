@@ -70,7 +70,7 @@ class GeminiService {
           },
           required: ['strategicAssessment']
         }
-      } as any
+      }
     });
   }
 

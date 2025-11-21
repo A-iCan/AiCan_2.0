@@ -38,6 +38,30 @@ def init_db() -> None:
 		)
 		c.commit()
 
+		# Collaboration registry
+		c.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS collab_nodes (
+				instance_id TEXT PRIMARY KEY,
+				role TEXT,
+				metadata TEXT,
+				last_heartbeat TEXT
+			)
+			"""
+		)
+		c.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS collab_messages (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				instance_id TEXT,
+				channel TEXT,
+				payload TEXT,
+				created_at TEXT
+			)
+			"""
+		)
+		c.commit()
+
 
 def upsert_job(task_id: str, status: str, last_run: datetime | None, next_run: datetime | None) -> None:
 	with _conn() as c:

@@ -231,7 +231,7 @@ def generate_cache_key(*args, **kwargs) -> str:
         MD5 hash of serialized arguments
     """
     key_data = str(args) + str(sorted(kwargs.items()))
-    return hashlib.sha256(key_data.encode()).hexdigest()
+    return hashlib.md5(key_data.encode()).hexdigest()
 
 
 def sanitize_text(text: str, max_length: int = 2000) -> str:

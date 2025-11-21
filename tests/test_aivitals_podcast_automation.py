@@ -25,24 +25,10 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Import the modules we're testing
-# NOTE: aivitals_podcast_automation module doesn't exist - tests will be skipped
-try:
-    from aivitals_podcast_automation import (
-        PodcastWorkflowOrchestrator, AIContentAggregator, DynamicSketchGenerator,
-        PodcastEpisode, DynamicSketch, PodcastStage, ContentSource, DEFAULT_CONFIG
-    )
-    AIVITALS_AVAILABLE = True
-except ImportError:
-    AIVITALS_AVAILABLE = False
-    # Create dummy classes to allow test collection
-    class PodcastWorkflowOrchestrator: pass
-    class AIContentAggregator: pass
-    class DynamicSketchGenerator: pass
-    class PodcastEpisode: pass
-    class DynamicSketch: pass
-    class PodcastStage: pass
-    class ContentSource: pass
-    DEFAULT_CONFIG = {}
+from aivitals_podcast_automation import (
+    PodcastWorkflowOrchestrator, AIContentAggregator, DynamicSketchGenerator,
+    PodcastEpisode, DynamicSketch, PodcastStage, ContentSource, DEFAULT_CONFIG
+)
 
 class TestAIContentAggregator(unittest.TestCase):
     """Test the AI content aggregation functionality"""

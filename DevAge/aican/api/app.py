@@ -16,6 +16,7 @@ from aican.agents.tu_agent_supervisor import (  # type: ignore
 	OperationType,
 	ApprovalPriority,
 )
+from aican.agents.collaboration.collaboration_agent import CollaborationAgent  # type: ignore
 import json as _json
 
 app = FastAPI(title="AiCan Agents API", version="0.1.0")
@@ -25,6 +26,7 @@ _marketplace_agents: Dict[str, Dict[str, Any]] = {}
 _installs: list[Dict[str, Any]] = []
 _tu_supervisor: Optional[TuAgentSupervisor] = None
 _tu_approvals_log: list[Dict[str, Any]] = []
+_collab_agent = CollaborationAgent()
 
 
 class PublishAgentRequest(BaseModel):
@@ -213,6 +215,47 @@ def gumroad_webhook(payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
 	except Exception:
 		return {"status": "FAILED"}
 	return {"status": "ENQUEUED", "email": email}
+
+
+# ===== Collaboration endpoints =====
+class HeartbeatRequest(BaseModel):
+	instance_id: str
+	role: str = "worker"
+	metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+@app.post("/api/collab/heartbeat")
+def collab_heartbeat(req: HeartbeatRequest) -> Dict[str, Any]:
+	_collab_agent.heartbeat(req.instance_id, req.role, req.metadata)
+	return {"status": "OK"}
+
+
+@app.get("/api/collab/peers")
+def collab_peers() -> Dict[str, Any]:
+	peers = _collab_agent.list_peers()
+	return {
+		"peers": [
+			{
+				"instance_id": p.instance_id,
+				"role": p.role,
+				"metadata": p.metadata,
+				"last_heartbeat": p.last_heartbeat.isoformat(),
+			}
+			for p in peers
+		]
+	}
+
+
+class BroadcastRequest(BaseModel):
+	instance_id: str
+	channel: str
+	payload: Dict[str, Any] = Field(default_factory=dict)
+
+
+@app.post("/api/collab/broadcast")
+def collab_broadcast(req: BroadcastRequest) -> Dict[str, Any]:
+	msg_id = _collab_agent.broadcast(req.instance_id, req.channel, req.payload)
+	return {"status": "ENQUEUED", "id": msg_id}
 
 
 if __name__ == "__main__":

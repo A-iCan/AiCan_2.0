@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-LinkedIn API Posting Script for MergeProof Launch
+LinkedIn API Posting Script for Ultra Audit Launch
 
 Posts professional announcement to LinkedIn via API.
 Requires LINKEDIN_ACCESS_TOKEN.
@@ -106,12 +106,12 @@ def main():
         print("          python3 scripts/post_to_linkedin.py")
         sys.exit(1)
     
-    # MergeProof LinkedIn announcement
-    post_text = """I'm excited to announce the launch of MergeProof — a professional service for teams who need deep insights into their Storybook components' privacy and performance characteristics.
+    # Ultra Audit LinkedIn announcement
+    post_text = """I'm excited to announce the launch of Ultra Audit — a professional service for teams who need deep insights into their Storybook components' privacy and performance characteristics.
 
 After working with several design systems teams, I noticed a recurring pattern: Storybooks often inadvertently expose PII, load unnecessary trackers, and suffer from performance regressions that go unnoticed until production.
 
-MergeProof provides:
+Ultra Audit provides:
 🔍 Complete PII dataflow mapping
 🎯 Tracker risk assessment with remediation
 📊 Core Web Vitals baseline (CLS/LCP/INP)

@@ -773,7 +773,6 @@ class AiCanOrchestrator(BaseOrchestrator):
 
         # Initialize Tu Agent Supervisor - Primary approval authority
         from aican.agents.tu_agent_supervisor import TuAgentSupervisor
-        from aican.agents.claude_agent import ClaudeAgent
 
         self.tu_agent = TuAgentSupervisor()
         self.logger.info("Tu Agent Supervisor initialized - Chain of command active")
@@ -784,14 +783,10 @@ class AiCanOrchestrator(BaseOrchestrator):
             "conditional": ConditionalStrategy(),
             "pipeline": PipelineStrategy(),
             "adaptive": AdaptiveStrategy(),
-            "claude": self.execute_claude_agent,
         }
         self.workflow_executor = WorkflowExecutor()
         self.task_manager = TaskManager()
         self.agents = {}  # Agent registry
-
-        # Register the ClaudeAgent
-        self.register_agent("claude_agent", ClaudeAgent())
 
         # Create circuit breakers for common operations
         self._setup_circuit_breakers()
@@ -895,51 +890,10 @@ class AiCanOrchestrator(BaseOrchestrator):
 
             return result
         elif execution_type == "task":
-            # Previously only enqueued. Now orchestrate via hierarchical pipeline by default.
-            # Build a minimal hierarchical task from config hints.
-            try:
-                from aican.agents.hierarchical_orchestrator import (
-                    HierarchicalOrchestrator,
-                    HierarchicalTask,
-                    TaskComplexity,
-                )
-                # Derive fields with safe defaults
-                task_id = config.get("task_id", f"task_{datetime.now().timestamp()}")
-                description = config.get("description", "general task")
-                domain = config.get("domain", "code")
-                required_caps = config.get("required_capabilities", ["python_code"])
-                complexity_str = (config.get("complexity") or "simple").upper()
-                complexity = getattr(TaskComplexity, complexity_str, TaskComplexity.SIMPLE)
-
-                orchestrator = HierarchicalOrchestrator(max_depth=3)
-                # Use factory to pre-wire sensible defaults
-                default_h = None
-                try:
-                    from aican.agents.hierarchical_orchestrator import create_default_hierarchy
-                    default_h = create_default_hierarchy()
-                except Exception:
-                    default_h = None
-                if default_h:
-                    orchestrator = default_h
-
-                htask = HierarchicalTask(
-                    task_id=task_id,
-                    description=description,
-                    complexity=complexity,
-                    domain=domain,
-                    required_capabilities=required_caps,
-                    context=config.get("context", {}),
-                )
-                result = await orchestrator.process_task(htask)
-                result.update({"status": "completed" if result.get("success") else "failed", "task_id": task_id})
-                return result
-            except Exception as e:
-                # Fallback to queueing if orchestration is unavailable
-                task_id = self.task_manager.create_task(
-                    config.get("task_id", f"task_{datetime.now().timestamp()}"), config
-                )
-                self.logger.warning(f"Falling back to queue-only task creation due to error: {e}")
-                return {"task_id": task_id, "status": "created", "fallback": True, "error": str(e)}
+            task_id = self.task_manager.create_task(
+                config.get("task_id", f"task_{datetime.now().timestamp()}"), config
+            )
+            return {"task_id": task_id, "status": "created"}
         else:
             return {
                 "status": "error",
@@ -1032,25 +986,6 @@ class AiCanOrchestrator(BaseOrchestrator):
             )
 
         return health_data
-
-    async def execute_claude_agent(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
-        """Execute the Claude agent with a given prompt."""
-        claude_agent = self.get_agent("claude_agent")
-        if not claude_agent:
-            return {"status": "error", "message": "Claude agent not found."}
-
-        prompt = workflow_config.get("prompt", "Hello, Claude!")
-        messages = [Message(role="user", content=prompt)]
-        context = AgentContext(agent_id="claude_agent")
-
-        response = await claude_agent.execute(messages, context)
-        return {
-            "strategy": "claude",
-            "status": "completed",
-            "workflow_id": workflow_config.get("workflow_id", "unknown"),
-            "response": response.message.content,
-        }
-
 
 
 # Factory function for creating orchestrator instances

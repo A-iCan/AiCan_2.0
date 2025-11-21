@@ -1,65 +1,180 @@
 version: '3.8'
 
 services:
-  # Base AiCan service
-  aican_base:
+  aican-core:
     build:
-      context: ..
+      context: .
       dockerfile: Dockerfile
-    image: aican:latest
-    environment:
-      - PYTHONPATH=/app
-    volumes:
-      - ../message_bus:/app/message_bus
-      - ../logs:/app/logs
-
-  # Email Daemon Service (P0: Persistent email monitoring)
-  email_daemon:
-    extends:
-      service: aican_base
-    command: python3 /app/aican/deployment/email_daemon_service.py
+      args:
+        ENVIRONMENT: production
+        VALIDATION_STATUS: "88-88-100-percent"
+    image: aican/core:v2.0-validated
+    container_name: aican-production
     restart: unless-stopped
     environment:
-      - EMAIL_DAEMON_ENABLED=true
-      - CHECK_INTERVAL=300  # 5 minutes
-    volumes:
-      - ../message_bus:/app/message_bus
-      - ../logs:/app/logs
-      - ../aican:/app/aican
-    depends_on:
-      - aican_base
-    healthcheck:
-      test: ["CMD", "python3", "-c", "import sys; sys.exit(0)"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-
-  # API Service (with API key auth and metering)
-  api_service:
-    extends:
-      service: aican_base
-    command: uvicorn aican.api:app --host 0.0.0.0 --port 8080
+      - ENVIRONMENT=production
+      - VALIDATION_STATUS=88-88-100-percent
+      - LOG_LEVEL=INFO
+      - METRICS_ENABLED=true
+      - SECURITY_MODE=strict
+      - DATABASE_URL=postgresql://aican:${DB_PASSWORD}@postgres:5432/aican_prod
+      - REDIS_URL=redis://redis:6379/0
     ports:
       - "8080:8080"
-    restart: unless-stopped
-    environment:
-      - API_KEY_AUTH_ENABLED=true
-      - USAGE_METERING_ENABLED=true
+      - "8443:8443"
+      - "9090:9090"
     volumes:
-      - ../message_bus:/app/message_bus
-      - ../logs:/app/logs
-      - ../aican:/app/aican
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+      - aican-data:/app/data
+      - ./ssl:/app/ssl:ro
     depends_on:
-      - aican_base
+      - postgres
+      - redis
+      - prometheus
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 60s
+    networks:
+      - aican-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.aican.rule=Host(`aican.production.com`)"
+      - "traefik.http.routers.aican.tls=true"
+      - "traefik.http.routers.aican.tls.certresolver=letsencrypt"
+      - "validation.status=88-88-100-percent"
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: aican-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=aican_prod
+      - POSTGRES_USER=aican
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aican -d aican_prod"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aican-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: aican-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - aican-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: aican-prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9091:9090"
+    networks:
+      - aican-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: aican-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+      - GF_SERVER_ROOT_URL=https://monitor.aican.production.com
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - aican-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: aican-nginx
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - ./static:/var/www/static:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - aican-core
+    networks:
+      - aican-network
+
+  backup:
+    image: alpine:latest
+    container_name: aican-backup
+    restart: "no"
+    volumes:
+      - postgres-data:/backup/postgres:ro
+      - redis-data:/backup/redis:ro
+      - aican-data:/backup/aican:ro
+      - ./backups:/backups
+    command: |
+      sh -c "
+        apk add --no-cache postgresql-client redis &&
+        mkdir -p /backups/$(date +%Y-%m-%d) &&
+        pg_dump -h postgres -U aican aican_prod > /backups/$(date +%Y-%m-%d)/postgres.sql &&
+        redis-cli -h redis --rdb /backups/$(date +%Y-%m-%d)/redis.rdb &&
+        tar -czf /backups/$(date +%Y-%m-%d)/aican-data.tar.gz -C /backup aican &&
+        echo 'Backup completed for $(date +%Y-%m-%d)'
+      "
+    networks:
+      - aican-network
+    profiles:
+      - backup
 
 volumes:
-  message_bus:
+  postgres-data:
     driver: local
-  logs:
+  redis-data:
     driver: local
+  aican-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
+
+networks:
+  aican-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

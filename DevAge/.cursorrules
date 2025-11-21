@@ -1,27 +1,4 @@
-# [A]iDP Standard Operating Procedures (SOP v25.2 Compliant)
-
-**SOP Authority:** SOP v25.2 is authoritative. This file extends it with CU-specific rules.
-**Location:** `/Users/nguythe/DevAge/worktrees/cu1-merge-deploy/docs/SOP_V25_2_PRODUCTION.md`
-**Status:** ACTIVE SSOT (supersedes v25.1, retires v23 proposals)
-**Last Updated:** 2025-11-19
-
-## §0. SOP v25.2 Critical Context
-
-**Phase 0 (This Week) — Stabilize or Stop:**
-1. Disk Recovery: Target 97% → ≤80% disk usage
-2. Baseline Agent Deployment: `pr_creator_jwt.py`, `dsm_audit_coordinator.py`, `deployment_agent.py`
-3. Master Orchestrator Health: Target 7+ day uptime
-4. Document Actual State: Update `outcome_locks/` + Team Bus with evidence
-
-**Execution Guardrails (Mandatory):**
-- Verification Blocks: Every claim must include verification block (<5 min old)
-- Team Bus Workflow: `tail -n 5 /Users/nguythe/DevAge/bus/message_bus.jsonl` before posting
-- Atomic Writes: Use SOP §5 protocol for all file writes (`tmp → move`)
-- 88/88 Test Mandate: No user-facing claims without the 88-test suite green
-
-**Remember:** Stabilize → Validate → Enhance. Anything else is documentation theater.
-
----
+# [A]iDP Standard Operating Procedures
 
 ## §1. Core Framework
 
