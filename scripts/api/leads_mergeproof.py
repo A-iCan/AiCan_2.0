@@ -13,7 +13,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
 
-from aican.monetization.monetization_events import emit_lead_created
+from bus import events_mergeproof_writer
+
+# Configure default publisher for MergeProof telemetry
+events_mergeproof_writer.configure_default_publisher(events_mergeproof_writer.default_publisher)
 
 app = FastAPI()
 
@@ -62,14 +65,16 @@ async def create_lead(lead: LeadRequest):
         with log_path.open("a") as f:
             f.write(json.dumps(lead_record) + "\n")
 
-        emit_lead_created(
-            lead_id=lead_record["lead_id"],
-            user_id=lead.email,
-            account_id=lead.company,
-            experiment_id="mergeproof_lead_capture",
-            properties={
+        # Emit LEAD_CREATED event to bus
+        events_mergeproof_writer.emit_lead_created(
+            email=lead.email,
+            repo=lead.repo_url or "unknown",
+            metadata={
+                "lead_id": lead_record["lead_id"],
+                "user_id": lead.email,
+                "account_id": lead.company,
+                "experiment_id": "mergeproof_lead_capture",
                 "role": lead.role,
-                "repo_url": lead.repo_url,
                 "notes": lead.notes,
             },
         )
