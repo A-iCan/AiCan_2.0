@@ -87,8 +87,15 @@ def compute_ev_per_hour(experiment: Dict[str, Any], time_hours: float) -> float:
     """
     Compute EV per hour from experiment parameters.
     
-    Formula: EV = (expected_leads * prob_lead_to_call * prob_call_to_deal * avg_deal_revenue) / time_cost_hours
+    Prefers pre-calculated baseline_ev_per_hour if available.
+    Falls back to manual calculation: EV = (expected_leads * prob_lead_to_call * prob_call_to_deal * avg_deal_revenue) / time_cost_hours
     """
+    # Use pre-calculated if available (from EXPERIMENTS_MERGEPROOF.yaml)
+    baseline_ev = experiment.get("baseline_ev_per_hour")
+    if baseline_ev is not None and isinstance(baseline_ev, (int, float)):
+        return float(baseline_ev)
+    
+    # Fallback to manual calculation
     expected_leads = float(experiment.get("expected_leads", 0))
     prob_lead_to_call = float(experiment.get("prob_lead_to_call", 0))
     prob_call_to_deal = float(experiment.get("prob_call_to_deal", 0))
@@ -119,13 +126,51 @@ def compute_nnp(baseline: Dict[str, Any], after: Dict[str, Any]) -> float:
     return max(-1.0, min(1.0, nnp))  # Clamp to [-1, 1]
 
 
+def adapt_audit_wrapper_format(data: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Convert audit_wrapper.py output format to append_science_notebook.py expected format.
+    
+    Input: { "scores": { "performance": 61, "accessibility": 78, ... } }
+    Output: { "performance": { "score": 0.61 }, "accessibility": { "score": 0.78 }, ... }
+    """
+    if "scores" in data:
+        # audit_wrapper.py format: flat scores dict with 0-100 scale
+        scores = data["scores"]
+        return {
+            category: {"score": float(score) / 100.0}  # Normalize 0-100 to 0-1
+            for category, score in scores.items()
+            if isinstance(score, (int, float)) and score is not None
+        }
+    elif "performance" in data and isinstance(data.get("performance"), dict):
+        # Already in expected format: nested structure with 0-1 scale
+        return data
+    else:
+        raise ValueError(f"Unknown metrics format: {list(data.keys())}")
+
+
 def load_metrics_json(path: Path) -> Dict[str, Any]:
-    """Load metrics JSON from baseline/after audit file."""
+    """
+    Load metrics JSON from baseline/after audit file and adapt to expected format.
+    
+    Handles both audit_wrapper.py format and already-adapted format.
+    """
     if not path.exists():
         raise SystemExit(f"Metrics file not found: {path}")
     
     with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        raw_data = json.load(f)
+    
+    # Adapt format if needed (audit_wrapper.py → expected format)
+    try:
+        adapted = adapt_audit_wrapper_format(raw_data)
+    except ValueError as e:
+        raise SystemExit(f"Failed to adapt metrics format from {path}: {e}")
+    
+    # Validate structure
+    if "performance" not in adapted:
+        raise SystemExit(f"Metrics file missing 'performance' key: {path}")
+    
+    return adapted
 
 
 def append_notebook_entry(
