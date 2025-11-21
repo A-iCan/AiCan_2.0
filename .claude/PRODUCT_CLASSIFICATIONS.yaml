@@ -1,0 +1,48 @@
+# Product Classifications - Single Source of Truth
+# Authority: SOP v25.2 Anti-Hallucination Protocol
+# Purpose: Prevent overclaiming in product marketing
+
+products:
+  mergeproof:
+    official_name: "MergeProof"
+    status: "PILOT_SERVICE"
+    approved_for_sale: false
+
+    allowed_claims:
+      - "internal alpha"
+      - "test-hardening sprint"
+      - "pilot service"
+      - "manual code review"
+
+    forbidden_claims:
+      - "production-ready"
+      - "ready-to-merge PRs"
+      - "autonomous"
+      - "fully autonomous"
+      - "100% operational"
+      - "enterprise-grade"
+
+    evidence_level:
+      infrastructure: 3  # Deployed
+      execution: 3       # Deployed
+      production_readiness: 1  # Designed only
+
+  aican_orchestration:
+    official_name: "AiCan Orchestration"
+    status: "BETA"
+    approved_for_sale: true
+
+    allowed_claims:
+      - "beta program"
+      - "deployed"
+      - "95+ agents"
+
+    forbidden_claims:
+      - "production-ready"
+      - "autonomous agents"
+      - "fully automated"
+
+    evidence_level:
+      infrastructure: 4  # Beta
+      execution: 4       # Beta
+      production_readiness: 4  # Beta
