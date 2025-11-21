@@ -5,7 +5,7 @@ Designed to be automated, auditable, and integration-friendly.
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Callable
 from enum import Enum
 import json
@@ -87,7 +87,7 @@ class Guardrail:
     ) -> GuardrailViolation:
         """Record a guardrail violation"""
         violation = GuardrailViolation(
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(timezone.utc).isoformat(),
             guardrail_id=self.guardrail_id,
             guardrail_name=self.name,
             hypothesis_id=hypothesis_id,
@@ -375,7 +375,7 @@ class GuardrailEngine:
 
         # Record history
         self.check_history.append({
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "hypothesis_id": hypothesis_id,
             "checks_passed": sum(1 for r in results if r.passed),
             "checks_failed": sum(1 for r in results if not r.passed),
@@ -437,7 +437,7 @@ class GuardrailEngine:
         error_violations = self.get_violations(severity=GuardrailSeverity.ERROR)
 
         return {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "total_guardrails": len(self.guardrails),
             "total_violations": len(self.violations),
             "critical_violations": len(critical_violations),
