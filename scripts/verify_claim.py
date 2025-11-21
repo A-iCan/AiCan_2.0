@@ -8,7 +8,36 @@ import sys
 import yaml
 import json
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
+
+BANNED_PHRASES: List[Tuple[str, str]] = [
+    ("production-ready mergeproof", "Production claim without validated data"),
+    ("production ready mergeproof", "Production claim without validated data"),
+    ("fully automated mergeproof", "Implies SaaS automation (service is human-delivered)"),
+    ("auto-merge", "Suggests merges without human review"),
+    ("guaranteed to catch all", "Impossible guarantee"),
+    ("ensures compliance", "Compliance guarantee without legal backing"),
+    ("gdpr-compliant", "Legal compliance claim without audit"),
+    ("ccpa-compliant", "Legal compliance claim without audit"),
+    ("lighthouse score 100", "Specific performance guarantee without timestamped evidence"),
+]
+
+ALLOWED_FRAMING: List[str] = [
+    "pilot audit",
+    "limited capacity service",
+    "human-delivered CI audit sprint",
+    "internal evaluation tooling",
+    "before/after harness results",
+]
+
+PUBLIC_COPY_PATHS: List[Path] = [
+    Path("DevAge/monetization/MERGEPROOF_PRICING.md"),
+    Path("DevAge/monetization/p0_offer_copy.md"),
+    Path("DevAge/monetization/README.md"),
+    Path("DevAge/monetization/email_sequences"),
+    Path("DevAge/monetization/mergeproof_sales"),
+    Path("DevAge/serverless/MERGEPROOF_SERVICE_DEFINITION.md"),
+]
 
 def load_experiments() -> Dict:
     """Load EXPERIMENTS_MERGEPROOF.yaml"""
@@ -120,6 +149,49 @@ def verify_service_definition_claims(strict: bool = False) -> bool:
     
     return True
 
+
+def verify_copy_guardrails(strict: bool = False) -> bool:
+    """Ensure public-facing copy does not contain banned phrases."""
+    print("\n[Copy Guardrails] Scanning for banned claims...")
+
+    issues: List[str] = []
+
+    def iter_public_files() -> List[Path]:
+        discovered: List[Path] = []
+        for path in PUBLIC_COPY_PATHS:
+            if path.is_file():
+                discovered.append(path)
+            elif path.is_dir():
+                discovered.extend(sorted(path.rglob("*.md")))
+        return discovered
+
+    files_to_scan = iter_public_files()
+    if not files_to_scan:
+        print("  ⚠️  No public copy files discovered")
+        return not strict
+
+    for file_path in files_to_scan:
+        try:
+            content = file_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            content = file_path.read_text(errors="ignore")
+        lowered = content.lower()
+        for phrase, reason in BANNED_PHRASES:
+            if phrase in lowered:
+                issues.append(f"  ❌ {file_path}: contains '{phrase}' -> {reason}")
+
+    if issues:
+        print("  ❌ Copy violations detected:")
+        for issue in issues:
+            print(issue)
+        if strict:
+            return False
+        print("  ⚠️  WARNING: Resolve banned phrases listed above.")
+
+    print("  ✅ PASS: No banned phrases found in public copy")
+    print("  ℹ️  Allowed framing reminders:", ", ".join(ALLOWED_FRAMING))
+    return True
+
 def verify_claims(strict: bool = False) -> bool:
     """Verify that claims made about the system match reality."""
     print("🔬 Scientific Claim Verification")
@@ -175,7 +247,7 @@ def verify_claims(strict: bool = False) -> bool:
         verified = False
 
     # Check 4: Monetization claims verification (NEW)
-    print("\n[4/4] Verifying monetization claims...")
+    print("\n[4/5] Verifying monetization claims...")
     try:
         monetization_ok = verify_monetization_claims(strict=strict)
         service_ok = verify_service_definition_claims(strict=strict)
@@ -184,6 +256,22 @@ def verify_claims(strict: bool = False) -> bool:
             claims_passed += 1
         else:
             print("  ⚠️  WARNING: Some monetization claims need attention")
+            if strict:
+                verified = False
+        claims_checked += 1
+    except Exception as e:
+        print(f"  ❌ ERROR: {e}")
+        if strict:
+            verified = False
+
+    # Check 5: Copy guardrails
+    print("\n[5/5] Verifying copy guardrails...")
+    try:
+        if verify_copy_guardrails(strict=strict):
+            print("  ✅ PASS: Copy guardrails enforced")
+            claims_passed += 1
+        else:
+            print("  ⚠️  WARNING: Copy guardrails failed")
             if strict:
                 verified = False
         claims_checked += 1

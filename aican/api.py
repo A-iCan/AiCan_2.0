@@ -40,6 +40,11 @@ try:
 except ModuleNotFoundError:
     genai = None
 
+try:
+    from aican.monetization.mergeproof_real_evaluator import MergeProofRealEvaluator
+except ModuleNotFoundError:
+    MergeProofRealEvaluator = None
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -109,6 +114,62 @@ class GmailDraftResponse(BaseModel):
     metadata: Dict[str, Any] = Field(default_factory=dict, description="Additional metadata")
 
 
+class MergeProofEvaluationMetricsModel(BaseModel):
+    test_pass_rate: float = Field(..., description="Post-experiment test pass rate (0-1)")
+    test_execution_time: float = Field(..., description="Test execution time in seconds")
+    code_complexity_delta: float = Field(..., description="Change in complexity (negative = improved)")
+    coverage_improvement: float = Field(..., description="Coverage delta in percentage points")
+    bug_detection_rate: float = Field(..., description="Detected bugs per 1000 LOC")
+    execution_stability: float = Field(..., description="Execution stability (0-1)")
+
+
+class MergeProofEvaluationRequest(BaseModel):
+    offer_id: str = Field(..., description="Offer identifier for traceability")
+    baseline_test_pass_rate: float = Field(
+        0.0, ge=0.0, le=1.0, description="Baseline test pass rate (0-1)"
+    )
+    baseline_test_count: int = Field(
+        0, ge=0, description="Baseline test count used for bug rate normalization"
+    )
+    baseline_execution_time_ms: int = Field(
+        0, ge=0, description="Baseline execution time in milliseconds"
+    )
+    baseline_coverage: float = Field(
+        0.0, ge=0.0, le=1.0, description="Baseline coverage percentage (0-1)"
+    )
+    baseline_bugs: int = Field(
+        0, ge=0, description="Baseline bug count detected during evaluation"
+    )
+    expected_test_pass_rate: Optional[float] = Field(
+        None, ge=0.0, le=1.0, description="Expected test pass rate after improvements"
+    )
+    expected_execution_time_ms: Optional[int] = Field(
+        None, ge=0, description="Expected execution time in milliseconds"
+    )
+    expected_coverage: Optional[float] = Field(
+        None, ge=0.0, le=1.0, description="Expected coverage (0-1)"
+    )
+    expected_bugs: Optional[int] = Field(
+        None, ge=0, description="Expected bug count after improvements"
+    )
+    reliability_score: Optional[float] = Field(
+        None, ge=0.0, le=1.0, description="Execution stability or uptime metric"
+    )
+    complexity_change: Optional[float] = Field(
+        None, description="Optional code complexity delta (negative = improved)"
+    )
+
+
+class MergeProofEvaluationResponse(BaseModel):
+    offer_id: str
+    timestamp: datetime
+    confidence_score: float
+    recommendation: str
+    evidence: List[str]
+    required_fixes: List[str]
+    metrics: MergeProofEvaluationMetricsModel
+
+
 class HealthResponse(BaseModel):
     status: str
     timestamp: str
@@ -150,6 +211,7 @@ app.add_middleware(
 # Global state
 orchestrator: Optional[AiCanOrchestrator] = None
 metrics_collector: Optional[MetricsCollector] = None
+mergeproof_evaluator: Optional[MergeProofRealEvaluator] = None
 start_time = time.time()
 
 
@@ -210,6 +272,25 @@ async def validate_api_key(x_api_key: Optional[str] = Header(None, alias="X-API-
         # Future: Require key for all endpoints except /health
         logger.warning("API request without X-API-Key header")
         return "anonymous"
+
+
+def get_mergeproof_evaluator() -> MergeProofRealEvaluator:
+    """
+    Lazily instantiate the MergeProof evaluator so the API can boot even when
+    monetization components are optional in some environments.
+    """
+    global mergeproof_evaluator
+
+    if MergeProofRealEvaluator is None:
+        raise HTTPException(
+            status_code=503,
+            detail="MergeProof evaluator module not available. Install monetization dependencies.",
+        )
+
+    if mergeproof_evaluator is None:
+        mergeproof_evaluator = MergeProofRealEvaluator(logger=logger)
+
+    return mergeproof_evaluator
 
 
 # Health check endpoint
@@ -1008,6 +1089,49 @@ async def facebook_publish(request: SocialPostRequest):
     except Exception as e:
         logger.error(f"❌ [Facebook] Failed to publish: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/mergeproof/evaluate", response_model=MergeProofEvaluationResponse)
+async def evaluate_mergeproof_offer(
+    request: MergeProofEvaluationRequest,
+    api_key: str = Depends(validate_api_key),
+):
+    """
+    Evaluate a MergeProof offer using the real evaluator (no hardcoded confidence).
+
+    This wires the REST API to the MergeProofRealEvaluator so CU agents can submit
+    baseline + expected metrics and capture the scientific recommendation via HTTP.
+    """
+    record_api_usage(api_key, "/api/mergeproof/evaluate", {"offer_id": request.offer_id})
+
+    evaluator = get_mergeproof_evaluator()
+
+    try:
+        result = await evaluator.evaluate_offer(request.dict(exclude_none=True))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.error("MergeProof evaluation failed: %s", exc)
+        raise HTTPException(status_code=500, detail=f"Evaluation failed: {exc}") from exc
+
+    metrics_model = MergeProofEvaluationMetricsModel(
+        test_pass_rate=result.metrics.test_pass_rate,
+        test_execution_time=result.metrics.test_execution_time,
+        code_complexity_delta=result.metrics.code_complexity_delta,
+        coverage_improvement=result.metrics.coverage_improvement,
+        bug_detection_rate=result.metrics.bug_detection_rate,
+        execution_stability=result.metrics.execution_stability,
+    )
+
+    return MergeProofEvaluationResponse(
+        offer_id=result.offer_id,
+        timestamp=result.timestamp,
+        confidence_score=result.confidence_score,
+        recommendation=result.recommendation,
+        evidence=result.evidence,
+        required_fixes=result.required_fixes,
+        metrics=metrics_model,
+    )
 
 @app.post("/api/social/instagram", response_model=SocialPostResponse)
 async def instagram_publish(request: SocialPostRequest):

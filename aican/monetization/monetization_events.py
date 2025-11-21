@@ -78,7 +78,7 @@ class MonetizationBusPublisher(Protocol):
 default_publisher: Optional[MonetizationBusPublisher] = None
 
 
-def configure_default_publisher(publisher: MonetizationBusPublisher) -> None:
+def configure_default_publisher(publisher: Optional[MonetizationBusPublisher]) -> None:
     global default_publisher
     default_publisher = publisher
 

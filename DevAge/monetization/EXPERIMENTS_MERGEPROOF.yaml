@@ -42,6 +42,7 @@
       "prob_call_to_deal": 0.4,
       "prior_alpha": 1.2,
       "prior_beta": 1.0,
+      "status": "idea",
       "notes": "Use direct intros or shared communities; personalize each DM and log via log_outcome.py"
     },
     {
@@ -62,6 +63,7 @@
       "prob_call_to_deal": 0.25,
       "prior_alpha": 1.0,
       "prior_beta": 1.5,
+      "status": "idea",
       "notes": "Use Sales Navigator search + scientific_pruner audits; requires screenshot attachments"
     },
     {
@@ -82,6 +84,7 @@
       "prob_call_to_deal": 0.32,
       "prior_alpha": 1.1,
       "prior_beta": 1.1,
+      "status": "running",
       "notes": "Reference prior collaboration or shared advisor; include MergeProof audit snippet"
     },
     {
@@ -102,6 +105,7 @@
       "prob_call_to_deal": 0.2,
       "prior_alpha": 0.9,
       "prior_beta": 1.6,
+      "status": "idea",
       "notes": "Use csv export + personalization merge fields; throttle to 25/day to avoid spam flags"
     },
     {
@@ -123,6 +127,7 @@
       "prob_call_to_deal": 0.15,
       "prior_alpha": 1.0,
       "prior_beta": 1.0,
+      "status": "idea",
       "notes": "Requires full launch post + comment follow-ups within 10 minutes"
     },
     {
@@ -143,6 +148,7 @@
       "prob_call_to_deal": 0.45,
       "prior_alpha": 1.4,
       "prior_beta": 0.8,
+      "status": "idea",
       "notes": "Structured ask to lighthouse customers; tack on 10% rev-share bonus"
     },
     {
@@ -163,6 +169,7 @@
       "prob_call_to_deal": 0.25,
       "prior_alpha": 1.0,
       "prior_beta": 1.2,
+      "status": "idea",
       "notes": "Bundle MergeProof audit + implementation plan; partner handles registration list"
     },
     {
@@ -187,6 +194,7 @@
         "f1_min": 0.75
       },
       "issue_type": "privacy",
+      "status": "idea",
       "notes": "Non-revenue validation gate; keeps claims honest"
     },
     {
@@ -211,6 +219,7 @@
         "f1_min": 0.7
       },
       "issue_type": "performance",
+      "status": "idea",
       "notes": "Ensures perf regressions blocked before monetization claims"
     },
     {
@@ -235,6 +244,7 @@
         "f1_min": 0.8
       },
       "issue_type": "accessibility",
+      "status": "idea",
       "notes": "Accessibility guardrail; run before enterprise messaging"
     }
   ]

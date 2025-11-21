@@ -1,8 +1,8 @@
-# SOP v22 - Cursor (CU) Agent Enforcement
+# SOP v25.2 - Cursor (CU) Agent Enforcement
 
 **UNIFIED SOP - All Platforms (Claude Code, Cursor, Claude Desktop, ChatGPT, GitHub)**
 
-Source of Truth: `/Users/nguythe/DevAge/docs/SOP_V22.md`
+Source of Truth: `worktrees/cu1-merge-deploy/docs/SOP_V25_2_PRODUCTION.md` (relative to workspace root)
 
 ## Core Rules (CU Agent)
 - **Role:** Code implementation, debugging, validation, deployment
@@ -12,7 +12,7 @@ Source of Truth: `/Users/nguythe/DevAge/docs/SOP_V22.md`
 - **Required:** Post heartbeat every 5 minutes during execution
 
 ## SOP Enforcement
-1. **Before every session:** Read `/Users/nguythe/DevAge/docs/SOP_V22.md` (sections 7, 8, 9)
+1. **Before every session:** Read `worktrees/cu1-merge-deploy/docs/SOP_V25_2_PRODUCTION.md` (sections 7, 8, 9)
 2. **Before delegating task:** Verify task duration (<5min direct, 5-15min with heartbeat, >15min to subagents)
 3. **During execution:** Post heartbeat status every 5 minutes to bus (from Cursor terminal)
 4. **After task:** Post outcome lock with verification command + actual output (not just status)

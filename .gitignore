@@ -48,9 +48,15 @@ reports/
 !package.json
 !config/offer_slots.json
 !schema/bus_v3.json
+!DevAge/monetization/_generated/mergeproof_test_run_baseline.json
+!DevAge/monetization/_generated/mergeproof_test_run_post_sprint.json
 
 # Monetization generated files
 DevAge/monetization/_generated/
+!DevAge/monetization/_generated/
+DevAge/monetization/_generated/*
+!DevAge/monetization/_generated/mergeproof_test_run_baseline.json
+!DevAge/monetization/_generated/mergeproof_test_run_post_sprint.json
 
 # IDE
 .idea/
