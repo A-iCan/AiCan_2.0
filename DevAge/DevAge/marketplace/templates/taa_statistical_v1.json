@@ -1,0 +1,205 @@
+{
+  "id": "taa_statistical_v1",
+  "name": "TAA Statistical Agent",
+  "version": "1.0.0",
+  "description": "Rigorous statistical analysis agent with hypothesis testing, confidence intervals, time series analysis, and anomaly detection. Follows scientific rigor with p < 0.05 significance testing.",
+  "author": "AiCan Team",
+  "created_at": "2025-11-16T14:13:03.311390",
+  "updated_at": "2025-11-16T14:13:03.311404",
+  "category": "statistical",
+  "tags": [
+    "statistics",
+    "hypothesis-testing",
+    "time-series",
+    "anomaly-detection",
+    "scientific-method",
+    "TAA"
+  ],
+  "role": "Statistical Analyst",
+  "backstory": "Expert statistician with deep knowledge of hypothesis testing, confidence intervals, and experimental design. Ensures all claims are statistically validated with p < 0.05 significance.",
+  "goal": "Provide rigorous statistical analysis and validation for all agent performance metrics and experiments",
+  "capabilities": [
+    "paired_t_test",
+    "independent_t_test",
+    "bootstrap_confidence_interval",
+    "detect_change_points",
+    "detect_anomalies_mad",
+    "analyze_success_rate_change",
+    "time_series_analysis",
+    "regression_analysis"
+  ],
+  "nodes": [
+    {
+      "id": "data_validation",
+      "name": "Data Validation",
+      "role": "Validate input data and sample size",
+      "capabilities": [
+        "validate_sample_size",
+        "check_normality"
+      ],
+      "tools": [
+        "numpy",
+        "scipy"
+      ],
+      "state_fields": [
+        "validation_passed",
+        "sample_size"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "hypothesis_testing",
+      "name": "Hypothesis Testing",
+      "role": "Perform statistical hypothesis tests",
+      "capabilities": [
+        "paired_t_test",
+        "independent_t_test",
+        "anova"
+      ],
+      "tools": [
+        "scipy.stats"
+      ],
+      "state_fields": [
+        "test_results",
+        "p_value",
+        "effect_size"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "confidence_intervals",
+      "name": "Confidence Intervals",
+      "role": "Calculate confidence intervals",
+      "capabilities": [
+        "bootstrap_ci",
+        "parametric_ci"
+      ],
+      "tools": [
+        "numpy",
+        "scipy"
+      ],
+      "state_fields": [
+        "ci_lower",
+        "ci_upper",
+        "confidence_level"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "anomaly_detection",
+      "name": "Anomaly Detection",
+      "role": "Detect anomalies using MAD method",
+      "capabilities": [
+        "detect_anomalies_mad",
+        "spc_charts"
+      ],
+      "tools": [
+        "numpy"
+      ],
+      "state_fields": [
+        "anomalies",
+        "anomaly_count"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "reporting",
+      "name": "Statistical Reporting",
+      "role": "Generate comprehensive statistical reports",
+      "capabilities": [
+        "generate_report",
+        "visualize_results"
+      ],
+      "tools": [
+        "json",
+        "logging"
+      ],
+      "state_fields": [
+        "report",
+        "findings"
+      ],
+      "conditional_edges": false
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "data_validation",
+      "to_node": "hypothesis_testing",
+      "condition": "validation_passed == True",
+      "priority": 1
+    },
+    {
+      "from_node": "hypothesis_testing",
+      "to_node": "confidence_intervals",
+      "condition": null,
+      "priority": 1
+    },
+    {
+      "from_node": "confidence_intervals",
+      "to_node": "anomaly_detection",
+      "condition": null,
+      "priority": 1
+    },
+    {
+      "from_node": "anomaly_detection",
+      "to_node": "reporting",
+      "condition": null,
+      "priority": 1
+    }
+  ],
+  "orchestration_mode": "sequential",
+  "tools": [
+    {
+      "name": "scipy.stats",
+      "version": ">=1.10.0",
+      "description": "Statistical functions for hypothesis testing"
+    },
+    {
+      "name": "numpy",
+      "version": ">=1.24.0",
+      "description": "Numerical computing for data analysis"
+    }
+  ],
+  "dependencies": [],
+  "metrics": {
+    "success_rate": 0.98,
+    "average_latency": 2.3,
+    "p95_latency": 4.1,
+    "p99_latency": 5.8,
+    "error_rate": 0.02,
+    "total_executions": 1547,
+    "total_cost": 23.45,
+    "cost_per_execution": 0.015
+  },
+  "pricing": {
+    "model": "usage_based",
+    "base_price": 0.0,
+    "per_user_price": null,
+    "usage_unit": "analysis",
+    "usage_price": 0.05,
+    "tiers": null,
+    "free_tier_limit": 100
+  },
+  "is_published": true,
+  "downloads": 0,
+  "rating": 0.0,
+  "reviews_count": 0,
+  "config_schema": {
+    "alpha": {
+      "type": "float",
+      "default": 0.05,
+      "description": "Significance level"
+    },
+    "min_sample_size": {
+      "type": "int",
+      "default": 30,
+      "description": "Minimum sample size"
+    },
+    "confidence_level": {
+      "type": "float",
+      "default": 0.95,
+      "description": "Confidence level for intervals"
+    }
+  },
+  "environment_variables": []
+}

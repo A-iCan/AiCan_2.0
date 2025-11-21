@@ -1,0 +1,17 @@
+---
+# Two-layer policy for Scientific Pruner
+
+nnp_thresholds:
+  default: 0.70
+  low_risk: 0.40
+
+low_risk_path_prefixes:
+  - bus/
+  - DevAge/bus/
+  - DevAge/aican/orchestration/
+  - DevAge/scripts/run_agent_smoke.py
+
+low_risk_label: PRUNER-SOFT
+soft_mode_label: "[PRUNER-SOFT]"
+telemetry_dir: logs/scientific_pruner
+

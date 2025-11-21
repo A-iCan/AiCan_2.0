@@ -1,0 +1,37 @@
+# [A]iCan Dev Scientific Method Experiment Specification
+# First canonical experiment: H58 (AI Code Review Agent)
+
+id: H58-AI-CODE-REVIEW-V0
+title: "AI Code Review Agent Integration"
+owner: "platform"
+status: "in_execution"
+
+hypothesis: "AI Code Review improves code quality acceptance rate by 5%"
+
+baseline:
+  agent: "human-reviewer"
+  version: "v1.0"
+
+variants:
+  - name: "gemini-pro-v1"
+    agent: "CodeReviewAgent"
+    model: "GEMINI_PRO"
+    prompt_template: "DevAge/prompts/h58-codereview-v1.txt"
+
+traffic:
+  strategy: "internal_only"
+  min_samples: 50
+
+metrics:
+  primary: "manual_review_time_savings_min"
+  secondary:
+    - "latency_ms_p95"
+    - "token_cost_usd"
+
+guardrails:
+  hard_limits:
+    latency_ms_p95: 5000
+    token_cost_usd_per_review: 0.05
+    regression_rate_p95: 0.01
+
+validation_gate: "BLOCKED until p-value < 0.05"

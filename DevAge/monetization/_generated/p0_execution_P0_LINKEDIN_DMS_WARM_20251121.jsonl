@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-11-21T03:20:30.641538Z",
+  "experiment_id": "P0_LINKEDIN_DMS_WARM_20251121",
+  "phase": "EXECUTION_START",
+  "status": "READY",
+  "hypothesis": "Warm LinkedIn DMs to Storybook users convert at 65% + 74% deal rate",
+  "expected_revenue": 15392.0,
+  "ev_per_hour": 10261.333333333334,
+  "action_items": [
+    "1. Load LinkedIn prospects from leads_v1.csv (Storybook users)",
+    "2. Craft personalized DM template (proof-based CTA)",
+    "3. Send 15 DMs (1 per prospect)",
+    "4. Log delivery timestamp + prospect ID",
+    "5. Track replies in real-time (target: 65% = 10 replies)",
+    "6. Schedule demos for replies (target: 74% deal rate = 7 deals)",
+    "7. Log all conversion events to science notebook"
+  ],
+  "blockers": [],
+  "next_checkpoint": "DMs sent (30 min from now)",
+  "authority": "CC2 Manager Directive"
+}

@@ -1,0 +1,41 @@
+id: git_pr_creator
+name: GitHub PR Creator
+version: 1.0.0
+owner: CU3
+category: mergeproof
+status: active
+description: >-
+  Generates pull requests with structured descriptions using the ai-can Git PR creator
+  agent located in DevAge/aican/agents/git_pr_creator.py.
+entrypoint:
+  path: DevAge/aican/agents/git_pr_creator.py
+  class: GitPRCreatorAgent
+capabilities:
+  - analyze git diff metadata
+  - draft PR descriptions with testing checklists
+  - interact with GitHub CLI via orchestrated commands
+interfaces:
+  inputs:
+    - repo_path
+    - branch_name
+    - summary_metadata
+  outputs:
+    - pull_request_url
+    - changelog_snippet
+operational_modes:
+  - async
+runtime:
+  python: "3.11"
+  memory_mb: 512
+tests:
+  - name: import check
+    command: python -c "import DevAge.aican.agents.git_pr_creator as mod; assert hasattr(mod, 'GitPRCreatorAgent')"
+  - name: lint shell
+    command: python -m py_compile DevAge/aican/agents/git_pr_creator.py
+support:
+  runbook: DevAge/agent_platform/runbooks/git_pr_creator.md
+  slack_channel: "#mergeproof-dev"
+tags:
+  - agent-platform
+  - mergeproof
+  - pr-automation

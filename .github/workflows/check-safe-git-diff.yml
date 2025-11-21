@@ -1,0 +1,115 @@
+name: Check Safe Git Diff Usage
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/**'
+
+jobs:
+  check-safe-git-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check for direct git diff calls
+        run: |
+          echo "🔍 Checking for direct git diff calls (unsafe patterns)..."
+          
+          # Pattern 1: subprocess.run with git diff
+          UNSAFE_PATTERNS=(
+            'subprocess\.run\(.*git.*diff'
+            'subprocess\.call\(.*git.*diff'
+            'subprocess\.Popen\(.*git.*diff'
+            'os\.system\(.*git.*diff'
+            'os\.popen\(.*git.*diff'
+          )
+          
+          VIOLATIONS=0
+          
+          # Check Python files
+          while IFS= read -r file; do
+            for pattern in "${UNSAFE_PATTERNS[@]}"; do
+              if grep -E "$pattern" "$file" >/dev/null 2>&1; then
+                echo "❌ UNSAFE: $file contains direct git diff call"
+                echo "   Pattern: $pattern"
+                echo "   Use scripts/git_context_gatherer.py instead"
+                VIOLATIONS=$((VIOLATIONS + 1))
+              fi
+            done
+          done < <(find . -type f -name "*.py" ! -path "./.git/*" ! -path "./node_modules/*" ! -path "./__pycache__/*")
+          
+          # Check shell scripts
+          while IFS= read -r file; do
+            if grep -E 'git diff' "$file" | grep -vE 'git_context_gatherer|gather_agent_review_context|safe.*git|filter.*git' >/dev/null 2>&1; then
+              echo "⚠️  WARNING: $file contains 'git diff' - verify it uses safe wrapper"
+              # Don't fail on warnings, just log
+            fi
+          done < <(find . -type f -name "*.sh" ! -path "./.git/*" ! -path "./node_modules/*")
+          
+          if [ $VIOLATIONS -gt 0 ]; then
+            echo ""
+            echo "❌ Found $VIOLATIONS unsafe git diff call(s)"
+            echo ""
+            echo "📖 See: scripts/README_SAFE_GIT_DIFF.md for safe patterns"
+            echo ""
+            echo "✅ Use this instead:"
+            echo "   from scripts.git_context_gatherer import gather_agent_review_context"
+            echo "   success, context, error = gather_agent_review_context(...)"
+            exit 1
+          else
+            echo "✅ No unsafe git diff calls found"
+          fi
+
+      - name: Verify safe wrapper exists
+        run: |
+          if [ ! -f "scripts/git_context_gatherer.py" ]; then
+            echo "❌ scripts/git_context_gatherer.py not found"
+            exit 1
+          fi
+          
+          # Test that it can be imported
+          python3 -c "import sys; sys.path.insert(0, 'scripts'); from git_context_gatherer import gather_agent_review_context; print('✅ Safe wrapper importable')" || {
+            echo "❌ Safe wrapper cannot be imported"
+            exit 1
+          }
+
+      - name: Test safe wrapper
+        run: |
+          echo "🧪 Testing safe wrapper with problematic path..."
+          python3 << 'PYTHON'
+          import sys
+          sys.path.insert(0, 'scripts')
+          from git_context_gatherer import gather_agent_review_context
+          
+          # Test with problematic path (should be blocked)
+          success, context, error = gather_agent_review_context(
+              base_revision="HEAD",
+              paths=["aicanfly/.git"],
+          )
+          
+          if success:
+              print("❌ ERROR: Problematic path was allowed!")
+              sys.exit(1)
+          else:
+              if "contains .git" in error.lower() or "not a valid" in error.lower():
+                  print("✅ Safe wrapper correctly blocked problematic path")
+                  print(f"   Error: {error[:100]}")
+              else:
+                  print(f"⚠️  WARNING: Error message unclear: {error[:100]}")
+          PYTHON
+

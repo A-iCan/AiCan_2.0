@@ -1,0 +1,132 @@
+---
+experiment_id: H2
+title: "Distributed Tracing for A2A Messages"
+status: PLANNED
+created: 2025-11-20T07:30:00Z
+priority: P1
+
+hypothesis:
+  statement: "Adding OpenTelemetry correlation IDs to A2A messages will reduce debugging time by 60% for multi-agent workflows"
+
+  current_state:
+    - A2A protocol functional (NNP 0.95)
+    - Basic message tracking exists
+    - No distributed tracing
+    - No correlation IDs across agent boundaries
+    - Debug time: ~30 minutes per multi-agent workflow issue
+
+  target_state:
+    - Full OpenTelemetry integration in A2A messages
+    - Correlation IDs propagated across all agents
+    - End-to-end request tracing
+    - Debug time: <12 minutes (<5 minutes to identify root cause)
+    - 95% correlation accuracy
+
+outcomes:
+  expected:
+    - "End-to-end request tracing across agents (vs 0% baseline)"
+    - "Time to root cause < 5 minutes (vs ~30 minutes baseline)"
+    - "Trace completeness > 95%"
+    - "Correlation accuracy > 95%"
+    - "Zero regression in A2A protocol performance"
+
+  measurements:
+    - metric: "Trace completeness"
+      baseline: "0%"
+      target: ">95%"
+      sample_size: 50
+
+    - metric: "Time to root cause identification"
+      baseline: "~30 minutes"
+      target: "<5 minutes"
+      sample_size: 30
+
+    - metric: "Correlation accuracy"
+      baseline: "N/A"
+      target: ">95%"
+      sample_size: 50
+
+    - metric: "A2A message latency overhead"
+      baseline: "<100ms"
+      target: "<110ms (max +10% overhead)"
+      sample_size: 100
+
+    - metric: "Regression test pass rate"
+      baseline: "100%"
+      target: "100%"
+      sample_size: "all tests"
+
+validation:
+  statistical_significance: "p < 0.05"
+  confidence_level: "95%"
+  minimum_sample_size: 50
+
+kio_decision:
+  expected: "INTEGRATE - Add OpenTelemetry to existing A2A Protocol (NNP 0.95 -> 0.98)"
+
+guardrails:
+  zero_regression:
+    - "All existing A2A protocol tests must pass"
+    - "No breaking changes to A2AMessage interface"
+    - "Backward compatibility with non-traced messages"
+    - "Correlation IDs optional (graceful degradation)"
+    - "Performance overhead < 10%"
+
+  safety_gates:
+    - "Correlation IDs must not contain PII"
+    - "Trace data must not leak across tenant boundaries"
+    - "Tracing must be toggleable (enable/disable)"
+    - "No external dependencies required (optional enhancement)"
+
+implementation_plan:
+  phase_1:
+    - "Add correlation_id field to A2AMessage (optional, backward compatible)"
+    - "Add trace_id and span_id fields to A2AMessage"
+    - "Create OpenTelemetry tracer wrapper"
+    - "Implement correlation ID propagation in AgentRegistry"
+
+  phase_2:
+    - "Integrate OpenTelemetry SDK"
+    - "Add span creation in A2A message dispatch"
+    - "Add span completion in A2A response handling"
+    - "Implement context propagation across async boundaries"
+
+  phase_3:
+    - "Create test suite (n >= 50 multi-agent workflows)"
+    - "Measure baseline debugging time (without tracing)"
+    - "Measure target debugging time (with tracing)"
+    - "Validate trace completeness"
+
+  phase_4:
+    - "Create PR with statistical evidence"
+    - "Run CI/CD validation gates"
+    - "Validate zero regression"
+    - "Auto-merge if all gates pass"
+
+references:
+  - "docs/ENTERPRISE_AI_ARCHITECTURE_ASSESSMENT_2025.md § 4.2 H2"
+  - "aican/protocols/a2a_protocol.py"
+  - "Industry standards: Google Vertex AI, AWS Bedrock, Microsoft Copilot Studio"
+
+nnp_impact:
+  current_nnp: 0.95
+  target_nnp: 0.98
+  rationale: "Adding distributed tracing removes negative evidence (limited debugging capability) and adds industry-standard observability"
+
+dependencies:
+  - H1: Model Router API Integration (completed)
+  - opentelemetry-sdk>=1.26 (already in requirements.txt)
+  - opentelemetry-exporter-otlp>=1.26 (already in requirements.txt)
+
+risk_assessment:
+  low_risk:
+    - "Backward compatible (correlation IDs optional)"
+    - "No breaking changes to existing interface"
+    - "Can be toggled on/off"
+    - "Performance overhead minimal (<10%)"
+
+  mitigation:
+    - "Make tracing optional via environment variable"
+    - "Graceful degradation if OpenTelemetry not configured"
+    - "Comprehensive regression testing"
+    - "Rollback plan: simply disable tracing flag"

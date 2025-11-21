@@ -1,0 +1,25 @@
+[Unit]
+Description=AiCan Master TAA Agent Daemon
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/AiCan_2.0
+Environment=AICAN_LOG_DIR=/home/%i/AiCan_2.0/logs
+Environment=PYTHONUNBUFFERED=1
+# Secrets expected to be injected as environment variables by the platform or set here securely:
+# Environment=GOOGLE_AI_API_KEY=...
+# Environment=NOTION_TOKEN=...
+# Environment=N8N_API_KEY=...
+ExecStart=/usr/bin/env bash /home/%i/AiCan_2.0/tools/MasterAgentDaemon.sh
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/%i/AiCan_2.0/logs/master_agent_daemon.out.log
+StandardError=append:/home/%i/AiCan_2.0/logs/master_agent_daemon.err.log
+
+[Install]
+WantedBy=multi-user.target
+
+

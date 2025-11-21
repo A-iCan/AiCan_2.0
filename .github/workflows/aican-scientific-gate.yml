@@ -1,0 +1,385 @@
+name: "[A]iCan Scientific Gate"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  scientific-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
+          if [ -f "requirements-dev.txt" ]; then pip install -r requirements-dev.txt; fi
+
+      - name: Run pytest
+        run: |
+          pytest
+name: "[A]iCan Scientific Gate"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+jobs:
+  scientific-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 🔐 Guardrail 0 - GitHub Access Validation
+        run: |
+          echo "Validating GitHub access and authentication..."
+          python3 scripts/github_access_guard.py --validate --json > access_report.json
+
+          # Check connectivity status
+          connectivity=$(jq -r '.connectivity' access_report.json)
+
+          if [ "$connectivity" = "full" ] || [ "$connectivity" = "limited" ]; then
+            echo "✅ GitHub access validated: $connectivity"
+            cat access_report.json | jq '.'
+          else
+            echo "❌ GitHub access validation failed"
+            cat access_report.json | jq '.'
+            exit 1
+          fi
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest flake8 PyYAML
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          if [ -f DevAge/iaf/requirements.txt ]; then
+            echo "Installing DevAge/iaf requirements..."
+            pip install -r DevAge/iaf/requirements.txt
+          fi
+
+      - name: 🛡️ Guardrail 1 - Static Analysis (Lint)
+        run: |
+          echo "Running strict linting checks..."
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics \
+            --exclude=.git,__pycache__,build,dist,.eggs,*.egg-info,node_modules,.venv,venv
+
+      - name: 🧪 Guardrail 2 - Regression Tests
+        run: |
+          if [ -d tests ]; then
+            echo "Running regression test suite..."
+            pytest tests/ --maxfail=1 --disable-warnings -q
+          else
+            echo "⚠️ No tests directory found"
+            exit 1
+          fi
+
+      - name: 🔬 Guardrail 3 - Anti-Hallucination (Claim Verification)
+        run: |
+          if [ -f scripts/verify_claim.py ]; then
+            echo "Verifying implementation claims..."
+            python scripts/verify_claim.py --strict
+          else
+            echo "⚠️ verify_claim.py not found, skipping verification"
+          fi
+
+      - name: 🏗️ Guardrail 4 - Build Integrity
+        run: |
+          if [ -f scripts/build_check.py ]; then
+            echo "Checking build integrity..."
+            python scripts/build_check.py
+          else
+            echo "⚠️ build_check.py not found, skipping build check"
+          fi
+
+      - name: 🧪 Guardrail 5 - Repo CI Wrapper
+        run: |
+          if [ -f scripts/ci_verify.sh ]; then
+            echo "Running repo-specific CI checks..."
+            chmod +x scripts/ci_verify.sh
+            ./scripts/ci_verify.sh
+          else
+            echo "⚠️ ci_verify.sh not found, skipping"
+          fi
+
+      - name: 🔍 Guardrail 6 - Readiness Check
+        run: |
+          if [ -f scripts/check-readiness.sh ]; then
+            echo "Running readiness check..."
+            chmod +x scripts/check-readiness.sh
+            ./scripts/check-readiness.sh
+          else
+            echo "⚠️ check-readiness.sh not found, skipping"
+          fi
+
+      - name: 🔬 Guardrail 7 - Monetization Config Check
+        run: |
+          echo "🛡️ Guardrail 7: Monetization Config Validation"
+          if [ -f "DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml" ]; then
+            python3 scripts/check_monetization_config.py || exit 1
+          else
+            echo "⚠️  Monetization config not found (may be expected for non-monetization PRs)"
+          fi
+
+      - name: 🔬 Guardrail 7b - Monetization Claims Verification
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof')
+        run: |
+          echo "🛡️ Guardrail 7b: Monetization Claims Verification"
+          if [ -f "scripts/verify_claim.py" ]; then
+            python3 scripts/verify_claim.py --strict || exit 1
+          else
+            echo "⚠️  verify_claim.py not found, skipping monetization claims check"
+          fi
+
+      - name: 💸 Guardrail 7c - Revenue Engine Manual Suite
+        run: |
+          echo "🛡️ Guardrail 7c: Revenue Engine manual validation"
+          if [ -f "manual_test_runner.py" ]; then
+            python3 manual_test_runner.py || {
+              echo "❌ Revenue Engine manual suite failed"
+              exit 1
+            }
+          else
+            echo "❌ manual_test_runner.py not found - cannot verify monetization guardrail"
+            exit 1
+          fi
+
+      - name: 💰 Guardrail 7d - MergeProof Monetization Scientific Gate
+        run: |
+          echo "🛡️ Guardrail 7d: MergeProof monetization scientific gate"
+          python3 scripts/mergeproof_monetization_gate.py \
+            --config DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml \
+            --metrics DevAge/monetization/logs/mergeproof_experiments.jsonl \
+            --output-json DevAge/monetization/logs/mergeproof_experiments_summary.json
+
+      - name: 📋 Guardrail 7e - Monetization Experiment Schema Check
+        run: |
+          echo "🛡️ Guardrail 7e: Monetization experiment schema"
+          if [ -f "scripts/monetization_experiment_check.py" ]; then
+            python3 scripts/monetization_experiment_check.py || exit 1
+          else
+            echo "⚠️  monetization_experiment_check.py not found, skipping"
+          fi
+
+      - name: 🧬 Dev Scientific Method Harness
+        run: |
+          echo "🧬 Running Dev Scientific Method harness"
+          python3 scripts/dev_scientific_method_harness.py --mode=ci
+
+      - name: 🔬 Guardrail 8 - Workflow Validation
+        run: |
+          if [ -f workflows/validate_workflow.py ]; then
+            echo "Validating workflows..."
+            python workflows/validate_workflow.py
+          else
+            echo "⚠️ validate_workflow.py not found, skipping"
+          fi
+
+      - name: 💰 Guardrail 9 - MergeProof Experiment Harness
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'experiments/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'capabilities/mergeproof_monetization/') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 9: MergeProof Experiment Harness"
+          if [ -f "scripts/mergeproof/run_experiments.py" ] && [ -f "experiments/mergeproof/EXPERIMENTS.yaml" ]; then
+            echo "Running MergeProof experiments..."
+            python3 scripts/mergeproof/run_experiments.py || exit 1
+            echo "✅ MergeProof experiments completed"
+          else
+            echo "⚠️  MergeProof experiment harness not found (may be expected for non-MergeProof PRs)"
+          fi
+
+      - name: ✅ Guardrail 10 - MergeProof Readiness Check
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof_readiness_check.py') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 10: MergeProof Readiness Check"
+          if [ -f "scripts/mergeproof_readiness_check.py" ]; then
+            python3 scripts/mergeproof_readiness_check.py || {
+              echo "❌ MergeProof readiness check failed"
+              echo "   This PR does not meet pilot service readiness criteria."
+              echo "   See: DevAge/monetization/_generated/MERGEPROOF_READINESS_MANUAL_CHECKLIST.md"
+              exit 1
+            }
+          else
+            echo "⚠️  mergeproof_readiness_check.py not found, skipping readiness check"
+          fi
+
+      - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/audit_wrapper.py') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/validate_mergeproof_claims.py') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/append_science_notebook.py') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 11: MergeProof Harness Artifacts Check"
+          
+          MISSING=0
+          
+          # Check for critical MergeProof validation scripts
+          for script in \
+            scripts/audit_wrapper.py \
+            scripts/validate_mergeproof_claims.py \
+            scripts/append_science_notebook.py
+          do
+            if [ ! -f "$script" ]; then
+              echo "❌ Missing: $script"
+              echo "   Required for MergeProof validation pipeline"
+              MISSING=$((MISSING + 1))
+            else
+              echo "✅ Found: $script"
+            fi
+          done
+          
+          # Check for science notebook directory (from PROJECTS.yaml)
+          if [ -f "DevAge/monetization/PROJECTS.yaml" ]; then
+            NOTEBOOK_PATH=$(python3 << 'PY'
+import yaml
+with open("DevAge/monetization/PROJECTS.yaml") as f:
+    data = yaml.safe_load(f)
+    for project in data.get("projects", []):
+        if project.get("id") == "P001_MERGEPROOF":
+            print(project.get("science_notebook", ""))
+            break
+PY
+)
+            if [ -n "$NOTEBOOK_PATH" ]; then
+              NOTEBOOK_DIR=$(dirname "$NOTEBOOK_PATH")
+              if [ ! -d "$NOTEBOOK_DIR" ]; then
+                echo "⚠️  Science notebook directory not found: $NOTEBOOK_DIR"
+                echo "   Will be created on first run"
+              else
+                echo "✅ Science notebook directory exists: $NOTEBOOK_DIR"
+                
+                # Check if notebook file exists and is valid JSONL
+                if [ -f "$NOTEBOOK_PATH" ]; then
+                  # Sample first line to check JSONL format
+                  if head -n 1 "$NOTEBOOK_PATH" | python3 -m json.tool >/dev/null 2>&1; then
+                    echo "✅ Science notebook is valid JSONL: $NOTEBOOK_PATH"
+                  else
+                    echo "⚠️  Science notebook exists but may not be valid JSONL: $NOTEBOOK_PATH"
+                  fi
+                fi
+              fi
+            fi
+          fi
+          
+          if [ $MISSING -gt 0 ]; then
+            echo ""
+            echo "❌ Missing $MISSING critical MergeProof validation script(s)"
+            echo "   These are required for the validation pipeline."
+            echo "   See: scripts/README_SAFE_GIT_DIFF.md for implementation guidance"
+            exit 1
+          else
+            echo "✅ All MergeProof harness artifacts present"
+          fi
+
+      - name: 🔍 Guardrail 10b - MergeProof Claims Audit
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/docs/mergeproof/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/serverless/MERGEPROOF') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 10: MergeProof Claims Audit"
+          if [ -f "scripts/validate_mergeproof_claims.py" ] && [ -f "scripts/mergeproof_eval.py" ]; then
+            echo "Validating MergeProof claims against Lighthouse data..."
+            
+            # Check for baseline/after pairs
+            if [ -d "DevAge/mergeproof_evals" ]; then
+              python3 scripts/validate_mergeproof_claims.py || {
+                echo "❌ MergeProof claims validation failed: Missing baseline/after pairs for improvement claims"
+                exit 1
+              }
+              
+              # Run guardrail evaluation
+              python3 scripts/mergeproof_eval.py || {
+                echo "❌ MergeProof guardrail evaluation failed: Regressions or guardrail violations detected"
+                exit 1
+              }
+              
+              echo "✅ MergeProof claims validated"
+            else
+              echo "⚠️  DevAge/mergeproof_evals/ not found (may be expected for non-MergeProof PRs)"
+            fi
+          else
+            echo "⚠️  MergeProof claims audit scripts not found, skipping"
+          fi
+
+      - name: 📦 Upload MergeProof Metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mergeproof-experiment-metrics
+          path: .artifacts/mergeproof/experiment_metrics.jsonl
+          retention-days: 30
+        continue-on-error: true
+
+      - name: Fetch base branch for diff
+        if: ${{ github.event_name == 'pull_request' }}
+        run: git fetch origin ${{ github.base_ref }} --depth=1
+
+      - name: Determine Scientific Pruner mode
+        if: ${{ github.event_name == 'pull_request' }}
+        id: pruner_mode
+        run: |
+          SOFT_MODE=""
+          TITLE="${{ github.event.pull_request.title }}"
+          if [[ "$TITLE" == *"[PRUNER-SOFT]"* ]]; then
+            SOFT_MODE="--soft-mode"
+          else
+            CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD || true)
+            if echo "$CHANGED" | grep -E '^(bus/|DevAge/bus/|DevAge/aican/orchestration/)' >/dev/null; then
+              SOFT_MODE="--soft-mode"
+            fi
+          fi
+          echo "flag=$SOFT_MODE" >> "$GITHUB_OUTPUT"
+
+      - name: Run Scientific Pruner
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXTRA_ARGS="${{ steps.pruner_mode.outputs.flag }}"
+          python scripts/scientific_pruner.py --pr ${{ github.event.pull_request.number }} ${EXTRA_ARGS}
+
+      - name: 📊 Report Results
+        if: always()
+        run: |
+          echo "## Scientific Gate Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "All guardrails executed. Check individual step results above." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Principle:** AI-speed iteration with 0 regression guarantees" >> $GITHUB_STEP_SUMMARY

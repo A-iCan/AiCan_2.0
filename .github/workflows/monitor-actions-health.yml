@@ -1,0 +1,95 @@
+name: Monitor GitHub Actions Health
+
+# Run every hour to detect stuck workflows
+on:
+  schedule:
+    - cron: '0 * * * *'  # Every hour
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  check-runner-health:
+    runs-on: ubuntu-latest  # Use GitHub-hosted (NOT self-hosted)
+
+    steps:
+      - name: Check for stuck workflows
+        run: |
+          echo "=== GitHub Actions Health Check ==="
+          date -u
+
+          # Get workflows queued >1 hour
+          STUCK_COUNT=$(gh run list -R ${{ github.repository }} \
+            --limit 100 \
+            --json status,createdAt \
+            --jq '[.[] | select(.status == "queued") | select((now - (.createdAt | fromdateiso8601)) > 3600)] | length')
+
+          echo "Workflows stuck >1 hour: $STUCK_COUNT"
+
+          if [ "$STUCK_COUNT" -gt 5 ]; then
+            echo "🚨 ALERT: $STUCK_COUNT workflows stuck in queue!"
+            echo "::error::Critical: $STUCK_COUNT workflows queued >1 hour"
+
+            # Post to Team Bus Issue #216
+            gh issue comment 216 -R ${{ github.repository }} -b "## 🚨 GitHub Actions Health Alert
+
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Stuck Workflows:** $STUCK_COUNT (queued >1 hour)
+
+**Action Required:**
+1. Check self-hosted runner status
+2. Verify runner is online and connected
+3. Consider using GitHub-hosted runners as fallback
+
+**Investigation:**
+\`\`\`bash
+gh run list -R A-iCan/AiCan_2.0 --limit 20 --json status,createdAt,name
+gh api /repos/A-iCan/AiCan_2.0/actions/runners
+\`\`\`
+
+**Impact:** May be blocking Jules Bot AUTO_CREATE_PR functionality"
+
+            exit 1
+          else
+            echo "✅ Actions health: OK ($STUCK_COUNT stuck workflows)"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  check-runner-status:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify runner availability
+        run: |
+          echo "=== Runner Status Check ==="
+
+          # Check if self-hosted runner is online
+          RUNNER_STATUS=$(gh api /repos/${{ github.repository }}/actions/runners \
+            --jq '.runners[] | select(.name == "AiCan-Local-Runner") | .status')
+
+          echo "AiCan-Local-Runner status: $RUNNER_STATUS"
+
+          if [ "$RUNNER_STATUS" != "online" ]; then
+            echo "::warning::Self-hosted runner is $RUNNER_STATUS"
+            echo "🚨 Runner offline - workflows will queue indefinitely"
+
+            # Alert to Team Bus
+            gh issue comment 216 -R ${{ github.repository }} -b "## ⚠️ Self-Hosted Runner Offline
+
+**Runner:** AiCan-Local-Runner
+**Status:** $RUNNER_STATUS
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+**Impact:**
+- All workflows using \`runs-on: self-hosted\` will queue
+- Jules Bot PRs may be blocked
+- Dependabot updates will not run
+
+**Resolution:**
+1. Restart runner on local machine
+2. OR: Update workflows to use \`runs-on: ubuntu-latest\`
+3. OR: Configure fallback to GitHub-hosted runners"
+          else
+            echo "✅ Runner online and available"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

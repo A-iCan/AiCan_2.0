@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "last_updated": "2025-11-15",
+  "description": "Configuration-driven offer slot definitions for monetization surfaces across AiCan platform",
+
+  "offer_slots": [
+    {
+      "id": "automation_run_success",
+      "name": "Automation Run Success Banner",
+      "location": "automation_run_result_page",
+      "surface_type": "banner",
+      "trigger": {
+        "event": "automation_run_completed",
+        "conditions": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "value": "success"
+          },
+          {
+            "field": "user.plan",
+            "operator": "in",
+            "value": ["free", "trial"]
+          },
+          {
+            "field": "user.automation_runs_count",
+            "operator": "greater_than",
+            "value": 5
+          }
+        ]
+      },
+      "targeting": {
+        "audience": "free_users_with_traction",
+        "min_activation_days": 7,
+        "max_displays_per_user": 3,
+        "cooldown_hours": 24
+      },
+      "variants": [
+        {
+          "id": "control",
+          "weight": 0.5,
+          "offer_id": "upgrade_to_pro_automation_limit",
+          "content": {
+            "headline": "🚀 Scale Your Automation",
+            "body": "You've run 5+ successful automations. Upgrade to Pro for unlimited runs + priority processing.",
+            "cta_text": "Upgrade to Pro",
+            "cta_url": "/pricing?utm_source=automation_success&utm_campaign=offer_slot",
+            "dismiss_text": "Maybe later"
+          }
+        },
+        {
+          "id": "variant_a",
+          "weight": 0.5,
+          "offer_id": "upgrade_to_pro_time_saved",
+          "content": {
+            "headline": "⏱️ You've Saved 2+ Hours This Week",
+            "body": "Unlock unlimited automations and save 10+ hours/week. Pro plan: $99/mo",
+            "cta_text": "Start 14-Day Trial",
+            "cta_url": "/pricing?trial=true&utm_source=automation_success&utm_campaign=time_saved",
+            "dismiss_text": "Not now"
+          }
+        }
+      ],
+      "analytics": {
+        "track_impressions": true,
+        "track_clicks": true,
+        "track_conversions": true,
+        "conversion_event": "subscription_created",
+        "attribution_window_days": 7
+      }
+    },
+    {
+      "id": "automation_run_error",
+      "name": "Automation Error Recovery Prompt",
+      "location": "automation_run_result_page",
+      "surface_type": "alert",
+      "trigger": {
+        "event": "automation_run_completed",
+        "conditions": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "value": "error"
+          },
+          {
+            "field": "user.plan",
+            "operator": "in",
+            "value": ["free", "starter"]
+          },
+          {
+            "field": "error.type",
+            "operator": "equals",
+            "value": "rate_limit_exceeded"
+          }
+        ]
+      },
+      "targeting": {
+        "audience": "users_hitting_limits",
+        "max_displays_per_user": 5,
+        "cooldown_hours": 12
+      },
+      "variants": [
+        {
+          "id": "control",
+          "weight": 1.0,
+          "offer_id": "upgrade_for_higher_limits",
+          "content": {
+            "headline": "⚠️ Rate Limit Reached",
+            "body": "Your automation hit API rate limits. Pro plan includes 10x higher limits + priority queue.",
+            "cta_text": "Upgrade for Reliability",
+            "cta_url": "/pricing?highlight=rate_limits&utm_source=error_state",
+            "dismiss_text": "Dismiss"
+          }
+        }
+      ],
+      "analytics": {
+        "track_impressions": true,
+        "track_clicks": true,
+        "track_conversions": true,
+        "conversion_event": "subscription_created",
+        "attribution_window_days": 3
+      }
+    },
+    {
+      "id": "dashboard_onboarding",
+      "name": "New User Welcome Offer",
+      "location": "main_dashboard",
+      "surface_type": "modal",
+      "trigger": {
+        "event": "user_first_login",
+        "conditions": [
+          {
+            "field": "user.plan",
+            "operator": "equals",
+            "value": "free"
+          },
+          {
+            "field": "user.created_at",
+            "operator": "within_hours",
+            "value": 24
+          }
+        ]
+      },
+      "targeting": {
+        "audience": "new_free_users",
+        "max_displays_per_user": 1,
+        "cooldown_hours": null
+      },
+      "variants": [
+        {
+          "id": "control",
+          "weight": 0.34,
+          "offer_id": "trial_14_days_pro",
+          "content": {
+            "headline": "Welcome to AiCan! 🎉",
+            "body": "Start your 14-day Pro trial and unlock all features—no credit card required.",
+            "cta_text": "Start Free Trial",
+            "cta_url": "/onboarding/trial?utm_source=welcome_modal",
+            "dismiss_text": "Skip for now"
+          }
+        },
+        {
+          "id": "variant_a_discount",
+          "weight": 0.33,
+          "offer_id": "early_adopter_discount_20",
+          "content": {
+            "headline": "Early Adopter Exclusive: 20% Off Forever",
+            "body": "Lock in 20% off Pro for life as an early adopter. Limited to first 100 customers.",
+            "cta_text": "Claim Discount",
+            "cta_url": "/pricing?promo=EARLY20&utm_source=welcome_modal",
+            "dismiss_text": "Maybe later"
+          }
+        },
+        {
+          "id": "variant_b_use_case",
+          "weight": 0.33,
+          "offer_id": "personalized_demo",
+          "content": {
+            "headline": "Let's Build Your First Automation",
+            "body": "Book a 15-min personalized demo and get started with a custom workflow.",
+            "cta_text": "Book Demo",
+            "cta_url": "/book-demo?utm_source=welcome_modal",
+            "dismiss_text": "I'll explore on my own"
+          }
+        }
+      ],
+      "analytics": {
+        "track_impressions": true,
+        "track_clicks": true,
+        "track_conversions": true,
+        "conversion_event": "trial_started",
+        "attribution_window_days": 30
+      }
+    },
+    {
+      "id": "free_tier_limit_approaching",
+      "name": "Usage Limit Warning (80% Threshold)",
+      "location": "usage_dashboard",
+      "surface_type": "banner",
+      "trigger": {
+        "event": "usage_threshold_crossed",
+        "conditions": [
+          {
+            "field": "user.plan",
+            "operator": "equals",
+            "value": "free"
+          },
+          {
+            "field": "usage.percent_of_limit",
+            "operator": "greater_than_or_equal",
+            "value": 80
+          }
+        ]
+      },
+      "targeting": {
+        "audience": "free_users_approaching_limits",
+        "max_displays_per_user": 10,
+        "cooldown_hours": 72
+      },
+      "variants": [
+        {
+          "id": "control",
+          "weight": 1.0,
+          "offer_id": "upgrade_before_limit",
+          "content": {
+            "headline": "📊 You've Used 80% of Your Free Tier",
+            "body": "Upgrade to Pro before you hit limits. Get unlimited automations + no interruptions.",
+            "cta_text": "Upgrade to Pro",
+            "cta_url": "/pricing?utm_source=usage_warning&utm_campaign=80_percent",
+            "dismiss_text": "I understand"
+          }
+        }
+      ],
+      "analytics": {
+        "track_impressions": true,
+        "track_clicks": true,
+        "track_conversions": true,
+        "conversion_event": "subscription_created",
+        "attribution_window_days": 7
+      }
+    },
+    {
+      "id": "feature_gate_advanced_analytics",
+      "name": "Advanced Analytics Feature Gate",
+      "location": "analytics_page",
+      "surface_type": "teaser",
+      "trigger": {
+        "event": "page_view",
+        "conditions": [
+          {
+            "field": "page.path",
+            "operator": "equals",
+            "value": "/analytics"
+          },
+          {
+            "field": "user.plan",
+            "operator": "in",
+            "value": ["free", "starter"]
+          }
+        ]
+      },
+      "targeting": {
+        "audience": "users_viewing_analytics",
+        "max_displays_per_user": 999,
+        "cooldown_hours": 0
+      },
+      "variants": [
+        {
+          "id": "control",
+          "weight": 1.0,
+          "offer_id": "unlock_advanced_analytics",
+          "content": {
+            "headline": "📈 Unlock Advanced Analytics",
+            "body": "See detailed performance metrics, custom reports, and export to CSV. Available on Pro plan.",
+            "cta_text": "Upgrade to Pro",
+            "cta_url": "/pricing?feature=analytics&utm_source=feature_gate",
+            "dismiss_text": null
+          }
+        }
+      ],
+      "analytics": {
+        "track_impressions": true,
+        "track_clicks": true,
+        "track_conversions": true,
+        "conversion_event": "subscription_created",
+        "attribution_window_days": 14
+      }
+    },
+    {
+      "id": "annual_plan_upsell",
+      "name": "Annual Plan Savings Prompt",
+      "location": "billing_settings",
+      "surface_type": "banner",
+      "trigger": {
+        "event": "page_view",
+        "conditions": [
+          {
+            "field": "page.path",
+            "operator": "equals",
+            "value": "/billing"
+          },
+          {
+            "field": "user.subscription.billing_cycle",
+            "operator": "equals",
+            "value": "monthly"
+          },
+          {
+            "field": "user.subscription.age_days",
+            "operator": "greater_than",
+            "value": 60
+          }
+        ]
+      },
+      "targeting": {
+        "audience": "monthly_subscribers_60_days_plus",
+        "max_displays_per_user": 3,
+        "cooldown_hours": 168
+      },
+      "variants": [
+        {
+          "id": "control",
+          "weight": 1.0,
+          "offer_id": "switch_to_annual_save_20",
+          "content": {
+            "headline": "💰 Save $240/Year with Annual Billing",
+            "body": "Switch to annual billing and get 2 months free (20% savings). Your rate stays locked.",
+            "cta_text": "Switch to Annual",
+            "cta_url": "/billing/switch-to-annual?utm_source=billing_page",
+            "dismiss_text": "Keep monthly"
+          }
+        }
+      ],
+      "analytics": {
+        "track_impressions": true,
+        "track_clicks": true,
+        "track_conversions": true,
+        "conversion_event": "billing_cycle_changed",
+        "attribution_window_days": 30
+      }
+    }
+  ],
+
+  "global_settings": {
+    "enabled": true,
+    "respect_user_preferences": true,
+    "gdpr_compliant": true,
+    "allow_dismiss": true,
+    "track_dismissals": true,
+    "max_active_slots_per_page": 2,
+    "priority_order": [
+      "modal",
+      "alert",
+      "banner",
+      "teaser"
+    ]
+  },
+
+  "experimentation": {
+    "framework": "weighted_random",
+    "hash_seed": "user_id",
+    "sticky_assignments": true,
+    "minimum_sample_size": 30,
+    "confidence_level": 0.95
+  }
+}

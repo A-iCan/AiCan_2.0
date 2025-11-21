@@ -1,0 +1,88 @@
+# PROJECTS.yaml - Portfolio Controller Configuration
+# Authority: SOP v25.2 - Agent Orchestration & Portfolio Management
+# Created: 2025-11-19
+# Purpose: Define active monetization projects and orchestration parameters
+
+version: "1.0"
+created: "2025-11-19T11:00:00Z"
+last_updated: "2025-11-19T11:00:00Z"
+
+# Portfolio metadata
+portfolio:
+  name: "AiCan Monetization Portfolio"
+  owner: "CC1"
+  status: "ACTIVE"
+  description: "Revenue-generating projects with H0M validation"
+
+# Active projects
+projects:
+  - id: "P001_MERGEPROOF"
+    name: "MergeProof Performance Optimization"
+    status: "ACTIVE"
+    priority: "P0"
+    hypothesis_id: "H59"
+    revenue_model: "B2B SaaS"
+    pricing_tiers:
+      - name: "Starter"
+        price_usd: 4000
+        margin_pct: 75
+      - name: "Professional"
+        price_usd: 8000
+        margin_pct: 80
+      - name: "Enterprise"
+        price_usd: 15000
+        margin_pct: 85
+    experiments:
+      - GUMROAD_YT_CREATOR_ACCELERATOR
+    kpis:
+      leads_generated: 100
+      emails_sent: 0
+      demos_booked: 0
+      deals_closed: 0
+      mrr_usd: 0
+    science_notebook: "DevAge/monetization/science_notebook/2025-11-19.jsonl"
+    validation_status: "PENDING_REAL_DATA"
+    nnp_score: 0.42
+    notebook: "DevAge/monetization/notebook/SCIENCE_NOTEBOOK_MERGEPROOF.md"
+    claims_spec: "DevAge/coordination/MERGEPROOF_CLAIMS_SPEC.md"
+
+  - id: "P002_AGENT_CONTROLLER"
+    name: "Agent Controller v1.0 - Persistent Orchestration"
+    status: "ACTIVE"
+    priority: "P0"
+    hypothesis_id: "H63"
+    revenue_model: "Internal Infrastructure"
+    description: "24/7 autonomous agent orchestration with health monitoring"
+    kpis:
+      agents_deployed: 0
+      agents_running: 0
+      uptime_pct: 0
+      iteration_count: 0
+    target_state:
+      agents_running: 1
+      uptime_pct: 99.9
+      iteration_interval_seconds: 3600
+
+# Orchestration parameters
+orchestration:
+  mode: "persistent"
+  iteration_interval_seconds: 3600
+  health_check_interval_seconds: 300
+  auto_repair: true
+  escalation_enabled: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_export: true
+  logging_level: "INFO"
+  alert_channels:
+    - "team_bus_issue_525"
+    - "logs/orchestrator.log"
+
+# Guardrails
+guardrails:
+  margin_floor_pct: 40
+  max_cost_per_iteration_usd: 5.0
+  require_h0m_validation: true
+  anti_hallucination_checks: true

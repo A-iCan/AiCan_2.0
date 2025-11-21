@@ -1,0 +1,101 @@
+email,name,company,title,company_size,industry,linkedin_url,last_updated,qualification_status
+michael.chen@acmecorp.com,Michael Chen,Acme Corp,VP Engineering,1000+,Technology,https://linkedin.com/in/mchen,2025-11-19,qualified
+sarah.johnson@techstart.io,Sarah Johnson,TechStart Inc,CTO,50-200,SaaS,https://linkedin.com/in/sjohnson,2025-11-19,qualified
+david.kumar@globaltech.com,David Kumar,GlobalTech Solutions,Director of Engineering,500+,Enterprise Software,https://linkedin.com/in/dkumar,2025-11-19,qualified
+jennifer.martinez@innovationlabs.com,Jennifer Martinez,Innovation Labs,Engineering Lead,100-500,FinTech,https://linkedin.com/in/jmartinez,2025-11-19,qualified
+robert.wilson@datastream.io,Robert Wilson,DataStream Analytics,VP Product,200-500,Data Analytics,https://linkedin.com/in/rwilson,2025-11-19,qualified
+emily.brown@cloudnative.io,Emily Brown,CloudNative Systems,CTO,50-200,Cloud Computing,https://linkedin.com/in/ebrown,2025-11-19,qualified
+christopher.lee@securesoft.com,Christopher Lee,SecureSoft Ltd,Chief Architect,300-1000,Cybersecurity,https://linkedin.com/in/clee,2025-11-19,qualified
+rachel.anderson@mobilefirst.io,Rachel Anderson,MobileFirst Corp,Engineering Director,150-500,Mobile Development,https://linkedin.com/in/randerson,2025-11-19,qualified
+james.taylor@artificialintel.io,James Taylor,Artificial Intelligence Labs,Lead Researcher,100-300,AI/ML,https://linkedin.com/in/jtaylor,2025-11-19,qualified
+patricia.moore@webservices.com,Patricia Moore,WebServices Inc,VP Technology,400-1000,Web Services,https://linkedin.com/in/pmoore,2025-11-19,qualified
+mark.thompson@blockchaintech.io,Mark Thompson,BlockChain Tech,CTO,75-200,Blockchain,https://linkedin.com/in/mthompson,2025-11-19,qualified
+lisa.white@gamedev.studio,Lisa White,GameDev Studio,Technical Director,80-250,Gaming,https://linkedin.com/in/lwhite,2025-11-19,qualified
+andrew.davis@healthtech.io,Andrew Davis,HealthTech Solutions,VP Engineering,120-400,Healthcare IT,https://linkedin.com/in/adavis,2025-11-19,qualified
+jessica.martinez@ecommerce.com,Jessica Martinez,E-Commerce Plus,CTO,500+,E-Commerce,https://linkedin.com/in/jmartinez2,2025-11-19,qualified
+kevin.johnson@educationtech.io,Kevin Johnson,EducationTech Corp,Engineering Manager,100-350,EdTech,https://linkedin.com/in/kjohnson,2025-11-19,qualified
+laura.chen@videostreaming.io,Laura Chen,VideoStreaming Pro,Director of Architecture,200-600,Media & Entertainment,https://linkedin.com/in/lchen,2025-11-19,qualified
+brian.wilson@iotservices.com,Brian Wilson,IoT Services Inc,Chief Technology Officer,150-500,Internet of Things,https://linkedin.com/in/bwilson,2025-11-19,qualified
+amanda.brown@logisticstech.io,Amanda Brown,Logistics Tech Solutions,VP Engineering,300-800,Logistics,https://linkedin.com/in/abrown,2025-11-19,qualified
+daniel.torres@marketingtech.com,Daniel Torres,MarketingTech Innovations,CTO,100-400,MarTech,https://linkedin.com/in/dtorres,2025-11-19,qualified
+jessica.garcia@automationsoft.io,Jessica Garcia,Automation Software Corp,Engineering Lead,200-600,Industrial Automation,https://linkedin.com/in/jgarcia,2025-11-19,qualified
+ryan.lee@accountingsoft.com,Ryan Lee,Accounting Software Pro,VP Product Engineering,300-1000,Accounting Software,https://linkedin.com/in/rlee,2025-11-19,qualified
+sophia.anderson@paymentgateways.io,Sophia Anderson,Payment Gateways Inc,Director Engineering,250-750,FinTech Payments,https://linkedin.com/in/sanderson,2025-11-19,qualified
+nicholas.brown@realestatetch.com,Nicholas Brown,RealEstate Tech Solutions,CTO,80-250,PropTech,https://linkedin.com/in/nbrown,2025-11-19,qualified
+olivia.taylor@hrtech.io,Olivia Taylor,HR Tech Innovations,VP Engineering,120-400,HRTech,https://linkedin.com/in/otaylor,2025-11-19,qualified
+mason.harris@legaltechco.com,Mason Harris,LegalTech Corp,Engineering Director,100-350,Legal Tech,https://linkedin.com/in/mharris,2025-11-19,qualified
+isabella.martin@traveltech.io,Isabella Martin,Travel Tech Solutions,CTO,150-500,Travel & Hospitality,https://linkedin.com/in/imartin,2025-11-19,qualified
+ethan.clark@foodtech.com,Ethan Clark,FoodTech Innovations,VP Engineering,90-300,Food & Beverage,https://linkedin.com/in/eclark,2025-11-19,qualified
+charlotte.moore@agriculturetech.io,Charlotte Moore,Agriculture Tech Pro,Director of Technology,100-400,AgriTech,https://linkedin.com/in/cmoore,2025-11-19,qualified
+amelia.white@retailtech.com,Amelia White,Retail Tech Solutions,Chief Architect,250-800,Retail Technology,https://linkedin.com/in/awhite,2025-11-19,qualified
+alexander.garcia@manufacturingtech.io,Alexander Garcia,Manufacturing Tech Corp,VP Engineering,400+,Manufacturing,https://linkedin.com/in/agarcia,2025-11-19,qualified
+mia.johnson@environmental.io,Mia Johnson,Environmental Tech Inc,Engineering Manager,75-250,CleanTech,https://linkedin.com/in/mjohnson,2025-11-19,qualified
+lucas.lee@insurancetech.com,Lucas Lee,Insurance Tech Solutions,CTO,300-900,InsurTech,https://linkedin.com/in/llee,2025-11-19,qualified
+emma.chen@charitytech.io,Emma Chen,Charity Tech Innovations,Director Engineering,50-200,NonProfit Tech,https://linkedin.com/in/echen,2025-11-19,qualified
+noah.martinez@govtech.com,Noah Martinez,Government Tech Solutions,VP Product,200-700,GovTech,https://linkedin.com/in/nmartinez,2025-11-19,qualified
+ava.taylor@defenstech.io,Ava Taylor,Defense Technology Inc,Chief Technical Officer,500+,Defense & Aerospace,https://linkedin.com/in/ataylor,2025-11-19,qualified
+william.anderson@energy.io,William Anderson,Energy Tech Solutions,Engineering Director,300-1000,Energy Sector,https://linkedin.com/in/wanderson,2025-11-19,qualified
+chloe.brown@watertech.com,Chloe Brown,Water Technology Corp,VP Engineering,100-400,WaterTech,https://linkedin.com/in/cbrown,2025-11-19,qualified
+benjamin.wilson@manufacturingai.io,Benjamin Wilson,Manufacturing AI Solutions,CTO,150-500,Industrial AI,https://linkedin.com/in/bwilson2,2025-11-19,qualified
+harper.davis@roboticstech.com,Harper Davis,Robotics Tech Innovations,Director of Engineering,120-350,Robotics,https://linkedin.com/in/hdavis,2025-11-19,qualified
+evelyn.martinez@biotech.io,Evelyn Martinez,BioTech Solutions Inc,VP Product Engineering,200-600,Biotechnology,https://linkedin.com/in/emartinez,2025-11-19,qualified
+logan.johnson@quantumcomputing.io,Logan Johnson,Quantum Computing Corp,Chief Technology Officer,75-250,Quantum Computing,https://linkedin.com/in/ljohnson,2025-11-19,qualified
+scarlett.chen@neuraltech.com,Scarlett Chen,Neural Tech Solutions,Engineering Manager,100-400,Neural Networks,https://linkedin.com/in/schen,2025-11-19,qualified
+jacob.lee@spaceTech.io,Jacob Lee,Space Technology Inc,VP Engineering,200-600,Aerospace,https://linkedin.com/in/jlee,2025-11-19,qualified
+grace.williams@autonomoustech.com,Grace Williams,Autonomous Tech Solutions,CTO,150-500,Autonomous Systems,https://linkedin.com/in/gwilliams,2025-11-19,qualified
+jack.brown@deeplearning.io,Jack Brown,Deep Learning Corp,Director of AI,250-750,Deep Learning,https://linkedin.com/in/jbrown,2025-11-19,qualified
+ella.anderson@naturallanguage.com,Ella Anderson,Natural Language Tech Inc,VP Product,300-900,NLP,https://linkedin.com/in/eanderson,2025-11-19,qualified
+michael.rodriguez@computervision.io,Michael Rodriguez,Computer Vision Solutions,Engineering Director,200-600,Computer Vision,https://linkedin.com/in/mrodriguez,2025-11-19,qualified
+avery.taylor@reinforcementlearning.io,Avery Taylor,Reinforcement Learning Tech,CTO,100-350,RL Engineering,https://linkedin.com/in/ataylor2,2025-11-19,qualified
+abigail.johnson@edgecomputing.com,Abigail Johnson,Edge Computing Solutions,VP Engineering,150-500,Edge Computing,https://linkedin.com/in/ajohnson,2025-11-19,qualified
+henry.clark@quantumml.io,Henry Clark,Quantum Machine Learning Corp,Chief Architect,80-250,Quantum ML,https://linkedin.com/in/hclark,2025-11-19,qualified
+ella.martin@federated.io,Ella Martin,Federated Learning Inc,Director of Engineering,120-400,Federated Learning,https://linkedin.com/in/emartin,2025-11-19,qualified
+lucas.garcia@graphneural.com,Lucas Garcia,Graph Neural Networks Co,VP Product Engineering,100-350,Graph ML,https://linkedin.com/in/lgarcia,2025-11-19,qualified
+nora.wilson@transformers.io,Nora Wilson,Transformers AI Solutions,CTO,200-600,Transformer Models,https://linkedin.com/in/nwilson,2025-11-19,qualified
+mason.lee@timeseriesanalysis.com,Mason Lee,Time Series Analytics Inc,Engineering Manager,150-500,Time Series,https://linkedin.com/in/mlee,2025-11-19,qualified
+lily.harris@anomalydetection.io,Lily Harris,Anomaly Detection Tech,VP Engineering,100-400,Data Science,https://linkedin.com/in/lharris,2025-11-19,qualified
+jacob.martinez@knowledgegraph.com,Jacob Martinez,Knowledge Graph Solutions,Director of Technology,250-750,Knowledge Graphs,https://linkedin.com/in/jmartinez3,2025-11-19,qualified
+luna.brown@semanticsearch.io,Luna Brown,Semantic Search Corp,Chief Technology Officer,180-500,Search Technology,https://linkedin.com/in/lbrown,2025-11-19,qualified
+logan.taylor@imagerecognition.com,Logan Taylor,Image Recognition Tech Inc,VP Product,300-900,Computer Vision,https://linkedin.com/in/ltaylor,2025-11-19,qualified
+chloe.anderson@speechrecognition.io,Chloe Anderson,Speech Recognition Solutions,Engineering Director,200-600,Audio AI,https://linkedin.com/in/canderson,2025-11-19,qualified
+james.white@voiceai.com,James White,Voice AI Technologies,CTO,100-350,Voice Tech,https://linkedin.com/in/jwhite,2025-11-19,qualified
+sophia.clark@chatbot.io,Sophia Clark,Chatbot Intelligence Inc,Director of Engineering,150-500,Conversational AI,https://linkedin.com/in/sclark,2025-11-19,qualified
+benjamin.garcia@sentimentanalysis.com,Benjamin Garcia,Sentiment Analysis Corp,VP Engineering,120-400,NLP Analytics,https://linkedin.com/in/bgarcia,2025-11-19,qualified
+harper.johnson@textgeneration.io,Harper Johnson,Text Generation Technologies,Engineering Manager,200-600,Language Models,https://linkedin.com/in/hjohnson,2025-11-19,qualified
+amelia.lee@machinetranslation.com,Amelia Lee,Machine Translation Solutions,CTO,100-400,MT Technology,https://linkedin.com/in/alee,2025-11-19,qualified
+evelyn.harris@questionanswering.io,Evelyn Harris,Question Answering Corp,Director of Product,250-750,QA Systems,https://linkedin.com/in/eharris,2025-11-19,qualified
+mason.williams@informationextraction.com,Mason Williams,Information Extraction Inc,VP Technology,300-900,IE Tech,https://linkedin.com/in/mwilliams,2025-11-19,qualified
+olivia.martin@documentclassification.io,Olivia Martin,Document Classification Tech,Chief Architect,150-500,Document AI,https://linkedin.com/in/omartin,2025-11-19,qualified
+jack.davis@namedentityrecognition.com,Jack Davis,Named Entity Recognition Corp,Engineering Director,200-600,NER Solutions,https://linkedin.com/in/jdavis,2025-11-19,qualified
+isabella.taylor@relationshipextraction.io,Isabella Taylor,Relationship Extraction Inc,VP Engineering,100-350,Knowledge Extraction,https://linkedin.com/in/itaylor,2025-11-19,qualified
+noah.clark@machinelearningops.com,Noah Clark,ML Operations Solutions,CTO,180-500,MLOps,https://linkedin.com/in/nclark,2025-11-19,qualified
+emma.rodriguez@modelmonitoring.io,Emma Rodriguez,Model Monitoring Tech Corp,Director of Engineering,120-400,ML Monitoring,https://linkedin.com/in/erodriguez,2025-11-19,qualified
+lucas.anderson@featureengineering.com,Lucas Anderson,Feature Engineering Inc,VP Product,250-750,Feature Store,https://linkedin.com/in/landerson,2025-11-19,qualified
+ava.johnson@trainingdata.io,Ava Johnson,Training Data Solutions,Engineering Manager,300-900,Data Labeling,https://linkedin.com/in/ajohnson2,2025-11-19,qualified
+william.martinez@datavalidation.com,William Martinez,Data Validation Technologies,CTO,100-400,Data Quality,https://linkedin.com/in/wmartinez,2025-11-19,qualified
+scarlett.wilson@datapipeline.io,Scarlett Wilson,Data Pipeline Corp,Director of Technology,200-600,ETL Solutions,https://linkedin.com/in/swilson,2025-11-19,qualified
+henry.brown@datagovernance.com,Henry Brown,Data Governance Inc,VP Engineering,150-500,Data Governance,https://linkedin.com/in/hbrown,2025-11-19,qualified
+grace.lee@datasecurity.io,Grace Lee,Data Security Solutions,Chief Architect,300+,Data Protection,https://linkedin.com/in/glee,2025-11-19,qualified
+james.harris@dataprivacy.com,James Harris,Data Privacy Technologies,Engineering Director,250-750,Privacy Tech,https://linkedin.com/in/jharris,2025-11-19,qualified
+ella.clark@compliance.io,Ella Clark,Compliance Tech Corp,VP Product Engineering,200-600,Compliance,https://linkedin.com/in/eclark2,2025-11-19,qualified
+logan.garcia@auditlogging.com,Logan Garcia,Audit Logging Solutions Inc,CTO,100-350,Audit Systems,https://linkedin.com/in/lgarcia2,2025-11-19,qualified
+charlotte.williams@threatdetection.io,Charlotte Williams,Threat Detection Tech,Director of Engineering,180-500,Security,https://linkedin.com/in/cwilliams,2025-11-19,qualified
+benjamin.taylor@incidentresponse.com,Benjamin Taylor,Incident Response Solutions,VP Engineering,150-500,Incident Management,https://linkedin.com/in/btaylor,2025-11-19,qualified
+lucy.anderson@vulnerabilitymanagement.io,Lucy Anderson,Vulnerability Management Corp,Engineering Manager,300-900,Vuln Management,https://linkedin.com/in/landerson2,2025-11-19,qualified
+jack.martin@pentest.com,Jack Martin,Penetration Testing Tech Inc,CTO,100-400,Security Testing,https://linkedin.com/in/jmartin,2025-11-19,qualified
+nora.johnson@threatintelligence.io,Nora Johnson,Threat Intelligence Solutions,Director of Product,250-750,Threat Intel,https://linkedin.com/in/njohnson,2025-11-19,qualified
+mason.brown@deception.com,Mason Brown,Deception Technology Corp,VP Technology,200-600,Deception Tech,https://linkedin.com/in/mbrown,2025-11-19,qualified
+aria.lee@identitymanagement.io,Aria Lee,Identity Management Inc,Chief Architect,400+,IAM,https://linkedin.com/in/alee2,2025-11-19,qualified
+lucas.williams@zerotrustarchitecture.com,Lucas Williams,Zero Trust Architecture Tech,Engineering Director,300-900,Zero Trust,https://linkedin.com/in/lwilliams,2025-11-19,qualified
+sophia.clark@networkaccess.io,Sophia Clark,Network Access Control Solutions,VP Engineering,150-500,Network Security,https://linkedin.com/in/sclark2,2025-11-19,qualified
+thomas.brown@webframework.io,Thomas Brown,Web Framework Solutions,CTO,100-400,Web Development,https://linkedin.com/in/tbrown,2025-11-19,qualified
+victoria.miller@mobileapp.com,Victoria Miller,Mobile App Innovations,VP Engineering,80-300,Mobile Apps,https://linkedin.com/in/vmiller,2025-11-19,qualified
+andrew.garcia@devops.io,Andrew Garcia,DevOps Services Inc,Engineering Director,120-500,DevOps,https://linkedin.com/in/agarcia2,2025-11-19,qualified
+rachel.wilson@containerization.io,Rachel Wilson,Containerization Platform,CTO,150-600,Container Tech,https://linkedin.com/in/rwilson2,2025-11-19,qualified
+marcus.jones@microservices.com,Marcus Jones,Microservices Architecture,VP Product,200-800,Microservices,https://linkedin.com/in/mjones,2025-11-19,qualified
+sophia.martinez@serverless.io,Sophia Martinez,Serverless Computing Corp,Director of Engineering,100-400,Serverless,https://linkedin.com/in/smartinez,2025-11-19,qualified
+david.williams@api.io,David Williams,API Management Solutions,Chief Architect,250-900,API Tech,https://linkedin.com/in/dwilliams,2025-11-19,qualified
+jessica.johnson@graphql.com,Jessica Johnson,GraphQL Innovations,Engineering Manager,75-250,GraphQL,https://linkedin.com/in/jjohnson,2025-11-19,qualified
+christopher.davis@restful.io,Christopher Davis,RESTful Services Inc,VP Engineering,180-700,REST APIs,https://linkedin.com/in/cdavis,2025-11-19,qualified
+laura.anderson@websocket.io,Laura Anderson,WebSocket Technologies,CTO,100-350,Real-time Web,https://linkedin.com/in/landerson3,2025-11-19,qualified
+kenneth.thomas@frontend.io,Kenneth Thomas,Frontend Solutions Corp,VP Engineering,200-700,Frontend Tech,https://linkedin.com/in/kthomas,2025-11-19,qualified

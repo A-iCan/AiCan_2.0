@@ -1,0 +1,28 @@
+{
+  "service": "tu_agent_orchestrator",
+  "version": "2.0.0",
+  "deployment_time": "2025-08-04T05:43:50Z",
+  "environment": "production",
+  "chain_of_command": {
+    "level_1": "claude_code",
+    "level_2": "tu_agent",
+    "level_3": "user"
+  },
+  "features": {
+    "approval_workflows": true,
+    "risk_assessment": true,
+    "user_escalation": true,
+    "multi_agent_coordination": true,
+    "production_hardening": true,
+    "monitoring": true
+  },
+  "monitoring": {
+    "health_check_interval": 60,
+    "metrics_collection": true,
+    "alert_thresholds": {
+      "error_rate": 0.05,
+      "response_time_ms": 1000,
+      "approval_queue_size": 100
+    }
+  }
+}

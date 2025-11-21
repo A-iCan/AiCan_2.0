@@ -1,0 +1,32 @@
+[Unit]
+Description=Team Bus Polling Agent (AiCan 2.0)
+After=network.target
+Documentation=https://github.com/A-iCan/AiCan_2.0/blob/main/docs/bus/TEAM_BUS_KIO_ANALYSIS.md
+
+[Service]
+Type=simple
+User=aican
+WorkingDirectory=/opt/aican
+ExecStart=/usr/bin/python3 -m aican.agents.team_bus_agent
+Restart=always
+RestartSec=10
+
+# Environment variables
+Environment=GITHUB_REPO=A-iCan/AiCan_2.0
+Environment=TEAM_BUS_ISSUE_NUMBER=525
+Environment=TEAM_BUS_POLL_INTERVAL=300
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/aican/.team_bus_state.json /opt/aican/DevAge/bus
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=team-bus-agent
+
+[Install]
+WantedBy=multi-user.target
