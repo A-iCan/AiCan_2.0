@@ -761,6 +761,26 @@ def main():
         st.markdown("---")
         st.markdown("*Built with ❤️ using AiCan 2.0 and Streamlit*")
 
+    with tab4:
+        st.header("📬 Contact Us")
+
+        with st.form(key="contact_form"):
+            name = st.text_input("Name", placeholder="Your name")
+            email = st.text_input("Email", placeholder="Your email")
+            message = st.text_area("Message", placeholder="Your message", height=150)
+
+            submit_button = st.form_submit_button(label="Submit")
+
+            if submit_button:
+                if name and email and message:
+                    filepath = save_contact_submission(name, email, message)
+                    st.success(
+                        f"Thank you for your message! Your submission has been saved to: {Path(filepath).name}"
+                    )
+                else:
+                    st.error("Please fill out all fields before submitting.")
+
+
 def save_contact_submission(name: str, email: str, message: str) -> str:
     """Save contact form submission to submissions directory"""
     submissions_dir = Path(__file__).parent.parent / "submissions"
