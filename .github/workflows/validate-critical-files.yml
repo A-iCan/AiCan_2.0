@@ -1,0 +1,54 @@
+name: Validate Critical Files
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-critical-files:
+    name: Critical Files Guard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history to search branches
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Validate Critical Files
+        id: validate
+        run: |
+          python3 scripts/validate_critical_files.py --fix
+        continue-on-error: true
+      
+      - name: Comment on PR if files missing
+        if: github.event_name == 'pull_request' && steps.validate.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const output = `${{ steps.validate.outputs.stdout }}`;
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🛡️ Critical Files Guard Alert\n\nThis PR is missing critical infrastructure files. This may indicate branch fragmentation.\n\n\`\`\`\n${output}\`\`\`\n\n**Action Required:** Merge the branch containing these files to main before proceeding.`
+            });
+      
+      - name: Fail if critical files missing on main
+        if: github.ref == 'refs/heads/main' && steps.validate.outcome == 'failure'
+        run: |
+          echo "❌ Critical files missing on main branch. This is a P0 issue."
+          echo "Merge the branch containing these files immediately."
+          exit 1
+
