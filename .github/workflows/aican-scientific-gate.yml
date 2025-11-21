@@ -139,6 +139,26 @@ jobs:
             echo "⚠️  Monetization config not found (may be expected for non-monetization PRs)"
           fi
 
+      - name: 📓 Guardrail 7a - Science Notebook Sanity Check
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/append_science_notebook.py') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/check_science_notebook.py') ||
+          github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          echo "🛡️ Guardrail 7a: Science Notebook Sanity Check"
+          if [ -f "scripts/check_science_notebook.py" ]; then
+            echo "Checking science notebook for P001_MERGEPROOF..."
+            python3 scripts/check_science_notebook.py --project-id P001_MERGEPROOF || {
+              echo "⚠️  Science notebook sanity check failed (non-blocking)"
+              exit 0
+            }
+            echo "✅ Science notebook sanity check passed"
+          else
+            echo "⚠️  check_science_notebook.py not found, skipping sanity check"
+          fi
+
       - name: 🔬 Guardrail 7b - Monetization Claims Verification
         if: |
           contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
@@ -243,9 +263,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "🛡️ Guardrail 12: MergeProof Eval (Case Study Data Collection)"
-          if [ -f "scripts/mergeproof_eval.py" ]; then
+          if [ -f "scripts/mergeproof_eval_enhanced.py" ]; then
             echo "Running MergeProof evaluation for case study data collection..."
-            python3 scripts/mergeproof_eval.py \
+            python3 scripts/mergeproof_eval_enhanced.py \
               --pr-number ${{ github.event.pull_request.number }} \
               --emit-bus-event \
               --post-pr-comment || {
@@ -253,7 +273,7 @@ jobs:
               exit 0
             }
           else
-            echo "⚠️  mergeproof_eval.py not found, skipping eval (case study data collection)"
+            echo "⚠️  mergeproof_eval_enhanced.py not found, skipping eval (case study data collection)"
           fi
 
       - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
@@ -335,8 +355,36 @@ PY
           contains(github.event.pull_request.title, 'MergeProof') ||
           github.event_name == 'push'
         run: |
-          echo "🛡️ Guardrail 10: MergeProof Claims Audit"
-          if [ -f "scripts/validate_mergeproof_claims.py" ] && [ -f "scripts/mergeproof_eval.py" ]; then
+          echo "🛡️ Guardrail 10b: MergeProof Claims Audit"
+          
+      - name: 🔍 Guardrail 10c - MergeProof Claims Hygiene (verify_claim)
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'docs/MERGEPROOF') ||
+          contains(github.event.pull_request.changed_files.*, 'docs/P0_CLAIMS') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/verify_claim.py') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 10c: MergeProof Claims Hygiene Verification"
+          if [ -f "scripts/verify_claim.py" ]; then
+            # Check only sales materials (service definition and claims hygiene docs list forbidden phrases by design)
+            # These are the files that will be used for outbound and must pass verification
+            python3 scripts/verify_claim.py \
+              docs/MERGEPROOF_SALES_ONEPAGER.md \
+              docs/MERGEPROOF_OUTBOUND_TEMPLATE.md \
+              || {
+              echo "❌ MergeProof claims hygiene check FAILED"
+              echo "   Forbidden phrases detected in MergeProof sales materials"
+              echo "   NOTE: Service definition and claims hygiene docs are excluded (they list forbidden phrases by design)"
+              echo "   See docs/P0_CLAIMS_HYGIENE_SUMMARY.md for allowed phrases"
+              exit 1
+            }
+            echo "✅ MergeProof claims hygiene check PASSED"
+          else
+            echo "⚠️  scripts/verify_claim.py not found, skipping MergeProof claims check"
+          fi
+          if [ -f "scripts/validate_mergeproof_claims.py" ] && [ -f "scripts/mergeproof_eval_enhanced.py" ]; then
             echo "Validating MergeProof claims against Lighthouse data..."
             
             # Check for baseline/after pairs
@@ -347,7 +395,7 @@ PY
               }
               
               # Run guardrail evaluation
-              python3 scripts/mergeproof_eval.py || {
+              python3 scripts/mergeproof_eval_enhanced.py || {
                 echo "❌ MergeProof guardrail evaluation failed: Regressions or guardrail violations detected"
                 exit 1
               }
