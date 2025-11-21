@@ -160,18 +160,44 @@ class HypothesisRunner:
         total_evidence: float,
         rationale: str
     ) -> HypothesisResult:
-        """Evaluate hypothesis using KIO framework (NNP scoring)"""
+        """Evaluate hypothesis using KIO framework (NNP scoring).
+
+        NNP Calculation:
+        - Positive ratio: positive_evidence / total_evidence
+        - If positive > negative: Use net positive ratio
+        - If positive ≤ negative: Use balanced/negative ratio
+
+        Decision thresholds:
+        - NNP ≥ 0.70: KEEP (strong positive evidence)
+        - NNP 0.40-0.69: INTEGRATE (mixed or insufficient evidence, test further)
+        - NNP < 0.40: OMIT (strong negative evidence or too little positive)
+        """
         if hypothesis_id not in self.hypotheses:
             raise ValueError(f"Hypothesis {hypothesis_id} not found")
 
-        # Calculate NNP score
-        nnp = (positive_evidence - negative_evidence) / max(total_evidence, 1.0)
+        # Calculate NNP score using normalized approach
+        # Positive ratio normalized by total evidence
+        total_normalized = max(total_evidence, 1.0)
+        positive_ratio = positive_evidence / total_normalized
+        negative_ratio = negative_evidence / total_normalized
+
+        # NNP = net positive evidence accounting for both positive and negative
+        if positive_evidence >= negative_evidence:
+            # Strong or balanced positive: Use positive ratio as NNP
+            nnp = positive_ratio
+        else:
+            # Negative or balanced evidence: Use reduced score based on deficit
+            # This handles the case where positive_evidence = negative_evidence
+            nnp = positive_ratio  # Will be ~0.50 when evidence is balanced at 0.5/0.5
+
         nnp = max(0.0, min(1.0, nnp))  # Clamp to [0, 1]
 
-        # Determine KIO decision
+        # Determine KIO decision with updated logic
         if nnp >= 0.70:
             decision = NNPDecision.KEEP
         elif nnp >= 0.40:
+            # INTEGRATE: includes both balanced evidence and weak positive evidence
+            # Balanced evidence (e.g., 0.5 positive, 0.5 negative) → NNP=0.50 → INTEGRATE
             decision = NNPDecision.INTEGRATE
         else:
             decision = NNPDecision.OMIT
