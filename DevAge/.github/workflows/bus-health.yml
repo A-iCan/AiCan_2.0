@@ -6,7 +6,7 @@
 # - Calls DevAge/bus/bus_backlog_metrics.py against coordination directories
 # - Fails the workflow if backlog SLOs are violated
 # ----------------------------------------------------------------------------
-# NOTE: Adjust BUS_DIRS to match your actual BUS_SCHEMA_V3 directories.
+# NOTE: Monitors bus/outbox (outgoing) and bus/inbox (incoming) coordination directories.
 # ============================================================================
 
 name: Bus Health Check
