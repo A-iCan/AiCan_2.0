@@ -462,14 +462,14 @@ class EmailAgent(BaseSpecializedAgent):
             created_at=datetime.now(),
             version="1.0",
             validation_status="validated",
-            confidence_score=0.85,
+            confidence_score=self._calculate_research_confidence(research_data),
         )
 
         return {
             "success": True,
             "artifact": artifact,
             "research_data": research_data,
-            "confidence": 0.85,
+            "confidence": self._calculate_research_confidence(research_data),
         }
 
     async def _analyze_domain(self, sender: str) -> Dict[str, Any]:

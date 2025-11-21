@@ -1,0 +1,57 @@
+# .github/workflows/check-chatgpt-installation.yml
+
+# Runs daily and on PRs to verify the ChatGPT Codex Connector (required integration)
+# is installed and authorized for this repository.
+
+name: 🛡️ Verify External App Access
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+  pull_request:
+    types: [opened, synchronize]
+  schedule:
+    # Run once daily at 00:00 UTC to catch silent failures (like policy drift)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  check_app_installation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🔍 Check out code
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Verify Connector Installation via GitHub API
+        env:
+          # A token with read:org and read:repo scope is required.
+          # We use the built-in GITHUB_TOKEN for read access, which is usually sufficient.
+          # If this fails, use a PAT stored as an organization secret (e.g., GH_MONITOR_TOKEN).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_SLUG: 'chatgpt-codex-connector' # Use the actual slug/name of the app if different
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          
+        run: |
+          # 1. Look up the app installation details on the repo. 
+          # This will fail (return 404) if the app is not installed/authorized for this repo.
+          echo "Checking app installation status for ${{ env.APP_SLUG }} on ${{ github.repository }}..."
+          
+          # gh api /repos/{owner}/{repo}/installation -i returns HTTP headers, -q extracts JSON
+          INSTALLATION_ID=$(gh api \
+            --method GET \
+            /repos/${{ env.REPO_OWNER }}/${{ env.REPO_NAME }}/installation \
+            --header 'Accept: application/vnd.github.v3+json' \
+            -q '.id')
+            
+          # 2. Check the output
+          if [ -z "$INSTALLATION_ID" ]; then
+            echo "::error file=.github/workflows/check-chatgpt-installation.yml,line=23::CRITICAL: The required integration (${{ env.APP_SLUG }}) is NOT installed or authorized for this repository."
+            echo "::error::Fix SOP required: Check org/repo policy and app permissions (Org Settings -> Developer Settings -> GitHub Apps)."
+            exit 1
+          else
+            echo "✅ Integration Check Passed. Connector (ID: $INSTALLATION_ID) is authorized."
+          fi
+

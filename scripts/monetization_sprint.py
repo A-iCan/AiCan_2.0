@@ -144,9 +144,14 @@ def _convert_new_schema_to_experiment(raw: Dict[str, Any]) -> Experiment:
     exp_id = str(raw["id"])
     hypothesis = str(raw.get("hypothesis", "No hypothesis provided"))
 
-    # Extract channel (nested object in v2.1)
+    # Extract channel (can be string or nested object in v2.1)
     channel_obj = raw.get("channel", {})
-    channel_type = str(channel_obj.get("type", "unknown"))
+    if isinstance(channel_obj, str):
+        channel_type = channel_obj
+    elif isinstance(channel_obj, dict):
+        channel_type = str(channel_obj.get("type", "unknown"))
+    else:
+        channel_type = "unknown"
 
     # Extract cost tracking
     cost_tracking = raw.get("cost_tracking", {})
