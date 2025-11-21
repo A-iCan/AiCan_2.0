@@ -1,11 +1,11 @@
 # Experiment: M-20251121-002 – MergeProof Client Zero (Internal Repo)
 
-- **ID**: M-20251121-002
-- **Title**: Dogfooding MergeProof on our own repo yields measurable improvement in CI signals.
-- **Owner**: CU2
-- **Status**: READY_FOR_AGENT
-- **Profile**: reliability
-- **Experiment Type**: dx_internal
+**Experiment ID:** M-20251121-002  
+**Date:** 2025-11-21  
+**Status:** READY_FOR_AGENT  
+**Owner:** CU2  
+**Profile:** reliability  
+**Experiment Type:** dx_internal
 
 ## Hypothesis
 
@@ -19,26 +19,56 @@ the baseline period.
 - **Qualitative EV**: stronger case study, safer productization
 - **Time cost**: ~10 hours over 2 weeks
 
-## Experiment Design
+## Method
 
 1. **Baseline Phase (Week 0)**:
    - Run `scripts/mergeproof_test_harness.py --summary`
    - Save output: `DevAge/monetization/_generated/mergeproof_baseline.json`
    - Document current state: test count, pass rate, failure patterns
+   - Record: total tests, passed tests, failed tests, error patterns
 
 2. **Intervention Phase (Week 1-2)**:
-   - Apply recommended fixes from harness
-   - Focus on high-ROI improvements (flaky test fixes, performance optimizations)
-   - Document changes made
+   - Apply recommended fixes from harness output
+   - Focus on high-ROI improvements:
+     - Flaky test fixes (most impactful)
+     - Performance optimizations (test runtime)
+     - Test organization improvements
+   - Document all changes made (PR links, file changes)
 
 3. **Post Phase (Week 2 end)**:
    - Run `scripts/mergeproof_test_harness.py --summary` again
    - Save output: `DevAge/monetization/_generated/mergeproof_post.json`
    - Compute delta: `scripts/compute_delta.py` or manual comparison
+   - Compare: test counts, pass rates, failure patterns
 
 4. **Case Study Generation**:
    - Create `experiments/mergeproof/case_studies/internal-client-zero.md`
    - Include: baseline metrics, changes made, post metrics, delta analysis
+   - Format: Markdown with tables, charts (if possible)
+
+## Experiment Design
+
+**Baseline Metrics:**
+- Test count: TBD
+- Pass rate: TBD
+- Failure patterns: TBD
+- Mean time to green: TBD
+
+**Intervention Scope:**
+- High-ROI fixes only (not gold-plating)
+- Focus on flaky tests first
+- Performance optimizations second
+
+**Post Metrics:**
+- Test count: TBD
+- Pass rate: TBD
+- Failure patterns: TBD
+- Mean time to green: TBD
+
+**Delta Analysis:**
+- Improvement in pass rate: TBD
+- Reduction in flaky tests: TBD
+- Performance improvement: TBD
 
 ## Metrics
 
@@ -75,13 +105,19 @@ the baseline period.
 - **Case study published**: TBD
 - **Outcome**: TBD
 
-## Next Steps
+**Metrics:**
+- Baseline pass rate: TBD
+- Post pass rate: TBD
+- Improvement: TBD
+- Flaky test reduction: TBD
 
-1. CU2: Run baseline harness and save JSON
-2. CU2: Apply recommended fixes over 2 weeks
-3. CU2: Run post harness and save JSON
-4. CU2: Compute delta and generate case study
-5. CG: Review case study for external use
+## Conclusion
+
+**Status**: ⏳ **PENDING EXECUTION**
+
+**Next Action:** Run baseline harness, apply recommended fixes over 2 weeks, run post harness, compute delta, generate case study.
+
+**Verdict:** TBD (will update after execution)
 
 ---
 

@@ -1,11 +1,11 @@
 # Experiment: M-20251121-001 – MergeProof CI Pilot (Warm Outbound)
 
-- **ID**: M-20251121-001
-- **Title**: Warm outbound to ~10 high-fit founders yields ≥1 paid MergeProof CI pilot.
-- **Owner**: @theanhbach (CG/CU1)
-- **Status**: READY_FOR_AGENT
-- **Profile**: monetization
-- **Experiment Type**: outbound
+**Experiment ID:** M-20251121-001  
+**Date:** 2025-11-21  
+**Status:** READY_FOR_AGENT  
+**Owner:** CG/CU1  
+**Profile:** monetization  
+**Experiment Type:** outbound
 
 ## Hypothesis
 
@@ -23,6 +23,29 @@ to a paid MergeProof CI pilot within 14 days.
 - **Downside cost**: $0–$100 (opportunity cost + minor brand risk)
 - **EV/hour**: ~$100/hour (1 pilot expected × $300 / 3 hours)
 
+## Method
+
+1. **Prospect Selection**:
+   - Identify 10 high-fit founders/CTOs (5 LinkedIn contacts, 5 warm email contacts)
+   - Criteria: Maintain repos with CI, have experienced CI pain (flaky tests, slow merges)
+
+2. **Outreach Execution**:
+   - FINALIZE copy templates using honest "pilot service" language
+   - Send 5 LinkedIn DMs and 5 warm emails over 2-3 days
+   - Each message includes specific MergeProof CI pilot offer ($300/month)
+
+3. **Lead Capture**:
+   - For each interested reply, create lead via `scripts/api/leads_mergeproof.py`
+   - Log all sends and replies via `LEAD_CREATED` events in `bus/events.jsonl`
+
+4. **Payment Tracking**:
+   - For any paying customer, record `PAYMENT_COMPLETED` event (Stripe)
+   - Track in `bus/events.jsonl` and `DevAge/monetization/logs/manual_engagements.csv`
+
+5. **Results Collection**:
+   - After 14 days, compute: reply rate, pilot bookings, revenue
+   - Update experiment file with results
+
 ## Experiment Design
 
 - **Channel**:
@@ -39,13 +62,6 @@ to a paid MergeProof CI pilot within 14 days.
     - Install MergeProof test harness + monitoring in their repo
     - Weekly summary and recommendation report
     - Priced at $300 pilot rate
-
-- **Operational Steps**:
-  1. FINALIZE copy templates using honest "pilot service" language.
-  2. Send 5 LinkedIn DMs and 5 warm emails.
-  3. For each interested reply, create a lead through `scripts/api/leads_mergeproof.py`.
-  4. Log all sends and replies via `LEAD_CREATED` events in `bus/events.jsonl`.
-  5. For any paying customer, push a `PAYMENT_COMPLETED` event (Stripe).
 
 ## Metrics
 
@@ -115,13 +131,18 @@ Best,
 - **Revenue**: TBD
 - **Outcome**: TBD
 
-## Next Steps
+**Metrics:**
+- Reply rate: TBD / 10 sends
+- Pilot bookings: TBD
+- Revenue: TBD
 
-1. CG/CU1: Finalize copy templates (honest "pilot service" framing)
-2. CG/CU1: Send 10 warm messages (5 LinkedIn, 5 email)
-3. CU1: Log every lead via `scripts/api/leads_mergeproof.py`
-4. CU4: Monitor `bus/events.jsonl` for `LEAD_CREATED` events
-5. CG: Review results after 14 days
+## Conclusion
+
+**Status**: ⏳ **PENDING EXECUTION**
+
+**Next Action:** Execute 10 warm outreaches (5 LinkedIn, 5 email), log all leads via `scripts/api/leads_mergeproof.py`, track results for 14 days.
+
+**Verdict:** TBD (will update after execution)
 
 ---
 
