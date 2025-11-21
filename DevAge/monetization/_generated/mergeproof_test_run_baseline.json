@@ -1,40 +1,18 @@
 {
-  "timestamp": "2025-11-21T07:22:40.125000Z",
-  "baseline_status": "BROKEN_INFRASTRUCTURE",
-  "scientific_assessment": {
-    "verdict": "Test suite has 20+ broken test files - baseline is scientifically invalid",
-    "reason": "Cannot establish meaningful before/after comparison on broken infrastructure",
-    "broken_test_files": 20,
-    "missing_modules": [
-      "aican.agents.io.team_bus_schema",
-      "aican.cli.cloud_detector",
-      "aican.cli.deploy",
-      "aican.integrations.ReadClient",
-      "aican.persistence.cloud_init",
-      "KIODecision symbol"
-    ],
-    "recommendation": "Skip case study approach, focus on revenue execution with validated manual audits"
-  },
+  "timestamp": "2025-11-21T08:10:33.389189Z",
   "test_metrics": {
-    "total_tests_collectible": 1041,
-    "tests_with_import_errors": 20,
-    "pass_rate": "UNKNOWN - cannot run due to broken imports",
-    "status": "BLOCKED BY INFRASTRUCTURE"
+    "total_tests": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
   },
   "quality_metrics": {
-    "import_errors": "20+",
-    "error_free": false,
-    "test_suite_health": "CRITICAL - broken"
+    "import_errors": 8,
+    "error_free": false
   },
   "case_study": {
-    "description": "AiCan_2.0 repository baseline attempt - FAILED",
-    "context": "Test suite infrastructure broken - cannot establish valid baseline",
-    "status": "ABANDONED - not viable for case study validation",
-    "alternative_approach": "Use manual code audit case study instead (17 import errors → 0, proven with real data)"
-  },
-  "executive_decision": {
-    "mergeproof_case_study": "OMIT - infrastructure too broken to validate",
-    "phase_2_revenue_strategy": "KEEP - manual audits are proven and ready",
-    "test_suite_repair": "DEFER - not critical path for Phase 2 revenue"
+    "description": "AiCan_2.0 repository - baseline metrics",
+    "context": "Used for MergeProof case study validation"
   }
 }
