@@ -234,6 +234,28 @@ jobs:
             echo "⚠️  mergeproof_readiness_check.py not found, skipping readiness check"
           fi
 
+      - name: 🔬 Guardrail 12 - MergeProof Eval (Case Study Data Collection)
+        if: |
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.base.ref == 'main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "🛡️ Guardrail 12: MergeProof Eval (Case Study Data Collection)"
+          if [ -f "scripts/mergeproof_eval.py" ]; then
+            echo "Running MergeProof evaluation for case study data collection..."
+            python3 scripts/mergeproof_eval.py \
+              --pr-number ${{ github.event.pull_request.number }} \
+              --emit-bus-event \
+              --post-pr-comment || {
+              echo "⚠️  MergeProof eval failed (non-blocking for case study)"
+              exit 0
+            }
+          else
+            echo "⚠️  mergeproof_eval.py not found, skipping eval (case study data collection)"
+          fi
+
       - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
         if: |
           contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
