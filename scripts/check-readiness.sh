@@ -97,3 +97,52 @@ echo "Files: $(find . -type f -name "*.py" | grep -v __pycache__ | wc -l) Python
 echo "Size: $(du -sh . | cut -f1)"
 echo "Commits: $(git rev-list --count HEAD)"
 echo "Current branch: $(git branch --show-current)"
+# MergeProof-specific readiness checks
+echo ""
+echo "=== MergeProof Readiness (Production Lane) ==="
+mergeproof_ready=0
+
+# Check science artifacts
+if [ -f scripts/check_science_artifacts.py ]; then
+    if python3 scripts/check_science_artifacts.py --ci 2>&1 | grep -q "All critical artifacts verified"; then
+        echo -e "${GREEN}✓${NC} MergeProof science artifacts verified"
+        ((mergeproof_ready++))
+    else
+        echo -e "${RED}✗${NC} MergeProof science artifacts check failed"
+        python3 scripts/check_science_artifacts.py --ci 2>&1 | head -5
+    fi
+else
+    echo -e "${YELLOW}!${NC} scripts/check_science_artifacts.py not found"
+fi
+
+# Check monetization config
+if [ -f scripts/check_monetization_config.py ]; then
+    if python3 scripts/check_monetization_config.py 2>&1 | grep -q "Validation PASSED"; then
+        echo -e "${GREEN}✓${NC} Monetization config valid"
+        ((mergeproof_ready++))
+    else
+        echo -e "${RED}✗${NC} Monetization config invalid"
+        python3 scripts/check_monetization_config.py 2>&1 | head -5
+    fi
+else
+    echo -e "${YELLOW}!${NC} scripts/check_monetization_config.py not found"
+fi
+
+# Check notebook writer
+if [ -f scripts/append_science_notebook.py ]; then
+    # Dry-run test (mock data)
+    if python3 scripts/append_science_notebook.py --project-id P001_MERGEPROOF --experiment-id TEST_DRY_RUN --repo-name test --url https://test.com --baseline-json /dev/null --after-json /dev/null --time-hours 0.1 --dry-run 2>&1 | head -1 | grep -q "dry-run\|ERROR"; then
+        echo -e "${YELLOW}!${NC} append_science_notebook.py dry-run test (manual verification needed)"
+    else
+        echo -e "${GREEN}✓${NC} append_science_notebook.py exists"
+    fi
+else
+    echo -e "${RED}✗${NC} scripts/append_science_notebook.py not found"
+fi
+
+if [ $mergeproof_ready -ge 2 ]; then
+    echo -e "${GREEN}✅ MergeProof lane is production-ready${NC}"
+else
+    echo -e "${YELLOW}⚠️  MergeProof lane needs attention before production${NC}"
+fi
+

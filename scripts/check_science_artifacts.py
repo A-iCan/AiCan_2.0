@@ -10,9 +10,12 @@ from typing import Iterable, List
 
 CRITICAL_PATHS = [
     Path("DevAge/monetization/PROJECTS.yaml"),
-    Path("DevAge/monetization/notebook/SCIENCE_NOTEBOOK_MERGEPROOF.md"),
-    Path("scripts/mergeproof_eval.py"),
+    Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml"),
+    Path("scripts/audit_wrapper.py"),
     Path("scripts/validate_mergeproof_claims.py"),
+    Path("scripts/append_science_notebook.py"),
+    Path("scripts/check_monetization_config.py"),
+    Path("DevAge/coordination/MERGEPROOF_PRODUCTION_PROTOCOL.md"),
 ]
 
 
@@ -56,6 +59,39 @@ def staged_deletions(paths: Iterable[Path]) -> List[str]:
     return blocked
 
 
+def verify_harness_imports() -> List[str]:
+    """Verify harness scripts can be imported and have basic functionality."""
+    errors = []
+    
+    # Check audit_wrapper.py
+    try:
+        audit_path = Path("scripts/audit_wrapper.py")
+        if audit_path.exists():
+            spec = importlib.util.spec_from_file_location("audit_wrapper", audit_path)
+            if spec and spec.loader:
+                audit_mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(audit_mod)
+        else:
+            errors.append("audit_wrapper.py not found")
+    except Exception as e:
+        errors.append(f"audit_wrapper.py import failed: {e}")
+    
+    # Check validate_mergeproof_claims.py
+    try:
+        claims_path = Path("scripts/validate_mergeproof_claims.py")
+        if claims_path.exists():
+            spec = importlib.util.spec_from_file_location("validate_mergeproof_claims", claims_path)
+            if spec and spec.loader:
+                claims_mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(claims_mod)
+        else:
+            errors.append("validate_mergeproof_claims.py not found")
+    except Exception as e:
+        errors.append(f"validate_mergeproof_claims.py import failed: {e}")
+    
+    return errors
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Verify MergeProof science artifacts")
     parser.add_argument("--ci", action="store_true")
@@ -78,6 +114,15 @@ def main() -> int:
             print("[Science Guardrail] Blocked staged deletion/rename of:", file=sys.stderr)
             for entry in blocked:
                 print(f"  - {entry}", file=sys.stderr)
+            return 1
+
+    # Verify harness scripts can be imported (basic sanity check)
+    if args.ci or not args.pre_commit:
+        import_errors = verify_harness_imports()
+        if import_errors:
+            print("[Science Guardrail] Harness import errors:", file=sys.stderr)
+            for err in import_errors:
+                print(f"  - {err}", file=sys.stderr)
             return 1
 
     print("[Science Guardrail] All critical artifacts verified.")
