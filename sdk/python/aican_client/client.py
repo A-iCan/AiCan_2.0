@@ -177,41 +177,15 @@ class AiCanClient:
 
         try:
             response = self._client.request(
-        Internal method to make HTTP requests with error handling.
-
-        Args:
-            method: HTTP method (GET, POST, etc.)
-            endpoint: API endpoint path
-            json: JSON request body
-            params: URL query parameters
-
-        Returns:
-            JSON response as dictionary
-
-        Raises:
-            AiCanException: On HTTP errors or invalid responses
-        """
-        url = urljoin(self.base_url, endpoint)
-
-        try:
-            response = self.client.request(
                 method=method,
                 url=url,
-                json=json,
+                json=json_data,
                 params=params,
-                headers=self._headers,
-                headers=self.headers,
+                timeout=timeout
             )
-            response.raise_for_status()
             return response.json()
-        except httpx.HTTPStatusError as e:
-            raise AicanClientError(
-                f"HTTP {e.response.status_code}: {e.response.text}"
-            ) from e
-        except httpx.RequestError as e:
-            raise AicanClientError(f"Request failed: {e}") from e
         except Exception as e:
-            raise AicanClientError(f"Unexpected error: {e}") from e
+            raise AiCanException(f"Request failed: {e}")
 
     # =========================================================================
     # Infrastructure Endpoints

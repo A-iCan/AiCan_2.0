@@ -42,7 +42,8 @@ def main():
     # Initialize agent with persistence enabled
     print("1️⃣  Initializing Master TAA Agent with graceful shutdown...")
     agent = MasterTAAAgent(enable_persistence=True)
-    print(f"   ✅ Agent initialized (PID: {import os; os.getpid()})")
+    import os
+    print(f"   ✅ Agent initialized (PID: {os.getpid()})")
     print(f"   ✅ Signal handlers registered for SIGTERM and SIGINT")
 
     # Try to load previous state

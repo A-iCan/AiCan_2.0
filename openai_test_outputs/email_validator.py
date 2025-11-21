@@ -1,11 +1,20 @@
-To create a Python function for validating email addresses with regex that also handles edge cases and returns detailed validation results, you can follow the steps below. This function will use the `re` module for regex operations and will check for common criteria such as the presence of an "@" symbol, valid characters, domain name presence, and more. Let's also make sure to handle edge cases like overly long email addresses, missing domain parts, or invalid characters.
+"""
+Email validation utility for testing purposes.
 
-Here's a comprehensive function:
+This module provides email validation functionality for testing.
+"""
 
-```python
 import re
 
 def validate_email(email):
+    """Validate email address with regex.
+
+    Args:
+        email: Email address string to validate
+
+    Returns:
+        Dictionary with validation results
+    """
     # Define the result dictionary
     result = {
         "is_valid": False,
@@ -54,12 +63,12 @@ def validate_email(email):
     return result
 
 # Example usage
-email_to_test = "example@example.com"
-validation_result = validate_email(email_to_test)
-print(validation_result)
-```
+if __name__ == "__main__":
+    email_to_test = "example@example.com"
+    validation_result = validate_email(email_to_test)
+    print(validation_result)
 
-This function checks for the following:
+# This function checks for the following:
 - The overall length of the email is not more than 254 characters.
 - The local part (before the "@") does not exceed 64 characters.
 - The domain part (after the "@") does not exceed 255 characters.
