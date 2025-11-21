@@ -36,6 +36,10 @@ from typing import List, Optional, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
 
+# OUR_SCRIPTS_DIR: Always points to OUR repo's scripts (for internal tools)
+OUR_SCRIPTS_DIR = Path(__file__).resolve().parent
+OUR_ROOT = OUR_SCRIPTS_DIR.parent
+
 
 def run_cmd(cmd: List[str], cwd: Optional[Path] = None) -> Tuple[int, str, str]:
     proc = subprocess.run(
@@ -52,9 +56,16 @@ def print_header(title: str) -> None:
     print(f"\n{line}\n{title}\n{line}", flush=True)
 
 
-def step_github_access_guard(verbose: bool = False) -> None:
+def step_github_access_guard(verbose: bool = False, is_external_repo: bool = False) -> None:
     """Step 1: Run GitHub Access Guard and fail fast on no connectivity."""
-    guard_script = SCRIPTS_DIR / "github_access_guard.py"
+    # For external repos, skip this step (not needed for analysis)
+    if is_external_repo:
+        print_header("🔐 Step 1: GitHub Access Validation (SKIPPED for external repo)")
+        print("ℹ️ Skipping GitHub access guard for external repository analysis.")
+        return
+    
+    # For internal repos, use our scripts
+    guard_script = OUR_SCRIPTS_DIR / "github_access_guard.py"
     if not guard_script.exists():
         print(
             f"❌ GitHub Access Guard not found at {guard_script}. "
@@ -132,13 +143,18 @@ def step_run_tests(skip_tests: bool = False) -> None:
     print("✅ Tests PASSED.")
 
 
-def step_scientific_pruner(execute: bool, limit: int, verbose: bool = False) -> None:
+def step_scientific_pruner(execute: bool, limit: int, verbose: bool = False, is_external_repo: bool = False) -> None:
     """Step 3: Run hardened scientific pruner in dry-run or execute mode."""
-    pruner_script = SCRIPTS_DIR / "scientific_pruner_hardened.py"
+    # Always use our pruner script (from our repo, not target repo)
+    pruner_script = OUR_SCRIPTS_DIR / "scientific_pruner_hardened.py"
+    # Fallback to non-hardened version if hardened doesn't exist
+    if not pruner_script.exists():
+        pruner_script = OUR_SCRIPTS_DIR / "scientific_pruner.py"
+    
     if not pruner_script.exists():
         print(
-            f"❌ Hardened Scientific Pruner not found at {pruner_script}. "
-            "Expected scripts/scientific_pruner_hardened.py to exist.",
+            f"❌ Scientific Pruner not found at {pruner_script}. "
+            "Expected scripts/scientific_pruner.py or scientific_pruner_hardened.py to exist.",
             file=sys.stderr,
         )
         sys.exit(4)
@@ -252,15 +268,19 @@ def main() -> None:
         SCRIPTS_DIR = ROOT / "scripts"
         print(f"📁 Analyzing repository at: {ROOT}")
     
+    # Detect if we're analyzing an external repo
+    is_external_repo = args.target_repo is not None
+    
     try:
         os.chdir(ROOT)
 
-        step_github_access_guard(verbose=args.verbose)
+        step_github_access_guard(verbose=args.verbose, is_external_repo=is_external_repo)
         step_run_tests(skip_tests=args.skip_tests)
         step_scientific_pruner(
             execute=args.execute,
             limit=args.limit,
             verbose=args.verbose,
+            is_external_repo=is_external_repo,
         )
     finally:
         # Cleanup temporary directory if we cloned a repo
