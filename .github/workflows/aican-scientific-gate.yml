@@ -234,19 +234,75 @@ jobs:
             echo "⚠️  mergeproof_readiness_check.py not found, skipping readiness check"
           fi
 
-      - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
+      - name: 🔬 Guardrail 11 - MergeProof Production Artifacts
         if: |
-          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof_production.py') ||
           contains(github.event.pull_request.changed_files.*, 'scripts/audit_wrapper.py') ||
           contains(github.event.pull_request.changed_files.*, 'scripts/validate_mergeproof_claims.py') ||
           contains(github.event.pull_request.changed_files.*, 'scripts/append_science_notebook.py') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/PROJECTS.yaml') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/check_monetization_config.py') ||
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/science_notebook/') ||
+          contains(github.event.pull_request.title, 'mergeproof') ||
+          contains(github.event.pull_request.title, 'MergeProof') ||
           github.event_name == 'push'
         run: |
-          echo "🛡️ Guardrail 11: MergeProof Harness Artifacts Check"
+          echo "🛡️ Guardrail 11: MergeProof Production Artifacts"
+          # Check for existence of critical files
+          critical_files=(
+            "DevAge/monetization/PROJECTS.yaml"
+            "DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml"
+            "scripts/check_monetization_config.py"
+            "scripts/mergeproof_production.py"
+            "scripts/audit_wrapper.py"
+            "scripts/validate_mergeproof_claims.py"
+            "scripts/append_science_notebook.py"
+          )
           
           MISSING=0
           
-          # Check for critical MergeProof validation scripts
+          # Check for critical MergeProof production artifacts
+          for f in "${critical_files[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "❌ Missing critical MergeProof artifact: $f"
+              MISSING=1
+            fi
+          done
+          
+          if [ "$MISSING" -eq 1 ]; then
+            echo "❌ One or more critical MergeProof production artifacts are missing"
+            exit 1
+          fi
+          
+          # Check for science notebook directory (should exist but may be empty)
+          if [ ! -d "DevAge/monetization/science_notebook" ]; then
+            echo "⚠️  MergeProof science notebook directory missing, creating..."
+            mkdir -p DevAge/monetization/science_notebook
+          fi
+          
+          # Basic sanity checks for CLI scripts
+          echo "Running sanity checks for MergeProof production scripts..."
+          python3 scripts/mergeproof_production.py --help > /dev/null || {
+            echo "❌ mergeproof_production.py failed basic sanity check"
+            exit 1
+          }
+          python3 scripts/audit_wrapper.py --help > /dev/null || {
+            echo "❌ audit_wrapper.py failed basic sanity check"
+            exit 1
+          }
+          python3 scripts/validate_mergeproof_claims.py --help > /dev/null || {
+            echo "❌ validate_mergeproof_claims.py failed basic sanity check"
+            exit 1
+          }
+          python3 scripts/append_science_notebook.py --help > /dev/null || {
+            echo "❌ append_science_notebook.py failed basic sanity check"
+            exit 1
+          }
+          
+          echo "✅ All MergeProof production artifacts present and functional."
+          
+          # Legacy: Check for critical MergeProof validation scripts (backward compatibility)
           for script in \
             scripts/audit_wrapper.py \
             scripts/validate_mergeproof_claims.py \
