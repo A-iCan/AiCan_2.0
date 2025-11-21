@@ -99,6 +99,62 @@ def _get_pr_files_stats(client: GitHubClient, repo: str, number: int) -> Dict[st
     return {"changed_files": len(files), "additions": additions, "deletions": deletions}
 
 
+def _get_pr_file_paths(client: GitHubClient, repo: str, number: int) -> List[str]:
+    """Get list of file paths changed in PR."""
+    files = client.get_all_pages(f"/repos/{repo}/pulls/{number}/files?per_page=100")
+    return [str(f.get("filename", "")) for f in files]
+
+
+def _touches_protected_directories(file_paths: List[str]) -> bool:
+    """
+    Check if PR touches billing or monetization directories.
+    
+    Guardrail: Block auto-merge for PRs that touch payment/revenue systems.
+    """
+    protected_patterns = [
+        "billing/",
+        "monetization/",
+        "payment/",
+        "stripe",
+        "DevAge/monetization/",
+    ]
+    
+    for path in file_paths:
+        path_lower = path.lower()
+        for pattern in protected_patterns:
+            if pattern.lower() in path_lower:
+                return True
+    return False
+
+
+def _is_low_risk_automation_pr(signals: PRSignals, file_paths: List[str]) -> bool:
+    """
+    Determine if PR is safe for auto-merge (phased rollout).
+    
+    Criteria:
+    - Small, mechanical changes (CI/docs)
+    - KEEP decision
+    - Does NOT touch billing/monetization
+    - Passing CI
+    - Small diff (< 200 lines)
+    """
+    if _touches_protected_directories(file_paths):
+        return False
+    
+    if signals.ci_status != "success":
+        return False
+    
+    total_delta = signals.additions + signals.deletions
+    if total_delta > 200:
+        return False
+    
+    # Check if it's a mechanical change (CI, docs, config)
+    mechanical_patterns = [".github/", "docs/", "README", ".md", "pytest.ini", "requirements.txt"]
+    has_mechanical = any(any(p in path for p in mechanical_patterns) for path in file_paths)
+    
+    return has_mechanical and signals.changed_files <= 5
+
+
 @dataclass
 class PRSignals:
     number: int
@@ -240,6 +296,7 @@ def main(argv: List[str] | None = None) -> int:
         statuses_url = str(pr["statuses_url"])
         ci_status = _get_commit_status(client, statuses_url)
         stats = _get_pr_files_stats(client, repo, number)
+        file_paths = _get_pr_file_paths(client, repo, number)
         labels = [l["name"] for l in pr.get("labels", [])]  # type: ignore[index]
 
         signals = PRSignals(
@@ -257,6 +314,11 @@ def main(argv: List[str] | None = None) -> int:
 
         nnp, risk = compute_nnp_and_risk(signals)
         decision, adjusted = classify_from_raw(nnp, risk, risk_weight=args.risk_weight)
+        
+        # Phased rollout: Check if safe for auto-merge
+        touches_protected = _touches_protected_directories(file_paths)
+        is_low_risk = _is_low_risk_automation_pr(signals, file_paths)
+        can_auto_merge = not dry_run and decision is KIODecision.KEEP and is_low_risk and not touches_protected
 
         summary = {
             "pr": number,
@@ -269,11 +331,33 @@ def main(argv: List[str] | None = None) -> int:
             "changed_files": signals.changed_files,
             "additions": signals.additions,
             "deletions": signals.deletions,
+            "touches_protected": touches_protected,
+            "is_low_risk": is_low_risk,
+            "can_auto_merge": can_auto_merge,
             "dry_run": dry_run,
         }
         print(json.dumps(summary), flush=True)
 
-        body = _comment_body(decision, nnp, risk, adjusted, dry_run=dry_run)
+        # Create comment body with phased rollout info
+        body_lines = [
+            "### 🤖 Scientific Pruner",
+            f"- Decision: **{decision.value}**",
+            f"- NNP: `{nnp:.2f}`",
+            f"- Risk: `{risk:.2f}`",
+            f"- Adjusted Score: `{adjusted:.2f}`",
+            "",
+            f"_Mode_: {'DRY-RUN' if dry_run else 'ACTIVE'}",
+        ]
+        
+        if touches_protected:
+            body_lines.append("")
+            body_lines.append("⚠️ **BLOCKED:** This PR touches billing/monetization directories and requires human review.")
+        
+        if can_auto_merge and not dry_run:
+            body_lines.append("")
+            body_lines.append("✅ **AUTO-MERGE ELIGIBLE:** Low-risk automation change, safe for auto-merge.")
+        
+        body = "\n".join(body_lines)
         try:
             _post_comment(client, repo, number, body)
         except Exception as exc:  # pragma: no cover
@@ -282,10 +366,16 @@ def main(argv: List[str] | None = None) -> int:
         if dry_run:
             continue
 
+        # Phased rollout: Only auto-merge low-risk, non-protected PRs
         if decision is KIODecision.KEEP:
-            error = _attempt_merge(client, repo, number)
-            if error:
-                print(f"[WARN] Merge failed for PR #{number}: {error}", file=sys.stderr)
+            if touches_protected:
+                print(f"[BLOCKED] PR #{number} touches billing/monetization - requires human review", file=sys.stderr)
+            elif can_auto_merge:
+                error = _attempt_merge(client, repo, number)
+                if error:
+                    print(f"[WARN] Merge failed for PR #{number}: {error}", file=sys.stderr)
+            else:
+                print(f"[BLOCKED] PR #{number} not eligible for auto-merge (not low-risk automation)", file=sys.stderr)
         elif decision is KIODecision.OMIT and strict_omit:
             error = _attempt_close(client, repo, number)
             if error:
