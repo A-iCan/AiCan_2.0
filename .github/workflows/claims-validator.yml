@@ -45,5 +45,5 @@ jobs:
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
           echo "Validating product claims in PR..."
-          python3 scripts/claims_validator.py ${{ steps.changed-files.outputs.all_changed_files }} || true
-          echo "Claim validation step completed"
+          python3 scripts/claims_validator.py ${{ steps.changed-files.outputs.all_changed_files }}
+          echo "✅ Claim validation passed"
