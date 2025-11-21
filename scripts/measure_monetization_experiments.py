@@ -1,147 +1,162 @@
 #!/usr/bin/env python3
 """
-Monetization Experiment Measurement Tracker
-Tracks actual conversion rates and updates probabilities based on real data
+Measure Monetization Experiments
 
-Scientific Method: n≥30 rule for statistical validity
+Purpose: Compute observed rates and revenue for experiments with n≥30 outreach events.
+
+Usage:
+    python3 scripts/measure_monetization_experiments.py
+
+Output: Prints aggregated metrics and recommends status updates.
 """
 
+from __future__ import annotations
+
 import csv
-import json
 import sys
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
-import yaml
-
-CONFIG_PATH = Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml")
-LOG_DIR = Path("DevAge/monetization/_generated")
-MIN_SAMPLES = 30  # Statistical validity threshold
+BASE_DIR = Path(__file__).resolve().parent.parent
+LOG_DIR = BASE_DIR / "DevAge" / "monetization"
+MIN_N = 30  # Minimum sample size for statistical validity
 
 
-def load_experiment_logs() -> Dict[str, List[Dict]]:
-    """Load all experiment logs from CSV files."""
-    logs = {}
+def aggregate_logs() -> dict[str, dict]:
+    """Aggregate monetization logs by experiment_id."""
+    aggregated = defaultdict(lambda: {
+        "outreach": 0,
+        "replies": 0,
+        "calls": 0,
+        "deals": 0,
+        "revenue": 0.0,
+        "channels": set(),
+    })
     
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    # Find all log files
+    log_files = sorted(LOG_DIR.glob("monetization_log_*.csv"))
     
-    for log_file in LOG_DIR.glob("monetization_log_*.csv"):
-        with open(log_file, 'r') as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                exp_id = row.get('experiment_id', '')
-                if exp_id:
-                    if exp_id not in logs:
-                        logs[exp_id] = []
-                    logs[exp_id].append(row)
-    
-    return logs
-
-
-def calculate_conversion_rates(experiment_id: str, logs: List[Dict]) -> Dict[str, float]:
-    """Calculate actual conversion rates from logs."""
-    if not logs:
+    if not log_files:
+        print("⚠️  No monetization log files found")
         return {}
     
-    total_leads = sum(int(log.get('leads_contacted', 0) or 0) for log in logs)
-    total_responses = sum(int(log.get('responses_received', 0) or 0) for log in logs)
-    total_calls = sum(int(log.get('calls_booked', 0) or 0) for log in logs)
-    total_deals = sum(int(log.get('deals_closed', 0) or 0) for log in logs)
+    for log_file in log_files:
+        try:
+            with open(log_file, "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    exp_id = row.get("experiment_id", "").strip()
+                    if not exp_id:
+                        continue
+                    
+                    aggregated[exp_id]["outreach"] += int(row.get("outreach", 0) or 0)
+                    aggregated[exp_id]["replies"] += int(row.get("replies", 0) or 0)
+                    aggregated[exp_id]["calls"] += int(row.get("calls", 0) or 0)
+                    aggregated[exp_id]["deals"] += int(row.get("deals", 0) or 0)
+                    aggregated[exp_id]["revenue"] += float(row.get("revenue_usd", 0) or 0)
+                    channel = row.get("channel", "").strip()
+                    if channel:
+                        aggregated[exp_id]["channels"].add(channel)
+        except Exception as e:
+            print(f"⚠️  Error reading {log_file}: {e}", file=sys.stderr)
     
-    if total_leads == 0:
-        return {}
-    
-    prob_lead_to_call = total_calls / total_leads if total_leads > 0 else 0.0
-    prob_call_to_deal = total_deals / total_calls if total_calls > 0 else 0.0
-    
-    return {
-        'n_samples': total_leads,
-        'prob_lead_to_call': round(prob_lead_to_call, 3),
-        'prob_call_to_deal': round(prob_call_to_deal, 3),
-        'total_revenue': sum(float(log.get('revenue_realized', 0) or 0) for log in logs),
-        'statistically_valid': total_leads >= MIN_SAMPLES
-    }
+    return {k: {**v, "channels": list(v["channels"])} for k, v in aggregated.items()}
 
 
-def update_experiment_probabilities():
-    """Update EXPERIMENTS_MERGEPROOF.yaml with actual conversion rates."""
-    print("=" * 60)
-    print("MONETIZATION EXPERIMENT MEASUREMENT TRACKER")
-    print("=" * 60)
-    print("")
+def compute_metrics(aggregated: dict[str, dict]) -> dict[str, dict]:
+    """Compute observed rates from aggregated data."""
+    metrics = {}
     
-    # Load current config
-    with open(CONFIG_PATH, 'r') as f:
-        config = yaml.safe_load(f)
-    
-    # Load experiment logs
-    logs = load_experiment_logs()
-    
-    print(f"📊 Found logs for {len(logs)} experiments")
-    print("")
-    
-    updates = []
-    
-    # Process each experiment
-    experiments = config.get('mergeproof', {}).get('experiments', [])
-    for exp in experiments:
-        exp_id = exp.get('id', '')
-        if exp_id not in logs:
-            print(f"⚠️  {exp_id}: No logs found")
+    for exp_id, data in aggregated.items():
+        outreach = data["outreach"]
+        
+        if outreach == 0:
             continue
         
-        rates = calculate_conversion_rates(exp_id, logs[exp_id])
-        if not rates:
-            print(f"⚠️  {exp_id}: No data")
+        metrics[exp_id] = {
+            **data,
+            "reply_rate": data["replies"] / outreach if outreach > 0 else 0.0,
+            "call_rate": data["calls"] / outreach if outreach > 0 else 0.0,
+            "deal_rate": data["deals"] / outreach if outreach > 0 else 0.0,
+            "revenue_per_outreach": data["revenue"] / outreach if outreach > 0 else 0.0,
+            "has_sufficient_n": outreach >= MIN_N,
+        }
+    
+    return metrics
+
+
+def recommend_status(metrics: dict[str, dict]) -> dict[str, str]:
+    """Recommend experiment status based on observed metrics."""
+    recommendations = {}
+    
+    for exp_id, data in metrics.items():
+        if not data["has_sufficient_n"]:
+            recommendations[exp_id] = "INSUFFICIENT_DATA"
             continue
         
-        n = rates['n_samples']
-        prob_lead_to_call = rates['prob_lead_to_call']
-        prob_call_to_deal = rates['prob_call_to_deal']
-        valid = rates['statistically_valid']
+        deal_rate = data["deal_rate"]
+        revenue_per_outreach = data["revenue_per_outreach"]
         
-        current_lead_to_call = exp.get('prob_lead_to_call', 0)
-        current_call_to_deal = exp.get('prob_call_to_deal', 0)
-        
-        print(f"📈 {exp_id}:")
-        print(f"   Samples: {n} {'✅ (n≥30)' if valid else '⚠️  (n<30)'}")
-        print(f"   P(Lead→Call): {current_lead_to_call:.1%} → {prob_lead_to_call:.1%}")
-        print(f"   P(Call→Deal): {current_call_to_deal:.1%} → {prob_call_to_deal:.1%}")
-        print(f"   Total Revenue: ${rates['total_revenue']:.2f}")
-        
-        if valid:
-            # Update probabilities
-            exp['prob_lead_to_call'] = prob_lead_to_call
-            exp['prob_call_to_deal'] = prob_call_to_deal
-            updates.append(exp_id)
-            print(f"   ✅ Updated probabilities")
+        # Simple heuristic: if deal rate > 0.05 (5%) or revenue > $30/outreach, recommend CANDIDATE
+        if deal_rate >= 0.05 or revenue_per_outreach >= 30.0:
+            recommendations[exp_id] = "CANDIDATE"
+        # If deal rate < 0.01 (1%) and revenue < $10/outreach, recommend PRUNED
+        elif deal_rate < 0.01 and revenue_per_outreach < 10.0:
+            recommendations[exp_id] = "PRUNED"
+        # Otherwise, keep running
         else:
-            print(f"   ⚠️  Need {MIN_SAMPLES - n} more samples for statistical validity")
-        
-        print("")
+            recommendations[exp_id] = "RUNNING"
     
-    if updates:
-        # Save updated config
-        with open(CONFIG_PATH, 'w') as f:
-            yaml.dump(config, f, default_flow_style=False, sort_keys=False)
+    return recommendations
+
+
+def main() -> int:
+    print("=== MEASURE MONETIZATION EXPERIMENTS ===\n")
+    
+    aggregated = aggregate_logs()
+    
+    if not aggregated:
+        print("❌ No experiment data found")
+        return 1
+    
+    metrics = compute_metrics(aggregated)
+    recommendations = recommend_status(metrics)
+    
+    print(f"📊 Aggregated Metrics (n≥{MIN_N} for statistical validity):\n")
+    
+    for exp_id in sorted(metrics.keys()):
+        data = metrics[exp_id]
+        rec = recommendations.get(exp_id, "UNKNOWN")
         
-        print(f"✅ Updated {len(updates)} experiments with validated probabilities")
-        print(f"   Re-run monetization_sprint.py to get updated rankings")
+        print(f"Experiment: {exp_id}")
+        print(f"  Outreach: {data['outreach']} {'✅' if data['has_sufficient_n'] else '⚠️ (n<' + str(MIN_N) + ')'}")
+        print(f"  Replies: {data['replies']} ({data['reply_rate']:.1%})")
+        print(f"  Calls: {data['calls']} ({data['call_rate']:.1%})")
+        print(f"  Deals: {data['deals']} ({data['deal_rate']:.1%})")
+        print(f"  Revenue: ${data['revenue']:.2f} (${data['revenue_per_outreach']:.2f}/outreach)")
+        print(f"  Channels: {', '.join(data['channels']) or 'N/A'}")
+        print(f"  Recommendation: {rec}")
+        print()
+    
+    # Summary
+    sufficient_n = [exp for exp, data in metrics.items() if data["has_sufficient_n"]]
+    
+    print(f"\n📈 Summary:")
+    print(f"  Total experiments: {len(metrics)}")
+    print(f"  With n≥{MIN_N}: {len(sufficient_n)}")
+    print(f"  Recommended CANDIDATE: {sum(1 for r in recommendations.values() if r == 'CANDIDATE')}")
+    print(f"  Recommended PRUNED: {sum(1 for r in recommendations.values() if r == 'PRUNED')}")
+    print()
+    
+    if sufficient_n:
+        print("✅ Experiments with sufficient n - ready for status updates")
+        print("   Next: Open PRs updating EXPERIMENTS_MERGEPROOF.yaml with observed metrics")
     else:
-        print("⚠️  No experiments have n≥30 samples yet")
-        print("   Continue collecting data before updating probabilities")
+        print("⚠️  No experiments have n≥30 yet - continue logging outcomes")
     
-    print("")
-    print("=" * 60)
+    return 0
 
 
 if __name__ == "__main__":
-    try:
-        update_experiment_probabilities()
-    except Exception as e:
-        print(f"❌ Error: {e}")
-        import traceback
-        traceback.print_exc()
-        sys.exit(1)
-
+    sys.exit(main())
