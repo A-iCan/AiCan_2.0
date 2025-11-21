@@ -85,59 +85,6 @@ class Experiment:
         }
 
 
-def get_sprint_value(raw: Dict[str, Any], field: str, default: Any = None) -> Any:
-    """Return sprint-specific override or raw fallback."""
-    sprint = raw.get("sprint", {})
-    if field in sprint:
-        return sprint[field]
-    return raw.get(field, default)
-
-
-def extract_metric_target(raw: Dict[str, Any], metric_key: str, default: Optional[float] = None) -> Optional[float]:
-    """Search metrics definitions for a given key and return its target."""
-    metrics = raw.get("metrics")
-    
-    def search(entries: List[Dict[str, Any]]) -> Optional[float]:
-        for entry in entries:
-            if entry.get("key") == metric_key:
-                if "target_min" in entry:
-                    return entry["target_min"]
-                if "target_max" in entry:
-                    return entry["target_max"]
-        return None
-    
-    if isinstance(metrics, list):
-        found = search(metrics)
-        if found is not None:
-            return found
-    elif isinstance(metrics, dict):
-        for section in metrics.values():
-            if isinstance(section, list):
-                found = search(section)
-                if found is not None:
-                    return found
-    return default
-
-
-def derive_avg_deal_revenue(raw: Dict[str, Any]) -> float:
-    """Estimate average deal revenue from offer data or fallbacks."""
-    offer = raw.get("offer", {})
-    if "price_usd_flat" in offer:
-        return float(offer["price_usd_flat"])
-    if "price_usd_per_repo_per_month" in offer:
-        return float(offer["price_usd_per_repo_per_month"])
-    return float(raw.get("avg_deal_revenue", 1200.0))
-
-
-def derive_channel(raw: Dict[str, Any]) -> str:
-    channel_def = raw.get("channel")
-    if isinstance(channel_def, dict):
-        return str(channel_def.get("type", raw.get("product", "unknown")))
-    if channel_def:
-        return str(channel_def)
-    return "unknown"
-
-
 def load_config(config_path: Path) -> Dict[str, Any]:
     """Load YAML configuration file."""
     if not config_path.exists():
@@ -148,47 +95,131 @@ def load_config(config_path: Path) -> Dict[str, Any]:
 
 
 def load_experiments(config_path: Path) -> List[Experiment]:
-    """Load experiments from YAML configuration."""
+    """Load experiments from YAML configuration.
+
+    Supports both legacy schema (v1) and new schema (v2.1).
+    """
     data = load_config(config_path)
-    experiments_data = data.get("mergeproof", {}).get("experiments")
-    if not experiments_data:
-        experiments_data = data.get("experiments", [])
-    
+    experiments_data = data.get("experiments", [])
+
     experiments: List[Experiment] = []
     for raw in experiments_data:
-        time_cost_hours = float(get_sprint_value(raw, "time_cost_hours", raw.get("cost_tracking", {}).get("time_cost_hours", 1.0)))
-        expected_leads = float(get_sprint_value(raw, "expected_leads", extract_metric_target(raw, "outreach_count", 10.0)))
-        prob_lead_to_call = float(get_sprint_value(
-            raw,
-            "prob_lead_to_call",
-            extract_metric_target(raw, "call_book_rate", extract_metric_target(raw, "reply_rate", 0.1)),
-        ))
-        prob_call_to_deal = float(get_sprint_value(
-            raw,
-            "prob_call_to_deal",
-            extract_metric_target(raw, "close_rate", 0.05),
-        ))
-        avg_deal_revenue = float(get_sprint_value(raw, "avg_deal_revenue", derive_avg_deal_revenue(raw)))
-        description = str(get_sprint_value(raw, "description", raw.get("hypothesis", raw.get("id", "MergeProof experiment")))).strip()
-        channel = derive_channel(raw)
-        cost_allocation_tag = str(get_sprint_value(raw, "cost_allocation_tag", raw.get("product", "MERGEPROOF")))
-        test_status = str(get_sprint_value(raw, "test_status", raw.get("status", "READY")))
+        # Detect schema version by checking for 'description' (v1) vs 'hypothesis' (v2.1)
+        is_legacy = "description" in raw
 
-        exp = Experiment(
-            id=str(raw["id"]),
-            channel=channel,
-            description=description,
-            time_cost_hours=max(0.1, time_cost_hours),
-            expected_leads=max(1.0, expected_leads),
-            prob_lead_to_call=max(0.0, min(1.0, prob_lead_to_call)),
-            prob_call_to_deal=max(0.0, min(1.0, prob_call_to_deal)),
-            avg_deal_revenue=max(1.0, avg_deal_revenue),
-            cost_allocation_tag=cost_allocation_tag,
-            test_status=test_status,
-        )
+        if is_legacy:
+            # Legacy schema (v1) - direct mapping
+            exp = Experiment(
+                id=str(raw["id"]),
+                channel=str(raw["channel"]),
+                description=str(raw["description"]),
+                time_cost_hours=float(raw["time_cost_hours"]),
+                expected_leads=float(raw["expected_leads"]),
+                prob_lead_to_call=float(raw.get("prob_lead_to_call", raw.get("prob_lead_to_subscriber", 0.1))),
+                prob_call_to_deal=float(raw.get("prob_call_to_deal", 0.5)),
+                avg_deal_revenue=float(raw.get("avg_deal_revenue", 1200.0)),
+                cost_allocation_tag=str(raw.get("cost_allocation_tag", "UNTAGGED")),
+                test_status=str(raw.get("test_status", "READY")),
+            )
+        else:
+            # New schema (v2.1) - extract and convert
+            exp = _convert_new_schema_to_experiment(raw)
+
         experiments.append(exp)
-    
+
     return experiments
+
+
+def _convert_new_schema_to_experiment(raw: Dict[str, Any]) -> Experiment:
+    """Convert new YAML schema (v2.1) to Experiment object.
+
+    Maps:
+    - hypothesis -> description
+    - channel.type -> channel
+    - cost_tracking.time_cost_hours -> time_cost_hours
+    - metrics targets -> probability estimates
+    - offer.price_* -> avg_deal_revenue
+    """
+    # Extract basic fields
+    exp_id = str(raw["id"])
+    hypothesis = str(raw.get("hypothesis", "No hypothesis provided"))
+
+    # Extract channel (nested object in v2.1)
+    channel_obj = raw.get("channel", {})
+    channel_type = str(channel_obj.get("type", "unknown"))
+
+    # Extract cost tracking
+    cost_tracking = raw.get("cost_tracking", {})
+    time_cost_hours = float(cost_tracking.get("time_cost_hours", 1.0))
+
+    # Extract metrics and estimate probabilities
+    metrics = raw.get("metrics", {})
+    primary_metrics = metrics.get("primary", metrics) if isinstance(metrics, dict) else metrics
+
+    # Find specific metrics by key
+    expected_leads = 30.0  # Default minimum sample size
+    prob_lead_to_call = 0.05  # Conservative default
+    prob_call_to_deal = 0.02  # Conservative default
+
+    if isinstance(primary_metrics, list):
+        for metric in primary_metrics:
+            if not isinstance(metric, dict):
+                continue
+            key = metric.get("key", "")
+            if key == "outreach_count":
+                expected_leads = float(metric.get("target_min", 30))
+            elif key in ["reply_rate", "positive_reply_rate"]:
+                prob_lead_to_call = float(metric.get("target_min", 0.05))
+            elif key in ["close_rate", "closed_won_count"]:
+                close_val = metric.get("target_min", 0.02)
+                prob_call_to_deal = float(close_val) if close_val < 1 else 0.02
+
+    # Extract deal revenue from offer
+    offer = raw.get("offer", {})
+    avg_deal_revenue = 0.0
+
+    # Try various pricing fields
+    if "price_usd_flat" in offer:
+        avg_deal_revenue = float(offer["price_usd_flat"])
+    elif "price_usd_per_repo_per_month" in offer:
+        # Assume 12-month contract for MRR
+        monthly_price = float(offer["price_usd_per_repo_per_month"])
+        avg_deal_revenue = monthly_price * 12
+    elif "min_acv_usd" in offer:
+        avg_deal_revenue = float(offer["min_acv_usd"])
+    else:
+        avg_deal_revenue = 1200.0  # Default fallback
+
+    # Extract status
+    status = str(raw.get("status", "idea"))
+
+    # Map status to test_status
+    # "idea" -> "READY", "running" -> "ACTIVE", "production" -> "ACTIVE"
+    test_status_map = {
+        "idea": "READY",
+        "running": "ACTIVE",
+        "candidate": "ACTIVE",
+        "production": "ACTIVE",
+        "pruned": "PRUNED"
+    }
+    test_status = test_status_map.get(status, "READY")
+
+    # Generate cost allocation tag from product and ID
+    product = str(raw.get("product", "unknown"))
+    cost_allocation_tag = f"{product.upper()}_{exp_id[:20]}"
+
+    return Experiment(
+        id=exp_id,
+        channel=channel_type,
+        description=hypothesis[:200],  # Truncate if too long
+        time_cost_hours=time_cost_hours,
+        expected_leads=expected_leads,
+        prob_lead_to_call=prob_lead_to_call,
+        prob_call_to_deal=prob_call_to_deal,
+        avg_deal_revenue=avg_deal_revenue,
+        cost_allocation_tag=cost_allocation_tag,
+        test_status=test_status,
+    )
 
 
 def load_historical_data(log_dir: Path) -> Dict[str, Dict[str, Any]]:

@@ -4,164 +4,152 @@ Monetization Config Validator
 Guardrail: Ensures EXPERIMENTS_MERGEPROOF.yaml is valid and won't break the monetization engine
 
 Runs as part of Scientific Gate CI workflow
+
+Supports both schema versions:
+  - v1 (legacy): config["mergeproof"]["experiments"] with simple fields
+  - v2.1 (current): config["experiments"] with nested objects
 """
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Any, Tuple
+from typing import Dict, List, Any
 
 import yaml
 
 CONFIG_PATH = Path("DevAge/monetization/EXPERIMENTS_MERGEPROOF.yaml")
-# Required fields that must exist (either flat or derivable from nested structures)
-# The sprint engine derives these from nested structures, so we check for derivability
-REQUIRED_FIELDS = ["id"]  # Only id is strictly required
 
-# Fields that must be derivable (either flat or from nested structures)
-DERIVABLE_FIELDS = {
-    "time_cost_hours": ["time_cost_hours", "cost_tracking.time_cost_hours"],
-    "expected_leads": ["expected_leads", "metrics.outreach_count"],
-    "prob_lead_to_call": ["prob_lead_to_call", "metrics.call_book_rate", "metrics.reply_rate"],
-    "prob_call_to_deal": ["prob_call_to_deal", "metrics.close_rate"],
-    "avg_deal_revenue": ["avg_deal_revenue", "offer.price_usd_flat", "offer.price_usd_per_repo_per_month"],
-}
+# Schema v1 (legacy) required fields
+V1_REQUIRED_FIELDS = [
+    "id",
+    "channel",
+    "description",
+    "time_cost_hours",
+    "expected_leads",
+    "prob_lead_to_call",
+    "prob_call_to_deal",
+    "avg_deal_revenue",
+]
+
+# Schema v2.1 (current) required fields
+V2_REQUIRED_FIELDS = [
+    "id",
+    "hypothesis",
+    "product",
+    "offer",
+    "channel",
+    "metrics",
+    "cost_tracking",
+    "status",
+]
 
 
-def validate_yaml_structure(config: Dict[str, Any]) -> Tuple[List[str], List[str]]:
-    """Validate YAML structure and return (errors, warnings).
-    
-    Errors: Missing required fields or invalid values (block processing)
-    Warnings: Missing derivable fields (sprint engine has defaults, so non-blocking)
-    
-    Accepts both schema formats:
-    - mergeproof.experiments (nested, preferred)
-    - experiments (flat at root, legacy)
-    
-    Matches monetization_sprint.py behavior for backward compatibility.
+def validate_yaml_structure(config: Dict[str, Any]) -> List[str]:
+    """Validate YAML structure and return list of errors.
+
+    Auto-detects schema version and validates accordingly.
     """
     errors = []
-    warnings = []
-    
-    # Try nested structure first (preferred)
-    if "mergeproof" in config and isinstance(config["mergeproof"], dict):
-        mergeproof = config["mergeproof"]
-        if "experiments" in mergeproof:
-            experiments = mergeproof["experiments"]
-        else:
-            errors.append("Missing 'experiments' list in 'mergeproof'")
-            return errors
-    # Fall back to flat structure (legacy, matches sprint engine)
-    elif "experiments" in config:
+
+    # Detect schema version
+    # v1: config["mergeproof"]["experiments"]
+    # v2.1: config["experiments"]
+    if "experiments" in config:
+        # Schema v2.1 (current)
         experiments = config["experiments"]
+        schema_version = "v2.1"
+    elif "mergeproof" in config and "experiments" in config["mergeproof"]:
+        # Schema v1 (legacy)
+        experiments = config["mergeproof"]["experiments"]
+        schema_version = "v1"
     else:
-        errors.append("Missing 'experiments' list (expected either 'mergeproof.experiments' or 'experiments' at root)")
+        errors.append("Missing 'experiments' list - expected at root level (v2.1) or under 'mergeproof' (v1 legacy)")
         return errors
     
     if not isinstance(experiments, list):
         errors.append("'experiments' must be a list")
         return errors
-    
+
     if len(experiments) == 0:
         errors.append("'experiments' list is empty")
         return errors
-    
-    # Validate each experiment
+
+    # Validate each experiment based on schema version
+    required_fields = V1_REQUIRED_FIELDS if schema_version == "v1" else V2_REQUIRED_FIELDS
+
     for i, exp in enumerate(experiments):
         exp_id = exp.get("id", f"experiment_{i}")
-        
-        # Check required fields (must exist)
-        for field in REQUIRED_FIELDS:
+
+        # Detect experiment schema (v1 has 'description', v2.1 has 'hypothesis')
+        exp_is_v1 = "description" in exp
+        exp_is_v2 = "hypothesis" in exp
+
+        if not exp_is_v1 and not exp_is_v2:
+            errors.append(f"Experiment '{exp_id}': Cannot determine schema version (missing both 'description' and 'hypothesis')")
+            continue
+
+        # Check required fields for this experiment's schema
+        exp_required = V1_REQUIRED_FIELDS if exp_is_v1 else V2_REQUIRED_FIELDS
+
+        for field in exp_required:
+            # Allow flexibility for v1 schema: prob_lead_to_subscriber can substitute for prob_lead_to_call
+            if field == "prob_lead_to_call" and "prob_lead_to_subscriber" in exp:
+                continue  # Alternative field present
+
             if field not in exp:
-                errors.append(f"Experiment '{exp_id}': Missing required field '{field}'")
-        
-        # Check derivable fields (must exist either flat or in nested structures)
-        for field, possible_paths in DERIVABLE_FIELDS.items():
-            derivable = False
-            value = None
-            
-            # Check flat field first
-            if field in exp:
-                derivable = True
-                value = exp[field]
-            else:
-                # Check nested structures
-                for path in possible_paths:
-                    if path.startswith("metrics."):
-                        # Metrics path (e.g., "metrics.outreach_count" means find key="outreach_count" in metrics)
-                        metric_key = path.split(".", 1)[1]  # "outreach_count"
-                        metrics = exp.get("metrics")
-                        if isinstance(metrics, list):
-                            # Flat metrics list
-                            for metric in metrics:
-                                if isinstance(metric, dict) and metric.get("key") == metric_key:
-                                    derivable = True
-                                    value = metric.get("target_min") or metric.get("target_max")
-                                    break
-                        elif isinstance(metrics, dict):
-                            # Nested metrics dict (primary, guardrails, etc.)
-                            # Check primary section first (most common)
-                            primary = metrics.get("primary", [])
-                            if isinstance(primary, list):
-                                for metric in primary:
-                                    if isinstance(metric, dict) and metric.get("key") == metric_key:
-                                        derivable = True
-                                        value = metric.get("target_min") or metric.get("target_max")
-                                        break
-                            # Also check other sections if primary didn't have it
-                            if not derivable:
-                                for section_name, section in metrics.items():
-                                    if section_name == "primary":
-                                        continue  # Already checked
-                                    if isinstance(section, list):
-                                        for metric in section:
-                                            if isinstance(metric, dict) and metric.get("key") == metric_key:
-                                                derivable = True
-                                                value = metric.get("target_min") or metric.get("target_max")
-                                                break
-                                        if derivable:
-                                            break
-                    elif "." in path:
-                        # Nested path (e.g., "cost_tracking.time_cost_hours", "offer.price_usd_per_repo_per_month")
-                        parts = path.split(".")
-                        current = exp
-                        for part in parts:
-                            if isinstance(current, dict) and part in current:
-                                current = current[part]
-                            else:
-                                current = None
-                                break
-                        if current is not None:
-                            derivable = True
-                            value = current
-                            break
-                    else:
-                        # Simple flat key
-                        if path in exp:
-                            derivable = True
-                            value = exp[path]
-                            break
-            
-            if not derivable:
-                # Warn but don't fail - sprint engine has defaults for all derivable fields
-                # This allows experiments to be processed even if some fields are missing
-                warnings.append(
-                    f"Experiment '{exp_id}': Cannot derive '{field}' from any of: {', '.join(possible_paths)} "
-                    f"(will use sprint engine default)"
-                )
-            elif value is not None:
-                # Validate numeric value if found
-                if not isinstance(value, (int, float)):
-                    errors.append(f"Experiment '{exp_id}': '{field}' must be numeric, got {type(value).__name__}")
-                elif field.startswith("prob_"):
-                    # Probabilities must be in [0, 1]
-                    if not (0 <= value <= 1):
-                        errors.append(f"Experiment '{exp_id}': '{field}' must be between 0 and 1, got {value}")
-                elif field in ["time_cost_hours", "expected_leads", "avg_deal_revenue"]:
-                    # These must be non-negative
-                    if value < 0:
-                        errors.append(f"Experiment '{exp_id}': '{field}' must be non-negative, got {value}")
-    
-    return errors, warnings
+                schema_label = "v1" if exp_is_v1 else "v2.1"
+                # Make prob_call_to_deal optional (can be inferred)
+                if field == "prob_call_to_deal" and exp_is_v1:
+                    continue  # Optional field
+                errors.append(f"Experiment '{exp_id}' ({schema_label}): Missing required field '{field}'")
+
+        # Validate numeric fields for v1 schema
+        if exp_is_v1:
+            numeric_fields = [
+                "time_cost_hours",
+                "expected_leads",
+                "prob_lead_to_call",
+                "prob_call_to_deal",
+                "avg_deal_revenue",
+            ]
+
+            for field in numeric_fields:
+                if field in exp:
+                    value = exp[field]
+                    if not isinstance(value, (int, float)):
+                        errors.append(f"Experiment '{exp_id}': '{field}' must be numeric, got {type(value).__name__}")
+                    elif field.startswith("prob_"):
+                        # Probabilities must be in [0, 1]
+                        if not (0 <= value <= 1):
+                            errors.append(f"Experiment '{exp_id}': '{field}' must be between 0 and 1, got {value}")
+                    elif field in ["time_cost_hours", "expected_leads", "avg_deal_revenue"]:
+                        # These must be non-negative
+                        if value < 0:
+                            errors.append(f"Experiment '{exp_id}': '{field}' must be non-negative, got {value}")
+
+        # Validate v2.1 schema structure
+        elif exp_is_v2:
+            # Check nested objects exist
+            if "channel" in exp and not isinstance(exp["channel"], dict):
+                errors.append(f"Experiment '{exp_id}' (v2.1): 'channel' must be an object, got {type(exp['channel']).__name__}")
+
+            if "offer" in exp and not isinstance(exp["offer"], dict):
+                errors.append(f"Experiment '{exp_id}' (v2.1): 'offer' must be an object, got {type(exp['offer']).__name__}")
+
+            if "cost_tracking" in exp:
+                if not isinstance(exp["cost_tracking"], dict):
+                    errors.append(f"Experiment '{exp_id}' (v2.1): 'cost_tracking' must be an object")
+                else:
+                    # Validate time_cost_hours in cost_tracking
+                    time_cost = exp["cost_tracking"].get("time_cost_hours")
+                    if time_cost is not None and not isinstance(time_cost, (int, float)):
+                        errors.append(f"Experiment '{exp_id}' (v2.1): 'cost_tracking.time_cost_hours' must be numeric")
+
+            # Validate status is valid
+            valid_statuses = ["idea", "running", "candidate", "production", "pruned"]
+            if "status" in exp and exp["status"] not in valid_statuses:
+                errors.append(f"Experiment '{exp_id}' (v2.1): 'status' must be one of {valid_statuses}, got '{exp['status']}'")
+
+    return errors
 
 
 def main():
@@ -187,17 +175,8 @@ def main():
         print(f"❌ Error reading config: {e}")
         sys.exit(1)
     
-    errors, warnings = validate_yaml_structure(config)
+    errors = validate_yaml_structure(config)
     
-    # Show warnings first (non-blocking)
-    if warnings:
-        print("⚠️  Validation WARNINGS (non-blocking, sprint engine has defaults):")
-        print("")
-        for warning in warnings:
-            print(f"  - {warning}")
-        print("")
-    
-    # Errors are blocking
     if errors:
         print("❌ Validation FAILED:")
         print("")
@@ -208,33 +187,50 @@ def main():
         print("Fix these errors before merging.")
         sys.exit(1)
     
-    # Count experiments (handle both schema formats)
-    experiments = config.get("mergeproof", {}).get("experiments", [])
-    if not experiments:
-        experiments = config.get("experiments", [])
-    
-    if warnings:
-        print(f"⚠️  Config has warnings but is processable")
+    # Count experiments (support both schemas)
+    if "experiments" in config:
+        experiments = config["experiments"]
+        schema_label = "v2.1 (current)"
     else:
-        print(f"✅ Config is valid")
+        experiments = config.get("mergeproof", {}).get("experiments", [])
+        schema_label = "v1 (legacy)"
+
+    print(f"✅ Config is valid")
+    print(f"   Schema: {schema_label}")
     print(f"   Found {len(experiments)} experiments")
     print("")
-    
+
     # Show summary
     print("📊 Experiment Summary:")
     for exp in experiments:
         exp_id = exp.get("id", "unknown")
-        channel = exp.get("channel", "unknown")
-        ev_per_hour = (
-            (exp.get("expected_leads", 0) *
-             exp.get("prob_lead_to_call", 0) *
-             exp.get("prob_call_to_deal", 0) *
-             exp.get("avg_deal_revenue", 0)) /
-            exp.get("time_cost_hours", 1)
-            if exp.get("time_cost_hours", 0) > 0 else 0
-        )
-        print(f"   - {exp_id}: {channel} (EV: ${ev_per_hour:.2f}/hr)")
-    
+
+        # Handle both schema versions for display
+        if "description" in exp:
+            # v1 schema
+            channel = exp.get("channel", "unknown")
+            ev_per_hour = (
+                (exp.get("expected_leads", 0) *
+                 exp.get("prob_lead_to_call", 0) *
+                 exp.get("prob_call_to_deal", 0) *
+                 exp.get("avg_deal_revenue", 0)) /
+                exp.get("time_cost_hours", 1)
+                if exp.get("time_cost_hours", 0) > 0 else 0
+            )
+            status = exp.get("status", "idea")
+        else:
+            # v2.1 schema
+            channel_obj = exp.get("channel", {})
+            channel = channel_obj.get("type", "unknown") if isinstance(channel_obj, dict) else str(channel_obj)
+            status = exp.get("status", "idea")
+            # EV calculation not available in v2.1 (would need monetization_sprint.py logic)
+            ev_per_hour = "N/A"
+
+        if isinstance(ev_per_hour, (int, float)):
+            print(f"   - {exp_id}: {channel} [{status}] (EV: ${ev_per_hour:.2f}/hr)")
+        else:
+            print(f"   - {exp_id}: {channel} [{status}]")
+
     print("")
     print("✅ Validation complete - monetization engine ready")
     sys.exit(0)
