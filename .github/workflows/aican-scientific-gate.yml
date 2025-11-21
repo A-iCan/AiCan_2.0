@@ -173,6 +173,15 @@ jobs:
             --metrics DevAge/monetization/logs/mergeproof_experiments.jsonl \
             --output-json DevAge/monetization/logs/mergeproof_experiments_summary.json
 
+      - name: 📋 Guardrail 7e - Monetization Experiment Schema Check
+        run: |
+          echo "🛡️ Guardrail 7e: Monetization experiment schema"
+          if [ -f "scripts/monetization_experiment_check.py" ]; then
+            python3 scripts/monetization_experiment_check.py || exit 1
+          else
+            echo "⚠️  monetization_experiment_check.py not found, skipping"
+          fi
+
       - name: 🧬 Dev Scientific Method Harness
         run: |
           echo "🧬 Running Dev Scientific Method harness"
