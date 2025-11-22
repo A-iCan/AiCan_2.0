@@ -40,6 +40,7 @@ class GoldenSignals:
     # Errors
     error_rate: float = 0.0  # percentage
     error_count: int = 0
+    success_rate: float = 100.0  # percentage (100 - error_rate)
 
     # Saturation
     cpu_percent: float = 0.0
@@ -167,6 +168,7 @@ class MetricsCollector:
         # Error rate
         if self.total_requests > 0:
             signals.error_rate = (self.errors / self.total_requests) * 100
+            signals.success_rate = 100.0 - signals.error_rate
         signals.error_count = self.errors
 
         # Requests per second (approximate)
