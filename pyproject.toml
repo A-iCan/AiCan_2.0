@@ -144,6 +144,16 @@ markers = [
     "smoke: quick smoke tests",
     "integration: integration tests",
     "slow: slow tests",
+    "asyncio: async tests",
+    "functional: functional tests",
+    "experiment: experiment tests",
+    "performance: performance tests",
+    "unit: unit tests",
+    "monetization: monetization tests",
+    "taa: triple assessment agent tests",
+    "guardrail: guardrail tests",
+    "security: security tests",
+    "load: load tests",
 ]
 
 # Coverage configuration
