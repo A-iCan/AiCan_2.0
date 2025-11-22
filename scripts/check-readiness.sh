@@ -97,3 +97,91 @@ echo "Files: $(find . -type f -name "*.py" | grep -v __pycache__ | wc -l) Python
 echo "Size: $(du -sh . | cut -f1)"
 echo "Commits: $(git rev-list --count HEAD)"
 echo "Current branch: $(git branch --show-current)"
+# MergeProof-specific readiness checks (Ready-for-Sale Gate)
+echo ""
+echo "=== MergeProof Readiness (Production Lane) ==="
+mergeproof_ready=0
+mergeproof_total=0
+
+# Check 1: Science artifacts (file existence + syntax)
+((mergeproof_total++))
+if [ -f scripts/check_science_artifacts.py ]; then
+    if python3 scripts/check_science_artifacts.py --ci 2>&1 | grep -q "All critical artifacts verified"; then
+        echo -e "${GREEN}✓${NC} [1/$mergeproof_total] Science artifacts verified (files exist, syntax valid)"
+        ((mergeproof_ready++))
+    else
+        echo -e "${RED}✗${NC} [1/$mergeproof_total] Science artifacts check failed"
+        python3 scripts/check_science_artifacts.py --ci 2>&1 | grep -E "Missing|error|Error" | head -3
+    fi
+else
+    echo -e "${RED}✗${NC} [1/$mergeproof_total] scripts/check_science_artifacts.py not found"
+fi
+
+# Check 2: Monetization config validation
+((mergeproof_total++))
+if [ -f scripts/check_monetization_config.py ]; then
+    if python3 scripts/check_monetization_config.py 2>&1 | grep -qE "Validation PASSED|Config is valid|ready"; then
+        echo -e "${GREEN}✓${NC} [2/$mergeproof_total] Monetization config valid"
+        ((mergeproof_ready++))
+    else
+        echo -e "${RED}✗${NC} [2/$mergeproof_total] Monetization config invalid"
+        python3 scripts/check_monetization_config.py 2>&1 | grep -E "FAILED|ERROR|invalid" | head -3
+    fi
+else
+    echo -e "${RED}✗${NC} [2/$mergeproof_total] scripts/check_monetization_config.py not found"
+fi
+
+# Check 3: Core harness scripts exist and are executable
+((mergeproof_total++))
+harness_ok=0
+for script in scripts/audit_wrapper.py scripts/validate_mergeproof_claims.py scripts/append_science_notebook.py; do
+    if [ -f "$script" ] && python3 "$script" --help >/dev/null 2>&1; then
+        ((harness_ok++))
+    fi
+done
+if [ $harness_ok -eq 3 ]; then
+    echo -e "${GREEN}✓${NC} [3/$mergeproof_total] All core harness scripts exist and executable"
+    ((mergeproof_ready++))
+else
+    echo -e "${RED}✗${NC} [3/$mergeproof_total] Core harness incomplete ($harness_ok/3 scripts working)"
+fi
+
+# Check 4: Science notebook directory exists
+((mergeproof_total++))
+if [ -d "DevAge/monetization/science_notebook" ] || mkdir -p "DevAge/monetization/science_notebook" 2>/dev/null; then
+    echo -e "${GREEN}✓${NC} [4/$mergeproof_total] Science notebook directory exists"
+    ((mergeproof_ready++))
+else
+    echo -e "${RED}✗${NC} [4/$mergeproof_total] Science notebook directory cannot be created"
+fi
+
+# Check 5: Dependencies (warn if missing, don't block)
+if ! command -v lighthouse >/dev/null 2>&1 && ! command -v npx >/dev/null 2>&1; then
+    echo -e "${YELLOW}!${NC} [WARN] Lighthouse CLI not found (audits will fail at runtime)"
+    echo "      Install: npm install -g lighthouse  OR  use: npx lighthouse"
+fi
+if ! python3 -c "import yaml" 2>/dev/null; then
+    echo -e "${YELLOW}!${NC} [WARN] PyYAML not installed (config loading will fail)"
+    echo "      Install: pip install PyYAML"
+fi
+
+# Summary
+echo ""
+if [ $mergeproof_ready -eq $mergeproof_total ]; then
+    echo -e "${GREEN}✅ MergeProof lane: $mergeproof_ready/$mergeproof_total checks passed - PRODUCTION READY${NC}"
+    echo "   NOTE: Dependencies (Lighthouse, PyYAML) must be installed before running audits"
+    exit_code=0
+else
+    echo -e "${YELLOW}⚠️  MergeProof lane: $mergeproof_ready/$mergeproof_total checks passed - NOT READY${NC}"
+    echo "   Fix missing checks before executing revenue sprint"
+    exit_code=1
+fi
+
+# Update total checks count
+((total_checks+=$mergeproof_total))
+((passed_checks+=$mergeproof_ready))
+
+# Don't exit here - let main script continue and return mergeproof status
+# Store exit code in a temp variable for later use
+_MERGEPROOF_EXIT_CODE=$exit_code
+

@@ -1,42 +1,64 @@
-{
-  "experiments": [
-    {
-      "id": "LINKEDIN_DMS",
-      "aliases": [
-        "LINKEDIN_DMS_WARM"
-      ],
-      "channel": "LinkedIn DMs – warm",
-      "default_time_hours": 1.5,
-      "baseline_ev_per_hour": 720.0,
-      "expected_revenue_per_conversion": 1000.0,
-      "prior_alpha": 1.0,
-      "prior_beta": 1.0
-    },
-    {
-      "id": "WARM_EMAIL",
-      "aliases": [
-        "WARM_EMAIL_PROOF"
-      ],
-      "channel": "Warm email outreach",
-      "default_time_hours": 2.0,
-      "baseline_ev_per_hour": 500.0,
-      "expected_revenue_per_conversion": 1000.0,
-      "prior_alpha": 1.0,
-      "prior_beta": 1.0
-    },
-    {
-      "id": "HN_SHOW_MERGEPROOF",
-      "aliases": [
-        "HN_SHOW",
-        "HN_SHOW_AUDIT"
-      ],
-      "channel": "Hacker News Show HN",
-      "default_time_hours": 2.0,
-      "baseline_ev_per_hour": 415.8,
-      "expected_revenue_per_conversion": 1200.0,
-      "prior_alpha": 1.0,
-      "prior_beta": 1.0
-    }
-  ]
-}
+experiments:
+  - id: LINKEDIN_DMS
+    aliases:
+      - LINKEDIN_DMS_WARM
+    description: "LinkedIn DM outreach to warm prospects for MergeProof pilot service"
+    channel: "LinkedIn DMs – warm"
+    time_cost_hours: 1.5
+    expected_leads: 10.0
+    prob_lead_to_call: 0.20
+    prob_call_to_deal: 0.60
+    avg_deal_revenue: 1000.0
+    default_time_hours: 1.5
+    baseline_ev_per_hour: 720.0
+    expected_revenue_per_conversion: 1000.0
+    prior_alpha: 1.0
+    prior_beta: 1.0
+  - id: WARM_EMAIL
+    aliases:
+      - WARM_EMAIL_PROOF
+    description: "Warm email outreach to existing contacts for MergeProof pilot service"
+    channel: "Warm email outreach"
+    time_cost_hours: 2.0
+    expected_leads: 8.0
+    prob_lead_to_call: 0.15
+    prob_call_to_deal: 0.55
+    avg_deal_revenue: 1000.0
+    default_time_hours: 2.0
+    baseline_ev_per_hour: 500.0
+    expected_revenue_per_conversion: 1000.0
+    prior_alpha: 1.0
+    prior_beta: 1.0
+  - id: HN_SHOW_MERGEPROOF
+    aliases:
+      - HN_SHOW
+      - HN_SHOW_AUDIT
+    description: "Hacker News Show HN post for MergeProof pilot service visibility"
+    channel: "Hacker News Show HN"
+    time_cost_hours: 2.0
+    expected_leads: 15.0
+    prob_lead_to_call: 0.12
+    prob_call_to_deal: 0.50
+    avg_deal_revenue: 1200.0
+    default_time_hours: 2.0
+    baseline_ev_per_hour: 415.8
+    expected_revenue_per_conversion: 1200.0
+    prior_alpha: 1.0
+    prior_beta: 1.0
+  - id: M-002-mergeproof-saas-pilot
+    aliases:
+      - MERGEPROOF_SAAS_PILOT
+      - CI_TELEMETRY_PILOT
+    description: "MergeProof CI Telemetry Pilot – warm GitHub CI teams"
+    channel: "Warm email / DM"
+    time_cost_hours: 2.0
+    expected_leads: 20.0
+    prob_lead_to_call: 0.20
+    prob_call_to_deal: 0.25
+    avg_deal_revenue: 500.0
+    default_time_hours: 2.0
+    baseline_ev_per_hour: 2500.0
+    expected_revenue_per_conversion: 500.0
+    prior_alpha: 1.0
+    prior_beta: 1.0
 

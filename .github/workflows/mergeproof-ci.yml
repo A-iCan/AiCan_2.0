@@ -1,0 +1,51 @@
+name: MergeProof CI
+
+on:
+  push:
+    paths:
+      - "mergeproof/**"
+      - "tests/test_mergeproof_*.py"
+      - "scripts/verify_claim.py"
+      - "docs/MERGEPROOF_SERVICE_DEFINITION.md"
+      - "docs/P0_CLAIMS_HYGIENE_SUMMARY.md"
+  pull_request:
+    paths:
+      - "mergeproof/**"
+      - "tests/test_mergeproof_*.py"
+      - "scripts/verify_claim.py"
+      - "docs/MERGEPROOF_SERVICE_DEFINITION.md"
+      - "docs/P0_CLAIMS_HYGIENE_SUMMARY.md"
+
+jobs:
+  test-mergeproof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+      - name: Run MergeProof tests
+        run: |
+          pytest -q tests/test_mergeproof_*.py
+
+  verify-mergeproof-claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run claims hygiene check
+        run: |
+          if [ -f "docs/MERGEPROOF_SERVICE_DEFINITION.md" ]; then
+            python scripts/verify_claim.py docs/MERGEPROOF_SERVICE_DEFINITION.md
+          else
+            echo "⚠️  docs/MERGEPROOF_SERVICE_DEFINITION.md not found, skipping"
+          fi
+

@@ -1,0 +1,32 @@
+# MergeProof Claims Specification v2
+# Authority: CG (Production Lead)
+# Purpose: Single source of truth for allowed/forbidden MergeProof claims
+# Enforcement: scripts/verify_claim.py
+
+allowed_phrases:
+  - "MergeProof CI Test-Hardening Sprint"
+  - "guided pilot service"
+  - "internal alpha"
+  - "delivered by humans using the MergeProof stack"
+  - "Scientific Gate"
+  - "test suite stabilization"
+  - "CI reliability improvements"
+  - "time-boxed sprint"
+  - "2-4 week engagement"
+  - "before/after CI health report"
+
+forbidden_phrases:
+  - "fully automated CI autopilot"
+  - "self-serve MergeProof SaaS"
+  - "guaranteed revenue uplift"
+  - "production-ready SaaS"
+  - "one-click MergeProof"
+  - "set-and-forget MergeProof"
+  - "fully autonomous ci autopilot"
+  - "mergeproof saas product"
+  - "mergeproof is a self-serve saas"
+  - "guaranteed ci improvement"
+
+# Context: All public copy must pass scripts/verify_claim.py
+# See: DevAge/monetization/P0_CLAIMS_HYGIENE_SUMMARY_MERGEPROOF.md
+

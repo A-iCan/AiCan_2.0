@@ -1,0 +1,88 @@
+# MergeProof Job Queue for DevLab Automation
+#
+# Purpose: Structured job queue for MergeProof development automation
+# Authority: DevLab orchestrator + Scientific Pruner
+# Last Updated: 2025-11-21
+#
+# Schema:
+#   jobs:
+#     - id: <unique_id>
+#       kind: mergeproof-feature | mergeproof-bugfix | mergeproof-experiment
+#       status: pending | in_progress | done | blocked | pruned
+#       pr_number: <int> (if PR created)
+#       branch: <string> (if branch created)
+#       hypothesis: <string> (falsifiable hypothesis)
+#       success_criteria: [<string>] (measurable criteria)
+#       owner: DevLab | human | <agent_key>
+#       assigned_agent: <agent_key> (if auto-assigned)
+#       created_at: <ISO8601>
+#       updated_at: <ISO8601>
+#       notes: <string> (optional)
+#       experiment_id: <string> (links to EXPERIMENTS_MERGEPROOF.yaml)
+
+version: "1.0"
+created: "2025-11-21T00:00:00Z"
+last_updated: "2025-11-21T00:00:00Z"
+
+jobs:
+  # === Small MergeProof Jobs for DevLab Initial Testing ===
+  
+  - id: "mp-0001"
+    kind: "mergeproof-feature"
+    status: "pending"
+    hypothesis: "Adding MergeProof CI label + PR comment summarizing CI status for A-iCan/AiCan_2.0 increases deployment safety without increasing cycle time."
+    success_criteria:
+      - "CI must pass on all branches with MergeProof enabled."
+      - "Average PR throughput not reduced by >10% over 7 days."
+      - "MergeProof PR comments appear on PRs labeled 'MERGEPROOF_EXPERIMENT'."
+    owner: "DevLab"
+    assigned_agent: null
+    created_at: "2025-11-21T00:00:00Z"
+    updated_at: "2025-11-21T00:00:00Z"
+    notes: "Implement minimal MergeProof PR labelling + comment bot. Use mergeproof_evaluator agent."
+    experiment_id: null
+  
+  - id: "mp-0002"
+    kind: "mergeproof-feature"
+    status: "pending"
+    hypothesis: "Adding a Scientific Gate badge or summary section to PR template for MergeProof runs improves developer visibility into experiment status."
+    success_criteria:
+      - "PR template includes MergeProof experiment metadata section."
+      - "Scientific Gate outputs experiment summary to PR comment."
+      - "90% of MergeProof PRs include complete experiment metadata."
+    owner: "DevLab"
+    assigned_agent: null
+    created_at: "2025-11-21T00:00:00Z"
+    updated_at: "2025-11-21T00:00:00Z"
+    notes: "Add PR template section for MergeProof experiments. Use claude_coder agent."
+    experiment_id: null
+  
+  - id: "mp-0003"
+    kind: "mergeproof-feature"
+    status: "pending"
+    hypothesis: "Implementing minimal MergeProof risk score (tests passing + touched files classification) and output in PR comment reduces manual review time by >= 20%."
+    success_criteria:
+      - "MergeProof risk score computed from: (1) test pass rate, (2) file change classification, (3) lines changed."
+      - "Risk score displayed in PR comment within 5 minutes of PR creation."
+      - "Median human review time for MergeProof PRs reduced by >= 20% over 7 days."
+    owner: "DevLab"
+    assigned_agent: null
+    created_at: "2025-11-21T00:00:00Z"
+    updated_at: "2025-11-21T00:00:00Z"
+    notes: "Implement risk score calculation and PR comment. Use mergeproof_evaluator + claude_coder agents."
+    experiment_id: null
+
+# === Job Status Values ===
+#
+# - pending: Job queued, waiting for agent assignment
+# - in_progress: Job assigned to agent, work in progress
+# - done: Job completed, PR merged or branch closed
+# - blocked: Job blocked by dependency or external factor
+# - pruned: Job pruned by Scientific Pruner (low EV, failing, etc.)
+#
+# === Job Kinds ===
+#
+# - mergeproof-feature: New MergeProof feature or enhancement
+# - mergeproof-bugfix: Bug fix in MergeProof code
+# - mergeproof-experiment: Scientific experiment (links to EXPERIMENTS_MERGEPROOF.yaml)
+

@@ -7,8 +7,91 @@ SOP: v25.2 - Anti-Hallucination Protocol + Scientific Method Framework
 import sys
 import yaml
 import json
+import re
 from pathlib import Path
 from typing import Dict, List, Optional
+
+# Load MergeProof claims spec if available
+CLAIMS_SPEC_PATH = Path("DevAge/coordination/MERGEPROOF_CLAIMS_SPEC_v2.yaml")
+
+def load_mergeproof_claims_spec() -> Dict:
+    """Load MergeProof claims spec from YAML."""
+    if CLAIMS_SPEC_PATH.exists():
+        try:
+            with open(CLAIMS_SPEC_PATH, "r", encoding="utf-8") as f:
+                return yaml.safe_load(f) or {}
+        except Exception:
+            return {}
+    return {}
+
+# Import MergeProof-specific claims checker
+try:
+    from scripts._mergeproof_claims import check_mergeproof_text, ClaimViolation
+    _MERGEproof_CLAIMS_AVAILABLE = True
+except ImportError:
+    _MERGEproof_CLAIMS_AVAILABLE = False
+    ClaimViolation = None  # type: ignore
+
+def check_mergeproof_claims(text: str, claims_spec: Dict) -> List[Dict]:
+    """
+    Check text against MergeProof claims spec.
+    Returns list of violations with context.
+    """
+    violations = []
+    
+    if not claims_spec:
+        return violations
+    
+    forbidden = claims_spec.get("forbidden_phrases", [])
+    allowed = claims_spec.get("allowed_phrases", [])
+    
+    text_lower = text.lower()
+    
+    # Check for forbidden phrases (with negation detection)
+    for phrase in forbidden:
+        phrase_lower = phrase.lower()
+        
+        # Check if phrase appears in text
+        if phrase_lower in text_lower:
+            # Check for negation context (don't flag if explicitly disclaimed)
+            pattern = re.compile(
+                r'(?:^|[\s\n\.\,\!\?])(?:it\s+is\s+not|we\s+do\s+not|we\s+cannot|forbidden|not\s+allowed|excluded|disallowed|do\s+not\s+claim|we\s+do\s+NOT)[\s\.,\n]',
+                re.IGNORECASE
+            )
+            
+            # Find all occurrences
+            for match in re.finditer(re.escape(phrase_lower), text_lower):
+                start = match.start()
+                # Check context before match (last 100 chars)
+                context_start = max(0, start - 100)
+                context = text[context_start:start].lower()
+                
+                # Skip if in explicit negation section
+                if pattern.search(context):
+                    continue
+                
+                # Also check for section headers that imply negation
+                section_headers = [
+                    "what mergeproof is not",
+                    "what we do not",
+                    "forbidden",
+                    "not allowed",
+                    "exclusions",
+                ]
+                for header in section_headers:
+                    if header in context:
+                        continue
+                
+                # Found forbidden phrase without negation context
+                line_num = text[:start].count('\n') + 1
+                violations.append({
+                    "type": "forbidden_phrase",
+                    "phrase": phrase,
+                    "line": line_num,
+                    "context": text[max(0, start-30):min(len(text), start+len(phrase)+30)]
+                })
+    
+    return violations
 
 def load_experiments() -> Dict:
     """Load EXPERIMENTS_MERGEPROOF.yaml"""
@@ -76,10 +159,29 @@ def verify_service_definition_claims(strict: bool = False) -> bool:
     """Verify that service definition claims are backed by experiments."""
     print("\n[Service Definition Claims] Verifying service claims...")
     
-    service_file = Path("DevAge/serverless/MERGEPROOF_SERVICE_DEFINITION.md")
+    # Check v2 service definition first, fallback to v1
+    service_file = Path("DevAge/serverless/MERGEPROOF_SERVICE_DEFINITION_v2.md")
     if not service_file.exists():
-        print("  ⚠️  MERGEPROOF_SERVICE_DEFINITION.md not found")
+        service_file = Path("DevAge/serverless/MERGEPROOF_SERVICE_DEFINITION.md")
+    
+    if not service_file.exists():
+        print("  ⚠️  MERGEPROOF_SERVICE_DEFINITION*.md not found")
         return not strict
+    
+    # Load and check against claims spec
+    claims_spec = load_mergeproof_claims_spec()
+    if claims_spec:
+        service_content = service_file.read_text(encoding="utf-8")
+        violations = check_mergeproof_claims(service_content, claims_spec)
+        
+        if violations:
+            print(f"  ⚠️  Found {len(violations)} MergeProof claims violations:")
+            for v in violations[:5]:  # Show first 5
+                print(f"     - Line {v['line']}: '{v['phrase']}'")
+            if strict:
+                return False
+        else:
+            print("  ✅ PASS: Service definition passes MergeProof claims check")
     
     service_content = service_file.read_text()
     
@@ -206,7 +308,63 @@ def verify_claims(strict: bool = False) -> bool:
         print(f"⚠️  WARNING: {claims_checked - claims_passed} claim(s) unverified")
         return True
 
+def verify_mergeproof_text_files(file_paths: List[str], strict: bool = False) -> bool:
+    """
+    Verify MergeProof claims in text files using claims spec.
+    New entry point for checking arbitrary files.
+    """
+    claims_spec = load_mergeproof_claims_spec()
+    if not claims_spec:
+        print("⚠️  MergeProof claims spec not found - skipping claims check")
+        return True
+    
+    all_violations = []
+    
+    for file_path_str in file_paths:
+        file_path = Path(file_path_str)
+        if not file_path.exists():
+            print(f"⚠️  File not found: {file_path}")
+            continue
+        
+        try:
+            text = file_path.read_text(encoding="utf-8")
+            violations = check_mergeproof_claims(text, claims_spec)
+            
+            if violations:
+                print(f"\n❌ {file_path}: {len(violations)} MergeProof claims violations found")
+                for v in violations:
+                    print(f"   Line {v['line']}: '{v['phrase']}'")
+                    print(f"   Context: ...{v['context']}...")
+                all_violations.extend(violations)
+            else:
+                print(f"✅ {file_path}: No MergeProof claims violations")
+        
+        except Exception as e:
+            print(f"⚠️  Error reading {file_path}: {e}")
+            if strict:
+                return False
+    
+    if all_violations:
+        print(f"\n❌ Total violations: {len(all_violations)}")
+        print("\nAllowed MergeProof phrases:")
+        allowed = claims_spec.get("allowed_phrases", [])
+        for phrase in allowed[:10]:  # Show first 10
+            print(f"  - {phrase}")
+        return False
+    
+    return True
+
+
 if __name__ == "__main__":
     strict_mode = "--strict" in sys.argv
+    
+    # If file paths provided, use MergeProof claims check
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("--"):
+        file_paths = [p for p in sys.argv[1:] if not p.startswith("--")]
+        if file_paths:
+            success = verify_mergeproof_text_files(file_paths, strict=strict_mode)
+            sys.exit(0 if success else 1)
+    
+    # Otherwise use full verification
     success = verify_claims(strict=strict_mode)
     sys.exit(0 if success else 1)
