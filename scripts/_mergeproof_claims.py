@@ -3,6 +3,8 @@ MergeProof-specific claims hygiene.
 
 This module is imported by scripts/verify_claim.py to enforce
 allowed vs forbidden language for MergeProof marketing and docs.
+
+Aligned with DevAge/coordination/MERGEPROOF_CLAIMS_SPEC.md
 """
 
 from __future__ import annotations
@@ -20,22 +22,46 @@ class ClaimViolation:
 
 
 # Phrases we do NOT want to see in outbound copy yet
+# Aligned with MERGEPROOF_CLAIMS_SPEC.md
 _FORBIDDEN_PATTERNS = [
+    # Over-promising autonomy
+    r"\bfully\s+autonomous\b.*\bci\b.*\bautopilot\b",
+    r"\bci\b.*\bautopilot\b",
     r"\bself[-\s]?serve\b.*\bmergeproof\b",      # "self-serve MergeProof"
     r"\bmergeproof\b.*\bself[-\s]?serve\b",
-    r"\bfully\s+autonomous\b.*\bci\b",
-    r"\bci\b.*\bautopilot\b",
     r"\bone[-\s]?click\b.*\bci\b",
     r"\bset[-\s]?and[-\s]?forget\b.*\bci\b",
+    r"\bautomated\b.*\bci\b.*\bbot\b",
+    r"\bci\b.*\bruns\s+itself\b",
+    
+    # Guarantees
+    r"\bguaranteed\b.*\bregression[-\s]?free\b",
+    r"\bguaranteed\b.*\b\d+%?\s+improvement\b",
+    r"\beliminates\s+all\b.*\bflakiness\b",
+    r"\b100%\b.*\bci\b.*\bstability\b",
+    
+    # Product maturity
     r"\bproduction[-\s]?ready\b.*\bsaas\b.*\bmergeproof\b",
+    r"\bgenerally\s+available\b.*\bproduct\b",
+    r"\bself[-\s]?serve\s+signup\s+available\b",
+    r"\bready\s+for\s+enterprise\b",
+    
+    # Universal claims
+    r"\bworks\s+for\s+all\s+teams\b",
+    r"\buniversal\s+solution\b",
+    r"\btested\s+across\s+hundreds\s+of\s+repos\b",
+    r"\bproven\s+at\s+scale\b",
 ]
 
 # Phrases that SHOULD appear somewhere in canonical materials
 # (to anchor the "pilot service" framing)
 _REQUIRED_ANCHORS = [
     r"\bpilot\b",                     # MergeProof is a pilot
-    r"\bguided\b.*\bservice\b",       # guided service, not SaaS
-    r"\btest[-\s]?hardening\b",       # test-hardening sprint
+    r"\bguided\s+service\b",          # guided service, not SaaS
+    r"\bguided\s+ci\s+hardening\b",   # guided CI hardening sprint
+    r"\btest[-\s]?hardening\s+sprint\b",  # test-hardening sprint
+    r"\btime[-\s]?boxed\s+pilot\b",   # time-boxed pilot
+    r"\blimited\s+availability\b",    # limited availability
 ]
 
 

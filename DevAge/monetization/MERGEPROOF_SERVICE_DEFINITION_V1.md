@@ -1,115 +1,152 @@
-# MergeProof CI Test-Hardening Sprint – Service Definition (V1)
+# MergeProof Pilot Service — Service Definition (V1)
 
-**Status:** Sellable pilot service  
-**Owner:** [A]iCan Dev / MergeProof team  
-**Last updated:** 2025-11-21
-
----
-
-## 1. What MergeProof V1 *is*
-
-MergeProof V1 is a **guided CI test-hardening sprint**, operated by humans using our internal
-MergeProof tooling:
-
-- Scientific Gate CI workflow
-- Scientific Pruner
-- Monetization experiment engine
-- MergeProof telemetry + reporting scripts
-
-It is **not** a self-serve, one-click CI SaaS. All work is performed in collaboration with the
-client team.
+**Status:** INTERNAL ALPHA / PILOT ONLY  
+**Last Updated:** 2025-11-22  
+**Owner:** [S³ / AiCan Dev Monetization Lead]
 
 ---
 
-## 2. Customer profile (P0)
+## 1. What MergeProof Is (For V1)
 
-We only accept repos that meet:
+MergeProof is a **guided CI hardening sprint** delivered as a **pilot service**, not a self-serve SaaS product.
 
-- Actively maintained GitHub repo with:
-  - At least one CI workflow already running (GitHub Actions, Circle, etc.)
-  - A test suite that *sometimes* fails (flakes, slow tests, flaky integration tests)
-- Team size: 2–20 engineers
-- Willing to grant:
-  - Read access to repo + CI
-  - PR-based write access (no force-pushes, no direct pushes to main)
+We run a focused, time-boxed engagement on a small number of eligible repositories to:
 
----
+- Stabilize and harden their test suite around merge paths.
+- Add CI telemetry and minimal experiment logging.
+- Produce a **before/after report** on CI health and test behavior.
 
-## 3. Deliverables (what the customer gets)
-
-By the end of the sprint (typically 2–4 weeks), the customer receives:
-
-1. **CI Health Baseline Report**
-   - Current pass rate
-   - Flake distribution
-   - Slowest tests / suites
-   - Historical failure patterns (where data exists)
-
-2. **MergeProof CI Hardening Plan**
-   - List of high-value test fixes and refactors
-   - Prioritized by expected CI stability impact
-   - Marked with "Easy / Medium / Hard" tags
-
-3. **Implemented CI Improvements (Guaranteed Scope)**
-   - 3–7 targeted test/CI improvements delivered via PRs
-   - Each change:
-     - Is fully reversible
-     - Includes clear description and links to telemetry
-
-4. **After-Action Report**
-   - Before vs After comparison:
-     - CI pass rate
-     - Flake rate
-     - Mean + P95 CI duration (where observable)
-   - Recommendations for follow-up work (inside or outside MergeProof)
+All work is **operated by humans** using internal tools. MergeProof does **not** run autonomously in customer environments without our involvement.
 
 ---
 
-## 4. Engagement model
+## 2. Who It Is For (ICP V1)
 
-- **Duration:** 2–4 weeks
-- **Pricing (pilot):**
-  - Fixed fee (e.g. $1,500–$3,000) per repo for the sprint
-  - Optional follow-on maintenance retainer (TBD based on P0 experiments)
-- **Execution:**
-  - Work is performed as:
-    - A series of PRs to the customer repo
-    - Status updates via GitHub issues and/or Slack/Discord
+We target:
 
----
+- Small teams (2–20 engineers),
+- With an existing CI pipeline (GitHub Actions / CircleCI / similar),
+- Who feel pain from:
+  - flaky tests,
+  - slow or unpredictable time-to-green,
+  - fear of regressions at merge.
 
-## 5. Safety and guarantees
+We explicitly **exclude**:
 
-We explicitly **do not** promise:
-
-- Fully autonomous CI bot
-- Guaranteed % improvement in velocity or revenue
-- "Set-and-forget" configuration
-
-We **do** guarantee:
-
-- All changes go through PRs, never direct pushes to `main`
-- All changes are covered by:
-  - Scientific Gate CI workflow
-  - Our internal checklists for CI safety
-- If a change causes regressions:
-  - We will revert and restore prior behavior at no cost to the client
+- Teams without any automated tests.
+- Teams who expect a "one-click CI autopilot" with no human involvement.
+- Regulated environments that require formal SLAs and security reviews (for now).
 
 ---
 
-## 6. Claims boundaries (for marketing & sales)
+## 3. Engagement Shape
+
+Each MergeProof pilot is a **time-boxed sprint** (typically 2–4 weeks) with:
+
+1. **Baseline Snapshot**
+   - We collect metrics from recent PRs:
+     - CI pass rate at merge,
+     - Time-to-green (TTG),
+     - Flake/retry rate.
+   - We review the existing test suite layout and CI config.
+
+2. **Hardening & Instrumentation**
+   - We propose and implement targeted changes to:
+     - Test configuration (e.g., splitting slow suites, quarantining known flakes).
+     - CI settings (e.g., required checks, branch protections, retrials).
+   - We add minimal telemetry hooks to log MergeProof-relevant events.
+
+3. **Treatment Window**
+   - For a fixed number of PRs or a fixed time window:
+     - MergeProof instruments and monitors CI behavior.
+     - We adjust safely within agreed limits.
+
+4. **Final Report**
+   - We produce a written summary including:
+     - Before/after metrics (pass rate, TTG, flake rate).
+     - Key CI/test changes made.
+     - Recommendations for ongoing maintenance.
+
+---
+
+## 4. Deliverables
+
+Each pilot includes:
+
+- A baseline vs treatment metrics summary (JSON + human-readable report).
+- A list of concrete CI/test changes made, with diffs where applicable.
+- A short "risk dashboard" describing:
+  - Which tests / areas are still fragile.
+  - Where we recommend future investment.
+
+We do **not** deliver:
+
+- A fully autonomous MergeProof SaaS instance.
+- Guaranteed prevention of all regressions.
+- A long-term maintenance contract (unless separately scoped).
+
+---
+
+## 5. Pricing (Pilot V1)
+
+Pricing is **experiment-driven** and may vary by customer segment. Typical structure:
+
+- Fixed fee per pilot (e.g., $X,XXX) for:
+  - 1 repo,
+  - 2–4 weeks of work,
+  - Fixed PR volume range.
+
+Optional:
+
+- Follow-on maintenance retainer (separately scoped).
+
+All pricing experiments must be logged in the **monetization experiment manifest** and pass through the Scientific Gate.
+
+---
+
+## 6. Guardrails & Claims
+
+### 6.1 Guardrails
+
+We only run MergeProof pilots when:
+
+- `scripts/mergeproof_saas_build_cu.py` returns:
+  - `pilot_ready() = true`
+- The MergeProof kernel tests pass:
+  - `python -m pytest tests/mergeproof -q` → exit 0.
+
+If MergeProof is red, we **pause pilot work** until it is fixed.
+
+### 6.2 Claims
 
 **Allowed (examples):**
 
-- "MergeProof is a guided CI test-hardening sprint operated by our team."
-- "We use our internal MergeProof stack to stabilize your CI and improve test reliability."
-- "We deliver a before/after CI health report with concrete improvements."
+- "We run a guided CI hardening sprint using our internal MergeProof tools."
+- "We aim to reduce regressions and improve CI predictability."
+- "In our pilots, we measure before/after CI behavior and share a written report."
 
 **Forbidden (examples):**
 
-- "MergeProof is a fully autonomous, self-serve CI autopilot."
-- "Just turn it on and your CI maintains itself."
-- "Guaranteed 3× engineering velocity."
+- "MergeProof is a fully autonomous CI autopilot."
+- "MergeProof guarantees regression-free merges."
+- "MergeProof is a generally available SaaS product."
 
-All outbound copy **must** be validated via `scripts/verify_claim.py` before use.
+All external copy must be validated via `scripts/verify_claim.py` against `MERGEPROOF_CLAIMS_SPEC.md`.
 
+---
+
+## 7. Roadmap Out of Pilot
+
+MergeProof becomes a **product/SaaS candidate** only when:
+
+1. We have **multiple completed pilots** with documented metrics in:
+   - `DevAge/monetization/mergeproof_pilot_results.json` (or `DevAge/mergeproof_evals/*.json`)
+
+2. The MergeProof kernel and health gate are stable and green over time.
+
+3. We define and implement:
+   - self-serve onboarding,
+   - minimal auth (API keys / GitHub App),
+   - basic operational runbooks.
+
+Until then, MergeProof remains a **guided pilot service**.
