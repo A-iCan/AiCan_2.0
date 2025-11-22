@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aican.dev/schema/mergeproof_pilot_results.json",
+  "title": "MergeProof Pilot Results",
+  "type": "object",
+  "required": ["version", "generated_at", "pilots"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "mergeproof_build_summary_ref": { "type": "string" },
+    "pilots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pilot_id",
+          "repo_full_name",
+          "ci_system",
+          "status",
+          "time_window",
+          "sample_sizes",
+          "metrics",
+          "experiment",
+          "harness",
+          "limitations"
+        ],
+        "properties": {
+          "pilot_id": { "type": "string" },
+          "repo_full_name": { "type": "string" },
+          "ci_system": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["planned", "in_progress", "completed", "abandoned"]
+          },
+          "time_window": {
+            "type": "object",
+            "required": ["start", "end"],
+            "properties": {
+              "start": { "type": "string", "format": "date-time" },
+              "end": { "type": "string", "format": "date-time" }
+            }
+          },
+          "sample_sizes": {
+            "type": "object",
+            "required": ["prs_total"],
+            "properties": {
+              "prs_total": { "type": "integer", "minimum": 0 },
+              "prs_baseline": { "type": "integer", "minimum": 0 },
+              "prs_treatment": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "required": ["baseline", "treatment", "delta"],
+            "properties": {
+              "baseline": { "$ref": "#/$defs/metric_snapshot" },
+              "treatment": { "$ref": "#/$defs/metric_snapshot" },
+              "delta": { "$ref": "#/$defs/metric_delta" }
+            }
+          },
+          "experiment": {
+            "type": "object",
+            "required": [
+              "experiment_id",
+              "arm",
+              "price_model",
+              "quote_currency",
+              "quoted_price",
+              "actual_collected"
+            ],
+            "properties": {
+              "experiment_id": { "type": "string" },
+              "arm": { "type": "string" },
+              "price_model": { "type": "string" },
+              "quote_currency": { "type": "string" },
+              "quoted_price": { "type": "number" },
+              "actual_collected": { "type": "number" },
+              "ev_estimate_before": { "type": "number" },
+              "ev_realized": { "type": "number" },
+              "ev_notes": { "type": "string" }
+            }
+          },
+          "harness": {
+            "type": "object",
+            "required": ["harness_version", "gate_config_version"],
+            "properties": {
+              "harness_version": { "type": "string" },
+              "gate_config_version": { "type": "string" },
+              "tests_suite_hash": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metric_snapshot": {
+      "type": "object",
+      "required": [
+        "test_pass_rate",
+        "time_to_green_p50_minutes",
+        "time_to_green_p90_minutes",
+        "flake_rate",
+        "retries_per_pr_avg"
+      ],
+      "properties": {
+        "test_pass_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "time_to_green_p50_minutes": { "type": "number", "minimum": 0 },
+        "time_to_green_p90_minutes": { "type": "number", "minimum": 0 },
+        "flake_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "retries_per_pr_avg": { "type": "number", "minimum": 0 }
+      }
+    },
+    "metric_delta": {
+      "type": "object",
+      "required": [
+        "test_pass_rate_abs",
+        "test_pass_rate_rel",
+        "time_to_green_p50_minutes_delta",
+        "time_to_green_p90_minutes_delta",
+        "flake_rate_abs",
+        "flake_rate_rel",
+        "retries_per_pr_avg_delta"
+      ],
+      "properties": {
+        "test_pass_rate_abs": { "type": "number" },
+        "test_pass_rate_rel": { "type": "number" },
+        "time_to_green_p50_minutes_delta": { "type": "number" },
+        "time_to_green_p90_minutes_delta": { "type": "number" },
+        "flake_rate_abs": { "type": "number" },
+        "flake_rate_rel": { "type": "number" },
+        "retries_per_pr_avg_delta": { "type": "number" }
+      }
+    }
+  }
+}
+
