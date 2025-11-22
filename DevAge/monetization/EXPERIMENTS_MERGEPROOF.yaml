@@ -45,4 +45,20 @@ experiments:
     expected_revenue_per_conversion: 1200.0
     prior_alpha: 1.0
     prior_beta: 1.0
+  - id: M-002-mergeproof-saas-pilot
+    aliases:
+      - MERGEPROOF_SAAS_PILOT
+      - CI_TELEMETRY_PILOT
+    description: "MergeProof CI Telemetry Pilot – warm GitHub CI teams"
+    channel: "Warm email / DM"
+    time_cost_hours: 2.0
+    expected_leads: 20.0
+    prob_lead_to_call: 0.20
+    prob_call_to_deal: 0.25
+    avg_deal_revenue: 500.0
+    default_time_hours: 2.0
+    baseline_ev_per_hour: 2500.0
+    expected_revenue_per_conversion: 500.0
+    prior_alpha: 1.0
+    prior_beta: 1.0
 
