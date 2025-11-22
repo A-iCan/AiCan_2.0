@@ -34,6 +34,7 @@ from .models import (
     Recommendation,
     ErrorResponse,
 )
+from aican.mergeproof.core import evaluate_ci_run
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/mergeproof", tags=["mergeproof"])
@@ -75,66 +76,37 @@ async def evaluate_ci(
         logger.info(f"[{eval_id}] Evaluating CI run: {request.repo_name} @ {request.commit_sha[:8]}")
 
         # ====================================================================
-        # TODO: CALL MERGEPROOF CORE HERE
-        # ====================================================================
-        # from aican.mergeproof.core import evaluate_ci_run
-        # core_result = evaluate_ci_run(request)
-        #
-        # Then extract:
-        #   decision = core_result.decision  # "allow" | "block" | "review"
-        #   confidence = core_result.confidence  # 0-100
-        #   reason = core_result.reason
-        #   signals = core_result.signals  # List of Signal objects
-        #   recommendations = core_result.recommendations  # List of Recommendation objects
+        # CALL MERGEPROOF CORE
         # ====================================================================
 
-        # STUB IMPLEMENTATION (remove when core is ready)
-        # This is just to demonstrate the API shape
-        test_pass_rate = (
-            request.test_passed / request.test_count * 100
-            if request.test_count > 0
-            else 0
-        )
+        core_result = evaluate_ci_run(request)
 
-        # Simple heuristic: allow if pass rate > 90%
-        if test_pass_rate >= 90:
-            decision_str = "allow"
-            confidence = 95
-            reason = "Test pass rate is acceptable"
-        elif test_pass_rate >= 70:
-            decision_str = "review"
-            confidence = 70
-            reason = "Test pass rate is borderline; manual review recommended"
-        else:
-            decision_str = "block"
-            confidence = 95
-            reason = "Test pass rate is too low; fix tests before merge"
+        # Extract decision, confidence, signals, and recommendations from core result
+        decision_str = core_result.decision.value  # "allow" | "block" | "review"
+        confidence = core_result.confidence  # 0-100
+        reason = core_result.reason
 
+        # Convert core Signal objects to API Signal objects
         signals = [
             Signal(
-                name="test_pass_rate",
-                value=round(test_pass_rate, 1),
-                status="pass" if test_pass_rate >= 90 else "fail",
-                message=f"{request.test_passed} / {request.test_count} tests passed"
-            ),
-            Signal(
-                name="flake_score",
-                value=request.flake_score or 0.0,
-                status="pass" if (request.flake_score or 0) < 0.2 else "warn",
-                message="Reliability of tests" if request.flake_score else "Not provided"
-            ),
+                name=s.name,
+                value=s.value,
+                status=s.status,
+                message=s.message
+            )
+            for s in core_result.signals
         ]
 
-        recommendations = []
-        if test_pass_rate < 90:
-            recommendations.append(
-                Recommendation(
-                    type="critical",
-                    title="Improve test pass rate",
-                    message=f"Only {test_pass_rate:.1f}% of tests passed. Debug failures and rerun.",
-                    action="Fix failing tests and push new commit"
-                )
+        # Convert core Recommendation objects to API Recommendation objects
+        recommendations = [
+            Recommendation(
+                type=r.type,
+                title=r.title,
+                message=r.message,
+                action=r.action
             )
+            for r in core_result.recommendations
+        ]
 
         # ====================================================================
         # STORE IN DATABASE
