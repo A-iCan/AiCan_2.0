@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
@@ -21,8 +22,39 @@ def _load_results() -> Dict[str, Any]:
         raise SystemExit(
             f"[mergeproof_pilot_abstract] results file missing: {RESULTS_PATH}"
         )
-    with RESULTS_PATH.open("r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with RESULTS_PATH.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError as e:
+        raise SystemExit(
+            f"[mergeproof_pilot_abstract] invalid JSON in {RESULTS_PATH}: {e}"
+        )
+
+
+def _validate_schema_optional(data: Dict[str, Any]) -> bool:
+    """
+    Optional schema validation when jsonschema is available.
+    Returns True if validation passed or unavailable, False if validation failed.
+    """
+    try:
+        import jsonschema
+        schema_path = REPO_ROOT / "DevAge" / "monetization" / "MERGEPROOF_PILOT_RESULTS_SCHEMA.json"
+        if schema_path.exists():
+            with schema_path.open("r", encoding="utf-8") as f:
+                schema = json.load(f)
+            jsonschema.validate(data, schema)
+            return True
+    except ImportError:
+        # jsonschema not available - skip validation (acceptable for sandbox)
+        return True
+    except jsonschema.ValidationError:
+        # Validation failed - log but don't crash (advisory)
+        print(f"[mergeproof_pilot_abstract] WARNING: JSON does not conform to schema", file=sys.stderr)
+        return False
+    except Exception:
+        # Schema file issue - skip validation (advisory)
+        return True
+    return True
 
 
 def _format_percent(x: float | None) -> str:
@@ -44,8 +76,20 @@ def _aggregate_pilots(pilots: List[Dict[str, Any]]) -> Dict[str, Any]:
             "headline": None,
         }
 
-    repos = [p["repo_full_name"] for p in completed]
-    deltas = [p["metrics"]["delta"] for p in completed]
+    # Defensive: only include pilots with required fields
+    valid_completed = [
+        p for p in completed
+        if p.get("repo_full_name") and p.get("metrics", {}).get("delta")
+    ]
+    if not valid_completed:
+        return {
+            "pilot_count": 0,
+            "repos": [],
+            "headline": None,
+        }
+
+    repos = [p["repo_full_name"] for p in valid_completed]
+    deltas = [p["metrics"]["delta"] for p in valid_completed]
 
     def avg(field: str) -> float | None:
         vals = [d.get(field) for d in deltas if d.get(field) is not None]
@@ -193,6 +237,10 @@ We will update this abstract as additional pilot data becomes available.
 
 def main() -> int:
     data = _load_results()
+    
+    # Optional schema validation (advisory, doesn't block if unavailable)
+    _validate_schema_optional(data)
+    
     md = _render_abstract(data)
     ABSTRACT_PATH.parent.mkdir(parents=True, exist_ok=True)
     ABSTRACT_PATH.write_text(md, encoding="utf-8")
