@@ -1,0 +1,30 @@
+# MergeProof SaaS Claims Specification
+# Authority: CG (Production Lead)
+# Purpose: Single source of truth for allowed/forbidden MergeProof SaaS claims
+# Enforcement: scripts/verify_claim.py
+
+allowed_phrases:
+  - "MergeProof CI analysis API (internal beta)"
+  - "hosted MergeProof CI gate for pilot repos"
+  - "MergeProof SaaS harness used inside the MergeProof Test-Hardening Sprint"
+  - "hosted MergeProof analysis API (beta)"
+  - "internal SaaS harness"
+  - "GitHub Actions integration for MergeProof CI Test-Hardening Sprint"
+  - "beta hosted API"
+
+forbidden_phrases:
+  - "general availability SaaS"
+  - "self-serve MergeProof SaaS"
+  - "one-click CI autopilot"
+  - "fully self-serve SaaS"
+  - "GA CI autopilot"
+  - "one-click SaaS for everyone"
+  - "production SaaS"
+  - "fully automated CI autopilot"
+  - "guaranteed revenue uplift"
+  - "production-ready SaaS"
+
+# Context: All public copy must pass scripts/verify_claim.py
+# See: DevAge/monetization/P0_CLAIMS_HYGIENE_SUMMARY_MERGEPROOF_SAAS.md
+# Status: Internal beta only - not GA self-serve SaaS
+

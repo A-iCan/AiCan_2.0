@@ -5,23 +5,15 @@ Stateless functions that take structured CI run data and return analysis/gating 
 No network calls, no disk IO beyond logging.
 """
 
-from aican.mergeproof.core.models import (
-    CiRunInput,
-    CiRunAnalysis,
-    GateDecision,
-    CiMetrics,
-)
-from aican.mergeproof.core.eval import evaluate_ci_run
-from aican.mergeproof.core.delta import compute_delta
-from aican.mergeproof.core.gate import make_gate_decision
+from .models import CiRunInput, CiRunAnalysis, GateDecision, TestCaseResult
+from .eval import evaluate_ci_run
+from .gate import decide_gate
 
 __all__ = [
     "CiRunInput",
     "CiRunAnalysis",
     "GateDecision",
-    "CiMetrics",
+    "TestCaseResult",
     "evaluate_ci_run",
-    "compute_delta",
-    "make_gate_decision",
+    "decide_gate",
 ]
-

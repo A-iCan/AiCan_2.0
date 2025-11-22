@@ -4,67 +4,51 @@ Gating decision logic for MergeProof.
 Takes CI run analysis and makes allow/block decisions.
 """
 
-from aican.mergeproof.core.models import CiRunAnalysis, GateDecision
+from __future__ import annotations
+
+from .models import CiRunAnalysis, GateDecision
 
 
-def make_gate_decision(analysis: CiRunAnalysis) -> GateDecision:
+# v0 thresholds – CU can tune based on real data and KIO audits
+DEFAULT_MAX_RISK = 0.4
+DEFAULT_MAX_FAILURE_RATE = 0.0  # no failing tests in v0
+
+
+def decide_gate(analysis: CiRunAnalysis) -> GateDecision:
     """
-    Make a gating decision based on CI run analysis.
+    Convert a CiRunAnalysis into an allow/block decision.
 
-    Args:
-        analysis: Complete analysis of the CI run
-
-    Returns:
-        Gate decision (allow/block) with reason and confidence
+    v0 policy (safe, conservative):
+    - Block if there are any failing tests.
+    - Block if risk_score > DEFAULT_MAX_RISK.
     """
-    blockers = []
-    warnings = []
+    failure_rate = analysis.summary_metrics.get("failure_rate", 0.0)
 
-    # Check pass rate
-    pass_rate = analysis.signals.get("pass_rate")
-    if pass_rate is not None:
-        if pass_rate < 0.90:  # Less than 90% pass rate
-            blockers.append(f"Pass rate too low: {pass_rate*100:.1f}% (minimum: 90%)")
-        elif pass_rate < 0.95:
-            warnings.append(f"Pass rate below target: {pass_rate*100:.1f}% (target: 95%)")
+    if failure_rate > DEFAULT_MAX_FAILURE_RATE:
+        return GateDecision(
+            allow=False,
+            reason=f"Blocking: failure_rate={failure_rate:.2%} > allowed={DEFAULT_MAX_FAILURE_RATE:.2%}",
+            risk_score=analysis.risk_score,
+            summary_metrics=analysis.summary_metrics,
+            recommendations=analysis.recommendations,
+        )
 
-    # Check for regressions in delta
-    if analysis.delta is not None:
-        if analysis.delta.has_regressions:
-            blockers.extend(analysis.delta.regression_details)
-
-    # Check flakiness
-    flakiness_rate = analysis.signals.get("flakiness_rate")
-    if flakiness_rate is not None and flakiness_rate > 0.10:  # More than 10% flaky
-        blockers.append(f"Flakiness too high: {flakiness_rate*100:.1f}% (maximum: 10%)")
-    elif flakiness_rate is not None and flakiness_rate > 0.05:
-        warnings.append(f"Flakiness elevated: {flakiness_rate*100:.1f}% (target: <5%)")
-
-    # Decision
-    allow = len(blockers) == 0
-
-    # Reason
-    if not allow:
-        reason = f"Blocked due to {len(blockers)} blocker(s): {', '.join(blockers[:2])}"
-    elif warnings:
-        reason = f"Allowed with {len(warnings)} warning(s)"
-    else:
-        reason = "All checks passed"
-
-    # Confidence (simplified: high if all signals present, lower if some missing)
-    confidence = 1.0
-    if pass_rate is None:
-        confidence *= 0.8
-    if flakiness_rate is None:
-        confidence *= 0.9
-    if analysis.delta is None:
-        confidence *= 0.9  # Less confident without baseline comparison
+    if analysis.risk_score > DEFAULT_MAX_RISK:
+        return GateDecision(
+            allow=False,
+            reason=(
+                f"Blocking: risk_score={analysis.risk_score:.2f} "
+                f"> allowed={DEFAULT_MAX_RISK:.2f}"
+            ),
+            risk_score=analysis.risk_score,
+            summary_metrics=analysis.summary_metrics,
+            recommendations=analysis.recommendations,
+        )
 
     return GateDecision(
-        allow=allow,
-        reason=reason,
-        confidence=confidence,
-        blockers=blockers,
-        warnings=warnings,
+        allow=True,
+        reason="Allow: tests passing and risk within bounds.",
+        risk_score=analysis.risk_score,
+        summary_metrics=analysis.summary_metrics,
+        recommendations=analysis.recommendations,
     )
-
