@@ -74,18 +74,29 @@ def test_db(test_engine_and_db):
 
 @pytest.fixture(scope="function")
 def app(test_engine_and_db):
-    """Create FastAPI test application with in-memory database."""
+    """Create FastAPI test application with separate test database.
+
+    CRITICAL: This fixture creates tables BEFORE the app's lifespan runs,
+    ensuring the test database is fully initialized.
+    """
     from aican.mergeproof.saas.db import init_db
 
     engine, SessionLocal = test_engine_and_db
 
-    # Ensure tables are created in test database
+    # Step 1: Create all tables in the test database FIRST
     init_db(db_engine=engine)
 
-    # Create app (this will call init_db in the lifespan with the global engine, which is fine)
+    # Verify tables were created (safety check for Guard 2)
+    from sqlalchemy import inspect
+    inspector = inspect(engine)
+    tables = inspector.get_table_names()
+    assert "tenants" in tables, f"Tables not created! Found: {tables}"
+    assert "ci_evaluations" in tables, f"Tables not created! Found: {tables}"
+
+    # Step 2: Create the app (lifespan will run, using global engine - that's ok)
     app = create_app()
 
-    # Override the get_db dependency to use test database
+    # Step 3: Override the get_db dependency to use test database for all endpoints
     def override_get_db():
         db = SessionLocal()
         try:
@@ -94,6 +105,7 @@ def app(test_engine_and_db):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
+
     return app
 
 
