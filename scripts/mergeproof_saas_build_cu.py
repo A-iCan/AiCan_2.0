@@ -6,9 +6,9 @@
 
 #
 
-# This is a DROP-IN COORDINATION UNIT (CU) for Claude Code Async.
+# This is a DROP-IN COORDINATION UNIT (CU) for a sandboxed environment
 
-# You can paste this entire file into a Claude Code "python" canvas and run it.
+# (e.g., Cursor / Claude Code). Run it from the root of A-iCan/AiCan_2.0.
 
 #
 
@@ -20,11 +20,9 @@
 
 # - NO Pydantic EmailStr / email-validator dependency.
 
-# - NO print(..., file=...) to avoid exotic print implementations.
-
 # - Uses only:
 
-#     * Python stdlib (os, sys, json, subprocess, pathlib, dataclasses).
+#     * Python stdlib (os, sys, json, subprocess, pathlib, dataclasses, typing).
 
 #     * pytest invoked as a subprocess if available in the environment.
 
@@ -34,49 +32,21 @@
 
 # -------
 
-# 1. Assess MergeProof SaaS readiness using the existing harness + tests your CU reported.
+# 1. Assess MergeProof SaaS-backed pilot readiness using the existing harness + tests.
 
 # 2. Enforce the [A]iCan Dev Scientific Method: hypotheses → EV → experiments → logging → pruning.
 
-# 3. Generate a concrete, step-by-step BUILD SCRIPT (git/pytest/CLI) for Claude Code to execute.
+# 3. Generate a concrete BUILD PLAN (git/pytest/CLI) for the environment to execute.
 
 # 4. Explicitly separate:
 
 #    - KEEP: validated pieces already working.
 
-#    - INTEGRATE: near-term implementation work to reach "pilot SaaS".
+#    - INTEGRATE: near-term implementation work to reach "SaaS-backed pilot".
 
 #    - OMIT: risky / premature scope.
 
-# 5. Define R&D sub-streams for "free" agents to explore (research, CRM integrations, AI architecture, etc.).
-
-#
-
-# IMPORTANT ASSUMPTIONS ABOUT THE REPO (A-iCan/AiCan_2.0)
-
-# -------------------------------------------------------
-
-# - MergeProof harness exists and is healthy:
-
-#     scripts/mergeproof_test_harness.py --summary  → exit code 0
-
-# - Telemetry bus writer + tests for CAP:MERGEPROOF_MONETIZATION events exist and pass.
-
-# - Monetization loop:
-
-#     - monetization_experiment_check wired into aican-scientific-gate CI workflow.
-
-# - Webhook + background job tests:
-
-#     - tests/mergeproof/test_webhook_handlers.py
-
-#     - tests/mergeproof/test_background_jobs.py
-
-#
-
-# This CU *orchestrates* and *audits* readiness; it is not the SaaS itself.
-
-
+# 5. Define R&D sub-streams for idle agents to explore.
 
 
 
@@ -85,8 +55,6 @@ from __future__ import annotations
 
 
 import json
-
-import os
 
 import subprocess
 
@@ -130,7 +98,7 @@ def detect_repo_root(start: Optional[Path] = None) -> Path:
 
     """
 
-    Heuristic repo root finder that works in a Claude Code scratch env:
+    Heuristic repo root finder that works in a sandbox:
 
     walks upward until it finds a typical project marker.
 
@@ -210,15 +178,15 @@ class SaaSReadiness:
 
     """
 
-    Snapshot of readiness across dimensions we care about for MergeProof SaaS.
+    Snapshot of readiness across dimensions we care about for MergeProof
+
+    as a SaaS-backed pilot (warm leads, guarded scope).
+
+
 
     All booleans must be True before we can honestly say:
 
-        "MergeProof is SaaS-backed pilot–ready (for warm leads, guarded scope)."
-
-    Note: This checks infra readiness, not multi-tenant persistence, external
-
-    customer trial data, auth/tenancy robustness, or billing.
+        "MergeProof is READY for a SaaS-backed pilot."
 
     """
 
@@ -232,15 +200,11 @@ class SaaSReadiness:
 
     webhook_and_jobs_ok: bool
 
-    # Additional flag to distinguish wiring vs automation
-
-    ci_automation_enabled: bool = False
-
 
 
     def overall_ok(self) -> bool:
 
-        # Adversarial: require ALL core signals green, no "soft pass".
+        # Adversarial: require ALL core signals green, no soft pass.
 
         return all([
 
@@ -382,13 +346,15 @@ def run_harness_summary() -> CheckResult:
 
 
 
-def infer_ci_scientific_gate() -> Tuple[CheckResult, bool]:
+def infer_ci_scientific_gate() -> CheckResult:
 
     """
 
-    We cannot see GitHub CI from here, but we can verify that the expected
+    We cannot see GitHub CI from here, and in your case Actions are disabled.
 
-    local wiring exists:
+
+
+    We ONLY verify that the expected local wiring exists:
 
       - .github/workflows/aican-scientific-gate.yml
 
@@ -396,9 +362,9 @@ def infer_ci_scientific_gate() -> Tuple[CheckResult, bool]:
 
       - scripts/monetization_experiment_check.py
 
-    Returns (CheckResult, automation_enabled) where automation_enabled is False
 
-    if GH Actions appears disabled (e.g., workflow file exists but CI is off).
+
+    CI enablement must be verified (and later re-enabled) in GitHub UI.
 
     """
 
@@ -416,29 +382,19 @@ def infer_ci_scientific_gate() -> Tuple[CheckResult, bool]:
 
         detail = "Missing: " + ", ".join(rel(m) for m in missing)
 
-        return CheckResult(name="scientific gate wiring", ok=False, detail=detail), False
+        return CheckResult(name="scientific gate wiring", ok=False, detail=detail)
 
 
-
-    # Heuristic: check if workflow file exists but GitHub Actions might be disabled
-
-    # For now, we assume automation is disabled unless we can verify otherwise
-
-    # (can be extended to check .github/workflows/*.yml content or GH API)
-
-    automation_enabled = False  # Conservative assumption: wiring present, automation off
 
     detail = (
 
         "Workflow + scientific_pruner + monetization_experiment_check FOUND. "
 
-        "NOTE: GitHub Actions automation is currently DISABLED in this repo, "
-
-        "so gate runs must be executed locally."
+        "GitHub Actions enablement is NOT inferred here; reconcile in GitHub UI."
 
     )
 
-    return CheckResult(name="scientific gate wiring", ok=True, detail=detail), automation_enabled
+    return CheckResult(name="scientific gate wiring", ok=True, detail=detail)
 
 
 
@@ -468,7 +424,7 @@ def infer_monetization_loop() -> CheckResult:
 
         "Monetization events, leads API, and lead bus test all present. "
 
-        "Assumed telemetry bus writer wired as per CU4 status."
+        "Assumed telemetry bus writer wired as per prior CU/CG analysis."
 
     )
 
@@ -482,9 +438,7 @@ def infer_webhooks_and_jobs_tests() -> CheckResult:
 
     """
 
-    Check both webhook and background job tests explicitly.
-
-    Returns a combined result.
+    Verify webhook and background job tests exist AND run successfully.
 
     """
 
@@ -504,17 +458,21 @@ def infer_webhooks_and_jobs_tests() -> CheckResult:
 
 
 
-    # Run both subsets explicitly
-
-    webhook_res = run_pytest_subset("tests/mergeproof/test_webhook_handlers.py")
+    webhooks_res = run_pytest_subset("tests/mergeproof/test_webhook_handlers.py")
 
     jobs_res = run_pytest_subset("tests/mergeproof/test_background_jobs.py")
 
 
 
-    ok = webhook_res.ok and jobs_res.ok
+    ok = webhooks_res.ok and jobs_res.ok
 
-    detail = f"webhooks: {webhook_res.detail}\nbackground_jobs: {jobs_res.detail}"
+    detail = (
+
+        "webhooks: " + webhooks_res.detail +
+
+        "\nbackground_jobs: " + jobs_res.detail
+
+    )
 
 
 
@@ -538,35 +496,17 @@ def compute_readiness() -> Tuple[SaaSReadiness, List[CheckResult]]:
 
 
 
-    # 1. Telemetry wiring existence (bus protocol doc required; runtime events file optional).
+    # 1. Telemetry wiring existence.
 
-    # Check for bus protocol doc (primary or alternatives)
+    #    We require the bus protocol doc; a runtime log file is informative but optional.
 
-    bus_protocol_checks = [
+    bus_protocol = check_file_exists("bus/PROTOCOL_AGENT_BUS_v1.md", "bus protocol doc")
 
-        check_file_exists("bus/PROTOCOL_AGENT_BUS_v1.md", "bus protocol doc (primary)"),
+    events_log = check_file_exists("bus/events.jsonl", "runtime bus log (optional)")
 
-        check_file_exists("bus/schema/coordination_message.schema.json", "bus protocol doc (schema)"),
+    checks.extend([bus_protocol, events_log])
 
-        check_file_exists("bus/BUS_ARCHITECTURE_FIX.md", "bus protocol doc (architecture)"),
-
-    ]
-
-    checks.extend(bus_protocol_checks)
-
-    
-
-    # Runtime log is informative, not required (may not exist on fresh clone)
-
-    events_log_check = check_file_exists("bus/events.jsonl", "runtime bus log (optional)")
-
-    checks.append(events_log_check)
-
-
-
-    # Telemetry is OK if ANY protocol doc exists (runtime log is nice-to-have, not required)
-
-    telemetry_ok = any(c.ok for c in bus_protocol_checks)
+    telemetry_ok = bus_protocol.ok
 
 
 
@@ -580,9 +520,9 @@ def compute_readiness() -> Tuple[SaaSReadiness, List[CheckResult]]:
 
 
 
-    # 3. Scientific gate / pruner / monetization_experiment_check.
+    # 3. Scientific gate / pruner / monetization_experiment_check wiring.
 
-    ci_gate_result, automation_enabled = infer_ci_scientific_gate()
+    ci_gate_result = infer_ci_scientific_gate()
 
     checks.append(ci_gate_result)
 
@@ -622,8 +562,6 @@ def compute_readiness() -> Tuple[SaaSReadiness, List[CheckResult]]:
 
         webhook_and_jobs_ok=webhooks_ok,
 
-        ci_automation_enabled=automation_enabled,
-
     )
 
     return readiness, checks
@@ -634,15 +572,13 @@ def compute_readiness() -> Tuple[SaaSReadiness, List[CheckResult]]:
 
 # ---------------------------------------------------------------------------
 
-# SECTION 2 — BUILD PLAN (WHAT CLAUDE CODE SHOULD RUN)
+# SECTION 2 — BUILD PLAN (WHAT THE ENV SHOULD RUN)
 
 # ---------------------------------------------------------------------------
 
 
 
-BUILD_COMMANDS: List[Tuple[str, str, bool]] = [
-
-    # (description, command, required_for_pilot_ready)
+BUILD_COMMANDS: List[Tuple[str, str]] = [
 
     (
 
@@ -650,17 +586,13 @@ BUILD_COMMANDS: List[Tuple[str, str, bool]] = [
 
         "pwd && git status --short || true",
 
-        False,  # Nice-to-have
-
     ),
 
     (
 
-        "Run MergeProof harness summary (must be HEALTHY)",
+        "Run MergeProof harness summary (must be HEALTHY for pilot)",
 
         f"{sys.executable} scripts/mergeproof_test_harness.py --summary",
-
-        True,  # Required for pilot-ready
 
     ),
 
@@ -670,17 +602,13 @@ BUILD_COMMANDS: List[Tuple[str, str, bool]] = [
 
         f"{sys.executable} -m pytest tests/mergeproof -q",
 
-        True,  # Required for pilot-ready
-
     ),
 
     (
 
-        "Run full test suite (recommended for broader repo health)",
+        "Run full test suite (repo health; not strictly required for SaaS-backed pilot label)",
 
         f"{sys.executable} -m pytest -q",
-
-        False,  # Recommended but not required for MergeProof SaaS pilot
 
     ),
 
@@ -690,17 +618,13 @@ BUILD_COMMANDS: List[Tuple[str, str, bool]] = [
 
         "find experiments -maxdepth 3 -type f -name '*.yaml' 2>/dev/null || echo 'no experiments/ tree found'",
 
-        False,  # Nice-to-have
-
     ),
 
     (
 
-        "Show last 20 MergeProof bus events (for live telemetry sanity)",
+        "Show last 20 bus events (for live telemetry sanity)",
 
         "tail -n 20 bus/events.jsonl 2>/dev/null || echo 'no bus/events.jsonl yet'",
-
-        False,  # Optional (runtime artifact may not exist)
 
     ),
 
@@ -720,15 +644,15 @@ BUILD_COMMANDS: List[Tuple[str, str, bool]] = [
 
 KEEP_ITEMS = [
 
-    "MergeProof harness + healthy exit (as reported by CU).",
+    "MergeProof harness + healthy exit (as established by CU/CG sessions).",
 
-    "Bus-based telemetry for MergeProof leads and monetization events.",
+    "Bus-based telemetry protocol for MergeProof events (PROTOCOL_AGENT_BUS_v1.md).",
 
-    "Scientific Gate workflow + scientific_pruner wiring.",
+    "Scientific Gate workflow + scientific_pruner wiring on disk.",
 
-    "Monetization experiment loop (manifest + check script wired into CI).",
+    "Monetization experiment loop (manifest + check script wired into Scientific Gate).",
 
-    "Webhook + background job tests (both webhook handlers and background jobs).",
+    "Webhook + background job tests for MergeProof behavior.",
 
 ]
 
@@ -736,23 +660,23 @@ KEEP_ITEMS = [
 
 INTEGRATE_ITEMS = [
 
-    "Define 1–2 PRODUCTION TIERS for MergeProof (e.g., 'pilot' vs 'team') in config, "
+    "Define 1–2 PRODUCTION TIERS for MergeProof (e.g., 'SaaS-backed pilot' vs 'team') in config, "
 
-    "and wire feature flags so early customers cannot hit untested paths.",
+    "and wire feature flags so early customers cannot hit untested code paths.",
 
-    "Harden auth for MergeProof ingestion API (API keys or GitHub App OAuth), "
+    "Harden auth for a MergeProof ingestion API (API keys or GitHub App OAuth), "
 
     "so only onboarded repos can send events.",
 
-    "Add end-to-end tests that simulate a full customer lifecycle: install app → send PR webhooks "
+    "Add end-to-end tests that simulate a full pilot lifecycle: install app → send PR webhooks "
 
     "→ run MergeProof analysis → post GitHub Check → log monetization event.",
 
-    "Add billing (Stripe or equivalent) webhook handler tests and EV tracking per experiment.",
+    "Add billing (Stripe or equivalent) webhook handler tests and EV tracking per pricing experiment.",
 
     "Document a single 'happy path' for an early adopter: how they onboard, what they see, "
 
-    "what gets logged, and how we decide if their usage counted as a successful experiment.",
+    "what gets logged, and how we decide whether the pilot counted as a successful experiment.",
 
 ]
 
@@ -760,13 +684,13 @@ INTEGRATE_ITEMS = [
 
 OMIT_ITEMS = [
 
-    "No claims that MergeProof is a fully self-serve SaaS with long-term SLAs yet.",
+    "No claims that MergeProof is a fully self-serve, production SaaS with long-term SLAs yet.",
 
     "No promises of '100% regression prevention' — tests are strong, but not formal verification.",
 
-    "No speculative HN launch copy that quotes revenue numbers without the EV math artifacts.",
+    "No speculative launch copy quoting revenue numbers without EV artifacts and experiment logs.",
 
-    "No multi-tenant billing panel or admin console until P0 observability and core flows settle.",
+    "No multi-tenant billing/admin console promises until P0 observability and core flows are stable.",
 
 ]
 
@@ -786,7 +710,7 @@ RND_TASKS: Dict[str, Dict[str, object]] = {
 
     "RND_CRM_INTEGRATIONS": {
 
-        "goal": "Map how top E/CRM players integrate code-quality / PR-intelligence products.",
+        "goal": "Map how top devtools / code-quality products integrate into CRM / sales motions.",
 
         "targets": [
 
@@ -814,7 +738,7 @@ RND_TASKS: Dict[str, Dict[str, object]] = {
 
     "RND_AI_ARCH": {
 
-        "goal": "Clone the architecture patterns big players use for AI-assisted code review / DX.",
+        "goal": "Clone architecture patterns used by major players for AI-assisted code review / DX.",
 
         "targets": [
 
@@ -946,11 +870,7 @@ def _run_internal_selftests() -> None:
 
     """
 
-    Run internal self-tests only if explicitly requested.
-
-    This is safe to call even in environments without pytest or email-validator,
-
-    because it uses only asserts and stdlib types.
+    Run internal self-tests only; uses only asserts + stdlib.
 
     """
 
@@ -980,7 +900,7 @@ def main() -> int:
 
 
 
-    print("=== MergeProof SaaS Readiness Snapshot ===")
+    print("=== MergeProof SaaS-Backed Pilot Readiness Snapshot ===")
 
     print("Repo root:", REPO_ROOT)
 
@@ -994,7 +914,7 @@ def main() -> int:
 
         status = "OK" if c.ok else "FAIL"
 
-        print("- [" + status + "] " + c.name + " :: " + c.detail)
+        print(f"- [{status}] {c.name} :: {c.detail}")
 
 
 
@@ -1010,7 +930,7 @@ def main() -> int:
 
     print()
 
-    print("INTEGRATE (near-term implementation to earn 'pilot SaaS' label):")
+    print("INTEGRATE (near-term implementation to earn 'SaaS-backed pilot' label):")
 
     for item in INTEGRATE_ITEMS:
 
@@ -1020,7 +940,7 @@ def main() -> int:
 
     print()
 
-    print("OMIT (too risky / premature until metrics prove out):")
+    print("OMIT (too risky / premature until metrics & infra prove out):")
 
     for item in OMIT_ITEMS:
 
@@ -1030,23 +950,21 @@ def main() -> int:
 
     print()
 
-    print("R&D SUBSTREAMS (for idle agents / background Claude Code canvases):")
+    print("R&D SUBSTREAMS (for idle agents / background canvases):")
 
     for key, task in RND_TASKS.items():
 
-        print("- " + key + ": " + str(task["goal"]))
+        print(f"- {key}: {task['goal']}")
 
 
 
     print()
 
-    print("Proposed BUILD COMMANDS for Claude Code to run (in order):")
+    print("Proposed BUILD COMMANDS to run in this environment (in order):")
 
-    for i, (desc, cmd, required) in enumerate(BUILD_COMMANDS, start=1):
+    for i, (desc, cmd) in enumerate(BUILD_COMMANDS, start=1):
 
-        req_marker = " [REQUIRED for pilot-ready]" if required else " [recommended]"
-
-        print(str(i) + ". " + desc + req_marker)
+        print(f"{i}. {desc}")
 
         print("   " + cmd)
 
@@ -1056,15 +974,11 @@ def main() -> int:
 
     if readiness.overall_ok():
 
-        print("Overall SaaS readiness: OK (SaaS-backed pilot–ready, guarded scope only).")
-
-        print("Note: This checks infra readiness, not multi-tenant persistence, external")
-
-        print("customer trial data, auth/tenancy robustness, or billing.")
+        print("Overall MergeProof status: READY for SaaS-backed pilot (guarded scope only).")
 
     else:
 
-        print("Overall SaaS readiness: NOT READY (one or more P0 checks failing).")
+        print("Overall MergeProof status: NOT READY for SaaS-backed pilot (one or more P0 checks failing).")
 
 
 
@@ -1088,17 +1002,23 @@ def main() -> int:
 
             "overall_ok": readiness.overall_ok(),
 
-            "ci_automation_enabled": readiness.ci_automation_enabled,
-
         },
 
         "checks": [c.to_dict() for c in checks],
 
         "build_commands": [
 
-            {"description": d, "cmd": c, "required": r}
+            {
 
-            for d, c, r in BUILD_COMMANDS
+                "description": d,
+
+                "cmd": c,
+
+                "required_for_pilot": idx <= 3,
+
+            }
+
+            for idx, (d, c) in enumerate(BUILD_COMMANDS, start=1)
 
         ],
 
@@ -1122,7 +1042,9 @@ def main() -> int:
 
 
 
-    # Adversarial: exit nonzero if not ready, so this CU cannot silently bless SaaS claims.
+    # Adversarial: exit nonzero if not ready,
+
+    # so this CU cannot silently bless SaaS-backed pilot claims.
 
     return 0 if readiness.overall_ok() else 1
 
@@ -1133,4 +1055,3 @@ def main() -> int:
 if __name__ == "__main__":
 
     raise SystemExit(main())
-
