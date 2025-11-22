@@ -1,15 +1,36 @@
 """
-AiCan Persistence Layer - Agent State Management & Session Storage
+MergeProof Persistence Layer
 
-Enables agent autonomy through persistent session management and background job execution.
+Provides SQLAlchemy ORM models and database management for MergeProof evaluation results.
+Supports SQLite for development and PostgreSQL for production.
 """
 
-from .workflow_repository import SqliteWorkflowRepository
+from aican.persistence.models import (
+    Base,
+    Evaluation,
+    EvaluationResult,
+    Customer,
+    EvaluationMetric,
+)
+from aican.persistence.database import (
+    DatabaseManager,
+    get_session,
+    init_db,
+    get_db_manager,
+    get_database_url,
+    get_session_context,
+)
 
 __all__ = [
-    "SqliteWorkflowRepository",
+    "Base",
+    "Evaluation",
+    "EvaluationResult",
+    "Customer",
+    "EvaluationMetric",
+    "DatabaseManager",
+    "get_session",
+    "init_db",
+    "get_db_manager",
+    "get_database_url",
+    "get_session_context",
 ]
-
-# Note: StateManager, AgentState, SessionStatus not yet implemented
-# Note: SessionStorage, SessionBackend not yet implemented
-# Note: BackgroundJobScheduler, Task, JobStatus not yet implemented
