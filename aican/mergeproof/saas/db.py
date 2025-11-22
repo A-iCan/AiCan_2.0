@@ -23,7 +23,7 @@ from sqlalchemy.pool import QueuePool, StaticPool
 # Database URL (prefer PostgreSQL for production, SQLite for development)
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://mergeproof:mergeproof@localhost:5432/mergeproof_saas"
+    "sqlite:///./mergeproof_saas.db"
 )
 
 # Determine if using SQLite or PostgreSQL
