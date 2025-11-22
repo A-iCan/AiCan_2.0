@@ -250,6 +250,32 @@ jobs:
             echo "⚠️  mergeproof_kio_audit.py not found, skipping"
           fi
 
+      - name: 🔬 Guardrail 11c - MergeProof SaaS Build CU (Pilot Readiness Gate)
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof') ||
+          contains(github.event.pull_request.changed_files.*, 'aican/mergeproof/') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 11c: MergeProof SaaS Build CU - Pilot Readiness Gate"
+          if [ -f "scripts/mergeproof_saas_build_cu.py" ]; then
+            python3 scripts/mergeproof_saas_build_cu.py || {
+              echo "❌ MergeProof pilot readiness check failed"
+              echo "   This PR does not meet guided CI test-hardening sprint pilot readiness criteria."
+              echo "   Run: python3 scripts/mergeproof_saas_build_cu.py"
+              exit 1
+            }
+            echo "✅ MergeProof pilot readiness: PASSED"
+            # Display summary if JSON exists
+            if [ -f "mergeproof_saas_build_summary.json" ]; then
+              echo ""
+              echo "Pilot Readiness Summary:"
+              python3 -c "import json; d=json.load(open('mergeproof_saas_build_summary.json')); r=d['readiness']; print(f\"  Pilot Ready: {r['pilot_ready']}\"); print(f\"  SaaS-Backed Ready: {r.get('saas_backed_ready', False)}\"); print(f\"  Overall OK: {r['overall_ok']}\")" 2>/dev/null || true
+            fi
+          else
+            echo "⚠️  mergeproof_saas_build_cu.py not found, skipping pilot readiness check"
+          fi
+
       - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
         if: |
           contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
