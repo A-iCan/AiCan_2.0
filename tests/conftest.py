@@ -2,10 +2,18 @@
 P1 FIX: Ensure the project root is on the Python path for all test imports.
 This resolves ModuleNotFoundError issues during pytest collection.
 Also provides minimal functional fixtures used across monetization tests.
+
+MergeProof FIX: Set DATABASE_URL to SQLite for tests (before any db imports).
+This ensures tests use a temporary SQLite database instead of PostgreSQL.
 """
 import os
 import sys
 import pytest
+
+# CRITICAL: Set DATABASE_URL for tests BEFORE importing any db modules
+# This must happen before the db module is imported to ensure it uses SQLite
+if "DATABASE_URL" not in os.environ or "postgresql" in os.environ.get("DATABASE_URL", ""):
+    os.environ["DATABASE_URL"] = "sqlite:///./test_mergeproof.db"
 
 # Insert the project root (repo root) into sys.path for import resolution
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
