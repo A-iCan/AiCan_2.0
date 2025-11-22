@@ -67,7 +67,9 @@ class MergeProofUser(HttpUser):
         # Simulate various test pass rates
         test_count = random.choice([10, 20, 50, 100])
         test_passed = int(test_count * random.choice([0.8, 0.9, 0.95]))
-        
+        test_failed = test_count - test_passed
+        test_skipped = random.randint(0, 5)
+
         payload = {
             "repo_name": f"test-repo-{random.randint(1, 100)}",
             "commit_sha": ''.join(random.choices(string.hexdigits[:16], k=40)),
@@ -75,14 +77,17 @@ class MergeProofUser(HttpUser):
             "pull_request_number": random.randint(1, 1000),
             "test_count": test_count,
             "test_passed": test_passed,
+            "test_failed": test_failed,
+            "test_skipped": test_skipped,
+            "duration_seconds": random.uniform(30, 300),
             "flake_score": random.uniform(0.0, 0.3),
             "coverage_percent": random.uniform(60, 95),
             "files_changed": random.randint(1, 50),
             "lines_changed": random.randint(10, 1000),
         }
-        
+
         headers = {"Authorization": f"Bearer {API_KEY}"}
-        
+
         self.client.post(
             "/v1/mergeproof/evaluate-ci",
             json=payload,
@@ -95,7 +100,9 @@ class MergeProofUser(HttpUser):
         """CI evaluation with failing tests (20% of requests)."""
         test_count = random.choice([10, 20, 50])
         test_passed = int(test_count * random.choice([0.3, 0.5, 0.7]))
-        
+        test_failed = test_count - test_passed
+        test_skipped = random.randint(0, 5)
+
         payload = {
             "repo_name": f"test-repo-{random.randint(1, 100)}",
             "commit_sha": ''.join(random.choices(string.hexdigits[:16], k=40)),
@@ -103,14 +110,17 @@ class MergeProofUser(HttpUser):
             "pull_request_number": random.randint(1, 1000),
             "test_count": test_count,
             "test_passed": test_passed,
+            "test_failed": test_failed,
+            "test_skipped": test_skipped,
+            "duration_seconds": random.uniform(30, 300),
             "flake_score": random.uniform(0.5, 1.0),
             "coverage_percent": random.uniform(30, 60),
             "files_changed": random.randint(1, 50),
             "lines_changed": random.randint(10, 1000),
         }
-        
+
         headers = {"Authorization": f"Bearer {API_KEY}"}
-        
+
         self.client.post(
             "/v1/mergeproof/evaluate-ci",
             json=payload,
