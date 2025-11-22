@@ -159,6 +159,14 @@ if revenue_router:
     app.include_router(revenue_router, tags=["revenue"])
     logger.info("✅ P0 Revenue router included - lead scoring and offer generation endpoints available")
 
+# Import and include MergeProof landing page router
+try:
+    from aican.api.mergeproof_landing import router as mergeproof_router
+    app.include_router(mergeproof_router, tags=["mergeproof"])
+    logger.info("✅ MergeProof landing page router included - customer discovery endpoints available")
+except (ImportError, ModuleNotFoundError) as e:
+    logger.warning(f"MergeProof landing page router not available: {e}")
+
 # Global state
 orchestrator: Optional[AiCanOrchestrator] = None
 metrics_collector: Optional[MetricsCollector] = None
