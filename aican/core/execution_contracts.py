@@ -178,6 +178,39 @@ class ExecutionContract:
         }
 
 
+def normalize_state(state: Any) -> Any:
+    """Normalize agent state into deterministic, JSON-serializable form.
+
+    Converts nested structures (dicts, lists, etc.) into pure Python types,
+    sorts dict keys for determinism, and ensures consistency.
+
+    Args:
+        state: Any agent state structure
+
+    Returns:
+        Normalized, deterministic representation
+    """
+    from collections.abc import Mapping, Sequence
+
+    # Primitives: leave as-is
+    if state is None or isinstance(state, (bool, int, float, str)):
+        return state
+
+    # Mappings: sort keys for determinism
+    if isinstance(state, Mapping):
+        return {
+            str(k): normalize_state(v)
+            for k, v in sorted(state.items(), key=lambda kv: str(kv[0]))
+        }
+
+    # Sequences (but not strings): normalize elements
+    if isinstance(state, Sequence) and not isinstance(state, (str, bytes, bytearray)):
+        return [normalize_state(v) for v in state]
+
+    # Fallback: string representation
+    return str(state)
+
+
 async def run_guarded(
     func: Callable[..., Awaitable[Any]],
     contract: ExecutionContract,

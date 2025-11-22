@@ -114,7 +114,7 @@ class MergeProofUser(HttpUser):
         }
 
         # Use thread-local API key
-        headers = {"Authorization": f"Bearer {_thread_local.api_key}"}
+        headers = {"Authorization": f"Bearer {self.api_key}"}
 
         self.client.post(
             "/v1/mergeproof/evaluate-ci",
@@ -148,7 +148,7 @@ class MergeProofUser(HttpUser):
         }
 
         # Use thread-local API key
-        headers = {"Authorization": f"Bearer {_thread_local.api_key}"}
+        headers = {"Authorization": f"Bearer {self.api_key}"}
 
         self.client.post(
             "/v1/mergeproof/evaluate-ci",

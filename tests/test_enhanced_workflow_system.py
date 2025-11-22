@@ -364,7 +364,7 @@ class TestEnhancedWorkflowSystem:
         tool_id = self._find_tool_id(tools, "SecurityAnalyzer")
         payload = {
             "parameters": {
-                "code": "os.getenv("PASSWORD", "default_value")",
+                "code": "os.getenv(\"PASSWORD\", \"default_value\")",
                 "scan_type": "vulnerabilities"
             }
         }

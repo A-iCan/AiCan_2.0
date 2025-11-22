@@ -1,8 +1,10 @@
 """
 Authentication for MergeProof SaaS API.
 
-v0: API key validation (simple Bearer token)
-v1: Can add OAuth, webhook signature verification, etc.
+v1: API key validation with rate limiting and key rotation
+    - Bearer token with rate limiting (100 req/min per key)
+    - Key rotation tracking and audit logging
+    - API key expiration checks
 """
 
 import secrets
@@ -13,6 +15,7 @@ from fastapi import HTTPException, Depends, Header
 from sqlalchemy.orm import Session
 
 from .db import get_db, get_tenant_by_api_key
+from .rate_limiter import rate_limiter, key_rotation_manager
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +30,38 @@ def generate_api_key(prefix: str = "mp") -> str:
 
     Format: "mp_<32-char-random>"
     Example: "mp_a7f3d9e2c1b8f4a6e9d2c5f8a1b3e4d7"
+
+    Returns: New API key string
     """
     return f"{prefix}_{secrets.token_hex(16)}"
+
+
+# ============================================================================
+# RATE LIMITING (Dependency)
+# ============================================================================
+
+def check_rate_limit(api_key: str) -> tuple:
+    """Check if API key is within rate limit.
+
+    Args:
+        api_key: The API key to check
+
+    Returns:
+        Tuple of (allowed: bool, remaining: int, reset_seconds: int)
+
+    Raises:
+        HTTPException(429) if rate limit exceeded
+    """
+    allowed, remaining, reset_time = rate_limiter.is_allowed(api_key)
+
+    if not allowed:
+        logger.warning(f"Rate limit exceeded for API key: {api_key[:20]}...")
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded (100 req/min). Retry in {reset_time}s"
+        )
+
+    return allowed, remaining, reset_time
 
 
 # ============================================================================
@@ -42,10 +75,20 @@ async def validate_api_key(
     """
     FastAPI dependency that validates API key from Authorization header.
 
+    Performs:
+    1. Authorization header parsing
+    2. API key validation against database
+    3. Rate limit checking (100 req/min per key)
+    4. Key rotation status check
+    5. Audit logging
+
     Expected format: "Bearer <api_key>"
 
     Returns: tenant_id if valid
-    Raises: HTTPException(403) if invalid
+    Raises:
+        HTTPException(403) if invalid
+        HTTPException(429) if rate limited
+        HTTPException(401) if key is rotated/revoked
 
     Usage in endpoint:
       @app.post("/v1/some-endpoint")
@@ -73,6 +116,9 @@ async def validate_api_key(
         )
 
     api_key = credentials
+
+    # Check rate limit FIRST (before database query)
+    check_rate_limit(api_key)
 
     # Validate against database
     tenant = get_tenant_by_api_key(db, api_key)

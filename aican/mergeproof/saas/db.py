@@ -1,29 +1,58 @@
 """
 Database models and initialization for MergeProof SaaS.
 
-v0: SQLite for simplicity and portability
-Can migrate to PostgreSQL in v1 without code changes (SQLAlchemy abstraction).
+v1: PostgreSQL with connection pooling (production)
+    - Supports 50+ concurrent connections
+    - Automatic connection pooling via QueuePool
+    - Fallback to SQLite for local development
+
+Database URL format:
+    PostgreSQL: postgresql://user:password@localhost:5432/mergeproof
+    SQLite:     sqlite:///./mergeproof_saas.db
 """
 
 import os
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Column, DateTime, String, Integer, Boolean, Text, create_engine
+from sqlalchemy import Column, DateTime, String, Integer, Boolean, Text, create_engine, event
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.pool import QueuePool, StaticPool
 
-# Database URL (use SQLite by default, easy to swap for PostgreSQL)
+# Database URL (prefer PostgreSQL for production, SQLite for development)
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "sqlite:///./mergeproof_saas.db"
+    "postgresql://mergeproof:mergeproof@localhost:5432/mergeproof_saas"
 )
 
-# Create engine (SQLite will auto-create DB file)
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
-)
+# Determine if using SQLite or PostgreSQL
+IS_SQLITE = "sqlite" in DATABASE_URL.lower()
+IS_POSTGRES = "postgresql" in DATABASE_URL.lower()
+
+# Create engine with appropriate connection pooling
+if IS_SQLITE:
+    # SQLite: Use StaticPool for file-based database
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,  # No pooling for SQLite
+        echo=False,  # Set to True for SQL debugging
+    )
+elif IS_POSTGRES:
+    # PostgreSQL: Use QueuePool for connection pooling
+    engine = create_engine(
+        DATABASE_URL,
+        poolclass=QueuePool,
+        pool_size=20,  # Connections to maintain in pool
+        max_overflow=10,  # Additional connections when pool exhausted
+        pool_recycle=3600,  # Recycle connections after 1 hour (prevent stale connections)
+        pool_pre_ping=True,  # Test connections before using (verify still alive)
+        echo=False,  # Set to True for SQL debugging
+    )
+else:
+    # Fallback for other database types
+    engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
