@@ -116,9 +116,15 @@ class ApiLog(Base):
 # INITIALIZATION
 # ============================================================================
 
-def init_db():
-    """Create all tables (idempotent)."""
-    Base.metadata.create_all(bind=engine)
+def init_db(db_engine=None):
+    """Create all tables (idempotent).
+
+    Args:
+        db_engine: Optional SQLAlchemy engine. If None, uses the global engine.
+    """
+    if db_engine is None:
+        db_engine = engine
+    Base.metadata.create_all(bind=db_engine)
 
 
 def get_db() -> Session:
