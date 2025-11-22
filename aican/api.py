@@ -44,6 +44,13 @@ except ModuleNotFoundError:
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# Import revenue router for P0 monetization (moved after logger definition)
+try:
+    from aican.api.revenue_router import revenue_router
+except (ImportError, ModuleNotFoundError):
+    logger.warning("Revenue router not available - P0 monetization endpoints will not be exposed")
+    revenue_router = None
+
 # Import usage metering (P0: Basic implementation)
 try:
     from aican.metrics.usage_metering import record_api_usage
@@ -146,6 +153,11 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# Include revenue router for P0 monetization endpoints
+if revenue_router:
+    app.include_router(revenue_router, tags=["revenue"])
+    logger.info("✅ P0 Revenue router included - lead scoring and offer generation endpoints available")
 
 # Global state
 orchestrator: Optional[AiCanOrchestrator] = None
