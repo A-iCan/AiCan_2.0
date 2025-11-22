@@ -19,10 +19,12 @@ import string
 from locust import HttpUser, task, between, events
 import json
 import time
+import threading
 
-# Global test data
+# Global test data with thread safety
 API_KEY = None
 TENANT_ID = None
+_registration_lock = threading.Lock()  # Thread-safe lock for API_KEY registration
 
 
 class MergeProofUser(HttpUser):
@@ -31,30 +33,13 @@ class MergeProofUser(HttpUser):
     wait_time = between(1, 3)  # Wait 1-3 seconds between requests
     
     def on_start(self):
-        """Setup: Create tenant and get API key."""
+        """Setup: Create tenant and get API key (thread-safe)."""
         global API_KEY
 
-        if API_KEY is None:
-            # Register a test tenant (first user only)
-            response = self.client.post(
-                "/v1/mergeproof/register-repo",
-                json={
-                    "name": f"load-test-{random.randint(1000, 9999)}/repo",
-                    "description": "Load test tenant",
-                    "contact_email": "loadtest@example.com"
-                }
-            )
-
-            if response.status_code == 200:
-                tenant = response.json()
-                API_KEY = tenant['api_key']
-                print(f"✅ Created test tenant with API key: {API_KEY[:20]}...")
-            else:
-                # Log failure but don't raise exception - allow test to continue
-                print(f"⚠️ Failed to register tenant: {response.status_code}")
-                # Try again with a small delay to handle race conditions
-                import time
-                time.sleep(0.5)
+        # Use lock to prevent multiple threads from registering tenant simultaneously
+        with _registration_lock:
+            if API_KEY is None:
+                # Register a test tenant (only first thread will enter here)
                 response = self.client.post(
                     "/v1/mergeproof/register-repo",
                     json={
@@ -63,12 +48,30 @@ class MergeProofUser(HttpUser):
                         "contact_email": "loadtest@example.com"
                     }
                 )
+
                 if response.status_code == 200:
                     tenant = response.json()
                     API_KEY = tenant['api_key']
-                    print(f"✅ Created test tenant (retry) with API key: {API_KEY[:20]}...")
+                    print(f"✅ Created test tenant with API key: {API_KEY[:20]}...")
                 else:
-                    print(f"⚠️ Tenant registration retry also failed: {response.status_code}")
+                    # Log failure but don't raise exception - allow test to continue
+                    print(f"⚠️ Failed to register tenant: {response.status_code}")
+                    # Try again with a small delay to handle transient errors
+                    time.sleep(0.5)
+                    response = self.client.post(
+                        "/v1/mergeproof/register-repo",
+                        json={
+                            "name": f"load-test-{random.randint(1000, 9999)}/repo",
+                            "description": "Load test tenant",
+                            "contact_email": "loadtest@example.com"
+                        }
+                    )
+                    if response.status_code == 200:
+                        tenant = response.json()
+                        API_KEY = tenant['api_key']
+                        print(f"✅ Created test tenant (retry) with API key: {API_KEY[:20]}...")
+                    else:
+                        print(f"⚠️ Tenant registration retry also failed: {response.status_code}")
     
     @task(3)
     def health_check(self):
