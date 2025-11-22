@@ -1,217 +1,90 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """
-MergeProof Test Harness v0.2
+scripts/mergeproof_test_harness.py
 
-Runs pytest, parses summary, and writes metrics to JSON so we have
-real, non-zero evaluation data for internal case studies.
+Minimal MergeProof harness.
+
+Role:
+    - Run the repo's pytest suite (or a subset, later).
+    - Emit a simple JSON summary with pass/fail + basic metadata.
+    - Provide a stable CLI for other tools (MergeProof service, CU units).
+
+Design:
+    - Stdlib only.
+    - No assumptions about CI provider.
+    - Conservative: if pytest is missing or crashes, we treat that as failure.
 """
+
+from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, Optional
-
-# Match pytest summary lines - handle various formats
-SUMMARY_RE = re.compile(
-    r"(?P<passed>\d+)\s+passed"
-    r"(?:,\s*(?P<failed>\d+)\s+failed)?"
-    r"(?:,\s*(?P<skipped>\d+)\s+skipped)?"
-    r"(?:,\s*(?P<errors>\d+)\s+error)?"
-    r".*in\s+(?P<duration>[\d\.]+)s"
-)
-
-# Match collection summary (when tests are collected but not run, or collection errors)
-COLLECTION_RE = re.compile(
-    r"(?P<collected>\d+)\s+test.*collected"
-    r"(?:,\s*(?P<errors>\d+)\s+error)?"
-    r".*in\s+(?P<duration>[\d\.]+)s"
-)
-
-# Match short summary format (when pytest stops early)
-SHORT_SUMMARY_RE = re.compile(
-    r"(?P<warnings>\d+)\s+warnings?"
-    r"(?:,\s*(?P<errors>\d+)\s+error)?"
-    r".*in\s+(?P<duration>[\d\.]+)s"
-)
+from typing import Dict, Any
 
 
-def run_pytest(args: Optional[list] = None, collect_only: bool = False) -> tuple[int, str, str]:
-    """Run pytest and capture stdout/stderr."""
-    cmd = ["python3", "-m", "pytest", "-v", "--tb=no"]
-    if collect_only:
-        cmd.append("--collect-only")
-        cmd.append("-q")
-    if args:
-        cmd.extend(args)
-    else:
-        # Default: run all tests
-        cmd.append("tests/")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SUMMARY_PATH = REPO_ROOT / "DevAge" / "mergeproof_evals" / "latest_harness_summary.json"
 
+
+def run_pytest() -> Dict[str, Any]:
+    """
+    Run pytest for the entire repo.
+
+    You can later narrow this (e.g., only tests/ or only specific markers),
+    but for V1 we keep it simple: whole suite, -q mode.
+    """
+    cmd = [sys.executable, "-m", "pytest", "-q"]
     proc = subprocess.run(
         cmd,
+        cwd=str(REPO_ROOT),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        timeout=300,  # 5 minute timeout
     )
-    return proc.returncode, proc.stdout, proc.stderr
+    return {
+        "cmd": " ".join(cmd),
+        "returncode": proc.returncode,
+        "stdout": proc.stdout,
+        "stderr": proc.stderr,
+    }
 
 
-def parse_summary(stdout: str) -> Dict[str, Any]:
-    """
-    Parse the pytest summary line from stdout.
-
-    Raises ValueError if we can't find a summary line.
-    """
-    lines = [line.strip() for line in stdout.splitlines() if line.strip()]
-    # Search from the bottom up; summary is usually near the end
-    for line in reversed(lines):
-        # Try full summary first (with passed/failed/skipped)
-        m = SUMMARY_RE.search(line)
-        if m:
-            passed = int(m.group("passed"))
-            failed = int(m.group("failed") or 0)
-            skipped = int(m.group("skipped") or 0)
-            errors = int(m.group("errors") or 0)
-            duration = float(m.group("duration"))
-            total = passed + failed + skipped + errors
-            if total == 0:
-                raise ValueError("Parsed summary but total tests is 0.")
-            return {
-                "passed": passed,
-                "failed": failed,
-                "skipped": skipped,
-                "errors": errors,
-                "total": total,
-                "duration_seconds": duration,
-                "pass_rate": passed / total if total > 0 else 0.0,
-                "failure_rate": (failed + errors) / total if total > 0 else 0.0,
-            }
-        
-        # Try collection-only summary (when tests collected but not run)
-        m = COLLECTION_RE.search(line)
-        if m:
-            collected = int(m.group("collected"))
-            errors = int(m.group("errors") or 0)
-            duration = float(m.group("duration"))
-            # If only collection, treat as all skipped
-            return {
-                "passed": 0,
-                "failed": 0,
-                "skipped": collected - errors,
-                "errors": errors,
-                "total": collected,
-                "duration_seconds": duration,
-                "pass_rate": 0.0,
-                "failure_rate": errors / collected if collected > 0 else 0.0,
-            }
-        
-        # Try short summary format (when pytest stops early)
-        m = SHORT_SUMMARY_RE.search(line)
-        if m:
-            errors = int(m.group("errors") or 0)
-            duration = float(m.group("duration"))
-            # Short summary means we don't have full counts, use collection count if available
-            # This is a fallback - prefer full summary
-            return {
-                "passed": 0,
-                "failed": 0,
-                "skipped": 0,
-                "errors": errors,
-                "total": errors,  # Minimal info
-                "duration_seconds": duration,
-                "pass_rate": 0.0,
-                "failure_rate": 1.0 if errors > 0 else 0.0,
-            }
-
-    # Last resort: look for collection count in any line
-    for line in lines:
-        m = re.search(r"(\d+)\s+test.*collected", line)
-        if m:
-            collected = int(m.group(1))
-            return {
-                "passed": 0,
-                "failed": 0,
-                "skipped": collected,
-                "errors": 0,
-                "total": collected,
-                "duration_seconds": 0.0,
-                "pass_rate": 0.0,
-                "failure_rate": 0.0,
-            }
-
-    raise ValueError("Could not find pytest summary line in output.")
-
-
-def write_metrics(metrics: Dict[str, Any], path: Path) -> None:
-    """Write metrics to JSON file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(metrics, f, indent=2, sort_keys=True)
+def compute_summary(pytest_result: Dict[str, Any]) -> Dict[str, Any]:
+    rc = pytest_result["returncode"]
+    status = "pass" if rc == 0 else "fail"
+    summary: Dict[str, Any] = {
+        "mergeproof_harness_version": 1,
+        "status": status,
+        "returncode": rc,
+        "cmd": pytest_result["cmd"],
+        # We keep stdout/stderr for debugging; in a real SaaS you might strip / summarize.
+        "stdout": pytest_result["stdout"],
+        "stderr": pytest_result["stderr"],
+    }
+    return summary
 
 
 def main() -> int:
-    # 1. First, collect tests to get accurate count (even with errors)
-    collect_exit, collect_stdout, collect_stderr = run_pytest(collect_only=True)
-    collection_metrics = None
+    SUMMARY_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    pytest_result = run_pytest()
+    summary = compute_summary(pytest_result)
+
+    # Print for humans / calling scripts
+    print(json.dumps(summary, indent=2))
+
+    # Persist for later analysis
     try:
-        collection_metrics = parse_summary(collect_stdout)
-    except ValueError:
-        pass  # Will try full run
-    
-    # 2. Run pytest. Adjust args to narrow scope if needed.
-    exit_code, stdout, stderr = run_pytest()
+        SUMMARY_PATH.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    except Exception as exc:
+        # Do not mask test failures just because writing the file failed
+        print(f"WARNING: failed to write {SUMMARY_PATH}: {exc}", file=sys.stderr)
 
-    try:
-        test_metrics = parse_summary(stdout)
-    except ValueError as e:
-        # If full run failed to parse, try using collection metrics
-        if collection_metrics:
-            test_metrics = collection_metrics.copy()
-            test_metrics["passed"] = 0
-            test_metrics["failed"] = 0
-            test_metrics["pass_rate"] = 0.0
-            test_metrics["failure_rate"] = test_metrics.get("errors", 0) / test_metrics["total"] if test_metrics["total"] > 0 else 0.0
-        else:
-            sys.stderr.write(f"[mergeproof-harness] ERROR: {e}\n")
-            sys.stderr.write("----- pytest stdout -----\n")
-            sys.stderr.write(stdout)
-            sys.stderr.write("\n----- pytest stderr -----\n")
-            sys.stderr.write(stderr)
-            return 1
-
-    now = datetime.now(timezone.utc).isoformat()
-
-    metrics: Dict[str, Any] = {
-        "run_id": f"mergeproof-{now}",
-        "timestamp": now,
-        "pytest_exit_code": exit_code,
-        **test_metrics,
-    }
-
-    # 2. Persist metrics for case-study + agents
-    metrics_path = Path("DevAge/monetization/_generated/mergeproof_test_run.json")
-    write_metrics(metrics, metrics_path)
-
-    # 3. Human-readable summary
-    print("=== MergeProof Test Harness Summary (v0.2) ===")
-    print(f"Total tests:  {metrics['total']}")
-    print(f"Passed:       {metrics['passed']}")
-    print(f"Failed:       {metrics['failed']}")
-    print(f"Skipped:      {metrics['skipped']}")
-    print(f"Pass rate:    {metrics['pass_rate'] * 100:.1f}%")
-    print(f"Failure rate: {metrics['failure_rate'] * 100:.1f}%")
-    print(f"Duration:     {metrics['duration_seconds']:.1f}s")
-    print(f"Pytest exit code: {metrics['pytest_exit_code']}")
-
-    # IMPORTANT: Do NOT force a 0/1 here based on exit_code;
-    # The harness is observational. CI can still fail on non-zero.
-    return 0
+    # Adversarial: non-zero exit if tests failed or crashed
+    return 0 if summary["status"] == "pass" else 1
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

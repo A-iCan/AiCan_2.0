@@ -1,14 +1,27 @@
 # aican/mergeproof/service.py
 
+"""
+aican/mergeproof/service.py
+
+Minimal MergeProof service API.
+
+This module contains BOTH:
+    - Minimal kernel (run_harness, get_last_summary) - P0 core
+    - SaaS layer (register_repo, create_analysis_request, etc.) - P1+ features
+
+The kernel functions are the minimal entrypoint for MergeProof.
+The SaaS functions build on top of the kernel.
+"""
+
 from __future__ import annotations
 
 import json
 import subprocess
 import sys
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional, Tuple, Any
 
 from .models import (
     RepoProvider,
@@ -26,6 +39,90 @@ REPOS_FILE = DATA_DIR / "repos.jsonl"
 REQUESTS_FILE = DATA_DIR / "requests.jsonl"
 RESULTS_FILE = DATA_DIR / "results.jsonl"
 
+# Minimal kernel paths
+HARNESS_PATH = REPO_ROOT / "scripts" / "mergeproof_test_harness.py"
+SUMMARY_PATH = REPO_ROOT / "DevAge" / "mergeproof_evals" / "latest_harness_summary.json"
+
+
+# ---------------------------------------------------------------------------
+# Minimal Kernel (P0 - Core MergeProof functionality)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class HarnessRunResult:
+    status: str  # "pass" or "fail" or "error"
+    returncode: int
+    raw_summary: Dict[str, Any]
+    summary_path: Path
+
+    def ok_for_pilot(self) -> bool:
+        """
+        In V1, we require full test suite pass to consider this repo 'OK' for a MergeProof pilot.
+        Later, we might downgrade some classes of failures.
+        """
+        return self.status == "pass"
+
+
+def run_harness() -> HarnessRunResult:
+    """
+    Minimal kernel: Run the MergeProof test harness.
+    
+    This is the core MergeProof functionality that other layers build on.
+    """
+    if not HARNESS_PATH.exists():
+        raise RuntimeError(f"Missing harness at {HARNESS_PATH}")
+
+    cmd = [sys.executable, str(HARNESS_PATH)]
+    proc = subprocess.run(
+        cmd,
+        cwd=str(REPO_ROOT),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    # Try to parse JSON from stdout; fallback to generic error if not parsable.
+    try:
+        data = json.loads(proc.stdout)
+        status = data.get("status", "error")
+        rc = int(data.get("returncode", proc.returncode))
+    except Exception:
+        data = {
+            "mergeproof_harness_version": 1,
+            "status": "error",
+            "returncode": proc.returncode,
+            "cmd": " ".join(cmd),
+            "stdout": proc.stdout,
+            "stderr": proc.stderr,
+        }
+        status = "error"
+        rc = proc.returncode
+
+    return HarnessRunResult(
+        status=status,
+        returncode=rc,
+        raw_summary=data,
+        summary_path=SUMMARY_PATH,
+    )
+
+
+def get_last_summary() -> Optional[Dict[str, Any]]:
+    """
+    Minimal kernel: Get the last harness run summary.
+    
+    Returns None if no summary exists yet.
+    """
+    if not SUMMARY_PATH.exists():
+        return None
+    try:
+        return json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# SaaS Layer (P1+ - Builds on kernel)
+# ---------------------------------------------------------------------------
 
 def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
     """Atomic append to JSONL file."""
