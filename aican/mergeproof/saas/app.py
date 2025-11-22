@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
     """
     Startup and shutdown logic for the application.
 
-    Startup: Initialize database
+    Startup: Initialize database with Guard 2 (Database Initialization Validator)
     Shutdown: Clean up resources
     """
     logger.info("🚀 Starting MergeProof SaaS API v0")
@@ -46,6 +46,26 @@ async def lifespan(app: FastAPI):
         # Initialize database (create tables if needed)
         init_db()
         logger.info("✅ Database initialized")
+
+        # ====================================================================
+        # GUARD 2: Database Initialization Validator (CRITICAL)
+        # ====================================================================
+        # Verify all required tables exist before API starts
+        inspector = inspect(engine)
+        existing_tables = set(inspector.get_table_names())
+        required_tables = {"tenants", "ci_evaluations"}
+        missing_tables = required_tables - existing_tables
+
+        if missing_tables:
+            error_msg = f"Missing required tables: {missing_tables}. Found: {existing_tables}"
+            logger.error(f"❌ {error_msg}")
+            raise RuntimeError(error_msg)
+
+        logger.info(
+            f"✅ All required tables verified: {required_tables}. "
+            f"Total tables: {len(existing_tables)}"
+        )
+
     except Exception as e:
         logger.error(f"❌ Failed to initialize database: {e}")
         raise

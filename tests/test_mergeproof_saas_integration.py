@@ -106,6 +106,19 @@ def app(test_engine_and_db):
 
     app.dependency_overrides[get_db] = override_get_db
 
+    # ========================================================================
+    # GUARD 4: Fixture Dependency Override Verifier (CRITICAL)
+    # ========================================================================
+    # Verify that the dependency override was actually applied
+    assert get_db in app.dependency_overrides, (
+        "CRITICAL: get_db dependency NOT overridden! "
+        "Endpoints will use production database instead of test database."
+    )
+    assert app.dependency_overrides[get_db] is not None, (
+        "CRITICAL: get_db override is None! "
+        "Endpoints will use production database instead of test database."
+    )
+
     return app
 
 
