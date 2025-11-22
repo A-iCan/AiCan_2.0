@@ -23,6 +23,8 @@ from aican.dev_science_method import (
     HypothesisState,
     OrchestrationMiddleware,
     get_orchestration_middleware,
+    MetricsSnapshot,
+    get_baseline_store,
 )
 from aican.state.models import AiCanAgentState
 
@@ -62,6 +64,10 @@ class DevScienceOrchestrator:
         self.logger = logger
         self.execution_history: List[Dict[str, Any]] = []
         self.hypotheses_validated: Dict[str, bool] = {}
+
+        # Baseline metrics store for regression detection
+        self.baseline_store = get_baseline_store()
+        self.workflow_baselines: Dict[str, str] = {}  # workflow_type -> baseline_id
 
     async def execute(
         self,
@@ -195,6 +201,7 @@ class DevScienceOrchestrator:
         - Hypothesis exists (if provided)
         - Guardrails not violated
         - Task can proceed safely
+        - Baseline metrics created (if needed)
 
         Returns:
             Dict with "passed" bool and optional "violations" list
@@ -219,6 +226,12 @@ class DevScienceOrchestrator:
 
             # Get current state metrics (baseline)
             current_metrics = self._extract_metrics_from_state(state)
+
+            # Create baseline if this is first execution for this workflow type
+            workflow_type = task_name or "default_workflow"
+            baseline_id = self._ensure_baseline_exists(
+                workflow_type, current_metrics
+            )
 
             # Check guardrails
             is_safe, violations = await self.middleware.check_guardrails(
@@ -278,6 +291,7 @@ class DevScienceOrchestrator:
         Validates:
         - Guardrails not violated by execution
         - Regression not detected
+        - Baseline metrics recorded
         - Hypothesis success criteria met (if applicable)
 
         Args:
@@ -292,6 +306,30 @@ class DevScienceOrchestrator:
             # Extract metrics from result
             result_metrics = self._extract_metrics_from_result(result)
 
+            # Record measurement in baseline metrics
+            workflow_type = self._get_workflow_type()
+            baseline_id = self.workflow_baselines.get(workflow_type)
+            baseline_delta = {}
+
+            if baseline_id and result_metrics:
+                # Record measurement
+                snapshot = MetricsSnapshot(
+                    error_rate_percent=result_metrics.get("error_rate_percent", 0.0),
+                    latency_p95_ms=result_metrics.get("latency_p95_ms", 0.0),
+                    cost_per_request_dollars=result_metrics.get("cost_per_request_dollars", 0.0),
+                    success_rate_percent=result_metrics.get("success_rate_percent", 0.0),
+                    validation_score_percent=result_metrics.get("validation_score_percent", 0.0)
+                )
+                self.baseline_store.record_measurement(baseline_id, snapshot)
+
+                # Calculate delta for regression detection
+                baseline_delta = self.baseline_store.calculate_metrics_delta(
+                    baseline_id, result_metrics
+                )
+                self.logger.info(
+                    f"Recorded measurement for {workflow_type}: {baseline_delta}"
+                )
+
             # Check guardrails
             is_safe, violations = await self.middleware.check_guardrails(
                 result_metrics
@@ -301,17 +339,20 @@ class DevScienceOrchestrator:
                 "guardrails_safe": is_safe,
                 "guardrail_violations": [v.message for v in violations] if violations else [],
                 "regression_detected": False,
-                "hypothesis_validated": False
+                "hypothesis_validated": False,
+                "baseline_delta": baseline_delta
             }
 
-            # Detect regressions (if we have baseline)
-            original_metrics = self._extract_metrics_from_state(original_state)
-            if original_metrics:
-                should_keep = await self.middleware.detect_regressions(
-                    original_metrics,
-                    result_metrics
-                )
-                validation_result["regression_detected"] = not should_keep
+            # Detect regressions using baseline metrics
+            if baseline_delta:
+                # Check if any metric has regressed significantly (>20%)
+                for metric_name, delta in baseline_delta.items():
+                    if delta > 20.0:  # 20% regression threshold
+                        self.logger.warning(
+                            f"Regression detected in {metric_name}: {delta:.1f}%"
+                        )
+                        validation_result["regression_detected"] = True
+                        break
 
             # Validate hypothesis (if provided)
             if hypothesis_id and hypothesis_id in self.hypotheses_validated:
@@ -401,6 +442,61 @@ class DevScienceOrchestrator:
             self.logger.debug(f"Could not extract metrics from result: {e}")
 
         return metrics
+
+    def _ensure_baseline_exists(
+        self,
+        workflow_type: str,
+        initial_metrics: Dict[str, float]
+    ) -> str:
+        """Ensure baseline exists for workflow type, create if needed.
+
+        Args:
+            workflow_type: Type of workflow
+            initial_metrics: Initial metrics dict
+
+        Returns:
+            Baseline ID
+        """
+        # Check if baseline already exists for this workflow type
+        if workflow_type in self.workflow_baselines:
+            return self.workflow_baselines[workflow_type]
+
+        # Create new baseline
+        baseline_id = f"baseline_{workflow_type}_{int(datetime.now(timezone.utc).timestamp())}"
+
+        # Create baseline with initial metrics
+        try:
+            self.baseline_store.create_baseline(
+                baseline_id=baseline_id,
+                workflow_type=workflow_type,
+                initial_metrics=initial_metrics if initial_metrics else {
+                    "error_rate_percent": 0.0,
+                    "latency_p95_ms": 0.0,
+                    "cost_per_request_dollars": 0.0,
+                    "success_rate_percent": 100.0,
+                    "validation_score_percent": 100.0
+                },
+                description=f"Baseline for {workflow_type}"
+            )
+
+            self.workflow_baselines[workflow_type] = baseline_id
+            self.logger.info(f"Created baseline {baseline_id} for {workflow_type}")
+
+            return baseline_id
+
+        except Exception as e:
+            self.logger.error(f"Failed to create baseline: {e}")
+            return baseline_id
+
+    def _get_workflow_type(self) -> str:
+        """Get current workflow type from execution history.
+
+        Returns:
+            Workflow type string
+        """
+        if self.execution_history:
+            return self.execution_history[-1].get("task_name", "default_workflow")
+        return "default_workflow"
 
     def get_status(self) -> Dict[str, Any]:
         """Get orchestrator status.
