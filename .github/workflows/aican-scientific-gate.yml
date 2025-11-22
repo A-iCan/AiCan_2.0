@@ -234,6 +234,22 @@ jobs:
             echo "⚠️  mergeproof_readiness_check.py not found, skipping readiness check"
           fi
 
+      - name: 📊 Guardrail 11b - MergeProof KIO Audit
+        if: |
+          contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||
+          contains(github.event.pull_request.changed_files.*, 'scripts/mergeproof') ||
+          github.event_name == 'push'
+        run: |
+          echo "🛡️ Guardrail 11b: MergeProof KIO Audit"
+          if [ -f "scripts/mergeproof_kio_audit.py" ]; then
+            python3 scripts/mergeproof_kio_audit.py || {
+              echo "⚠️  MergeProof KIO audit indicates infra score < 0.5"
+              echo "   This is non-blocking but indicates readiness gaps"
+            }
+          else
+            echo "⚠️  mergeproof_kio_audit.py not found, skipping"
+          fi
+
       - name: 🔬 Guardrail 11 - MergeProof Harness Artifacts Check
         if: |
           contains(github.event.pull_request.changed_files.*, 'DevAge/monetization/') ||

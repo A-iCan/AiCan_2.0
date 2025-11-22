@@ -24,6 +24,14 @@ def load_mergeproof_claims_spec() -> Dict:
             return {}
     return {}
 
+# Import MergeProof-specific claims checker
+try:
+    from scripts._mergeproof_claims import check_mergeproof_text, ClaimViolation
+    _MERGEproof_CLAIMS_AVAILABLE = True
+except ImportError:
+    _MERGEproof_CLAIMS_AVAILABLE = False
+    ClaimViolation = None  # type: ignore
+
 def check_mergeproof_claims(text: str, claims_spec: Dict) -> List[Dict]:
     """
     Check text against MergeProof claims spec.
