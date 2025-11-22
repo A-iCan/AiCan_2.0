@@ -24,6 +24,27 @@ if PROJECT_ROOT not in sys.path:
 from aican.domain.models import LeadRecord, OpportunityRecord  # noqa: E402
 from aican.monetization.offer_slots import OfferSlotEngine  # noqa: E402
 
+# CRITICAL: Import MergeProof database module to initialize tables for tests
+try:
+    from aican.mergeproof.saas.db import init_db, engine as mergeproof_engine
+except ImportError:
+    mergeproof_engine = None
+
+
+# Initialize MergeProof database tables before any tests run
+@pytest.fixture(scope="session", autouse=True)
+def initialize_mergeproof_db():
+    """Initialize MergeProof database schema before running tests.
+
+    This fixture ensures all database tables are created before tests run.
+    It's automatically used (autouse=True) and runs once per session.
+    """
+    if mergeproof_engine is not None:
+        try:
+            init_db(mergeproof_engine)
+        except Exception as e:
+            print(f"⚠️ Warning: Failed to initialize MergeProof database: {e}")
+
 
 @pytest.fixture(scope="session")
 def functional_lead() -> LeadRecord:
