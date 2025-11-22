@@ -1524,6 +1524,180 @@ async def run_master_taa_loop(background_tasks: BackgroundTasks):
         )
 
 
+# ===== STRIPE PAYMENT INTEGRATION FOR MERGEPROOF =====
+
+# Pydantic models for Stripe payment endpoints
+class StripeCheckoutRequest(BaseModel):
+    """Request model for creating a payment intent"""
+    customer_email: str = Field(..., description="Customer email")
+    customer_name: str = Field(..., description="Customer name")
+    audit_type: str = Field(..., description="Type of audit (manual|sdk_bulk)")
+    amount_cents: int = Field(..., description="Amount in cents (e.g., 250000 for $2,500)")
+    metadata: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Custom metadata")
+
+
+class StripeCheckoutResponse(BaseModel):
+    """Response model for payment intent creation"""
+    status: str = Field(..., description="Operation status")
+    client_secret: str = Field(..., description="Stripe client secret for payment")
+    payment_intent_id: str = Field(..., description="Stripe payment intent ID")
+    amount_cents: int = Field(..., description="Amount in cents")
+    customer_email: str = Field(..., description="Customer email")
+
+
+@app.post("/api/v1/mergeproof/checkout")
+async def create_mergeproof_checkout(request: StripeCheckoutRequest):
+    """
+    Create a payment intent for MergeProof audit service.
+
+    Accepts audit request details and creates a Stripe payment intent.
+    Returns client_secret for frontend payment handling.
+
+    Args:
+        request: Payment request with customer info and audit details
+
+    Returns:
+        Payment intent details with client secret for frontend
+    """
+    try:
+        # Import Stripe payment gateway
+        from aican.stripe_payment_integration import (
+            StripePaymentGateway,
+            PaymentRequest
+        )
+
+        # Get Stripe API key from environment
+        stripe_api_key = os.getenv("STRIPE_API_KEY")
+        if not stripe_api_key:
+            logger.error("STRIPE_API_KEY not set in environment")
+            raise HTTPException(
+                status_code=500,
+                detail="Payment service not configured"
+            )
+
+        # Initialize payment gateway
+        gateway = StripePaymentGateway(api_key=stripe_api_key)
+
+        # Create payment request
+        payment_request = PaymentRequest(
+            customer_email=request.customer_email,
+            customer_name=request.customer_name,
+            audit_type=request.audit_type,
+            amount_cents=request.amount_cents,
+            metadata=request.metadata
+        )
+
+        # Create payment intent
+        payment_intent = await gateway.create_payment_intent(payment_request)
+
+        logger.info(
+            f"✅ Payment intent created for {request.customer_email}: "
+            f"{payment_intent.payment_intent_id}"
+        )
+
+        return StripeCheckoutResponse(
+            status="success",
+            client_secret=payment_intent.client_secret,
+            payment_intent_id=payment_intent.payment_intent_id,
+            amount_cents=payment_intent.amount_cents,
+            customer_email=payment_intent.customer_email
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ Checkout failed: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Payment creation failed: {str(e)}"
+        )
+
+
+@app.post("/api/v1/mergeproof/webhook")
+async def handle_stripe_webhook(
+    body: bytes = None,
+    x_stripe_signature: str = Header(None)
+):
+    """
+    Handle Stripe webhook events for payment completion.
+
+    Processes payment_intent.succeeded, payment_intent.payment_failed, and charge.refunded events.
+
+    Args:
+        body: Raw webhook body from Stripe
+        x_stripe_signature: Stripe signature header for verification
+
+    Returns:
+        Webhook processing result
+    """
+    try:
+        from aican.stripe_payment_integration import StripePaymentGateway
+
+        # Get webhook secret from environment
+        webhook_secret = os.getenv("STRIPE_WEBHOOK_SECRET")
+        if not webhook_secret:
+            logger.error("STRIPE_WEBHOOK_SECRET not set in environment")
+            raise HTTPException(
+                status_code=500,
+                detail="Webhook not configured"
+            )
+
+        # Get Stripe API key
+        stripe_api_key = os.getenv("STRIPE_API_KEY")
+        if not stripe_api_key:
+            raise HTTPException(
+                status_code=500,
+                detail="Payment service not configured"
+            )
+
+        # Initialize gateway and process webhook
+        gateway = StripePaymentGateway(api_key=stripe_api_key)
+
+        # Read request body if needed (FastAPI should provide it)
+        if body is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Request body required"
+            )
+
+        if not x_stripe_signature:
+            raise HTTPException(
+                status_code=400,
+                detail="Stripe signature header required"
+            )
+
+        # Process webhook
+        result = await gateway.handle_webhook(
+            body=body,
+            signature=x_stripe_signature,
+            webhook_secret=webhook_secret
+        )
+
+        logger.info(f"✅ Webhook processed: {result}")
+
+        return {
+            "status": "success",
+            "message": "Webhook processed",
+            "event_processed": result is not None,
+            "data": result
+        }
+
+    except HTTPException:
+        raise
+    except ValueError as e:
+        logger.error(f"Webhook verification failed: {e}")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid webhook signature"
+        )
+    except Exception as e:
+        logger.error(f"❌ Webhook processing failed: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Webhook processing failed: {str(e)}"
+        )
+
+
 # Initialize app
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application"""
