@@ -2,6 +2,7 @@
   "experiments": [
     {
       "id": "LINKEDIN_DMS",
+      "status": "running",
       "aliases": [
         "LINKEDIN_DMS_WARM"
       ],
@@ -14,6 +15,7 @@
     },
     {
       "id": "WARM_EMAIL",
+      "status": "running",
       "aliases": [
         "WARM_EMAIL_PROOF"
       ],
@@ -26,6 +28,7 @@
     },
     {
       "id": "HN_SHOW_MERGEPROOF",
+      "status": "ready",
       "aliases": [
         "HN_SHOW",
         "HN_SHOW_AUDIT"

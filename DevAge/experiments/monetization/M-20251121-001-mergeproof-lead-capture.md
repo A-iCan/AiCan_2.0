@@ -131,7 +131,8 @@ Personalized outreach referencing specific pain points (flaky tests, CI failures
 - ✅ "Structured bus for follow-up"
 - ✅ "Human-curated report"
 
-### What We Cannot Claim
+### What We Do NOT Claim
+We do NOT claim or imply:
 - ❌ "Fully automated SaaS"
 - ❌ "Self-service UI"
 - ❌ "Integrated billing"
