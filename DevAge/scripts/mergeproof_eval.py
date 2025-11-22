@@ -1,392 +1,467 @@
-#!/usr/bin/env python3
-"""
-MergeProof Evaluation Harness
+#!/usr/bin/env python
+from __future__ import annotations
 
-Runs MergeProof on gold-standard dataset and computes precision, recall, F1, and harmful merge rate.
-
-Statistical Requirement: ≥600 merge decisions for harmful merge rate confidence (≤0.5% with 95% confidence).
-
-CRITICAL: All evaluation runs are logged to Agent Journal for persistence and scientific rigor.
-"""
 import argparse
 import json
-import hashlib
+import sys
+from dataclasses import dataclass, asdict, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import yaml  # assumes PyYAML
+
+# --- Import stats helper -----------------------------------------------------
+
 import sys
 from pathlib import Path
-from datetime import datetime, timezone
-from typing import Dict, List, Set, Tuple, Optional
 
-# Agent Journaling integration
-try:
-    from aican.utils.db_connector import log_agent_action, ensure_db_initialized
-    JOURNALING_AVAILABLE = True
-except ImportError:
-    JOURNALING_AVAILABLE = False
-    print("⚠️  Warning: Agent journaling not available. Install SQLAlchemy: pip install sqlalchemy", file=sys.stderr)
+# Add scripts directory to path for imports
+scripts_dir = Path(__file__).parent
+if str(scripts_dir) not in sys.path:
+    sys.path.insert(0, str(scripts_dir))
 
 try:
-    import yaml
+    # Try importing from scripts package
+    from scripts import mergeproof_stats
 except ImportError:
-    print("❌ Error: PyYAML not installed. Install with: pip install pyyaml", file=sys.stderr)
-    sys.exit(1)
+    # Fall back to direct import (when running as script)
+    import mergeproof_stats  # type: ignore
 
 
-def load_dataset(path: Path) -> Tuple[str, Dict, List, List]:
-    """
-    Load gold-standard dataset from YAML.
-    
-    Returns:
-        (dataset_id, records_dict, gold_clusters, non_duplicate_pairs)
-    """
-    with path.open() as f:
-        data = yaml.safe_load(f)
-    
-    records = {r["id"]: r for r in data["records"]}
-    gold_clusters = data.get("gold_clusters", [])
-    non_dup_pairs = data.get("non_duplicate_pairs", [])
-    dataset_id = data.get("dataset_id", "unknown")
-    
-    return dataset_id, records, gold_clusters, non_dup_pairs
+# --- Types -------------------------------------------------------------------
 
 
-def clusters_to_pairs(clusters: List[List[str]]) -> Set[Tuple[str, str]]:
+@dataclass
+class GoldRecord:
     """
-    Convert clusters to set of canonical pairs.
-    
-    Each cluster [A, B, C] becomes pairs: (A,B), (A,C), (B,C)
-    Pairs are canonicalized: (min_id, max_id) to ensure consistent ordering.
+    One labeled decision from the gold dataset.
+
+    This mirrors the `records` entries in:
+      data/mergeproof/gold/<dataset>.yaml
     """
-    pairs = set()
-    for cluster in clusters:
-        ids = list(cluster)
-        for i in range(len(ids)):
-            for j in range(i + 1, len(ids)):
-                a, b = ids[i], ids[j]
-                # Canonical ordering (lexicographic)
-                if a > b:
-                    a, b = b, a
-                pairs.add((a, b))
-    return pairs
+
+    id: str
+    repo: Optional[str]
+    pr_number: Optional[int]
+    commit_sha: Optional[str]
+    dataset_name: str
+    subset: str  # baseline | adversarial | pilot | live_shadow
+    label: str   # MERGE | BLOCK
+    label_confidence: Optional[float] = None
+    label_source: Optional[str] = None
+    harm_severity: Optional[str] = None  # none | low | medium | high
+    is_hard_case: bool = False
+    notes: Optional[str] = None
+    # Keep extra fields around to avoid silently dropping schema evolution
+    extra: Dict[str, Any] = field(default_factory=dict)
 
 
-def compute_metrics(
-    gold_clusters: List[List[str]],
-    non_dup_pairs: List[List[str]],
-    predicted_clusters: List[List[str]]
-) -> Dict:
+@dataclass
+class DecisionLogEntry:
     """
-    Compute precision, recall, F1, and harmful merge rate.
-    
-    Args:
-        gold_clusters: Clusters that SHOULD be merged (ground truth)
-        non_dup_pairs: Pairs that should NOT be merged (explicit negatives)
-        predicted_clusters: Clusters that MergeProof proposes to merge
-        
-    Returns:
-        Dict with metrics
+    One model decision log entry (what the evaluation run produced).
+    This is what we write as NDJSON.
     """
-    gold_pairs = clusters_to_pairs(gold_clusters)
-    pred_pairs = clusters_to_pairs(predicted_clusters)
-    
-    gold_pairs_set = set(gold_pairs)
-    pred_pairs_set = set(pred_pairs)
-    
-    # Confusion matrix
-    tp = len(pred_pairs_set & gold_pairs_set)  # True positives: correctly proposed merges
-    fp = len(pred_pairs_set - gold_pairs_set)  # False positives: incorrectly proposed merges
-    fn = len(gold_pairs_set - pred_pairs_set)  # False negatives: missed merges
-    
-    # Precision: Of all merges proposed, what fraction are correct?
-    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    
-    # Recall: Of all merges that should happen, what fraction are caught?
-    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    
-    # F1: Harmonic mean of precision and recall
-    f1 = (
-        2 * precision * recall / (precision + recall)
-        if (precision + recall) > 0
-        else 0.0
-    )
-    
-    # Harmful merges: FP pairs that are explicitly listed as non-duplicates
-    non_dup_set = {tuple(sorted(p)) for p in non_dup_pairs}
-    harmful_fp = len(pred_pairs_set & non_dup_set)
-    
-    # Harmful merge rate: Fraction of proposed merges that are harmful
-    harmful_rate = harmful_fp / max(len(pred_pairs_set), 1)
-    
-    # Statistical confidence for harmful merge rate
-    # If 0 harmful merges observed, upper bound is approximately 3/N (95% confidence)
-    n_decisions = len(pred_pairs_set)
-    if harmful_fp == 0 and n_decisions > 0:
-        # One-sided 95% upper bound: p_max ≈ 3/N
-        harmful_rate_upper_bound = 3.0 / n_decisions
+
+    schema_version: str
+    run_id: str
+
+    id: str
+    dataset_name: str
+    subset: str
+
+    ground_truth: str
+    prediction: str
+    score: Optional[float]
+
+    decision_type: str  # e.g., "merge"
+    is_correct: bool
+    is_harmful: bool
+    harm_severity: Optional[str]
+    is_hard_case: bool
+
+    model_name: str
+    model_version: str
+    git_sha: Optional[str]
+
+    config_name: str
+    config_path: str
+
+    timestamp: str
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), separators=(",", ":"))
+
+
+# --- Core model integration --------------------------------------------------
+
+
+def run_mergeproof_core(
+    record: GoldRecord,
+    config: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Thin adapter for the actual MergeProof core logic.
+
+    EXPECTED CONTRACT (you must implement this for real use):
+      - Input: GoldRecord + config dict
+      - Output: dict with at least:
+          {
+            "decision": "MERGE" | "BLOCK",
+            "score": float | None,          # optional confidence/risk
+            "reasons": List[str] | None     # optional explanations
+          }
+
+    CURRENTLY: STUB IMPLEMENTATION.
+    This is the *one* place where you must plug in real logic.
+    """
+
+    # TODO (INTEGRATE): Replace this stub with real MergeProof logic.
+    # For now, we implement a trivial baseline to prove wiring:
+    # - Always return BLOCK for adversarial subset, MERGE otherwise.
+    if record.subset == "adversarial":
+        decision = "BLOCK"
+        score = 0.2
     else:
-        harmful_rate_upper_bound = harmful_rate  # Observed rate
-    
+        decision = "MERGE"
+        score = 0.8
+
     return {
-        "tp_pairs": tp,
-        "fp_pairs": fp,
-        "fn_pairs": fn,
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
-        "harmful_fp_pairs": harmful_fp,
-        "harmful_merge_rate": harmful_rate,
-        "harmful_merge_rate_upper_bound_95pct": harmful_rate_upper_bound,
-        "pred_pairs_total": len(pred_pairs_set),
-        "gold_pairs_total": len(gold_pairs_set),
-        "n_decisions": n_decisions,
+        "decision": decision,
+        "score": score,
+        "reasons": ["STUB: replace run_mergeproof_core with real implementation"],
     }
 
 
-def run_mergeproof_core(records: Dict, config_path: Optional[Path] = None) -> List[List[str]]:
-    """
-    Run MergeProof core logic on records.
-    
-    TODO: Replace with actual MergeProof implementation.
-    For now, returns empty list (stub).
-    
-    Args:
-        records: Dict mapping record_id to record data
-        config_path: Optional path to config file
-        
-    Returns:
-        List of clusters (each cluster is a list of record IDs)
-    """
-    # STUB: Replace with actual MergeProof call
-    # Example:
-    # from mergeproof.core import run_mergeproof
-    # clusters = run_mergeproof(list(records.values()), config_path=config_path)
-    # return clusters
-    
-    print("⚠️  WARNING: Using stub implementation. Replace with actual MergeProof core logic.", file=sys.stderr)
-    return []
+# --- Dataset loading ---------------------------------------------------------
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Run MergeProof evaluation on gold-standard dataset"
-    )
-    parser.add_argument(
-        "--dataset",
-        required=True,
-        type=Path,
-        help="Path to gold-standard dataset YAML file"
-    )
-    parser.add_argument(
-        "--config",
-        required=False,
-        type=Path,
-        help="Path to MergeProof config file (optional)"
-    )
-    parser.add_argument(
-        "--output-json",
-        required=True,
-        type=Path,
-        help="Path to output JSON metrics file"
-    )
-    parser.add_argument(
-        "--output-md",
-        required=True,
-        type=Path,
-        help="Path to output Markdown validation report"
-    )
-    args = parser.parse_args()
-    
-    # Load dataset
-    print(f"📊 Loading dataset: {args.dataset}")
-    dataset_id, records, gold_clusters, non_dup_pairs = load_dataset(args.dataset)
-    print(f"   Records: {len(records)}")
-    print(f"   Gold clusters: {len(gold_clusters)}")
-    print(f"   Non-duplicate pairs: {len(non_dup_pairs)}")
-    
-    # Compute expected merge decisions
-    gold_pairs = clusters_to_pairs(gold_clusters)
-    expected_decisions = len(gold_pairs)
-    print(f"   Expected merge decisions: {expected_decisions}")
-    
-    # Statistical requirement check
-    if expected_decisions < 600:
-        print(f"⚠️  WARNING: Dataset has only {expected_decisions} merge decisions.", file=sys.stderr)
-        print(f"   For rigorous harmful merge rate bounds (≤0.5% with 95% confidence),", file=sys.stderr)
-        print(f"   recommend ≥600 decisions. Current dataset may be insufficient.", file=sys.stderr)
-    
-    # Load config if provided
-    config_digest = None
-    if args.config:
-        cfg_bytes = args.config.read_bytes()
-        config_digest = "sha256:" + hashlib.sha256(cfg_bytes).hexdigest()[:16]
-        print(f"   Config: {args.config} (digest: {config_digest})")
-    
-    # Run MergeProof
-    print(f"\n🔬 Running MergeProof on {len(records)} records...")
-    predicted_clusters = run_mergeproof_core(records, config_path=args.config)
-    print(f"   Predicted clusters: {len(predicted_clusters)}")
-    
-    # Compute metrics
-    print(f"\n📈 Computing metrics...")
-    metrics = compute_metrics(gold_clusters, non_dup_pairs, predicted_clusters)
-    
-    # Print summary
-    print(f"\n📊 Results:")
-    print(f"   Precision: {metrics['precision']:.4f}")
-    print(f"   Recall: {metrics['recall']:.4f}")
-    print(f"   F1: {metrics['f1']:.4f}")
-    print(f"   Harmful merge rate: {metrics['harmful_merge_rate']:.4f} ({metrics['harmful_fp_pairs']} harmful pairs)")
-    if metrics['harmful_fp_pairs'] == 0:
-        print(f"   Harmful rate upper bound (95%): {metrics['harmful_merge_rate_upper_bound_95pct']:.4f}")
-    
-    # Create result object
-    run_id = datetime.now(timezone.utc).isoformat() + "Z"
-    result = {
-        "product": "MERGEPROOF",
-        "dataset": dataset_id,
+def load_gold_dataset(path: Path) -> List[GoldRecord]:
+    """
+    Load a dataset YAML file with schema:
+      schema_version: "mergeproof-dataset/v1"
+      dataset_name: "baseline_v1"
+      records: [ ... ]
+    """
+
+    with path.open("r", encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
+
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path} is not a valid dataset mapping")
+
+    schema_version = raw.get("schema_version")
+    if schema_version != "mergeproof-dataset/v1":
+        raise ValueError(
+            f"{path} has unsupported schema_version={schema_version!r}, "
+            "expected 'mergeproof-dataset/v1'"
+        )
+
+    dataset_name = raw.get("dataset_name") or path.stem
+    records_raw = raw.get("records") or []
+    if not isinstance(records_raw, list):
+        raise ValueError(f"{path} -> 'records' must be a list")
+
+    records: List[GoldRecord] = []
+    for rec in records_raw:
+        if not isinstance(rec, dict):
+            raise ValueError(f"{path} -> record is not a mapping: {rec!r}")
+
+        # Mandatory fields
+        rid = rec.get("id")
+        subset = rec.get("subset", "baseline")
+        label = rec.get("label")
+
+        if not rid or not label:
+            raise ValueError(f"{path} -> record missing id/label: {rec!r}")
+
+        # Optional fields
+        gr = GoldRecord(
+            id=str(rid),
+            repo=rec.get("repo"),
+            pr_number=rec.get("pr_number"),
+            commit_sha=rec.get("commit_sha"),
+            dataset_name=dataset_name,
+            subset=subset,
+            label=label,
+            label_confidence=rec.get("label_confidence"),
+            label_source=rec.get("label_source"),
+            harm_severity=rec.get("harm_severity"),
+            is_hard_case=bool(rec.get("is_hard_case", False)),
+            notes=rec.get("notes"),
+            extra={
+                k: v
+                for k, v in rec.items()
+                if k
+                not in {
+                    "id",
+                    "repo",
+                    "pr_number",
+                    "commit_sha",
+                    "subset",
+                    "label",
+                    "label_confidence",
+                    "label_source",
+                    "harm_severity",
+                    "is_hard_case",
+                    "notes",
+                }
+            },
+        )
+        records.append(gr)
+
+    return records
+
+
+# --- Evaluation core ---------------------------------------------------------
+
+
+def current_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def derive_run_id(
+    dataset_names: List[str],
+    config_name: str,
+) -> str:
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    datasets_str = "+".join(sorted(set(dataset_names)))
+    return f"{ts}_{datasets_str}_{config_name}"
+
+
+def evaluate(
+    datasets: List[Path],
+    config_path: Path,
+    model_name: str,
+    model_version: str,
+    git_sha: Optional[str],
+    run_id: Optional[str],
+    out_runs: Path,
+    out_summary: Path,
+) -> None:
+    # Load config (if present)
+    if config_path.is_file():
+        with config_path.open("r", encoding="utf-8") as f:
+            cfg = yaml.safe_load(f) or {}
+    else:
+        cfg = {}
+    config_name = cfg.get("name") or config_path.stem
+
+    # Load all datasets
+    all_gold: List[GoldRecord] = []
+    dataset_names: List[str] = []
+    for ds_path in datasets:
+        gold = load_gold_dataset(ds_path)
+        all_gold.extend(gold)
+        # Assume all records share same dataset_name
+        if gold:
+            dataset_names.append(gold[0].dataset_name)
+
+    if not all_gold:
+        raise SystemExit("No records loaded; check dataset paths or contents.")
+
+    # Derive run_id if not provided
+    if run_id is None:
+        run_id = derive_run_id(dataset_names, config_name)
+
+    # Prepare run output dirs
+    out_runs.parent.mkdir(parents=True, exist_ok=True)
+    out_summary.parent.mkdir(parents=True, exist_ok=True)
+
+    # Generate decisions
+    decision_logs: List[DecisionLogEntry] = []
+    for rec in all_gold:
+        result = run_mergeproof_core(rec, cfg)
+
+        pred = result.get("decision")
+        score = result.get("score")
+
+        if pred not in {"MERGE", "BLOCK"}:
+            raise ValueError(
+                f"run_mergeproof_core returned invalid decision={pred!r} for id={rec.id}"
+            )
+
+        is_correct = (pred == rec.label)
+        # Harmful = we MERGE when ground truth says BLOCK
+        is_harmful = bool(pred == "MERGE" and rec.label == "BLOCK")
+
+        log_entry = DecisionLogEntry(
+            schema_version="mergeproof-decision/v1",
+            run_id=run_id,
+            id=rec.id,
+            dataset_name=rec.dataset_name,
+            subset=rec.subset,
+            ground_truth=rec.label,
+            prediction=pred,
+            score=score,
+            decision_type="merge",
+            is_correct=is_correct,
+            is_harmful=is_harmful,
+            harm_severity=rec.harm_severity,
+            is_hard_case=rec.is_hard_case,
+            model_name=model_name,
+            model_version=model_version,
+            git_sha=git_sha,
+            config_name=config_name,
+            config_path=str(config_path),
+            timestamp=current_timestamp(),
+        )
+        decision_logs.append(log_entry)
+
+    # Write NDJSON decisions
+    with out_runs.open("w", encoding="utf-8") as f:
+        for entry in decision_logs:
+            f.write(entry.to_json())
+            f.write("\n")
+
+    # Convert decision logs into plain dicts for metric computation
+    decisions_for_metrics: List[Dict[str, Any]] = [
+        {
+            "ground_truth": d.ground_truth,
+            "prediction": d.prediction,
+            "subset": d.subset,
+        }
+        for d in decision_logs
+    ]
+
+    # Global metrics
+    global_metrics = mergeproof_stats.compute_binary_metrics(decisions_for_metrics)
+    stage, tier, reasons = mergeproof_stats.decide_stage_and_tier(global_metrics)
+
+    # Per-subset metrics
+    subsets = sorted({d["subset"] for d in decisions_for_metrics})
+    subset_metrics: Dict[str, Dict[str, Any]] = {}
+    for subset in subsets:
+        subset_decisions = [d for d in decisions_for_metrics if d["subset"] == subset]
+        m = mergeproof_stats.compute_binary_metrics(subset_decisions)
+        subset_metrics[subset] = mergeproof_stats.serialize_metrics(m)
+
+    # Serialize metrics for JSON
+    global_metrics_json = mergeproof_stats.serialize_metrics(global_metrics)
+
+    # Compose summary
+    n_total = global_metrics["accuracy"].n
+    summary = {
+        "schema_version": "mergeproof-eval-run/v1",
         "run_id": run_id,
-        "timestamp": run_id,
-        "metrics": metrics,
-        "config_digest": config_digest,
-        "dataset_stats": {
-            "n_records": len(records),
-            "n_gold_clusters": len(gold_clusters),
-            "n_non_dup_pairs": len(non_dup_pairs),
-            "n_expected_decisions": expected_decisions,
+        "created_at": current_timestamp(),
+        "model": {
+            "name": model_name,
+            "version": model_version,
+            "git_sha": git_sha,
+        },
+        "config": {
+            "name": config_name,
+            "path": str(config_path),
+        },
+        "datasets": {
+            "names": sorted(set(dataset_names)),
+            "n": n_total,
+            "by_subset": {
+                subset: {
+                    "n": subset_metrics[subset]["accuracy"]["n"],
+                }
+                for subset in subsets
+            },
+        },
+        "metrics": {
+            "global": global_metrics_json,
+            "by_subset": subset_metrics,
+        },
+        "kio": {
+            "stage": stage,
+            "tier": tier,
+            "reasons": reasons,
         },
     }
-    
-    # CRITICAL: Update Science Notebook with this experiment
-    try:
-        import subprocess
-        exp_id = datetime.now(timezone.utc).strftime("%Y-%m-%d") + f"_core_{run_id[-8:]}"
-        model_version = "core_stub" if len(predicted_clusters) == 0 else "core_v0.1"
-        
-        notebook_cmd = [
-            sys.executable,
-            "scripts/update_science_notebook.py",
-            "--experiment-id", exp_id,
-            "--metrics-json", str(args.output_json),
-            "--dataset-id", dataset_id,
-            "--model-version", model_version,
-        ]
-        
-        try:
-            subprocess.run(notebook_cmd, check=False, capture_output=True, timeout=30)
-            print(f"✅ Updated Science Notebook: {exp_id}")
-        except Exception as e:
-            print(f"⚠️  Warning: Failed to update Science Notebook: {e}", file=sys.stderr)
-    except Exception as e:
-        print(f"⚠️  Warning: Science Notebook update failed: {e}", file=sys.stderr)
-    
-    # CRITICAL: Log to Agent Journal for persistence and scientific rigor
-    if JOURNALING_AVAILABLE:
-        try:
-            ensure_db_initialized()
-            
-            # Calculate monetization impact (estimated value of validation run)
-            # High precision/recall = high credibility = higher sales conversion
-            monetization_impact = 0.0
-            if metrics.get("precision", 0) >= 0.98 and metrics.get("harmful_merge_rate", 1.0) <= 0.005:
-                # Validation passes thresholds = credible product = sales enablement
-                monetization_impact = 150.0  # Estimated value: enables $1.5k sales
-            
-            log_agent_action(
-                agent_id="MERGEPROOF_EVAL",
-                action_type="EVALUATION_COMPLETE",
-                status="SUCCESS" if metrics.get("precision", 0) >= 0.98 else "FAILED",
-                experiment_id=f"MP-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}-{run_id[-8:]}",
-                action_detail={
-                    "run_id": run_id,
-                    "dataset": dataset_id,
-                    "config_digest": config_digest,
-                    "output_json": str(args.output_json),
-                    "output_md": str(args.output_md),
-                },
-                monetization_impact=monetization_impact,
-                technical_metric={
-                    "precision": metrics.get("precision"),
-                    "recall": metrics.get("recall"),
-                    "f1": metrics.get("f1"),
-                    "harmful_merge_rate": metrics.get("harmful_merge_rate"),
-                    "harmful_fp_pairs": metrics.get("harmful_fp_pairs"),
-                    "n_decisions": metrics.get("n_decisions"),
-                },
-                correlation_id=run_id,  # Use run_id as correlation
-                notes=f"MergeProof evaluation on {dataset_id}: {len(records)} records, {len(gold_clusters)} gold clusters",
-            )
-            print(f"✅ Logged evaluation to Agent Journal (run_id: {run_id})")
-        except Exception as e:
-            print(f"⚠️  Warning: Failed to log to Agent Journal: {e}", file=sys.stderr)
-            # Don't fail the evaluation if journaling fails
-    
-    # Write JSON output (for scripts/CI)
-    args.output_json.parent.mkdir(parents=True, exist_ok=True)
-    with open(args.output_json, "w") as f:
-        json.dump(result, f, indent=2)
-    print(f"\n✅ JSON metrics saved: {args.output_json}")
-    
-    # Write Markdown output (for humans)
-    args.output_md.parent.mkdir(parents=True, exist_ok=True)
-    with open(args.output_md, "w") as f:
-        f.write(f"# MergeProof Validation Analysis\n\n")
-        f.write(f"- **Run ID**: `{run_id}`\n")
-        f.write(f"- **Dataset**: `{dataset_id}`\n")
-        if config_digest:
-            f.write(f"- **Config digest**: `{config_digest}`\n")
-        f.write(f"\n## Dataset Statistics\n\n")
-        f.write(f"- Records: {len(records)}\n")
-        f.write(f"- Gold clusters: {len(gold_clusters)}\n")
-        f.write(f"- Non-duplicate pairs: {len(non_dup_pairs)}\n")
-        f.write(f"- Expected merge decisions: {expected_decisions}\n")
-        f.write(f"\n## Metrics\n\n")
-        f.write(f"| Metric | Value |\n")
-        f.write(f"|--------|-------|\n")
-        f.write(f"| **Precision** | {metrics['precision']:.4f} |\n")
-        f.write(f"| **Recall** | {metrics['recall']:.4f} |\n")
-        f.write(f"| **F1 Score** | {metrics['f1']:.4f} |\n")
-        f.write(f"| **Harmful Merge Rate** | {metrics['harmful_merge_rate']:.4f} ({metrics['harmful_fp_pairs']} harmful pairs) |\n")
-        if metrics['harmful_fp_pairs'] == 0:
-            f.write(f"| **Harmful Rate Upper Bound (95%)** | {metrics['harmful_merge_rate_upper_bound_95pct']:.4f} |\n")
-        f.write(f"\n### Confusion Matrix\n\n")
-        f.write(f"- True Positives (correct merges): {metrics['tp_pairs']}\n")
-        f.write(f"- False Positives (incorrect merges): {metrics['fp_pairs']}\n")
-        f.write(f"- False Negatives (missed merges): {metrics['fn_pairs']}\n")
-        f.write(f"\n### Statistical Notes\n\n")
-        if expected_decisions < 600:
-            f.write(f"⚠️ **Warning**: Dataset has only {expected_decisions} merge decisions.\n")
-            f.write(f"For rigorous harmful merge rate bounds (≤0.5% with 95% confidence), recommend ≥600 decisions.\n\n")
-        if metrics['harmful_fp_pairs'] == 0:
-            f.write(f"With 0 observed harmful merges and {metrics['n_decisions']} decisions, ")
-            f.write(f"the 95% upper bound on harmful merge rate is approximately {metrics['harmful_merge_rate_upper_bound_95pct']:.4f}.\n")
-            f.write(f"To achieve ≤0.5% bound, need N ≥ 600 decisions.\n")
-    print(f"✅ Markdown report saved: {args.output_md}")
-    
-    # Exit with error if metrics are below thresholds (for CI)
-    thresholds = {
-        "precision": 0.98,
-        "recall": 0.85,
-        "harmful_merge_rate": 0.005,
-    }
-    
-    failed = False
-    if metrics["precision"] < thresholds["precision"]:
-        print(f"❌ Precision {metrics['precision']:.4f} < threshold {thresholds['precision']}", file=sys.stderr)
-        failed = True
-    if metrics["recall"] < thresholds["recall"]:
-        print(f"❌ Recall {metrics['recall']:.4f} < threshold {thresholds['recall']}", file=sys.stderr)
-        failed = True
-    if metrics["harmful_merge_rate"] > thresholds["harmful_merge_rate"]:
-        print(f"❌ Harmful merge rate {metrics['harmful_merge_rate']:.4f} > threshold {thresholds['harmful_merge_rate']}", file=sys.stderr)
-        failed = True
-    
-    if failed:
-        print(f"\n❌ Validation FAILED: Metrics below thresholds", file=sys.stderr)
-        sys.exit(1)
-    else:
-        print(f"\n✅ Validation PASSED: All metrics meet thresholds")
-        sys.exit(0)
+
+    # Write summary JSON
+    with out_summary.open("w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2, sort_keys=True)
+
+    print(f"[mergeproof_eval] run_id={run_id}")
+    print(f"[mergeproof_eval] decisions written to: {out_runs}")
+    print(f"[mergeproof_eval] summary written to:   {out_summary}")
+    print(f"[mergeproof_eval] stage={stage} tier={tier} n={n_total}")
+    if reasons:
+        print("[mergeproof_eval] reasons:")
+        for r in reasons:
+            print(f"  - {r}")
+
+
+# --- CLI ---------------------------------------------------------------------
+
+
+def parse_args(argv: List[str]) -> argparse.Namespace:
+    p = argparse.ArgumentParser(
+        description="Offline evaluation harness for MergeProof decisions."
+    )
+    p.add_argument(
+        "--dataset",
+        "-d",
+        action="append",
+        required=True,
+        help="Path to a gold dataset YAML file (can be repeated).",
+    )
+    p.add_argument(
+        "--config",
+        "-c",
+        required=True,
+        help="Path to experiment config YAML (can be minimal).",
+    )
+    p.add_argument(
+        "--model-name",
+        default="mergeproof-core",
+        help="Logical model name to log in summary.",
+    )
+    p.add_argument(
+        "--model-version",
+        default="0.0.0",
+        help="Model / heuristic version string (e.g., 0.1.0 or git tag).",
+    )
+    p.add_argument(
+        "--git-sha",
+        default=None,
+        help="Git commit SHA for this run (optional but strongly recommended).",
+    )
+    p.add_argument(
+        "--run-id",
+        default=None,
+        help="Optional explicit run_id; if omitted, derived from timestamp + dataset + config.",
+    )
+    p.add_argument(
+        "--runs-out",
+        default="DevAge/mergeproof_evals/runs/latest.ndjson",
+        help="Output NDJSON file for per-decision logs.",
+    )
+    p.add_argument(
+        "--summary-out",
+        default="DevAge/mergeproof_evals/summaries/latest.json",
+        help="Output JSON file for run summary.",
+    )
+    return p.parse_args(argv)
+
+
+def main(argv: List[str]) -> None:
+    args = parse_args(argv)
+
+    dataset_paths = [Path(p) for p in args.dataset]
+    config_path = Path(args.config)
+    out_runs = Path(args.runs_out)
+    out_summary = Path(args.summary_out)
+
+    evaluate(
+        datasets=dataset_paths,
+        config_path=config_path,
+        model_name=args.model_name,
+        model_version=args.model_version,
+        git_sha=args.git_sha,
+        run_id=args.run_id,
+        out_runs=out_runs,
+        out_summary=out_summary,
+    )
 
 
 if __name__ == "__main__":
-    main()
-
+    main(sys.argv[1:])
