@@ -159,21 +159,33 @@ class StripePaymentGateway:
         """Handle successful payment."""
         audit_id = payment_intent.metadata.get("audit_id", "unknown")
         customer_email = payment_intent.metadata.get("customer_email")
+        customer_name = payment_intent.metadata.get("customer_name", "Customer")
 
         logger.info(
             f"Payment succeeded for {customer_email}: {payment_intent.id}"
         )
 
+        # Generate invoice for completed payment
+        invoice_data = await self.generate_invoice(
+            payment_intent_id=payment_intent.id,
+            audit_details={
+                "audit_type": payment_intent.metadata.get("audit_type", "manual"),
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+                "scope": "Code quality audit and CI/CD recommendations"
+            }
+        )
+
         # TODO: Trigger actual audit execution
-        # TODO: Generate invoice
-        # TODO: Send confirmation email
+        # TODO: Send confirmation email with invoice
 
         return {
             "status": "success",
             "payment_intent_id": payment_intent.id,
             "audit_id": audit_id,
             "customer_email": customer_email,
+            "customer_name": customer_name,
             "amount_cents": payment_intent.amount,
+            "invoice_id": invoice_data["invoice_id"],
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
