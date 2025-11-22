@@ -34,4 +34,53 @@ else:
 
 from .revenue_router import revenue_router
 
-__all__ = ["revenue_router", "app"]
+# Export Stripe payment models and endpoints
+try:
+    from aican.stripe_payment_integration import (
+        StripePaymentGateway,
+        PaymentRequest,
+        PaymentIntent
+    )
+except ImportError:
+    # Fallback if stripe module not directly importable
+    try:
+        from ..stripe_payment_integration import (
+            StripePaymentGateway,
+            PaymentRequest,
+            PaymentIntent
+        )
+    except ImportError:
+        StripePaymentGateway = None
+        PaymentRequest = None
+        PaymentIntent = None
+
+# Try to import Stripe models from the api_app module (loaded via importlib above)
+if api_module is not None:
+    try:
+        StripeCheckoutRequest = getattr(api_module, 'StripeCheckoutRequest', None)
+        StripeCheckoutResponse = getattr(api_module, 'StripeCheckoutResponse', None)
+        create_mergeproof_checkout = getattr(api_module, 'create_mergeproof_checkout', None)
+        handle_stripe_webhook = getattr(api_module, 'handle_stripe_webhook', None)
+    except (AttributeError, NameError):
+        StripeCheckoutRequest = None
+        StripeCheckoutResponse = None
+        create_mergeproof_checkout = None
+        handle_stripe_webhook = None
+else:
+    StripeCheckoutRequest = None
+    StripeCheckoutResponse = None
+    create_mergeproof_checkout = None
+    handle_stripe_webhook = None
+
+__all__ = [
+    "revenue_router",
+    "app",
+    # Stripe payment models
+    "StripePaymentGateway",
+    "PaymentRequest",
+    "PaymentIntent",
+    "StripeCheckoutRequest",
+    "StripeCheckoutResponse",
+    "create_mergeproof_checkout",
+    "handle_stripe_webhook"
+]
