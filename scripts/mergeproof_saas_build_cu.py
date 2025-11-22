@@ -1000,6 +1000,10 @@ def main() -> int:
 
             "webhook_and_jobs_ok": readiness.webhook_and_jobs_ok,
 
+            "pilot_ready": readiness.pilot_ready(),
+
+            "saas_backed_ready": readiness.saas_backed_ready(),
+
             "overall_ok": readiness.overall_ok(),
 
         },
@@ -1042,11 +1046,13 @@ def main() -> int:
 
 
 
-    # Adversarial: exit nonzero if not ready,
+    # Adversarial: exit nonzero if not pilot-ready,
 
-    # so this CU cannot silently bless SaaS-backed pilot claims.
+    # so this CU cannot silently bless pilot service claims.
 
-    return 0 if readiness.overall_ok() else 1
+    # Note: webhooks/jobs are optional for pilot (guided sprint), required for SaaS-backed tier.
+
+    return 0 if readiness.pilot_ready() else 1
 
 
 
