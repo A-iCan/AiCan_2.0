@@ -3,6 +3,13 @@ node_modules
 .pnp
 .pnp.js
 
+# Package Manager Lockfiles (Standard: pnpm-lock.yaml only)
+# Prevent accidental creation of npm/yarn/bun lockfiles at root
+package-lock.json
+yarn.lock
+bun.lockb
+# Note: pnpm-lock.yaml is tracked and required
+
 # Build Artifacts
 dist
 .dist
@@ -25,3 +32,6 @@ yarn-error.log*
 .vscode
 coverage
 
+
+# Removed submodule (prevents 'aicanfly/.git' error)
+aicanfly/

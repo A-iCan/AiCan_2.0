@@ -83,7 +83,7 @@ status_message = {
             ]
         },
         "pointers": {
-            "bus_issue_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/525",
+            "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/216",
             "commit": "latest",
             "branch": "current"
         }
@@ -103,13 +103,13 @@ bus_message = f"```bus\n{json.dumps(status_message, indent=2)}\n```"
 
 try:
     result = subprocess.run(
-        ['gh', 'issue', 'comment', '525', '-R', 'teano-uTTu-9788/AiCan_2.0', '--body', bus_message],
+        ['gh', 'issue', 'comment', '216', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
         capture_output=True,
         text=True,
         timeout=15
     )
     if result.returncode == 0:
-        print("✅ STATUS posted to Team Bus #525")
+        print("✅ STATUS posted to Team Bus #216")
         print(f"   Correlation ID: {correlation_id}")
         print(f"   P0 Swarm: COMPLETE ✅")
         print(f"   V5.2: DEPLOYED ✅")

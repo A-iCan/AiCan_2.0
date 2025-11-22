@@ -1,0 +1,110 @@
+# Internal Experiment: AiCan_2.0 Test Hardening Sprint
+# Status: RUNNING (internal validation only, not customer-facing)
+# Product: internal_tool
+# Marketing Restrictions: DO NOT use in external marketing until status=PRODUCTION
+
+experiment:
+  id: "AICAN_INTERNAL_TEST_HARDENING_001"
+  aliases:
+    - "AICAN_TEST_HARDENING"
+    - "INTERNAL_TEST_HARDENING_SPRINT"
+  
+  status: "running"
+  product: "internal_tool"  # Not a customer-facing product
+  
+  hypothesis: >
+    One MergeProof-style 'Test Hardening Sprint' on AiCan_2.0 will increase
+    executable tests and reduce import errors, with NNP ≥ 0.70, without
+    introducing new regressions.
+  
+  channel: "Internal R&D - Self-Validation"
+  
+  # Scope: narrow module or area
+  scope:
+    target_modules:
+      - "aican/routing/model_router.py"  # Candidate module
+      - "scripts/mergeproof_*.py"  # MergeProof scripts themselves
+    selection_criteria:
+      - "Known flaky tests"
+      - "Import errors present"
+      - "Under-tested code"
+      - "High maintenance complexity"
+  
+  # Success criteria (defined BEFORE sprint)
+  success_criteria:
+    delta_total_tests: "≥ +10%"
+    delta_import_errors: "≤ -100% (to 0)"
+    delta_failed_tests: "≤ 0 (no increase)"
+    delta_skipped_tests: "≤ 0 (no new skip hacks)"
+    nnp_score: "≥ 0.70"
+    no_regressions: true
+  
+  # Baseline metrics (populated after Step 1)
+  baseline:
+    total_tests: null  # Populated from mergeproof_test_run_baseline.json
+    passed: null
+    failed: null
+    skipped: null
+    import_errors: null
+    pass_rate: null
+    duration_seconds: null
+    baseline_file: "DevAge/monetization/_generated/mergeproof_test_run_baseline.json"
+    baseline_timestamp: null
+  
+  # Post-sprint metrics (populated after Step 3)
+  post_sprint:
+    total_tests: null
+    passed: null
+    failed: null
+    skipped: null
+    import_errors: null
+    pass_rate: null
+    duration_seconds: null
+    post_sprint_file: "DevAge/monetization/_generated/mergeproof_test_run_post_sprint.json"
+    post_sprint_timestamp: null
+  
+  # Delta calculation (computed in Step 4)
+  deltas:
+    delta_total_tests: null
+    delta_passed: null
+    delta_failed: null
+    delta_skipped: null
+    delta_import_errors: null
+    delta_pass_rate: null
+    delta_duration: null
+  
+  # NNP calculation (computed in Step 4)
+  nnp:
+    benefits:
+      - description: "Meaningful increase in executed tests"
+        weight: 1.0
+        value: null  # Weighted by % increase
+      - description: "Eliminated import errors / flakiness"
+        weight: 1.0
+        value: null
+    costs:
+      - description: "New failing tests"
+        weight: -1.0
+        value: null
+      - description: "Added maintenance complexity"
+        weight: -1.0
+        value: null
+    calculated_nnp: null
+    target_nnp: 0.70
+  
+  # Time-boxing
+  sprint_duration_days: 1-2
+  time_boxed: true
+  
+  # Marketing restrictions
+  marketing_restrictions:
+    - "DO NOT claim 'product is production-ready' based on this experiment"
+    - "DO NOT use in external marketing until status=PRODUCTION"
+    - "DO NOT mention customers or revenue"
+    - "This is purely about test hardening on our own repo"
+    - "Frame as 'internal validation' not 'customer proof'"
+  
+  # Documentation
+  case_study_doc: "DevAge/client_work/CASE_STUDY_MERGEPROOF_AICAN_TEST_HARDENING.md"
+  status_notes: "Internal validation only - not customer-facing"
+

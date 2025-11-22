@@ -1,0 +1,38 @@
+# MergeProof: LINKEDIN_DMS ($720/hr EV)
+
+## Target Audience: 
+Design System Owners, Frontend Leads, Engineers with public Storybooks.
+
+## Action: Send 10 DMs (Personalize the bracketed parts)
+
+---
+
+Hi [Name],
+
+Hope you're doing well. I noticed your team's work on [Company/Project]—specifically the [Storybook/Design System] architecture.
+
+We've been using AI (MergeProof) to audit the integrity of component libraries against common merge-related risks (privacy leaks, performance regressions).
+
+I'm running a pilot and would be happy to share 1-2 concrete findings we can see publicly on your Storybook.
+
+Would you be open to a quick chat?
+
+Best,
+
+[Your Name]
+
+---
+
+## Personalization Tips:
+- Research their company's Storybook URL
+- Mention specific components or patterns you noticed
+- Reference their tech stack if visible
+- Keep it under 100 words
+- Ask a specific question to encourage response
+
+## Tracking:
+- Log each DM sent with: contacted=1
+- Log each response with: responded=1
+- Log each call booked with: calls=1
+- Total time: 1.5 hours for 10 DMs
+

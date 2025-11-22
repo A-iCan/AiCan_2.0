@@ -132,7 +132,7 @@ status_message = {
             "Deploy and validate"
         ],
         "pointers": {
-            "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/525",
+            "bus_issue_url": "https://github.com/A-iCan/AiCan_2.0/issues/216",
             "implementation": "packages/engine/ and packages/api/",
             "analysis_report": "Critical analysis complete - see payload for details"
         }
@@ -152,13 +152,13 @@ bus_message = f"```bus\n{json.dumps(status_message, indent=2)}\n```"
 
 try:
     result = subprocess.run(
-        ['gh', 'issue', 'comment', '525', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
+        ['gh', 'issue', 'comment', '216', '-R', 'A-iCan/AiCan_2.0', '--body', bus_message],
         capture_output=True,
         text=True,
         timeout=15
     )
     if result.returncode == 0:
-        print("✅ STATUS posted to Team Bus #525")
+        print("✅ STATUS posted to Team Bus #216")
         print(f"   Correlation ID: {correlation_id}")
         print(f"   Outcome: SUCCESS")
         print(f"   P0 Bugs Found: 5")
@@ -184,5 +184,5 @@ try:
 except Exception as e:
     print(f"⚠️  Pub/Sub exception: {e}")
 
-print(f"\n✅ Critical Analysis Complete - Posted to Team Bus #525")
+print(f"\n✅ Critical Analysis Complete - Posted to Team Bus #216")
 

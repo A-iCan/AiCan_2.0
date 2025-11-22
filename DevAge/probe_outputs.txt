@@ -1,0 +1,7 @@
+== Domain models + OfferSlotEngine ==
+{'ok': True}
+
+== H64/H65 dry-run agents (adjusted schema) ==
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+AttributeError: 'types.SimpleNamespace' object has no attribute 'raw_response'

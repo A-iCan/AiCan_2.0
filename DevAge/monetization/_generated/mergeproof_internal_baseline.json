@@ -1,0 +1,13 @@
+{
+  "duration_seconds": 0.0,
+  "errors": 0,
+  "failed": 0,
+  "failure_rate": 0.0,
+  "pass_rate": 0.0,
+  "passed": 0,
+  "pytest_exit_code": 1,
+  "run_id": "mergeproof-2025-11-21T11:50:20.482354+00:00",
+  "skipped": 89,
+  "timestamp": "2025-11-21T11:50:20.482354+00:00",
+  "total": 89
+}

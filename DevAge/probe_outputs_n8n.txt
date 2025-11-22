@@ -1,0 +1,2 @@
+== N8n client with webhook present (stub should INITIATE) ==
+{'status': 'INITIATED', 'external_id': 'SIM-2', 'workflow_id': 'social-post'}
