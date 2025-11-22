@@ -1,0 +1,140 @@
+# Agent Autonomy Matrix
+#
+# Purpose: Classify agents by autonomy level and role for safe, data-driven
+# autonomous development loops for MergeProof.
+#
+# Authority: Derived from TAA/KIO assessments and agent architecture analysis
+# Last Updated: 2025-11-21
+# Maintained By: CG (Production Lead) + Scientific Pruner (auto-updates)
+#
+# Schema:
+#   agents:
+#     <agent_key>:
+#       autonomy: disabled | supervised | auto
+#       role: devlab | monetization | ops
+#       max_cost_usd: <float> (maximum cost per invocation)
+#       max_runtime_s: <int> (maximum runtime per invocation in seconds)
+#       readiness_score: <float> (0.0-1.0, from TAA/KIO assessments)
+#       description: <string>
+#       notes: <string> (optional warnings or limitations)
+
+version: "1.0"
+created: "2025-11-21T00:00:00Z"
+last_updated: "2025-11-21T00:00:00Z"
+
+agents:
+  # === Tier-0/Tier-1: Actually Production-Ready ===
+  
+  claude_coder:
+    autonomy: auto
+    role: devlab
+    max_cost_usd: 3.0
+    max_runtime_s: 600
+    readiness_score: 0.82
+    description: "Code generation and refactoring agent (Claude-based)"
+    notes: "Tier-0 agent, validated in production use"
+  
+  example_coder_agent:
+    autonomy: supervised
+    role: devlab
+    max_cost_usd: 2.0
+    max_runtime_s: 300
+    readiness_score: 0.75
+    description: "Example coder agent for reference implementation"
+    notes: "Tier-1 agent, use as template or fallback"
+  
+  hierarchical_orchestrator:
+    autonomy: supervised
+    role: ops
+    max_cost_usd: 1.0
+    max_runtime_s: 300
+    readiness_score: 0.65
+    description: "Hierarchical orchestrator for multi-agent workflows"
+    notes: "Use for ops tasks only, not for direct code generation"
+  
+  scientific_pruner:
+    autonomy: auto
+    role: ops
+    max_cost_usd: 0.5
+    max_runtime_s: 180
+    readiness_score: 0.85
+    description: "Scientific Pruner - auto-prunes failing experiments and agents"
+    notes: "Validated in CI, safe for auto operation"
+  
+  # === Tier-2: Partially Implemented (Supervised Only) ===
+  
+  sales_outreach:
+    autonomy: disabled
+    role: monetization
+    max_cost_usd: 0.5
+    max_runtime_s: 180
+    readiness_score: 0.30
+    description: "Sales outreach agent (CRM connector)"
+    notes: "⚠️  Partially implemented - DO NOT AUTO-ENABLE. Keep disabled until TAA validates."
+  
+  enterprise_deployer:
+    autonomy: disabled
+    role: ops
+    max_cost_usd: 5.0
+    max_runtime_s: 600
+    readiness_score: 0.35
+    description: "Enterprise deployment orchestrator"
+    notes: "⚠️  Partially implemented - DO NOT AUTO-ENABLE. Production deployment must remain manual."
+  
+  social_agent:
+    autonomy: disabled
+    role: monetization
+    max_cost_usd: 0.5
+    max_runtime_s: 120
+    readiness_score: 0.25
+    description: "Social media/content agent"
+    notes: "⚠️  Low readiness - disabled until validated"
+  
+  # === MergeProof-Specific Agents (When Implemented) ===
+  
+  mergeproof_evaluator:
+    autonomy: supervised
+    role: devlab
+    max_cost_usd: 1.0
+    max_runtime_s: 240
+    readiness_score: 0.70
+    description: "MergeProof PR evaluator (runs Lighthouse, validates claims)"
+    notes: "Validated in CI (Guardrail 12), but keep supervised for now"
+  
+  mergeproof_workflow:
+    autonomy: supervised
+    role: devlab
+    max_cost_usd: 2.0
+    max_runtime_s: 600
+    readiness_score: 0.60
+    description: "MergeProof end-to-end workflow orchestrator"
+    notes: "New agent - validate with real pilot data before auto-enabling"
+
+# === Notes on Autonomy Levels ===
+#
+# - DISABLED: Cannot be called in any automated loop
+#   - Use for: Partially implemented agents, agents with NotImplementedError stubs
+#   - Example: sales_outreach (CRM incomplete), enterprise_deployer (not battle-tested)
+#
+# - SUPERVISED: Can propose changes, requires human approval
+#   - Use for: Agents that work but need validation before auto-deployment
+#   - Example: mergeproof_evaluator (works in CI, but keep human oversight for PRs)
+#
+# - AUTO: Allowed to run unattended within guardrails
+#   - Use for: Validated agents with high readiness scores (>= 0.75)
+#   - Example: claude_coder (Tier-0, validated), scientific_pruner (validated in CI)
+#
+# === Notes on Roles ===
+#
+# - DEVLAB: Code, tests, docs (MergeProof core)
+#   - Safe for aggressive automation (high-EV, low-risk)
+#   - Examples: claude_coder, mergeproof_evaluator
+#
+# - MONETIZATION: Outbound, CRM, pricing, content
+#   - Conservative automation (supervised by default)
+#   - Examples: sales_outreach (disabled), social_agent (disabled)
+#
+# - OPS: CI, infra, observability, experiment pruning
+#   - Moderate automation (auto for validated ops agents)
+#   - Examples: scientific_pruner (auto), hierarchical_orchestrator (supervised)
+

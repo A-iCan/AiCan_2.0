@@ -9,7 +9,9 @@ from .service import (
     register_repo,
     create_analysis_request,
     run_analysis_request,
+    get_repo_by_id,
 )
+from .auth_stub import require_api_key
 
 
 # NOTE:
@@ -18,7 +20,7 @@ from .service import (
 # Here we define pure functions that take/return dicts.
 
 
-def api_register_repo(payload: Dict[str, object]) -> Dict[str, object]:
+def api_register_repo(payload: Dict[str, object], api_key: Optional[str] = None) -> Dict[str, object]:
     """
     Register a customer repo for MergeProof.
 
@@ -30,7 +32,17 @@ def api_register_repo(payload: Dict[str, object]) -> Dict[str, object]:
           "created_by": "user@example.com",
           "metadata": {...}
         }
+
+    Args:
+        payload: Request payload
+        api_key: Optional API key for authentication (pilot mode)
     """
+    # Validate API key if provided
+    if api_key is not None:
+        try:
+            require_api_key(api_key)
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
     provider_str = str(payload.get("provider", "github")).lower()
     external_repo_slug = str(payload.get("external_repo_slug", "")).strip()
     tier = str(payload.get("tier", "pilot"))
@@ -63,7 +75,7 @@ def api_register_repo(payload: Dict[str, object]) -> Dict[str, object]:
     }
 
 
-def api_trigger_analysis(payload: Dict[str, object]) -> Dict[str, object]:
+def api_trigger_analysis(payload: Dict[str, object], api_key: Optional[str] = None) -> Dict[str, object]:
     """
     Trigger a MergeProof analysis for a registered repo.
 
@@ -77,10 +89,16 @@ def api_trigger_analysis(payload: Dict[str, object]) -> Dict[str, object]:
           "triggered_by": "webhook"  # or "manual"
         }
 
-    NOTE:
-      - In a real system you'd fetch the repo config by repo_id from storage
-        instead of re-accepting provider+slug; here we keep it simple.
+    Args:
+        payload: Request payload
+        api_key: Optional API key for authentication (pilot mode)
     """
+    # Validate API key if provided
+    if api_key is not None:
+        try:
+            require_api_key(api_key)
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
     repo_id = str(payload.get("repo_id", "")).strip()
     provider_str = str(payload.get("provider", "github")).lower()
     external_repo_slug = str(payload.get("external_repo_slug", "")).strip()
@@ -105,15 +123,20 @@ def api_trigger_analysis(payload: Dict[str, object]) -> Dict[str, object]:
     if "commit_sha" in payload:
         commit_sha = str(payload["commit_sha"])
 
-    # Minimal repo config stub (in a real system you'd look this up)
-    repo_cfg = MergeProofRepoConfig(
-        repo_id=repo_id,
-        provider=provider,
-        external_repo_slug=external_repo_slug,
-        tier="pilot",
-        created_by=triggered_by,
-        metadata={},
-    )
+    # Look up repo config by ID
+    repo_cfg = get_repo_by_id(repo_id)
+    if not repo_cfg:
+        return {
+            "ok": False,
+            "error": f"repo not found: {repo_id}",
+        }
+
+    # Verify provider and slug match (security check)
+    if repo_cfg.provider != provider or repo_cfg.external_repo_slug != external_repo_slug:
+        return {
+            "ok": False,
+            "error": "provider or repo slug mismatch",
+        }
 
     req = create_analysis_request(
         repo_cfg=repo_cfg,

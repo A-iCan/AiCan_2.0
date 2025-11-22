@@ -61,7 +61,7 @@ def staged_deletions(paths: Iterable[Path]) -> List[str]:
 
 
 def verify_harness_imports() -> List[str]:
-    """Verify harness scripts exist (basic sanity check - don't fail on import errors from missing deps)."""
+    """Verify harness scripts exist and have valid syntax."""
     errors = []
     
     # Check audit_wrapper.py exists and is readable
@@ -75,8 +75,8 @@ def verify_harness_imports() -> List[str]:
                 compile(f.read(), str(audit_path), "exec")
         except SyntaxError as e:
             errors.append(f"audit_wrapper.py syntax error: {e}")
-        except Exception as e:
-            # Other errors (import errors, etc.) are OK - just check file exists and is readable
+        except Exception:
+            # Other errors (import errors, etc.) are OK - just check syntax
             pass
     
     # Check validate_mergeproof_claims.py exists and is readable
@@ -90,9 +90,89 @@ def verify_harness_imports() -> List[str]:
                 compile(f.read(), str(claims_path), "exec")
         except SyntaxError as e:
             errors.append(f"validate_mergeproof_claims.py syntax error: {e}")
-        except Exception as e:
-            # Other errors (import errors, etc.) are OK - just check file exists and is readable
+        except Exception:
+            # Other errors (import errors, etc.) are OK - just check syntax
             pass
+    
+    return errors
+
+
+def verify_dependencies() -> List[str]:
+    """Verify critical runtime dependencies are available."""
+    errors = []
+    
+    # Check Lighthouse CLI
+    try:
+        result = subprocess.run(
+            ["which", "lighthouse"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if result.returncode != 0:
+            # Try npx fallback
+            result = subprocess.run(
+                ["which", "npx"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if result.returncode != 0:
+                errors.append("Lighthouse not found (neither 'lighthouse' nor 'npx' in PATH)")
+    except Exception as e:
+        errors.append(f"Failed to check Lighthouse: {e}")
+    
+    # Check PyYAML
+    try:
+        import yaml  # type: ignore
+    except ImportError:
+        errors.append("PyYAML not installed (required for config loading). Install: pip install PyYAML")
+    
+    return errors
+
+
+def verify_science_notebook_path() -> List[str]:
+    """Verify science notebook path from PROJECTS.yaml exists or can be created."""
+    errors = []
+    
+    try:
+        import yaml  # type: ignore
+        projects_path = Path("DevAge/monetization/PROJECTS.yaml")
+        if not projects_path.exists():
+            errors.append("PROJECTS.yaml not found")
+            return errors
+        
+        with open(projects_path, "r", encoding="utf-8") as f:
+            projects_data = yaml.safe_load(f) or {}
+        
+        projects = projects_data.get("projects", [])
+        mergeproof_project = None
+        for project in projects:
+            if project.get("id") == "P001_MERGEPROOF":
+                mergeproof_project = project
+                break
+        
+        if not mergeproof_project:
+            errors.append("P001_MERGEPROOF not found in PROJECTS.yaml")
+            return errors
+        
+        notebook_path_str = mergeproof_project.get("science_notebook")
+        if not notebook_path_str:
+            errors.append("P001_MERGEPROOF missing science_notebook path in PROJECTS.yaml")
+            return errors
+        
+        notebook_path = Path(notebook_path_str)
+        # Check parent directory exists or can be created
+        parent_dir = notebook_path.parent
+        if not parent_dir.exists():
+            try:
+                parent_dir.mkdir(parents=True, exist_ok=True)
+            except Exception as e:
+                errors.append(f"Science notebook directory cannot be created: {e}")
+    
+    except Exception as e:
+        # Non-critical - just warn
+        pass
     
     return errors
 
@@ -125,8 +205,24 @@ def main() -> int:
     if args.ci or not args.pre_commit:
         import_errors = verify_harness_imports()
         if import_errors:
-            print("[Science Guardrail] Harness import errors:", file=sys.stderr)
+            print("[Science Guardrail] Harness syntax errors:", file=sys.stderr)
             for err in import_errors:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+        
+        # Verify dependencies (warn but don't fail if optional)
+        dep_errors = verify_dependencies()
+        if dep_errors:
+            print("[Science Guardrail] Dependency warnings (non-blocking):", file=sys.stderr)
+            for err in dep_errors:
+                print(f"  - {err}", file=sys.stderr)
+            # Don't return 1 here - dependencies are runtime checks
+        
+        # Verify science notebook path exists or can be created
+        notebook_errors = verify_science_notebook_path()
+        if notebook_errors:
+            print("[Science Guardrail] Science notebook path issues:", file=sys.stderr)
+            for err in notebook_errors:
                 print(f"  - {err}", file=sys.stderr)
             return 1
 

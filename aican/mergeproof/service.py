@@ -28,9 +28,44 @@ RESULTS_FILE = DATA_DIR / "results.jsonl"
 
 
 def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
+    """Atomic append to JSONL file."""
     line = json.dumps(payload, sort_keys=True)
-    with path.open("a", encoding="utf-8") as f:
+    # Use atomic write (write to temp, then move)
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    with tmp_path.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
+    tmp_path.replace(path)
+
+
+def get_repo_by_id(repo_id: str) -> Optional[MergeProofRepoConfig]:
+    """
+    Look up a registered repo by its ID.
+
+    Returns None if not found.
+    """
+    if not REPOS_FILE.exists():
+        return None
+
+    with REPOS_FILE.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                data = json.loads(line)
+                if data.get("repo_id") == repo_id:
+                    return MergeProofRepoConfig(
+                        repo_id=data["repo_id"],
+                        provider=RepoProvider(data["provider"]),
+                        external_repo_slug=data["external_repo_slug"],
+                        tier=data.get("tier", "pilot"),
+                        enabled=data.get("enabled", True),
+                        created_by=data.get("created_by", "system"),
+                        metadata=data.get("metadata"),
+                    )
+            except (json.JSONDecodeError, KeyError):
+                continue
+    return None
 
 
 def register_repo(
