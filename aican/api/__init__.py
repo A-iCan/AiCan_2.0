@@ -54,23 +54,50 @@ except ImportError:
         PaymentRequest = None
         PaymentIntent = None
 
-# Try to import Stripe models from the api_app module (loaded via importlib above)
+# Try to import Stripe models and API models from the api_app module (loaded via importlib above)
 if api_module is not None:
     try:
+        # Stripe payment models
         StripeCheckoutRequest = getattr(api_module, 'StripeCheckoutRequest', None)
         StripeCheckoutResponse = getattr(api_module, 'StripeCheckoutResponse', None)
         create_mergeproof_checkout = getattr(api_module, 'create_mergeproof_checkout', None)
         handle_stripe_webhook = getattr(api_module, 'handle_stripe_webhook', None)
+
+        # API request/response models
+        AgentRequest = getattr(api_module, 'AgentRequest', None)
+        WorkflowRequest = getattr(api_module, 'WorkflowRequest', None)
+        WorkflowResponse = getattr(api_module, 'WorkflowResponse', None)
+        HealthResponse = getattr(api_module, 'HealthResponse', None)
+        CodeReviewRequest = getattr(api_module, 'CodeReviewRequest', None)
+        CodeReviewResponse = getattr(api_module, 'CodeReviewResponse', None)
+        GmailDraftRequest = getattr(api_module, 'GmailDraftRequest', None)
+        GmailDraftResponse = getattr(api_module, 'GmailDraftResponse', None)
     except (AttributeError, NameError):
         StripeCheckoutRequest = None
         StripeCheckoutResponse = None
         create_mergeproof_checkout = None
         handle_stripe_webhook = None
+        AgentRequest = None
+        WorkflowRequest = None
+        WorkflowResponse = None
+        HealthResponse = None
+        CodeReviewRequest = None
+        CodeReviewResponse = None
+        GmailDraftRequest = None
+        GmailDraftResponse = None
 else:
     StripeCheckoutRequest = None
     StripeCheckoutResponse = None
     create_mergeproof_checkout = None
     handle_stripe_webhook = None
+    AgentRequest = None
+    WorkflowRequest = None
+    WorkflowResponse = None
+    HealthResponse = None
+    CodeReviewRequest = None
+    CodeReviewResponse = None
+    GmailDraftRequest = None
+    GmailDraftResponse = None
 
 __all__ = [
     "revenue_router",
@@ -82,5 +109,14 @@ __all__ = [
     "StripeCheckoutRequest",
     "StripeCheckoutResponse",
     "create_mergeproof_checkout",
-    "handle_stripe_webhook"
+    "handle_stripe_webhook",
+    # API models
+    "AgentRequest",
+    "WorkflowRequest",
+    "WorkflowResponse",
+    "HealthResponse",
+    "CodeReviewRequest",
+    "CodeReviewResponse",
+    "GmailDraftRequest",
+    "GmailDraftResponse",
 ]

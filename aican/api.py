@@ -1706,6 +1706,20 @@ async def handle_stripe_webhook(
         )
 
 
+# Export public API
+__all__ = [
+    "app",
+    "AgentRequest",
+    "WorkflowRequest",
+    "WorkflowResponse",
+    "HealthResponse",
+    "CodeReviewRequest",
+    "CodeReviewResponse",
+    "GmailDraftRequest",
+    "GmailDraftResponse",
+]
+
+
 # Initialize app
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application"""
