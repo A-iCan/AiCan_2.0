@@ -1,34 +1,47 @@
 """
-P1 FIX: Ensure the project root is on the Python path for all test imports.
-This resolves ModuleNotFoundError issues during pytest collection.
-Also provides minimal functional fixtures used across monetization tests.
+Pytest Configuration for AiCan 2.0 Tests
 
-MergeProof FIX: Set DATABASE_URL to SQLite for tests (before any db imports).
-This ensures tests use a temporary SQLite database instead of PostgreSQL.
+CRITICAL: Set DATABASE_URL for tests BEFORE importing any database modules.
+This ensures tests use SQLite instead of PostgreSQL.
 """
 import os
 import sys
+import asyncio
 import pytest
+import logging
+import tempfile
+import json
+import time
+from datetime import datetime, timedelta
+from typing import Dict, Any, List, Optional, Generator, AsyncGenerator
+from unittest.mock import Mock, AsyncMock, MagicMock, patch
+from dataclasses import dataclass
 
-# CRITICAL: Set DATABASE_URL for tests BEFORE importing any db modules
-# This must happen before the db module is imported to ensure it uses SQLite
+# CRITICAL: Set DATABASE_URL for tests BEFORE any db imports
 if "DATABASE_URL" not in os.environ or "postgresql" in os.environ.get("DATABASE_URL", ""):
     os.environ["DATABASE_URL"] = "sqlite:///./test_mergeproof.db"
 
-# Insert the project root (repo root) into sys.path for import resolution
+# Insert project root into sys.path
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-# Core models/engine imports used by tests
+# Import database initialization AFTER setting DATABASE_URL
+try:
+    from aican.mergeproof.saas.db import init_db, engine as mergeproof_engine  # noqa: E402
+except ImportError as e:
+    print(f"Warning: Could not import MergeProof database: {e}")
+    mergeproof_engine = None
+
+# Import core models
 from aican.domain.models import LeadRecord, OpportunityRecord  # noqa: E402
 from aican.monetization.offer_slots import OfferSlotEngine  # noqa: E402
-
-# CRITICAL: Import MergeProof database module to initialize tables for tests
-try:
-    from aican.mergeproof.saas.db import init_db, engine as mergeproof_engine
-except ImportError:
-    mergeproof_engine = None
+from aican.orchestrator.core import (  # noqa: E402
+    AiCanOrchestrator, WorkflowExecutor, TaskManager,
+    BaseOrchestrator, BaseAgent
+)
+from aican.agents.tu_agent.core import TuAgent, create_tu_agent  # noqa: E402
+from aican.state.models import AiCanAgentState, Artifact, ArtifactType  # noqa: E402
 
 
 # Initialize MergeProof database tables before any tests run
@@ -42,9 +55,15 @@ def initialize_mergeproof_db():
     if mergeproof_engine is not None:
         try:
             init_db(mergeproof_engine)
+            print("\n✅ MergeProof database tables initialized successfully")
         except Exception as e:
-            print(f"⚠️ Warning: Failed to initialize MergeProof database: {e}")
+            print(f"\n❌ CRITICAL: Failed to initialize MergeProof database: {e}")
+            raise
 
+
+# ============================================================================
+# FIXTURES FOR MONETIZATION TESTS
+# ============================================================================
 
 @pytest.fixture(scope="session")
 def functional_lead() -> LeadRecord:
@@ -57,59 +76,18 @@ def functional_offer_engine() -> OfferSlotEngine:
     """Provide an initialized OfferSlotEngine using default config."""
     return OfferSlotEngine()
 
-"""
-P0 FIX: Ensure base directory is on path for pytest collection.
-Provides basic fixtures for verified components.
-"""
-import os
-import sys
-
-# Prepend repo root so aican.* imports resolve during pytest collection
-sys.path.insert(0, os.path.abspath("."))
-
-import pytest  # noqa: E402
-
-from aican.domain.models import LeadRecord  # noqa: E402
-
 
 @pytest.fixture
 def lead_factory():
+    """Factory fixture for creating LeadRecord instances."""
     def _factory(email: str = "test@example.com", company: str | None = None) -> LeadRecord:
         return LeadRecord(email=email, company=company)
-
     return _factory
 
-"""
-Comprehensive Test Configuration and Fixtures for AiCan 2.0
 
-This module provides all test fixtures, utilities, and configuration needed
-for comprehensive testing of the AiCan 2.0 orchestration system.
-"""
-
-# P0 Path Fix: Ensures tests can import modules from the project root (aican/)
-import sys
-import os
-sys.path.insert(0, os.path.abspath("."))
-
-import asyncio
-import pytest
-import logging
-import tempfile
-import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Generator, AsyncGenerator
-from unittest.mock import Mock, AsyncMock, MagicMock, patch
-from dataclasses import dataclass
-
-# Import AiCan modules
-from aican.orchestrator.core import (
-    AiCanOrchestrator, WorkflowExecutor, TaskManager, 
-    BaseOrchestrator, BaseAgent
-)
-from aican.agents.tu_agent.core import TuAgent, create_tu_agent
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType
-
+# ============================================================================
+# FIXTURES FOR COMPREHENSIVE TESTING
+# ============================================================================
 
 @dataclass
 class TestEnvironment:
@@ -127,7 +105,7 @@ class MockCredentials:
     notion_token: str = "test_notion_token"
     ssh_private_key: str = "test_ssh_key"
     api_keys: Dict[str, str] = None
-    
+
     def __post_init__(self):
         if self.api_keys is None:
             self.api_keys = {
@@ -197,11 +175,11 @@ def test_logger():
     """Configure test logger"""
     logger = logging.getLogger("aican_test")
     logger.setLevel(logging.DEBUG)
-    
+
     # Clear existing handlers
     for handler in logger.handlers:
         logger.removeHandler(handler)
-    
+
     # Add console handler for test output
     handler = logging.StreamHandler()
     formatter = logging.Formatter(
@@ -209,11 +187,13 @@ def test_logger():
     )
     handler.setFormatter(formatter)
     logger.addHandler(handler)
-    
+
     return logger
 
 
-# Core Component Fixtures
+# ============================================================================
+# CORE COMPONENT FIXTURES
+# ============================================================================
 
 @pytest.fixture
 async def orchestrator():
@@ -272,7 +252,9 @@ def mock_agent_state() -> AiCanAgentState:
     }
 
 
-# Mock External Services
+# ============================================================================
+# MOCK EXTERNAL SERVICES
+# ============================================================================
 
 @pytest.fixture
 def mock_notion_api():
@@ -331,7 +313,9 @@ def mock_llm_model():
     return mock
 
 
-# Test Data Generators
+# ============================================================================
+# TEST DATA GENERATORS
+# ============================================================================
 
 @pytest.fixture
 def sample_workflow_config() -> Dict[str, Any]:
@@ -466,7 +450,9 @@ def error_scenarios() -> List[Dict[str, Any]]:
     ]
 
 
-# Performance Testing Fixtures
+# ============================================================================
+# PERFORMANCE TESTING FIXTURES
+# ============================================================================
 
 @pytest.fixture
 def performance_test_data() -> Dict[str, Any]:
@@ -506,7 +492,9 @@ def load_test_scenarios() -> List[Dict[str, Any]]:
     ]
 
 
-# Security Testing Fixtures
+# ============================================================================
+# SECURITY TESTING FIXTURES
+# ============================================================================
 
 @pytest.fixture
 def security_test_cases() -> List[Dict[str, Any]]:
@@ -552,16 +540,18 @@ def mock_secure_credentials():
             "anthropic": "encrypted_anthropic_key"
         }
     }
-    
+
     mock_manager = Mock()
     mock_manager.get_credentials.return_value = credentials
     mock_manager.store_credentials.return_value = True
     mock_manager.validate_access.return_value = True
-    
+
     return mock_manager
 
 
-# Utility Functions for Tests
+# ============================================================================
+# UTILITY FUNCTIONS FOR TESTS
+# ============================================================================
 
 def create_test_artifact(artifact_type: ArtifactType = ArtifactType.CONFIGURATION) -> Artifact:
     """Create test artifact"""
@@ -583,7 +573,7 @@ def assert_workflow_result(result: Dict[str, Any], expected_status: str = "compl
     assert "status" in result
     assert "workflow_id" in result
     assert result["status"] == expected_status
-    
+
     if expected_status == "completed":
         assert "step_results" in result
         assert "total_steps" in result
@@ -597,17 +587,17 @@ def assert_performance_metrics(metrics: PerformanceMetrics, max_time: float, max
     assert metrics.error_rate <= 0.05, f"Error rate {metrics.error_rate} exceeds 5% threshold"
 
 
-async def wait_for_workflow_completion(orchestrator: AiCanOrchestrator, 
-                                     workflow_id: str, 
+async def wait_for_workflow_completion(orchestrator: AiCanOrchestrator,
+                                     workflow_id: str,
                                      timeout: float = 30.0) -> Dict[str, Any]:
     """Wait for workflow completion with timeout"""
     start_time = time.time()
-    
+
     while time.time() - start_time < timeout:
         # In a real implementation, you would check workflow status
         # For testing, we'll simulate completion
         await asyncio.sleep(0.1)
-        
+
         # Mock completion check
         if time.time() - start_time > 1.0:  # Simulate 1 second execution
             return {
@@ -615,11 +605,13 @@ async def wait_for_workflow_completion(orchestrator: AiCanOrchestrator,
                 "status": "completed",
                 "execution_time": time.time() - start_time
             }
-    
+
     raise TimeoutError(f"Workflow {workflow_id} did not complete within {timeout}s")
 
 
-# Test Markers for Categorization
+# ============================================================================
+# TEST MARKERS FOR CATEGORIZATION
+# ============================================================================
 
 def pytest_configure(config):
     """Configure custom pytest markers"""
@@ -631,21 +623,18 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "slow: Slow tests")
 
 
-# Cleanup Utilities
+# ============================================================================
+# CLEANUP UTILITIES
+# ============================================================================
 
 @pytest.fixture
 def isolated_db_connection():
-    """
-    Create isolated SQLite database connection for testing.
+    """Create isolated SQLite database connection for testing.
 
     This fixture provides a temporary in-memory database for each test,
     ensuring complete isolation between tests (no shared state).
 
     Pattern: AWS testing best practices - ephemeral test databases
-    Reference: Used by H61, H62, H63 guardrail tests
-
-    Yields:
-        sqlite3.Connection: Isolated database connection
     """
     import sqlite3
 
@@ -655,7 +644,7 @@ def isolated_db_connection():
     # Initialize schema for TAA Scientific Notebook
     cursor = conn.cursor()
 
-    # Activity logs table (used by H63 MonetizationEvaluator)
+    # Activity logs table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS activity_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -668,7 +657,7 @@ def isolated_db_connection():
         )
     ''')
 
-    # Metrics table (used by H63 MonetizationEvaluator)
+    # Metrics table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS metrics (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
