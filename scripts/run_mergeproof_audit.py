@@ -218,11 +218,24 @@ def generate_report(repo_url: str, audit_results: dict, out_path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run MergeProof audit on a repository")
     parser.add_argument("--repo-url", required=True, help="Repository URL (e.g., https://github.com/ORG/REPO)")
-    parser.add_argument("--out-json", help="Output JSON results path")
-    parser.add_argument("--out-report", help="Output markdown report path")
+    parser.add_argument("--branch", default="main", help="Branch or ref to audit (default: main)")
+    parser.add_argument("--output-dir", help="Output directory for summary.json and report.md")
+    parser.add_argument("--out-json", help="Output JSON results path (legacy, use --output-dir)")
+    parser.add_argument("--out-report", help="Output markdown report path (legacy, use --output-dir)")
     parser.add_argument("--temp-dir", help="Temporary directory for cloning (default: system temp)")
     
     args = parser.parse_args()
+    
+    # Determine output paths
+    if args.output_dir:
+        output_dir = Path(args.output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        json_path = output_dir / "summary.json"
+        report_path = output_dir / "report.md"
+    else:
+        output_dir = None
+        json_path = Path(args.out_json) if args.out_json else None
+        report_path = Path(args.out_report) if args.out_report else None
     
     # Create temp directory
     temp_dir = Path(args.temp_dir) if args.temp_dir else Path(tempfile.mkdtemp(prefix="mergeproof_audit_"))
@@ -236,20 +249,43 @@ def main() -> int:
         audit_results = run_mergeproof_evaluation(clone_path)
         audit_results["repo_url"] = args.repo_url
         audit_results["repo_name"] = clone_path.name
+        audit_results["branch"] = args.branch
         audit_results["timestamp"] = time.time()
         
-        # Write JSON output
-        if args.out_json:
-            json_path = Path(args.out_json)
-            json_path.parent.mkdir(parents=True, exist_ok=True)
-            json_path.write_text(json.dumps(audit_results, indent=2), encoding="utf-8")
-            print(f"[MergeProof Audit] JSON results written to {json_path}", file=sys.stderr)
+        # Determine final output paths (--output-dir takes precedence)
+        if args.output_dir:
+            final_json_path = output_dir / "summary.json"
+            final_report_path = output_dir / "report.md"
+        else:
+            final_json_path = json_path
+            final_report_path = report_path
         
-        # Generate report
-        if args.out_report:
-            report_path = Path(args.out_report)
-            report_path.parent.mkdir(parents=True, exist_ok=True)
-            generate_report(args.repo_url, audit_results, report_path)
+        # Write JSON output (always write summary.json)
+        if final_json_path:
+            final_json_path.parent.mkdir(parents=True, exist_ok=True)
+            final_json_path.write_text(json.dumps(audit_results, indent=2), encoding="utf-8")
+            print(f"[MergeProof Audit] JSON results written to {final_json_path}", file=sys.stderr)
+        
+        # Generate report using professional template (if report path specified or using --output-dir)
+        if final_report_path:
+            generate_script = REPO_ROOT / "scripts" / "generate_mergeproof_report.py"
+            if generate_script.exists() and final_json_path:
+                result = subprocess.run(
+                    [sys.executable, str(generate_script), "--summary", str(final_json_path), "--output", str(final_report_path)],
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode == 0:
+                    print(f"[MergeProof Audit] Professional report written to {final_report_path}", file=sys.stderr)
+                else:
+                    print(f"[MergeProof Audit] WARNING: Report generation failed: {result.stderr}", file=sys.stderr)
+                    # Fallback to simple report
+                    generate_report(args.repo_url, audit_results, final_report_path)
+            else:
+                # Fallback to simple report if generator doesn't exist or JSON missing
+                if generate_script.exists():
+                    print(f"[MergeProof Audit] WARNING: JSON file missing, using simple report", file=sys.stderr)
+                generate_report(args.repo_url, audit_results, final_report_path)
         
         # Print summary
         allows = audit_results.get("allows_merge", False)

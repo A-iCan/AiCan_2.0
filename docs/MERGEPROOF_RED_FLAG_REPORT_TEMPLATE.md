@@ -131,6 +131,10 @@ These areas are priority candidates for refactoring and targeted testing.
 > This section lists the most critical issues identified. Each finding includes  
 > context, impact, and concrete remediation guidance.
 
+{TOP_FINDINGS_BLOCK}
+
+<!-- Template placeholders for findings (replaced by generate_mergeproof_report.py):
+
 ### 4.1 {FINDING_1_TITLE}
 
 **Severity:** {FINDING_1_SEVERITY}  
@@ -199,9 +203,8 @@ These areas are priority candidates for refactoring and targeted testing.
 - {FINDING_3_FIX_2}
 - {FINDING_3_FIX_3_OPTIONAL}
 
----
-
-<!-- Duplicate the 4.x block as needed for more findings -->
+-->
+<!-- End template placeholders - actual findings inserted above -->
 
 ---
 
