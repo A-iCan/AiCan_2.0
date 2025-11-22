@@ -1,77 +1,88 @@
-"""Pruning System - Automatic regression detection and pruning"""
+"""Pruning System - Regression detection and automatic pruning"""
 
 from dataclasses import dataclass
-from typing import Dict, Any
-from .metrics_engine import GoldenSignals
+from typing import Dict, Optional
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
 class RegressionResult:
     """Result of regression analysis"""
-    is_regression: bool
-    metrics_checked: int
-    metrics_failed: int
-    details: Dict[str, Any]
+    has_regression: bool
+    regression_type: str  # "performance", "reliability"
+    percentage: float
+    baseline: float
+    current: float
+    threshold: float
 
 
 class RegressionDetector:
-    """Detect performance regressions"""
-
-    def __init__(
+    """Detect performance and reliability regressions"""
+    
+    def __init__(self, regression_threshold_percent: float = 0.2):
+        self.regression_threshold = regression_threshold_percent
+    
+    def detect_performance_regression(
         self,
-        error_rate_threshold: float = 1.5,
-        latency_threshold_ms: float = 6000,
-        cost_threshold: float = 0.15
-    ):
-        """Initialize detector"""
-        self.error_rate_threshold = error_rate_threshold
-        self.latency_threshold = latency_threshold_ms
-        self.cost_threshold = cost_threshold
-
-    def detect(self, signals: GoldenSignals) -> RegressionResult:
-        """Detect regressions"""
-        result = RegressionResult(
-            is_regression=False,
-            metrics_checked=0,
-            metrics_failed=0,
-            details={}
+        baseline_latency_ms: float,
+        current_latency_ms: float
+    ) -> RegressionResult:
+        """Detect latency regression"""
+        regression_pct = (current_latency_ms - baseline_latency_ms) / baseline_latency_ms
+        has_regression = regression_pct > self.regression_threshold
+        
+        return RegressionResult(
+            has_regression=has_regression,
+            regression_type="performance",
+            percentage=regression_pct,
+            baseline=baseline_latency_ms,
+            current=current_latency_ms,
+            threshold=self.regression_threshold,
         )
-
-        # Check error rate
-        result.metrics_checked += 1
-        if signals.error_rate > self.error_rate_threshold:
-            result.metrics_failed += 1
-            result.details["error_rate"] = f"{signals.error_rate:.2f}% > {self.error_rate_threshold}%"
-
-        # Check latency
-        result.metrics_checked += 1
-        if signals.latency_p95_ms > self.latency_threshold:
-            result.metrics_failed += 1
-            result.details["latency"] = f"{signals.latency_p95_ms}ms > {self.latency_threshold}ms"
-
-        result.is_regression = result.metrics_failed > 0
-        return result
+    
+    def detect_reliability_regression(
+        self,
+        baseline_success_rate: float,
+        current_success_rate: float
+    ) -> RegressionResult:
+        """Detect reliability regression"""
+        regression_pct = (baseline_success_rate - current_success_rate) / baseline_success_rate
+        has_regression = regression_pct > self.regression_threshold
+        
+        return RegressionResult(
+            has_regression=has_regression,
+            regression_type="reliability",
+            percentage=regression_pct,
+            baseline=baseline_success_rate,
+            current=current_success_rate,
+            threshold=self.regression_threshold,
+        )
 
 
 class AutomaticPruner:
-    """Automatically prune experiments with regressions"""
-
-    def __init__(self, regression_detector: RegressionDetector):
-        """Initialize pruner"""
-        self.detector = regression_detector
-        self.pruned_count = 0
-
-    def evaluate(self, signals: GoldenSignals) -> bool:
-        """
-        Evaluate if experiment should be pruned
-
-        Returns:
-            True if should keep, False if should prune
-        """
-        result = self.detector.detect(signals)
-
-        if result.is_regression:
-            self.pruned_count += 1
+    """Automatically prune changes with regressions"""
+    
+    def __init__(self, detector: RegressionDetector):
+        self.detector = detector
+        self.pruned_changes: Dict[str, str] = {}
+    
+    def evaluate_change(
+        self,
+        change_id: str,
+        baseline_metrics: Dict[str, float],
+        current_metrics: Dict[str, float]
+    ) -> bool:
+        """Evaluate change, return True if it should be kept"""
+        perf = self.detector.detect_performance_regression(
+            baseline_metrics["latency_p95_ms"],
+            current_metrics["latency_p95_ms"]
+        )
+        
+        if perf.has_regression:
+            self.pruned_changes[change_id] = f"Performance regression: {perf.percentage:.1%}"
+            logger.warning(f"Pruned {change_id}: {self.pruned_changes[change_id]}")
             return False
-
+        
         return True
