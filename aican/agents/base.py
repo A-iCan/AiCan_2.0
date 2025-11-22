@@ -131,7 +131,8 @@ class BaseAgent(ABC):
                 self.trust_layer = TrustLayer()
                 logger.info(f"Trust Layer enabled for agent {self.agent_id}")
             except Exception as e:
-                logger.warning(f"Failed to initialize Trust Layer: {e}")
+                logger.error(f"Failed to initialize Trust Layer: {e}")
+                raise RuntimeError(f"Trust Layer initialization failed: {e}")
 
         # Initialize OpenTelemetry tracer (Google/AWS/Microsoft pattern)
         self.tracer = None

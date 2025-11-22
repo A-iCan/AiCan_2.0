@@ -388,6 +388,33 @@ class EinsteinTrustLayer:
 
         return False
 
+    def validate_content(
+        self,
+        content: str,
+        content_type: str = "text",
+        minimum_confidence: float = 0.5
+    ) -> TrustValidationResult:
+        """
+        Validate content - unified wrapper for validate_input and validate_output.
+
+        This method provides a common interface that adapts between the
+        validate_input/validate_output methods and the expected validate_content API.
+
+        Args:
+            content: Content to validate
+            content_type: Type of content (text, code, email, etc.)
+            minimum_confidence: Minimum confidence threshold for violations
+
+        Returns:
+            TrustValidationResult with validation decision
+        """
+        if content_type.lower() in ["code", "python", "javascript"]:
+            # For code, validate as input (security focus)
+            return self.validate_input(content)
+        else:
+            # For other content, validate as output (safety focus)
+            return self.validate_output(content)
+
     def _generate_audit_id(self, content: str) -> str:
         """Generate unique audit ID for content"""
         timestamp = datetime.now().isoformat()
@@ -447,3 +474,7 @@ def create_trust_layer(environment: str = "production") -> EinsteinTrustLayer:
             enable_pii_detection=False,  # Disable for dev speed
             enable_prompt_injection_detection=False,
         )
+
+
+# Alias for compatibility with expected interface
+TrustLayer = EinsteinTrustLayer
