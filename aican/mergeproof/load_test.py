@@ -21,8 +21,11 @@ import json
 import time
 import threading
 
-# Thread-local storage for per-thread API keys (FIXED: was global before)
-_thread_local = threading.local()
+# Shared state for multi-tenant registration with serialization lock
+# Each thread registers unique tenant; lock serializes to prevent race conditions
+API_KEYS = {}  # Dict mapping thread_id -> api_key
+_registration_lock = threading.Lock()
+_thread_id_counter = 0
 
 
 class MergeProofUser(HttpUser):
@@ -31,44 +34,51 @@ class MergeProofUser(HttpUser):
     wait_time = between(1, 3)  # Wait 1-3 seconds between requests
 
     def on_start(self):
-        """Setup: Create tenant and get API key (thread-local storage)."""
-        # Each thread gets its own API key via thread-local storage
-        if not hasattr(_thread_local, 'api_key'):
+        """Setup: Create tenant and get API key (serialized per-thread registration)."""
+        # Assign unique ID to this thread and register unique tenant
+        global _thread_id_counter
+
+        with _registration_lock:
+            thread_id = _thread_id_counter
+            _thread_id_counter += 1
+
             # Register a unique test tenant for this thread
             response = self.client.post(
                 "/v1/mergeproof/register-repo",
                 json={
-                    "name": f"load-test-{random.randint(1000, 999999)}/repo",
-                    "description": "Load test tenant",
-                    "contact_email": "loadtest@example.com"
+                    "name": f"load-test-thread-{thread_id}/repo",
+                    "description": f"Load test tenant for thread {thread_id}",
+                    "contact_email": f"loadtest-{thread_id}@example.com"
                 }
             )
 
             if response.status_code == 200:
                 tenant = response.json()
-                _thread_local.api_key = tenant['api_key']
-                print(f"✅ Thread {threading.current_thread().name}: Created tenant with API key: {_thread_local.api_key[:20]}...")
+                self.api_key = tenant['api_key']
+                API_KEYS[thread_id] = self.api_key
+                print(f"✅ Thread {thread_id}: Created tenant with API key: {self.api_key[:20]}...")
             else:
                 # Log failure but don't raise exception - allow test to continue
-                print(f"⚠️ Thread {threading.current_thread().name}: Failed to register tenant: {response.status_code}")
-                # Try again with a small delay to handle transient errors
-                time.sleep(0.5)
+                print(f"⚠️ Thread {thread_id}: Failed to register tenant: {response.status_code}")
+                # Try again immediately
                 response = self.client.post(
                     "/v1/mergeproof/register-repo",
                     json={
-                        "name": f"load-test-{random.randint(1000, 999999)}/repo",
-                        "description": "Load test tenant",
-                        "contact_email": "loadtest@example.com"
+                        "name": f"load-test-thread-{thread_id}-retry/repo",
+                        "description": f"Load test tenant for thread {thread_id} (retry)",
+                        "contact_email": f"loadtest-{thread_id}-retry@example.com"
                     }
                 )
                 if response.status_code == 200:
                     tenant = response.json()
-                    _thread_local.api_key = tenant['api_key']
-                    print(f"✅ Thread {threading.current_thread().name}: Created tenant (retry) with API key: {_thread_local.api_key[:20]}...")
+                    self.api_key = tenant['api_key']
+                    API_KEYS[thread_id] = self.api_key
+                    print(f"✅ Thread {thread_id}: Created tenant (retry) with API key: {self.api_key[:20]}...")
                 else:
-                    print(f"⚠️ Thread {threading.current_thread().name}: Tenant registration retry also failed: {response.status_code}")
+                    print(f"⚠️ Thread {thread_id}: Tenant registration retry also failed: {response.status_code}")
                     # Use a placeholder API key to allow test to continue
-                    _thread_local.api_key = f"error-{threading.current_thread().name}"
+                    self.api_key = f"error-thread-{thread_id}"
+                    API_KEYS[thread_id] = self.api_key
     
     @task(3)
     def health_check(self):
