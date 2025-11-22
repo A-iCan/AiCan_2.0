@@ -6,6 +6,7 @@ agent interactions, external service integrations, and system orchestration.
 """
 
 import pytest
+import pytest_asyncio
 import asyncio
 import time
 import json
@@ -26,7 +27,7 @@ from tests.conftest import (
 class TestEndToEndWorkflowExecution:
     """Test complete end-to-end workflow execution scenarios"""
     
-    @pytest.fixture
+    @pytest_asyncio.fixture
     async def integrated_system(self):
         """Setup integrated system with orchestrator and Tu Agent"""
         orchestrator = create_orchestrator()

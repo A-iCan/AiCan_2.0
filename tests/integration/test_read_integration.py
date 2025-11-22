@@ -13,6 +13,7 @@ Generated: 2025-11-15
 """
 
 import pytest
+import pytest_asyncio
 import asyncio
 from aican.integrations import ReadClient, StoryRequest, StoryResponse, StoryStyle
 from aican.integrations.read_client import (
@@ -35,7 +36,7 @@ def read_base_url():
     return os.getenv("READ_SERVICE_URL", "https://ai-can-read.vercel.app")
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def read_client(read_base_url):
     """Create Read client for tests"""
     client = ReadClient(base_url=read_base_url, timeout=60.0)
