@@ -65,7 +65,11 @@ class MonetizationHypothesis:
     prior_net_positive_prob: float = 0.5
 
     def to_dict(self) -> Dict[str, object]:
-        return dataclasses.asdict(self)
+        d = dataclasses.asdict(self)
+        # Ensure datetime is serialized to ISO string for JSON compatibility
+        if isinstance(d.get("created_at"), datetime):
+            d["created_at"] = d["created_at"].isoformat()
+        return d
 
 
 @dataclass(frozen=True)
