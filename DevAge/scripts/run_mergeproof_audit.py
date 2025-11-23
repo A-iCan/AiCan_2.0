@@ -49,11 +49,60 @@ def clone_or_update_repo(repo_url: str, branch: str, work_dir: Path) -> Path:
     Clone repository to a temporary directory, or update if already exists.
     Returns the path to the cloned repository.
     """
+    # Convert SSH URL to HTTPS if needed (for public repos, avoids SSH key issues)
+    if repo_url.startswith("git@github.com:"):
+        # Convert git@github.com:org/repo.git to https://github.com/org/repo.git
+        https_url = repo_url.replace("git@github.com:", "https://github.com/")
+        print(f"Converting SSH URL to HTTPS: {repo_url} -> {https_url}")
+        repo_url = https_url
+    
     # Extract repo name from URL
     repo_name = repo_url.rstrip("/").split("/")[-1].replace(".git", "")
     repo_path = work_dir / repo_name
     
-    if repo_path.exists() and (repo_path / ".git").exists():
+    # Check for existing repo in common locations before cloning
+    engine_root = Path(__file__).parent.parent
+    common_locations = [
+        engine_root / "projects" / repo_name,
+        engine_root / repo_name,
+    ]
+    
+    existing_repo = None
+    for loc in common_locations:
+        if loc.exists() and (loc / ".git").exists():
+            existing_repo = loc
+            print(f"Found existing repository at {existing_repo}, using it...")
+            break
+    
+    if existing_repo:
+        repo_path = existing_repo
+        # Update the existing repo
+        try:
+            subprocess.run(
+                ["git", "fetch", "origin"],
+                cwd=repo_path,
+                check=True,
+                capture_output=True,
+                timeout=60
+            )
+            subprocess.run(
+                ["git", "checkout", branch],
+                cwd=repo_path,
+                check=True,
+                capture_output=True,
+                timeout=30
+            )
+            subprocess.run(
+                ["git", "reset", "--hard", f"origin/{branch}"],
+                cwd=repo_path,
+                check=True,
+                capture_output=True,
+                timeout=30
+            )
+        except subprocess.CalledProcessError as e:
+            print(f"Warning: Failed to update existing repo: {e}")
+            print("Will attempt to use as-is...")
+    elif repo_path.exists() and (repo_path / ".git").exists():
         print(f"Repository already exists at {repo_path}, updating...")
         try:
             subprocess.run(
@@ -102,6 +151,34 @@ def clone_or_update_repo(repo_url: str, branch: str, work_dir: Path) -> Path:
             raise
     
     return repo_path
+
+
+def get_git_commit_sha(repo_path: str | Path) -> str:
+    """Get the current HEAD commit SHA from a git repository."""
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(repo_path),
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        return result.stdout.strip()
+    except Exception:
+        return "UNKNOWN"
+
+
+def get_engine_version(engine_root: str | Path | None = None) -> str:
+    """Get the engine version label from DevAge/mergeproof_notebook/engine_version.txt."""
+    try:
+        root = engine_root or Path(__file__).parent.parent
+        version_path = root / "DevAge" / "mergeproof_notebook" / "engine_version.txt"
+        if version_path.is_file():
+            return version_path.read_text(encoding="utf-8").strip()
+    except Exception:
+        pass
+    return "UNKNOWN"
 
 
 def get_git_info(repo_path: Path, branch: str) -> Dict:
@@ -399,7 +476,8 @@ def generate_summary_json(
     evaluation: Dict,
     output_dir: Path,
     elapsed_seconds: float,
-    workspace_root: Path
+    workspace_root: Path,
+    client_commit: str
 ) -> Dict:
     """Generate machine-readable summary.json in the required format"""
     
@@ -409,6 +487,9 @@ def generate_summary_json(
     findings = evaluation.get("findings", [])
     risk_score = compute_risk_score(findings, stats)
     verdict = determine_verdict(risk_score, findings)
+    
+    # Get engine version from single source of truth
+    engine_version = get_engine_version(workspace_root)
     
     summary = {
         "repo_name": repo_name,
@@ -426,12 +507,14 @@ def generate_summary_json(
             "loc_estimate": stats.get("loc_estimate", 0)
         },
         "findings": findings,
+        "client_commit": client_commit,
+        "engine_version": engine_version,  # Single source of truth at top level
         "git_info": {
             "commit_sha": git_info.get("commit_sha"),
             "branch": git_info.get("branch")
         },
         "engine_metadata": {
-            "engine_version": "mergeproof-audit-0.1.0",
+            "engine_version": engine_version,  # Same value, no hardcoded string
             "run_timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "elapsed_seconds": int(elapsed_seconds),
             "warnings": stats.get("warnings", []) + evaluation.get("warnings", [])
@@ -510,6 +593,10 @@ def main() -> int:
         print(f"[MergeProof] Cloning repository: {repo_url}")
         repo_path = clone_or_update_repo(repo_url, args.branch, work_dir)
         
+        # Capture client commit SHA (after repo is cleaned and prepared)
+        client_commit = get_git_commit_sha(repo_path)
+        print(f"[MergeProof] Client repo commit: {client_commit}")
+        
         # Get git info
         print(f"[MergeProof] Collecting repository metadata...")
         git_info = get_git_info(repo_path, args.branch)
@@ -542,7 +629,8 @@ def main() -> int:
             evaluation=evaluation,
             output_dir=validated_output_dir,
             elapsed_seconds=elapsed_seconds,
-            workspace_root=workspace_root
+            workspace_root=workspace_root,
+            client_commit=client_commit
         )
         
         print(f"\n✅ Audit complete!")

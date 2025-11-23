@@ -9,12 +9,43 @@ Usage:
 import argparse
 import fcntl
 import json
+import os
 import platform
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+
+
+def get_engine_commit(engine_root: str | Path | None = None) -> str:
+    """Get the engine commit SHA from the MergeProof engine repository."""
+    try:
+        root = engine_root or Path(__file__).parent.parent
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(root),
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+        return result.stdout.strip()
+    except Exception:
+        return "UNKNOWN"
+
+
+def get_engine_version(engine_root: str | Path | None = None) -> str:
+    """Get the engine version label from DevAge/mergeproof_notebook/engine_version.txt."""
+    try:
+        root = engine_root or Path(__file__).parent.parent
+        version_path = root / "DevAge" / "mergeproof_notebook" / "engine_version.txt"
+        if version_path.is_file():
+            return version_path.read_text(encoding="utf-8").strip()
+    except Exception:
+        pass
+    return "UNKNOWN"
 
 
 def load_summary(summary_path: Path) -> dict:
@@ -26,6 +57,32 @@ def load_summary(summary_path: Path) -> dict:
 def log_audit_run(summary_path: Path, audit_runs_path: Path, repo_slug: Optional[str] = None, audit_date: Optional[str] = None) -> None:
     """Append audit run record to audit_runs.jsonl"""
     summary = load_summary(summary_path)
+    
+    # Ensure engine_commit and engine_version are in summary.json (if not already present)
+    needs_update = False
+    if "engine_commit" not in summary:
+        summary["engine_commit"] = get_engine_commit()
+        needs_update = True
+    if "engine_version" not in summary:
+        summary["engine_version"] = get_engine_version()
+        needs_update = True
+    
+    if needs_update:
+        # Write updated summary back atomically
+        tmp_fd, tmp_path = tempfile.mkstemp(
+            suffix='.json',
+            dir=summary_path.parent,
+            text=True
+        )
+        try:
+            with os.fdopen(tmp_fd, 'w', encoding='utf-8') as f:
+                json.dump(summary, f, indent=2)
+            os.replace(tmp_path, summary_path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
     
     # Extract data from summary, use provided parameters if available
     repo_full_name = summary.get("repo_full_name", "UNKNOWN/UNKNOWN")
@@ -146,21 +203,9 @@ def log_audit_environment(
     except Exception:
         platform_info = str(platform.uname())
     
-    # Get engine commit (git rev-parse HEAD from engine repo)
-    workspace_root = Path(__file__).parent.parent
-    engine_commit = None
-    try:
-        git_result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=workspace_root,
-            capture_output=True,
-            text=True,
-            timeout=5
-        )
-        if git_result.returncode == 0:
-            engine_commit = git_result.stdout.strip()
-    except Exception:
-        pass
+    # Get engine commit and version (git rev-parse HEAD from engine repo)
+    engine_commit = get_engine_commit()
+    engine_version = get_engine_version()
     
     # Create environment record
     record = {
@@ -172,6 +217,7 @@ def log_audit_environment(
         "python_version": python_version,
         "platform": str(platform_info),
         "engine_commit": engine_commit,
+        "engine_version": engine_version,
         "random_seed": None,
         "notes": "Single-trial MergeProof audit, double-blind protocol"
     }
