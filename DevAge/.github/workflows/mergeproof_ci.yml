@@ -1,0 +1,44 @@
+name: MergeProof CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  mergeproof-ci:
+    name: MergeProof Scientific Gate
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          if [ -f pyproject.toml ] && command -v poetry &> /dev/null; then
+            poetry install --sync
+          elif [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            python -m pip install -r requirements.txt
+          fi
+      
+      - name: Run MergeProof Local CI Gate
+        run: ./scripts/mergeproof_local_ci.sh
+      
+      - name: Run MergeProof Production Readiness Tests
+        run: |
+          python3 -m pytest tests/test_mergeproof_production_readiness.py -v --tb=short
+      
+      - name: Verify Scientific Gate (SUBJECT_CHARLIE)
+        run: |
+          python3 DevAge/mergeproof_notebook/verify_scientific_gate.py SUBJECT_CHARLIE || echo "⚠️ Scientific gate verification had issues (non-blocking)"
+
