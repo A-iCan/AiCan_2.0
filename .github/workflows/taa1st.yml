@@ -1,0 +1,20 @@
+name: TAA1st - Statistical Validation (skeleton)
+on:
+  workflow_dispatch:
+  pull_request:
+jobs:
+  taa1st:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy
+      - name: Run TAA1st checks
+        run: |
+          python src/aican/testing/taa1st.py --sample-size 100 --alpha 0.05 --power 0.8 --baseline 0.01 --delta 0.2
