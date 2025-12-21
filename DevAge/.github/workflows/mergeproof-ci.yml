@@ -28,6 +28,7 @@ jobs:
           pip install pyyaml jsonschema statsmodels
 
       - name: Install Cursor CLI
+        id: install_cursor
         continue-on-error: true
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
@@ -78,7 +79,7 @@ jobs:
       - name: Gate 3 - Science Gate
         id: gate3
         run: |
-          CHANGED_FILES=$(git diff --name-only origin/main...HEAD | jq -R -s -c 'split("\n")[:-1]' || echo "[]")
+          CHANGED_FILES=$(git diff --name-only origin/main...HEAD | jq -R -s -c 'split("\n") | map(select(. != ""))' || echo "[]")
           python scripts/mergeproof_science_gate.py \
             --manifest "${{ steps.find-manifest.outputs.manifest }}" \
             --changed-files "$CHANGED_FILES" \
@@ -95,7 +96,7 @@ jobs:
 
       - name: Cursor CLI Code Review (Optional)
         id: cursor_review
-        if: steps.Install\ Cursor\ CLI.outputs.cursor_cli_available == 'true' || env.CURSOR_API_KEY != ''
+        if: steps.install_cursor.outputs.cursor_cli_available == 'true'
         continue-on-error: true
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
@@ -169,7 +170,7 @@ jobs:
             --quality-status "${{ steps.quality.outputs.status }}" \
             --ev-json artifacts/mergeproof_ev.json \
             --science-json artifacts/mergeproof_science.json \
-            --cursor-cli-json "${{ steps.cursor_review.outputs.cursor_review_status == 'completed' && 'artifacts/mergeproof_summary.txt' || '' }}"
+            --cursor-cli-json "${{ steps.cursor_review.outputs.cursor_review_status == 'completed' && format('artifacts/mergeproof_summary.txt') || '' }}"
         continue-on-error: false
 
       - name: Audit Logger

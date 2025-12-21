@@ -1,0 +1,11 @@
+schema_version: "mergeproof-config/v1"
+name: "mergeproof_conservative"
+description: "Conservative MergeProof configuration - errs on side of caution"
+
+mode: "conservative"
+thresholds:
+  max_diff_lines: 500
+  require_tests: true
+  block_on_security_files: true
+  block_on_infra_changes: true
+

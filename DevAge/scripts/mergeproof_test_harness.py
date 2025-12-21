@@ -15,12 +15,11 @@ from pathlib import Path
 from typing import Dict, Any, Optional
 
 # Match pytest summary lines - handle various formats
+# Pattern matches: "============= 2 failed, 85 passed, 4 skipped, 24 warnings in 6.63s ============="
+# Use a more flexible pattern that captures numbers before keywords
+# Note: errors may not always be present, so make it optional
 SUMMARY_RE = re.compile(
-    r"(?P<passed>\d+)\s+passed"
-    r"(?:,\s*(?P<failed>\d+)\s+failed)?"
-    r"(?:,\s*(?P<skipped>\d+)\s+skipped)?"
-    r"(?:,\s*(?P<errors>\d+)\s+error)?"
-    r".*in\s+(?P<duration>[\d\.]+)s"
+    r".*?(?P<failed>\d+)\s+failed.*?(?P<passed>\d+)\s+passed.*?(?P<skipped>\d+)\s+skipped.*?(?:(?P<errors>\d+)\s+error.*?)?in\s+(?P<duration>[\d\.]+)s"
 )
 
 # Match collection summary (when tests are collected but not run, or collection errors)
@@ -44,6 +43,9 @@ def run_pytest(args: Optional[list] = None, collect_only: bool = False) -> tuple
     if collect_only:
         cmd.append("--collect-only")
         cmd.append("-q")
+    else:
+        # When actually running tests, ensure we get a summary
+        cmd.append("--tb=short")  # Better for parsing summary
     if args:
         cmd.extend(args)
     else:
@@ -72,7 +74,7 @@ def parse_summary(stdout: str) -> Dict[str, Any]:
         # Try full summary first (with passed/failed/skipped)
         m = SUMMARY_RE.search(line)
         if m:
-            passed = int(m.group("passed"))
+            passed = int(m.group("passed") or 0)
             failed = int(m.group("failed") or 0)
             skipped = int(m.group("skipped") or 0)
             errors = int(m.group("errors") or 0)
