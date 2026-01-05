@@ -1,0 +1,115 @@
+name: Security Sweep (Weekly)
+
+on:
+  schedule:
+    # Every Sunday at 00:00 UTC
+    - cron: '0 0 * * 0'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: write
+  pull-requests: write
+  security-events: write
+
+jobs:
+  security_sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          npm install -g snyk
+          pip install safety bandit
+
+      - name: Run npm audit
+        id: npm_audit
+        run: |
+          npm audit --json > security_findings_npm.json || true
+          cat security_findings_npm.json
+
+      - name: Run Python Safety Check
+        id: safety_check
+        run: |
+          find . -name "requirements.txt" -exec safety check -r {} \; > security_findings_python.txt || true
+          cat security_findings_python.txt
+
+      - name: Run Bandit SAST
+        id: bandit_sast
+        run: |
+          find . -name "*.py" -path "*/aican/*" -o -path "*/blackjack/*" | xargs bandit -f json -o security_findings_sast.json || true
+          cat security_findings_sast.json
+
+      - name: Check for Secrets
+        id: secret_scan
+        run: |
+          # Basic secret patterns
+          git log --all --full-history --pretty=format: -G '(password|secret|api_key|token)' --name-only | sort -u > potential_secrets.txt || true
+          echo "Files with potential secrets:"
+          cat potential_secrets.txt
+
+      - name: Create Security Report
+        run: |
+          cat > SECURITY_SWEEP_REPORT.md << 'EOF'
+          # Security Sweep Report
+
+          **Generated:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          **Authority:** SOP v25.0 §5 Item 5
+
+          ## npm Audit Findings
+
+          ```json
+          $(cat security_findings_npm.json)
+          ```
+
+          ## Python Safety Check
+
+          ```
+          $(cat security_findings_python.txt)
+          ```
+
+          ## SAST (Bandit) Findings
+
+          ```json
+          $(cat security_findings_sast.json)
+          ```
+
+          ## Potential Secrets
+
+          ```
+          $(cat potential_secrets.txt)
+          ```
+
+          ---
+
+          **Next Steps:** Review findings and create issues for each vulnerability
+          EOF
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "security: Weekly security sweep findings"
+          title: "🔒 Security Sweep - $(date +%Y-%m-%d)"
+          body: |
+            ## Security Sweep Results
+
+            Automated weekly security scan per SOP v25.0.
+
+            See SECURITY_SWEEP_REPORT.md for detailed findings.
+
+            **Authority:** SOP v25.0 §1 GitHub Enterprise §5 Item 5
+          labels: security, automated
+          branch: security/sweep-$(date +%Y%m%d)
+          base: main
