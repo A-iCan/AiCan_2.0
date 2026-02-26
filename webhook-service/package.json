@@ -1,0 +1,19 @@
+{
+  "name": "gumroad-webhook-service",
+  "version": "1.0.0",
+  "description": "Real Gumroad webhook handler for production revenue tracking",
+  "main": "handler.js",
+  "scripts": {
+    "dev": "node handler.js",
+    "test:signature": "node test-signature.js",
+    "test:load": "node test-load.js"
+  },
+  "dependencies": {
+    "crypto": "^1.0.1",
+    "express": "^4.21.2"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
