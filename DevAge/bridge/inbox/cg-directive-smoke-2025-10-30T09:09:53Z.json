@@ -1,0 +1,22 @@
+{
+  "action": "run_task",
+  "body": {
+    "eta_min": 25,
+    "goal": "Wire GH Enterprise ruleset to require Service Smoke + Publisher OK + CodeQL + Secret Scan before merge on main; approve PR after green."
+  },
+  "correlation_id": "cg-directive-smoke-2025-10-30T09:09:53Z",
+  "from": "CG",
+  "status": "START",
+  "target_path": "DevAge/outcomes/gh_enterprise_rulesets.json",
+  "to": [
+    "CU",
+    "GH"
+  ],
+  "ts": "2025-10-30T09:09:53Z",
+  "type": "DIRECTIVE",
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "hmac": "5468f0fa9a7700fe68ac129ad4c0b0e735ab6666223436a0504071c2e4be21fa",
+    "format": "hex"
+  }
+}
