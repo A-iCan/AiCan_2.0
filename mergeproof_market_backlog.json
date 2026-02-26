@@ -1,0 +1,157 @@
+{
+  "readiness": {
+    "telemetry_ok": true,
+    "harness_ok": false,
+    "ci_scientific_gate_ok": true,
+    "monetization_loop_ok": true,
+    "webhook_and_jobs_ok": false,
+    "agent_core_ok": false,
+    "overall_ok": false
+  },
+  "checks": [
+    {
+      "name": "bus protocol doc",
+      "ok": true,
+      "detail": "FOUND bus/PROTOCOL_AGENT_BUS_v1.md"
+    },
+    {
+      "name": "mergeproof harness",
+      "ok": false,
+      "detail": "cmd=/usr/local/bin/python3 /home/user/AiCan_2.0/scripts/mergeproof_test_harness.py rc=1\nstdout:\n\nstderr:\n[mergeproof-harness] ERROR: Could not find pytest summary line in output.\n----- pytest stdout -----\n\n----- pytest stderr -----\n/usr/local/bin/python3: No module named pytest\n"
+    },
+    {
+      "name": "scientific gate workflow",
+      "ok": true,
+      "detail": "FOUND .github/workflows/aican-scientific-gate.yml"
+    },
+    {
+      "name": "scientific_pruner script",
+      "ok": true,
+      "detail": "FOUND scripts/scientific_pruner.py"
+    },
+    {
+      "name": "monetization_experiment_check script",
+      "ok": true,
+      "detail": "FOUND scripts/monetization_experiment_check.py"
+    },
+    {
+      "name": "monetization events module",
+      "ok": true,
+      "detail": "FOUND aican/monetization/monetization_events.py"
+    },
+    {
+      "name": "leads ingestion API",
+      "ok": true,
+      "detail": "FOUND scripts/api/leads_mergeproof.py"
+    },
+    {
+      "name": "lead bus tests",
+      "ok": true,
+      "detail": "FOUND tests/mergeproof/test_lead_bus_event.py"
+    },
+    {
+      "name": "webhook tests",
+      "ok": false,
+      "detail": "MISSING tests/mergeproof/test_webhook_handlers.py"
+    },
+    {
+      "name": "background job tests",
+      "ok": false,
+      "detail": "MISSING tests/mergeproof/test_background_jobs.py"
+    },
+    {
+      "name": "pytest tests/test_core_agent_orchestrator.py",
+      "ok": false,
+      "detail": "cmd=/usr/local/bin/python3 -m pytest tests/test_core_agent_orchestrator.py -q rc=1\nstdout:\n\nstderr:\n/usr/local/bin/python3: No module named pytest\n"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "P0-AGENT-CORE-001",
+      "category": "P0-bug",
+      "title": "Unbreak core agent orchestrator + cost tracker + db bootstrap",
+      "description": "Fix the 5 critical blockers identified by ultrathink/CC2: functional marker missing, normalize_state import error, core orchestrator SyntaxError, missing cost_tracker module, missing cloud_init module. Tests must pass and discovery must be unblocked.",
+      "acceptance": [
+        "pytest tests/test_core_agent_orchestrator.py passes",
+        "pytest tests/test_cost_tracker.py passes (or is updated to target existing module)",
+        "pytest tests/test_database_bootstrap.py passes",
+        "pytest -q discovers full suite without import-time errors"
+      ]
+    },
+    {
+      "id": "P0-HARNESS-001",
+      "category": "P0-bug",
+      "title": "Get mergeproof_test_harness.py to green on main",
+      "description": "scripts/mergeproof_test_harness.py must exit 0 on main, produce stable JSON artifacts, and fail-fast on missing dependencies. This is the safety net for all MergeProof claims.",
+      "acceptance": [
+        "python scripts/mergeproof_test_harness.py exits with code 0",
+        "Harness outputs machine-readable summary (JSON or structured log)",
+        "Harness is invoked at least in one CI workflow on PRs touching MergeProof code"
+      ]
+    },
+    {
+      "id": "P1-SaaS-ENVELOPE-001",
+      "category": "P1-feature",
+      "title": "Define minimal MergeProof 'pilot SaaS' envelope",
+      "description": "Design and implement a single-tenant or low-volume MergeProof instance that can: (1) receive a trigger (manual or webhook), (2) run the harness for a given repo, and (3) surface results to a human (e.g., GitHub check, comment, or dashboard).",
+      "acceptance": [
+        "A single CLI or script (e.g., scripts/mergeproof_run_for_repo.py) exists and is documented",
+        "At least one CI workflow or GitHub Action uses this entrypoint for a real repo",
+        "Logs for each run are captured, with clear success/failure status"
+      ]
+    },
+    {
+      "id": "P1-GTM-001",
+      "category": "P1-feature",
+      "title": "Create GTM definition for MergeProof pilot offering",
+      "description": "Produce a concise GTM doc that defines: target customer, pricing axes, pilot constraints, and claims we are allowed to make. Must be aligned with engineering realities revealed by checks.",
+      "acceptance": [
+        "Written doc exists (Markdown/Notion) with sections: Target, Problem, Solution, Scope, Limits, Pricing",
+        "Engineering lead signs off that claims are technically accurate",
+        "At least one experiment manifest is drafted for the first 1\u20132 design partners"
+      ]
+    },
+    {
+      "id": "P2-RND-CRM-001",
+      "category": "R&D",
+      "title": "Competitive scan of merge-gate / code-quality SaaS offerings",
+      "description": "Research GitHub Marketplace, Salesforce, Jira, and similar ecosystems to map pricing, positioning, and feature sets for code-quality and CI gate products. Output a short comparative matrix and 3 positioning hypotheses.",
+      "acceptance": [
+        "Matrix of at least 10 products with pricing + positioning",
+        "3\u20135 hypotheses on how MergeProof should position and price itself"
+      ]
+    },
+    {
+      "id": "P2-RND-AI-BOUNDARY-001",
+      "category": "R&D",
+      "title": "Define AI vs deterministic boundary inside MergeProof",
+      "description": "Design an explicit boundary for how MergeProof may eventually use AI (LLMs) for suggestions without owning final gate decisions. Document which decisions must remain deterministic.",
+      "acceptance": [
+        "Written 'AI Boundary Charter' exists",
+        "Charter lists decisions reserved for deterministic logic vs advisory AI"
+      ]
+    }
+  ],
+  "build_commands": [
+    {
+      "description": "Sanity: show repo root & git status",
+      "cmd": "pwd && git status --short || true"
+    },
+    {
+      "description": "Run MergeProof harness",
+      "cmd": "/usr/local/bin/python3 scripts/mergeproof_test_harness.py"
+    },
+    {
+      "description": "Run MergeProof-specific tests",
+      "cmd": "/usr/local/bin/python3 -m pytest tests/mergeproof -q"
+    },
+    {
+      "description": "Probe core agent orchestrator tests",
+      "cmd": "/usr/local/bin/python3 -m pytest tests/test_core_agent_orchestrator.py -q"
+    },
+    {
+      "description": "Full test sweep (optional / slower)",
+      "cmd": "/usr/local/bin/python3 -m pytest -q"
+    }
+  ]
+}
